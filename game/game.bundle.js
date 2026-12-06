@@ -1299,7 +1299,7 @@ function openMouth(c, A, L, w, yT, cT, cB, opts) {
   const dl = opts.dl || 0, dr = opts.dr || 0;
   c.save(); mouthPath(c, w, yT, cT, yT, cB, dl, dr); c.fillStyle = '#3a1517'; c.fill(); c.clip();
   if (opts.tongue) { c.fillStyle = '#b4535a'; c.beginPath(); c.ellipse(0, cB - 2, w * 0.55, 4, 0, 0, 7); c.fill(); }
-  c.fillStyle = '#f4eee6';
+  c.fillStyle = '#fbf4e8';
   if (opts.top) { c.beginPath(); c.moveTo(-w, yT - 6); c.lineTo(w, yT - 6); c.lineTo(w, yT + opts.top); c.quadraticCurveTo(0, cT + opts.top + 1.2, -w, yT + opts.top); c.fill(); }
   if (opts.bot) { c.beginPath(); c.moveTo(-w, cB + 6); c.lineTo(w, cB + 6); c.lineTo(w, cB - opts.bot - 3); c.quadraticCurveTo(0, cB - opts.bot, -w, cB - opts.bot - 3); c.fill(); }
   if (opts.grit) { c.strokeStyle = 'rgba(70,30,30,.75)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(-w, (yT + cB) / 2 - 1 + (dl + dr) / 4); c.quadraticCurveTo(0, (cT + cB) / 2 + 0.5, w, (yT + cB) / 2 - 1 + (dl + dr) / 4); c.stroke(); for (const t of [-0.45, 0, 0.45]) { c.beginPath(); c.moveTo(t * w, cT); c.lineTo(t * w, cB); c.stroke(); } }
@@ -1485,7 +1485,7 @@ class Athlete {
   }
   hairParts(L1, hs, fem, V = 1) {
     const G = hifiGeos(), y0 = 0.22, e = V - 1;   // V > 1: bigger silhouette pieces (World Champions women), readable from behind at phone size
-    const lift = fem && this.look && this.look.gx ? 0.2 : 0;   // wc-faces: World Champions women's hairline up off the brows (the brows carry the expression)
+    const lift = fem && hs !== 'pixie' ? 0.2 : 0;   // wc-faces: women's hairline up off the brows (the brows carry the expression); Nina's pixie keeps its fringe
     const cap = (t, r, rx = -0.28, dz = -0.015) => P(L1, G.cap(t), { pos: [0, y0, dz], rot: [rx - lift, 0, 0], scl: [r, r * 1.04, r * 1.04], key: 'hair' });
     switch (hs) {
       case 'crop': cap(0.4, 0.276); break;
