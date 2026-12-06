@@ -69,7 +69,8 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1280, 'height': 720}); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        pg.add_init_script(f"try{{localStorage.setItem('fbg-edition','{ED}')}}catch(e){{}}")
+        # the first-session tutorial tips are not part of these checks (a DASH, THEN THROW tip landing inside the save sequence is not a stacked callout)
+        pg.add_init_script(f"try{{localStorage.setItem('fbg-edition','{ED}');['fbg-tut-catch','fbg-tut-throw','fbg-tut-dash'].forEach(k => sessionStorage.setItem(k,'1'))}}catch(e){{}}")
         pg.goto(f'http://127.0.0.1:{srv.server_port}/play/'); pg.wait_for_function('window.FBGame && FBGame._game() && FBGame.state()', timeout=60000)
         r = pg.evaluate(JS); b.close()
     print(json.dumps(r, indent=1))
