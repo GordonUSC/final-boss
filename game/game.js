@@ -261,11 +261,15 @@ const WC_FACT = {
   can: { mf: 'Defending world champions: 2024 Mixed Foam gold.', wf: 'Defending world champions: 2024 Women\'s Foam gold, and going for a three-peat.', mc: 'In Team USA\'s Mixed Cloth pool. Canada won 2024 Mixed Foam and Women\'s Foam gold.', xf: 'A WDBF historical favorite in Foam. Canada won 2024 Mixed Foam and Women\'s Foam gold.' },
   aut: { mc: 'Defending world champions: Austria won all three Cloth golds at Graz 2024.', xc: 'Defending world champions: Austria beat Team USA in the 2024 Men\'s Cloth final.', wcl: 'Defending world champions: Austria won all three Cloth golds at Graz 2024.', xf: 'In Team USA\'s Men\'s Foam pool. Austria swept the 2024 Cloth golds.', wf: 'In Team USA\'s Women\'s Foam pool. Austria swept the 2024 Cloth golds.' },
   aus: { mc: 'A WDBF historical favorite in Cloth.', all: 'Hosted Worlds in Melbourne, 2016.' },
-  // WDBF history page (RESEARCH.md s8), for nations that had only the generic line
-  eng: { all: '2024 medalists: Mixed Cloth silver, Women\'s Cloth bronze.' },
-  mex: { all: 'Hosted Worlds in Cancun, 2019.' },
-  arg: { all: 'Made its Worlds debut in Los Angeles, 2018.' },
-  cze: { xc: '5th in Men\'s Cloth at its first Worlds, Graz 2024.' },
+  // WDBF history page and news (RESEARCH.md s8, s10), for nations that had only the generic line
+  eng: { all: '2024 Worlds: Mixed Cloth silver, Women\'s Cloth bronze. Topped the 2025 European Championships medal table.' },
+  mex: { all: 'Three golds at the Panamerican Championships; hosted Worlds in 2019.' },
+  arg: { all: 'Three golds at the Panamerican Championships; Worlds debut in LA, 2018.' },
+  cze: { xc: '5th in Men\'s Cloth at Graz 2024.' },
+  civ: { all: 'Swept all six golds at the 4th African Championships.' },
+  ita: { all: 'First European title: 2025 Mixed Foam.' },
+  esp: { all: 'Hosts the 2027 European Championships.' },
+  lux: { all: 'Made its European Championships debut in 2025.' },
   tha: { all: 'The host nation. Bangkok, December 7 to 12.' },
 };
 function wcFact(id, div) { const f = WC_FACT[id]; if (f) return f[div] || f.all || null; return null; }
