@@ -870,6 +870,11 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 .fbg-wc-div em{font-style:normal; font-size:12px; color:var(--fbg-pg)}
 .fbg-wc-crests{display:flex; gap:3px; flex-wrap:wrap}
 .fbg-wc-chips{display:flex; gap:4px; flex-wrap:wrap}
+.fbg-wc-div em.fbg-wc-story{color:var(--fbg-pg)}
+.fbg-wc-next p.fbg-wc-story{color:#ffe27a; font-weight:700}
+.fbg-wk-path li.wc-reveal .fbg-wk-cr, .fbg-wk-path li.wc-reveal b{animation:wcReveal .7s .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes wcReveal{from{transform:translateY(-26px) scale(1.6); opacity:0} to{transform:none; opacity:1}}
+@media (prefers-reduced-motion: reduce){.fbg-wk-path li.wc-reveal .fbg-wk-cr, .fbg-wk-path li.wc-reveal b{animation:none}}
 .fbg-wc-chip{font-style:normal; font:700 11px/1 var(--fbg-ui); padding:4px 6px; background:#0A3161; color:#fff; box-shadow:inset 0 -2px 0 #B31942}
 .fbg-wc-next.gold{background:radial-gradient(ellipse at 15% 40%,rgba(255,201,60,.22),transparent 60%)}
 .fbg-wc-next.gold small{color:#ffe27a}
