@@ -1281,3 +1281,40 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 @keyframes wcfFadeIn{from{opacity:0} to{opacity:1}}
 @keyframes wcfFadeOut{to{opacity:0}}
 @media (prefers-reduced-motion: reduce){.fbg-root .wcf,.fbg-root .wcf .wcf-wrap{animation:wcfFadeIn .3s ease both} .fbg-root .wcf .wcf-wrap *,.fbg-root .wcf .wcf-wrap *::before{animation:none !important} .fbg-root .wcf .wcf-lines > *{stroke-dashoffset:0}}
+/* ---- World Champions: PLAYING AS chip and the nation sheet (12/6, play as any nation; Team USA by default) ---- */
+.fbg-wc-as{display:flex; align-items:center; gap:8px; margin:0 0 8px; flex-wrap:wrap}
+.fbg-wc-as-l{font:800 11px/1 var(--fbg-ui, inherit); letter-spacing:.08em; text-transform:uppercase; color:var(--fbg-ash)}
+.fbg-wc-asb{all:unset; box-sizing:border-box; cursor:pointer; display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:6px 12px 6px 8px; background:rgba(14,11,22,.85); color:var(--fbg-cream); box-shadow:inset 0 0 0 2px var(--fbg-pg); font:800 14px/1 var(--fbg-ui, inherit); letter-spacing:.03em; max-width:100%}
+.fbg-wc-asb b{font:900 15px/1 Archivo,'Arial Black',sans-serif; font-stretch:115%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.fbg-wc-asb u{text-decoration:none; color:var(--fbg-pg)}
+.fbg-wc-asb:hover, .fbg-wc-asb:focus-visible{box-shadow:inset 0 0 0 2px var(--fbg-pg), 0 0 0 3px rgba(255,201,60,.35)}
+.fbg-wc-flag{width:30px; height:20px; flex:none; display:block}
+.fbg-wc-sheet{position:absolute; inset:0; z-index:40; display:flex; align-items:flex-end; justify-content:center}
+.fbg-wc-sh-bg{position:absolute; inset:0; background:rgba(8,3,14,.72)}
+.fbg-wc-sh-in{position:relative; display:flex; flex-direction:column; width:min(760px,100%); max-height:min(88%,720px); background:#130f1b; box-shadow:inset 0 2px 0 var(--fbg-pg), 0 -8px 30px rgba(0,0,0,.5); color:var(--fbg-cream); padding-bottom:var(--sb,0px)}
+.fbg-wc-sh-hd{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px 8px; flex:none}
+.fbg-wc-sh-hd h3{margin:0; font:900 18px/1 Archivo,'Arial Black',sans-serif; font-stretch:125%; color:var(--fbg-pg)}
+.fbg-wc-sh-hd h3 small{font:800 12px/1 var(--fbg-ui, inherit); color:var(--fbg-cream); margin-left:6px; letter-spacing:.04em}
+.fbg-wc-sh-x{min-height:40px}
+.fbg-wc-sh-tabs{display:flex; gap:6px; padding:0 16px 8px; overflow-x:auto; flex:none; overscroll-behavior-x:contain}
+.fbg-wc-sh-tab{all:unset; box-sizing:border-box; cursor:pointer; white-space:nowrap; padding:8px 10px; min-height:36px; font:800 12px/1.4 var(--fbg-ui, inherit); color:var(--fbg-ash); box-shadow:inset 0 0 0 2px #2A2233}
+.fbg-wc-sh-tab[aria-pressed="true"]{color:#120818; background:var(--fbg-pg); box-shadow:none}
+.fbg-wc-sh-tab:focus-visible{outline:3px solid var(--fbg-pg); outline-offset:1px}
+.fbg-wc-sh-list{overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:0 16px 14px; min-height:0}
+.fbg-wc-sh-g h4{margin:10px 0 6px; font:800 12px/1 var(--fbg-ui, inherit); letter-spacing:.08em; color:var(--fbg-ash)}
+.fbg-wc-sh-g.mine h4{color:var(--fbg-pg)}
+.fbg-wc-tiles{display:grid; grid-template-columns:repeat(auto-fill,minmax(108px,1fr)); gap:6px}
+.fbg-wc-tile{all:unset; box-sizing:border-box; cursor:pointer; display:grid; grid-template-columns:30px 1fr; grid-template-rows:auto auto; column-gap:8px; align-items:center; min-height:50px; padding:6px 7px; background:#1b1624; box-shadow:inset 0 0 0 2px #2A2233; color:var(--fbg-cream)}
+.fbg-wc-tile .fbg-wc-flag{grid-row:1 / 3}
+.fbg-wc-tile b{font:800 11.5px/1.15 var(--fbg-ui, inherit); letter-spacing:.01em; overflow-wrap:anywhere; hyphens:auto}
+.fbg-wc-tile small{font:700 10px/1 var(--fbg-ui, inherit); color:var(--fbg-ash)}
+.fbg-wc-tile:hover{box-shadow:inset 0 0 0 2px var(--fbg-cream)}
+.fbg-wc-tile:focus-visible{box-shadow:inset 0 0 0 2px var(--fbg-pg), 0 0 0 3px rgba(255,201,60,.45)}
+.fbg-wc-tile.on{box-shadow:inset 0 0 0 3px var(--fbg-pg); background:#2a2010}
+.fbg-wc-sh-list .fbg-wk-note{margin:12px 0 0}
+.fbg-wc-yours{margin:6px 0 0; font:900 20px/1.1 Archivo,'Arial Black',sans-serif; font-stretch:115%; color:var(--fbg-pg); text-align:center}
+.fbg-root.is-mobile.is-wide .fbg-wc-sh-in{max-height:96%}
+.fbg-root.is-mobile.is-wide .fbg-wc-sh-hd{padding:8px 14px 6px}
+.fbg-root.is-mobile.is-wide .fbg-wc-as{margin-bottom:4px}
+@media (prefers-reduced-motion: no-preference){ .fbg-wc-sh-in{animation:fbgWcSheet .18s ease-out} }
+@keyframes fbgWcSheet{from{transform:translateY(24px); opacity:0} to{transform:none; opacity:1}}

@@ -1,0 +1,4155 @@
+{
+ "source": [
+  "https://www.dodgeballhub.com/events/worlds-2026/standings",
+  "https://www.dodgeballhub.com/events/worlds-2026/schedule"
+ ],
+ "credit": "Data: Dodgeball Hub",
+ "copied_from_public_pages": "2026-12-06, no API calls",
+ "note": "Pool play only; times are scheduled slot starts (70-min slots); results not included. Streams from the event page courts list (12/5): courts 1, 2, 3, 5, 6.",
+ "divisions": {
+  "xf": {
+   "pools": {
+    "A": [
+     "npl",
+     "hkg",
+     "irl",
+     "nzl",
+     "ger",
+     "jpn"
+    ],
+    "B": [
+     "sgp",
+     "ita",
+     "wal",
+     "mas",
+     "bru",
+     "egy"
+    ],
+    "C": [
+     "eng",
+     "civ",
+     "aus",
+     "swe",
+     "fra",
+     "pur"
+    ],
+    "D": [
+     "aut",
+     "ven",
+     "usa",
+     "ksa",
+     "tpe",
+     "mex"
+    ],
+    "E": [
+     "esp",
+     "can",
+     "ind",
+     "arg",
+     "col",
+     "pak"
+    ]
+   }
+  },
+  "wf": {
+   "pools": {
+    "A": [
+     "aut",
+     "irl",
+     "usa",
+     "tpe",
+     "mex",
+     "arg"
+    ],
+    "B": [
+     "sgp",
+     "eng",
+     "ita",
+     "aus",
+     "swe",
+     "jpn"
+    ],
+    "C": [
+     "can",
+     "hkg",
+     "nzl",
+     "ind",
+     "mas",
+     "ger"
+    ]
+   }
+  },
+  "mf": {
+   "pools": {
+    "A": [
+     "irl",
+     "ita",
+     "aus",
+     "nzl",
+     "col"
+    ],
+    "B": [
+     "esp",
+     "sgp",
+     "aut",
+     "can",
+     "arg",
+     "bfa"
+    ],
+    "C": [
+     "eng",
+     "usa",
+     "civ",
+     "mex",
+     "wal",
+     "ger"
+    ],
+    "D": [
+     "hkg",
+     "tpe",
+     "swe",
+     "ind",
+     "mas",
+     "jpn"
+    ]
+   }
+  },
+  "xc": {
+   "pools": {
+    "A": [
+     "esp",
+     "ned",
+     "eng",
+     "aus",
+     "nzl",
+     "mas"
+    ],
+    "B": [
+     "lux",
+     "sui",
+     "cze",
+     "usa",
+     "ger",
+     "hun"
+    ],
+    "C": [
+     "fra",
+     "rsa",
+     "wal",
+     "swe",
+     "arg",
+     "ven"
+    ],
+    "D": [
+     "ksa",
+     "egy",
+     "can",
+     "ita",
+     "mex"
+    ],
+    "E": [
+     "aut",
+     "jpn",
+     "civ",
+     "sco",
+     "ind",
+     "pur"
+    ],
+    "F": [
+     "bel",
+     "irl",
+     "pol",
+     "nir",
+     "por",
+     "bfa"
+    ]
+   }
+  },
+  "wcl": {
+   "pools": {
+    "A": [
+     "ned",
+     "ksa",
+     "aus",
+     "fra",
+     "egy",
+     "hun"
+    ],
+    "B": [
+     "esp",
+     "rsa",
+     "ita",
+     "usa",
+     "mex",
+     "arg"
+    ],
+    "C": [
+     "eng",
+     "can",
+     "irl",
+     "sco",
+     "ger"
+    ],
+    "D": [
+     "bel",
+     "aut",
+     "cze",
+     "jpn",
+     "nir"
+    ]
+   }
+  },
+  "mc": {
+   "pools": {
+    "A": [
+     "ned",
+     "rsa",
+     "jpn",
+     "civ",
+     "fra",
+     "swe"
+    ],
+    "B": [
+     "ita",
+     "egy",
+     "mex",
+     "wal",
+     "nir",
+     "mas"
+    ],
+    "C": [
+     "esp",
+     "bel",
+     "aut",
+     "aus",
+     "col"
+    ],
+    "D": [
+     "can",
+     "usa",
+     "sco",
+     "ger",
+     "arg"
+    ],
+    "E": [
+     "sui",
+     "eng",
+     "cze",
+     "irl",
+     "hun"
+    ]
+   }
+  }
+ },
+ "matches": [
+  {
+   "div": "xc",
+   "pool": "A",
+   "court": 1,
+   "bkk": "2026-12-07T11:30+07:00",
+   "pt": "2026-12-06T20:30-08:00",
+   "pt_label": "Sun Dec 6, 8:30 PM PT",
+   "a": "ned",
+   "b": "aus",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "xf",
+   "pool": "C",
+   "court": 2,
+   "bkk": "2026-12-07T11:30+07:00",
+   "pt": "2026-12-06T20:30-08:00",
+   "pt_label": "Sun Dec 6, 8:30 PM PT",
+   "a": "swe",
+   "b": "eng",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "xf",
+   "pool": "A",
+   "court": 3,
+   "bkk": "2026-12-07T11:30+07:00",
+   "pt": "2026-12-06T20:30-08:00",
+   "pt_label": "Sun Dec 6, 8:30 PM PT",
+   "a": "irl",
+   "b": "nzl",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "wf",
+   "pool": "A",
+   "court": 4,
+   "bkk": "2026-12-07T11:30+07:00",
+   "pt": "2026-12-06T20:30-08:00",
+   "pt_label": "Sun Dec 6, 8:30 PM PT",
+   "a": "arg",
+   "b": "mex"
+  },
+  {
+   "div": "xf",
+   "pool": "B",
+   "court": 5,
+   "bkk": "2026-12-07T11:30+07:00",
+   "pt": "2026-12-06T20:30-08:00",
+   "pt_label": "Sun Dec 6, 8:30 PM PT",
+   "a": "wal",
+   "b": "ita",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "xf",
+   "pool": "B",
+   "court": 6,
+   "bkk": "2026-12-07T11:30+07:00",
+   "pt": "2026-12-06T20:30-08:00",
+   "pt_label": "Sun Dec 6, 8:30 PM PT",
+   "a": "sgp",
+   "b": "mas",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "xf",
+   "pool": "C",
+   "court": 7,
+   "bkk": "2026-12-07T11:30+07:00",
+   "pt": "2026-12-06T20:30-08:00",
+   "pt_label": "Sun Dec 6, 8:30 PM PT",
+   "a": "aus",
+   "b": "civ"
+  },
+  {
+   "div": "xc",
+   "pool": "B",
+   "court": 8,
+   "bkk": "2026-12-07T11:30+07:00",
+   "pt": "2026-12-06T20:30-08:00",
+   "pt_label": "Sun Dec 6, 8:30 PM PT",
+   "a": "sui",
+   "b": "cze"
+  },
+  {
+   "div": "xc",
+   "pool": "B",
+   "court": 9,
+   "bkk": "2026-12-07T11:30+07:00",
+   "pt": "2026-12-06T20:30-08:00",
+   "pt_label": "Sun Dec 6, 8:30 PM PT",
+   "a": "hun",
+   "b": "usa"
+  },
+  {
+   "div": "wcl",
+   "pool": "C",
+   "court": 10,
+   "bkk": "2026-12-07T11:30+07:00",
+   "pt": "2026-12-06T20:30-08:00",
+   "pt_label": "Sun Dec 6, 8:30 PM PT",
+   "a": "ger",
+   "b": "sco"
+  },
+  {
+   "div": "xc",
+   "pool": "A",
+   "court": 11,
+   "bkk": "2026-12-07T11:30+07:00",
+   "pt": "2026-12-06T20:30-08:00",
+   "pt_label": "Sun Dec 6, 8:30 PM PT",
+   "a": "esp",
+   "b": "eng"
+  },
+  {
+   "div": "xc",
+   "pool": "D",
+   "court": 12,
+   "bkk": "2026-12-07T11:30+07:00",
+   "pt": "2026-12-06T20:30-08:00",
+   "pt_label": "Sun Dec 6, 8:30 PM PT",
+   "a": "mex",
+   "b": "can"
+  },
+  {
+   "div": "xc",
+   "pool": "C",
+   "court": 13,
+   "bkk": "2026-12-07T11:30+07:00",
+   "pt": "2026-12-06T20:30-08:00",
+   "pt_label": "Sun Dec 6, 8:30 PM PT",
+   "a": "arg",
+   "b": "fra"
+  },
+  {
+   "div": "xf",
+   "pool": "E",
+   "court": 1,
+   "bkk": "2026-12-07T12:40+07:00",
+   "pt": "2026-12-06T21:40-08:00",
+   "pt_label": "Sun Dec 6, 9:40 PM PT",
+   "a": "col",
+   "b": "arg",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "wf",
+   "pool": "C",
+   "court": 2,
+   "bkk": "2026-12-07T12:40+07:00",
+   "pt": "2026-12-06T21:40-08:00",
+   "pt_label": "Sun Dec 6, 9:40 PM PT",
+   "a": "nzl",
+   "b": "hkg",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "xf",
+   "pool": "D",
+   "court": 3,
+   "bkk": "2026-12-07T12:40+07:00",
+   "pt": "2026-12-06T21:40-08:00",
+   "pt_label": "Sun Dec 6, 9:40 PM PT",
+   "a": "mex",
+   "b": "aut",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "xf",
+   "pool": "D",
+   "court": 4,
+   "bkk": "2026-12-07T12:40+07:00",
+   "pt": "2026-12-06T21:40-08:00",
+   "pt_label": "Sun Dec 6, 9:40 PM PT",
+   "a": "tpe",
+   "b": "usa"
+  },
+  {
+   "div": "xf",
+   "pool": "E",
+   "court": 5,
+   "bkk": "2026-12-07T12:40+07:00",
+   "pt": "2026-12-06T21:40-08:00",
+   "pt_label": "Sun Dec 6, 9:40 PM PT",
+   "a": "esp",
+   "b": "can",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "wf",
+   "pool": "A",
+   "court": 6,
+   "bkk": "2026-12-07T12:40+07:00",
+   "pt": "2026-12-06T21:40-08:00",
+   "pt_label": "Sun Dec 6, 9:40 PM PT",
+   "a": "aut",
+   "b": "usa",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "xf",
+   "pool": "A",
+   "court": 7,
+   "bkk": "2026-12-07T12:40+07:00",
+   "pt": "2026-12-06T21:40-08:00",
+   "pt_label": "Sun Dec 6, 9:40 PM PT",
+   "a": "ger",
+   "b": "hkg"
+  },
+  {
+   "div": "xc",
+   "pool": "E",
+   "court": 8,
+   "bkk": "2026-12-07T12:40+07:00",
+   "pt": "2026-12-06T21:40-08:00",
+   "pt_label": "Sun Dec 6, 9:40 PM PT",
+   "a": "aut",
+   "b": "civ"
+  },
+  {
+   "div": "xc",
+   "pool": "E",
+   "court": 9,
+   "bkk": "2026-12-07T12:40+07:00",
+   "pt": "2026-12-06T21:40-08:00",
+   "pt_label": "Sun Dec 6, 9:40 PM PT",
+   "a": "pur",
+   "b": "sco"
+  },
+  {
+   "div": "xc",
+   "pool": "F",
+   "court": 10,
+   "bkk": "2026-12-07T12:40+07:00",
+   "pt": "2026-12-06T21:40-08:00",
+   "pt_label": "Sun Dec 6, 9:40 PM PT",
+   "a": "por",
+   "b": "nir"
+  },
+  {
+   "div": "xc",
+   "pool": "F",
+   "court": 11,
+   "bkk": "2026-12-07T12:40+07:00",
+   "pt": "2026-12-06T21:40-08:00",
+   "pt_label": "Sun Dec 6, 9:40 PM PT",
+   "a": "irl",
+   "b": "bel"
+  },
+  {
+   "div": "xc",
+   "pool": "D",
+   "court": 12,
+   "bkk": "2026-12-07T12:40+07:00",
+   "pt": "2026-12-06T21:40-08:00",
+   "pt_label": "Sun Dec 6, 9:40 PM PT",
+   "a": "egy",
+   "b": "ita"
+  },
+  {
+   "div": "xc",
+   "pool": "C",
+   "court": 13,
+   "bkk": "2026-12-07T12:40+07:00",
+   "pt": "2026-12-06T21:40-08:00",
+   "pt_label": "Sun Dec 6, 9:40 PM PT",
+   "a": "wal",
+   "b": "swe"
+  },
+  {
+   "div": "wcl",
+   "pool": "B",
+   "court": 1,
+   "bkk": "2026-12-07T13:50+07:00",
+   "pt": "2026-12-06T22:50-08:00",
+   "pt_label": "Sun Dec 6, 10:50 PM PT",
+   "a": "esp",
+   "b": "ita",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "wcl",
+   "pool": "D",
+   "court": 2,
+   "bkk": "2026-12-07T13:50+07:00",
+   "pt": "2026-12-06T22:50-08:00",
+   "pt_label": "Sun Dec 6, 10:50 PM PT",
+   "a": "jpn",
+   "b": "nir",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "wf",
+   "pool": "B",
+   "court": 3,
+   "bkk": "2026-12-07T13:50+07:00",
+   "pt": "2026-12-06T22:50-08:00",
+   "pt_label": "Sun Dec 6, 10:50 PM PT",
+   "a": "swe",
+   "b": "aus",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "wf",
+   "pool": "B",
+   "court": 4,
+   "bkk": "2026-12-07T13:50+07:00",
+   "pt": "2026-12-06T22:50-08:00",
+   "pt_label": "Sun Dec 6, 10:50 PM PT",
+   "a": "eng",
+   "b": "ita"
+  },
+  {
+   "div": "xf",
+   "pool": "D",
+   "court": 5,
+   "bkk": "2026-12-07T13:50+07:00",
+   "pt": "2026-12-06T22:50-08:00",
+   "pt_label": "Sun Dec 6, 10:50 PM PT",
+   "a": "ven",
+   "b": "ksa",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "xf",
+   "pool": "A",
+   "court": 7,
+   "bkk": "2026-12-07T13:50+07:00",
+   "pt": "2026-12-06T22:50-08:00",
+   "pt_label": "Sun Dec 6, 10:50 PM PT",
+   "a": "jpn",
+   "b": "nzl"
+  },
+  {
+   "div": "wcl",
+   "pool": "A",
+   "court": 8,
+   "bkk": "2026-12-07T13:50+07:00",
+   "pt": "2026-12-06T22:50-08:00",
+   "pt_label": "Sun Dec 6, 10:50 PM PT",
+   "a": "hun",
+   "b": "fra"
+  },
+  {
+   "div": "wcl",
+   "pool": "C",
+   "court": 9,
+   "bkk": "2026-12-07T13:50+07:00",
+   "pt": "2026-12-06T22:50-08:00",
+   "pt_label": "Sun Dec 6, 10:50 PM PT",
+   "a": "eng",
+   "b": "ger"
+  },
+  {
+   "div": "xc",
+   "pool": "C",
+   "court": 10,
+   "bkk": "2026-12-07T13:50+07:00",
+   "pt": "2026-12-06T22:50-08:00",
+   "pt_label": "Sun Dec 6, 10:50 PM PT",
+   "a": "fra",
+   "b": "rsa"
+  },
+  {
+   "div": "wcl",
+   "pool": "C",
+   "court": 11,
+   "bkk": "2026-12-07T13:50+07:00",
+   "pt": "2026-12-06T22:50-08:00",
+   "pt_label": "Sun Dec 6, 10:50 PM PT",
+   "a": "can",
+   "b": "irl"
+  },
+  {
+   "div": "wcl",
+   "pool": "A",
+   "court": 12,
+   "bkk": "2026-12-07T13:50+07:00",
+   "pt": "2026-12-06T22:50-08:00",
+   "pt_label": "Sun Dec 6, 10:50 PM PT",
+   "a": "ned",
+   "b": "aus"
+  },
+  {
+   "div": "wcl",
+   "pool": "B",
+   "court": 13,
+   "bkk": "2026-12-07T13:50+07:00",
+   "pt": "2026-12-06T22:50-08:00",
+   "pt_label": "Sun Dec 6, 10:50 PM PT",
+   "a": "mex",
+   "b": "usa"
+  },
+  {
+   "div": "wf",
+   "pool": "C",
+   "court": 1,
+   "bkk": "2026-12-07T15:00+07:00",
+   "pt": "2026-12-07T00:00-08:00",
+   "pt_label": "Mon Dec 7, 12:00 AM PT",
+   "a": "mas",
+   "b": "can",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "mc",
+   "pool": "C",
+   "court": 2,
+   "bkk": "2026-12-07T15:00+07:00",
+   "pt": "2026-12-07T00:00-08:00",
+   "pt_label": "Mon Dec 7, 12:00 AM PT",
+   "a": "esp",
+   "b": "aus",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "mf",
+   "pool": "C",
+   "court": 3,
+   "bkk": "2026-12-07T15:00+07:00",
+   "pt": "2026-12-07T00:00-08:00",
+   "pt_label": "Mon Dec 7, 12:00 AM PT",
+   "a": "eng",
+   "b": "mex",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "mf",
+   "pool": "A",
+   "court": 4,
+   "bkk": "2026-12-07T15:00+07:00",
+   "pt": "2026-12-07T00:00-08:00",
+   "pt_label": "Mon Dec 7, 12:00 AM PT",
+   "a": "col",
+   "b": "aus"
+  },
+  {
+   "div": "mf",
+   "pool": "B",
+   "court": 5,
+   "bkk": "2026-12-07T15:00+07:00",
+   "pt": "2026-12-07T00:00-08:00",
+   "pt_label": "Mon Dec 7, 12:00 AM PT",
+   "a": "arg",
+   "b": "aut",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "mf",
+   "pool": "A",
+   "court": 6,
+   "bkk": "2026-12-07T15:00+07:00",
+   "pt": "2026-12-07T00:00-08:00",
+   "pt_label": "Mon Dec 7, 12:00 AM PT",
+   "a": "nzl",
+   "b": "ita",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "mf",
+   "pool": "D",
+   "court": 7,
+   "bkk": "2026-12-07T15:00+07:00",
+   "pt": "2026-12-07T00:00-08:00",
+   "pt_label": "Mon Dec 7, 12:00 AM PT",
+   "a": "jpn",
+   "b": "hkg"
+  },
+  {
+   "div": "mc",
+   "pool": "B",
+   "court": 8,
+   "bkk": "2026-12-07T15:00+07:00",
+   "pt": "2026-12-07T00:00-08:00",
+   "pt_label": "Mon Dec 7, 12:00 AM PT",
+   "a": "wal",
+   "b": "ita"
+  },
+  {
+   "div": "mc",
+   "pool": "A",
+   "court": 9,
+   "bkk": "2026-12-07T15:00+07:00",
+   "pt": "2026-12-07T00:00-08:00",
+   "pt_label": "Mon Dec 7, 12:00 AM PT",
+   "a": "civ",
+   "b": "swe"
+  },
+  {
+   "div": "mc",
+   "pool": "C",
+   "court": 10,
+   "bkk": "2026-12-07T15:00+07:00",
+   "pt": "2026-12-07T00:00-08:00",
+   "pt_label": "Mon Dec 7, 12:00 AM PT",
+   "a": "bel",
+   "b": "aut"
+  },
+  {
+   "div": "mc",
+   "pool": "E",
+   "court": 11,
+   "bkk": "2026-12-07T15:00+07:00",
+   "pt": "2026-12-07T00:00-08:00",
+   "pt_label": "Mon Dec 7, 12:00 AM PT",
+   "a": "irl",
+   "b": "cze"
+  },
+  {
+   "div": "mc",
+   "pool": "A",
+   "court": 12,
+   "bkk": "2026-12-07T15:00+07:00",
+   "pt": "2026-12-07T00:00-08:00",
+   "pt_label": "Mon Dec 7, 12:00 AM PT",
+   "a": "ned",
+   "b": "fra"
+  },
+  {
+   "div": "mc",
+   "pool": "B",
+   "court": 13,
+   "bkk": "2026-12-07T15:00+07:00",
+   "pt": "2026-12-07T00:00-08:00",
+   "pt_label": "Mon Dec 7, 12:00 AM PT",
+   "a": "mex",
+   "b": "nir"
+  },
+  {
+   "div": "xc",
+   "pool": "C",
+   "court": 1,
+   "bkk": "2026-12-07T16:10+07:00",
+   "pt": "2026-12-07T01:10-08:00",
+   "pt_label": "Mon Dec 7, 1:10 AM PT",
+   "a": "rsa",
+   "b": "ven",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "xf",
+   "pool": "B",
+   "court": 2,
+   "bkk": "2026-12-07T16:10+07:00",
+   "pt": "2026-12-07T01:10-08:00",
+   "pt_label": "Mon Dec 7, 1:10 AM PT",
+   "a": "sgp",
+   "b": "wal",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "xf",
+   "pool": "D",
+   "court": 3,
+   "bkk": "2026-12-07T16:10+07:00",
+   "pt": "2026-12-07T01:10-08:00",
+   "pt_label": "Mon Dec 7, 1:10 AM PT",
+   "a": "ksa",
+   "b": "mex",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "xf",
+   "pool": "A",
+   "court": 4,
+   "bkk": "2026-12-07T16:10+07:00",
+   "pt": "2026-12-07T01:10-08:00",
+   "pt_label": "Mon Dec 7, 1:10 AM PT",
+   "a": "npl",
+   "b": "jpn"
+  },
+  {
+   "div": "xf",
+   "pool": "B",
+   "court": 5,
+   "bkk": "2026-12-07T16:10+07:00",
+   "pt": "2026-12-07T01:10-08:00",
+   "pt_label": "Mon Dec 7, 1:10 AM PT",
+   "a": "ita",
+   "b": "mas",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "xf",
+   "pool": "B",
+   "court": 6,
+   "bkk": "2026-12-07T16:10+07:00",
+   "pt": "2026-12-07T01:10-08:00",
+   "pt_label": "Mon Dec 7, 1:10 AM PT",
+   "a": "egy",
+   "b": "bru",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "xf",
+   "pool": "C",
+   "court": 7,
+   "bkk": "2026-12-07T16:10+07:00",
+   "pt": "2026-12-07T01:10-08:00",
+   "pt_label": "Mon Dec 7, 1:10 AM PT",
+   "a": "eng",
+   "b": "aus"
+  },
+  {
+   "div": "xc",
+   "pool": "B",
+   "court": 8,
+   "bkk": "2026-12-07T16:10+07:00",
+   "pt": "2026-12-07T01:10-08:00",
+   "pt_label": "Mon Dec 7, 1:10 AM PT",
+   "a": "cze",
+   "b": "usa"
+  },
+  {
+   "div": "xc",
+   "pool": "F",
+   "court": 9,
+   "bkk": "2026-12-07T16:10+07:00",
+   "pt": "2026-12-07T01:10-08:00",
+   "pt_label": "Mon Dec 7, 1:10 AM PT",
+   "a": "por",
+   "b": "bel"
+  },
+  {
+   "div": "xc",
+   "pool": "B",
+   "court": 10,
+   "bkk": "2026-12-07T16:10+07:00",
+   "pt": "2026-12-07T01:10-08:00",
+   "pt_label": "Mon Dec 7, 1:10 AM PT",
+   "a": "lux",
+   "b": "ger"
+  },
+  {
+   "div": "xc",
+   "pool": "D",
+   "court": 11,
+   "bkk": "2026-12-07T16:10+07:00",
+   "pt": "2026-12-07T01:10-08:00",
+   "pt_label": "Mon Dec 7, 1:10 AM PT",
+   "a": "can",
+   "b": "ita"
+  },
+  {
+   "div": "xc",
+   "pool": "B",
+   "court": 12,
+   "bkk": "2026-12-07T16:10+07:00",
+   "pt": "2026-12-07T01:10-08:00",
+   "pt_label": "Mon Dec 7, 1:10 AM PT",
+   "a": "hun",
+   "b": "sui"
+  },
+  {
+   "div": "xc",
+   "pool": "E",
+   "court": 13,
+   "bkk": "2026-12-07T16:10+07:00",
+   "pt": "2026-12-07T01:10-08:00",
+   "pt_label": "Mon Dec 7, 1:10 AM PT",
+   "a": "jpn",
+   "b": "ind"
+  },
+  {
+   "div": "xc",
+   "pool": "F",
+   "court": 1,
+   "bkk": "2026-12-07T17:20+07:00",
+   "pt": "2026-12-07T02:20-08:00",
+   "pt_label": "Mon Dec 7, 2:20 AM PT",
+   "a": "bfa",
+   "b": "pol",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "wf",
+   "pool": "C",
+   "court": 2,
+   "bkk": "2026-12-07T17:20+07:00",
+   "pt": "2026-12-07T02:20-08:00",
+   "pt_label": "Mon Dec 7, 2:20 AM PT",
+   "a": "hkg",
+   "b": "ger",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "xf",
+   "pool": "C",
+   "court": 3,
+   "bkk": "2026-12-07T17:20+07:00",
+   "pt": "2026-12-07T02:20-08:00",
+   "pt_label": "Mon Dec 7, 2:20 AM PT",
+   "a": "fra",
+   "b": "pur",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "xf",
+   "pool": "D",
+   "court": 4,
+   "bkk": "2026-12-07T17:20+07:00",
+   "pt": "2026-12-07T02:20-08:00",
+   "pt_label": "Mon Dec 7, 2:20 AM PT",
+   "a": "usa",
+   "b": "ven"
+  },
+  {
+   "div": "xf",
+   "pool": "C",
+   "court": 5,
+   "bkk": "2026-12-07T17:20+07:00",
+   "pt": "2026-12-07T02:20-08:00",
+   "pt_label": "Mon Dec 7, 2:20 AM PT",
+   "a": "civ",
+   "b": "swe",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "wf",
+   "pool": "C",
+   "court": 6,
+   "bkk": "2026-12-07T17:20+07:00",
+   "pt": "2026-12-07T02:20-08:00",
+   "pt_label": "Mon Dec 7, 2:20 AM PT",
+   "a": "ind",
+   "b": "can",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "xf",
+   "pool": "D",
+   "court": 7,
+   "bkk": "2026-12-07T17:20+07:00",
+   "pt": "2026-12-07T02:20-08:00",
+   "pt_label": "Mon Dec 7, 2:20 AM PT",
+   "a": "tpe",
+   "b": "aut"
+  },
+  {
+   "div": "xc",
+   "pool": "A",
+   "court": 8,
+   "bkk": "2026-12-07T17:20+07:00",
+   "pt": "2026-12-07T02:20-08:00",
+   "pt_label": "Mon Dec 7, 2:20 AM PT",
+   "a": "nzl",
+   "b": "mas"
+  },
+  {
+   "div": "wcl",
+   "pool": "B",
+   "court": 9,
+   "bkk": "2026-12-07T17:20+07:00",
+   "pt": "2026-12-07T02:20-08:00",
+   "pt_label": "Mon Dec 7, 2:20 AM PT",
+   "a": "rsa",
+   "b": "ita"
+  },
+  {
+   "div": "xc",
+   "pool": "C",
+   "court": 10,
+   "bkk": "2026-12-07T17:20+07:00",
+   "pt": "2026-12-07T02:20-08:00",
+   "pt_label": "Mon Dec 7, 2:20 AM PT",
+   "a": "arg",
+   "b": "wal"
+  },
+  {
+   "div": "xc",
+   "pool": "D",
+   "court": 11,
+   "bkk": "2026-12-07T17:20+07:00",
+   "pt": "2026-12-07T02:20-08:00",
+   "pt_label": "Mon Dec 7, 2:20 AM PT",
+   "a": "egy",
+   "b": "mex"
+  },
+  {
+   "div": "wcl",
+   "pool": "B",
+   "court": 12,
+   "bkk": "2026-12-07T17:20+07:00",
+   "pt": "2026-12-07T02:20-08:00",
+   "pt_label": "Mon Dec 7, 2:20 AM PT",
+   "a": "usa",
+   "b": "arg"
+  },
+  {
+   "div": "xc",
+   "pool": "A",
+   "court": 13,
+   "bkk": "2026-12-07T17:20+07:00",
+   "pt": "2026-12-07T02:20-08:00",
+   "pt_label": "Mon Dec 7, 2:20 AM PT",
+   "a": "esp",
+   "b": "ned"
+  },
+  {
+   "div": "mc",
+   "pool": "E",
+   "court": 1,
+   "bkk": "2026-12-07T18:30+07:00",
+   "pt": "2026-12-07T03:30-08:00",
+   "pt_label": "Mon Dec 7, 3:30 AM PT",
+   "a": "hun",
+   "b": "sui",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "mf",
+   "pool": "A",
+   "court": 2,
+   "bkk": "2026-12-07T18:30+07:00",
+   "pt": "2026-12-07T03:30-08:00",
+   "pt_label": "Mon Dec 7, 3:30 AM PT",
+   "a": "col",
+   "b": "nzl",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "mf",
+   "pool": "D",
+   "court": 3,
+   "bkk": "2026-12-07T18:30+07:00",
+   "pt": "2026-12-07T03:30-08:00",
+   "pt_label": "Mon Dec 7, 3:30 AM PT",
+   "a": "ind",
+   "b": "tpe",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "mf",
+   "pool": "D",
+   "court": 4,
+   "bkk": "2026-12-07T18:30+07:00",
+   "pt": "2026-12-07T03:30-08:00",
+   "pt_label": "Mon Dec 7, 3:30 AM PT",
+   "a": "swe",
+   "b": "mas"
+  },
+  {
+   "div": "mf",
+   "pool": "A",
+   "court": 5,
+   "bkk": "2026-12-07T18:30+07:00",
+   "pt": "2026-12-07T03:30-08:00",
+   "pt_label": "Mon Dec 7, 3:30 AM PT",
+   "a": "ita",
+   "b": "aus",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "mf",
+   "pool": "B",
+   "court": 6,
+   "bkk": "2026-12-07T18:30+07:00",
+   "pt": "2026-12-07T03:30-08:00",
+   "pt_label": "Mon Dec 7, 3:30 AM PT",
+   "a": "can",
+   "b": "esp",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "mf",
+   "pool": "C",
+   "court": 7,
+   "bkk": "2026-12-07T18:30+07:00",
+   "pt": "2026-12-07T03:30-08:00",
+   "pt_label": "Mon Dec 7, 3:30 AM PT",
+   "a": "usa",
+   "b": "civ"
+  },
+  {
+   "div": "mc",
+   "pool": "A",
+   "court": 8,
+   "bkk": "2026-12-07T18:30+07:00",
+   "pt": "2026-12-07T03:30-08:00",
+   "pt_label": "Mon Dec 7, 3:30 AM PT",
+   "a": "rsa",
+   "b": "jpn"
+  },
+  {
+   "div": "mc",
+   "pool": "E",
+   "court": 9,
+   "bkk": "2026-12-07T18:30+07:00",
+   "pt": "2026-12-07T03:30-08:00",
+   "pt_label": "Mon Dec 7, 3:30 AM PT",
+   "a": "eng",
+   "b": "cze"
+  },
+  {
+   "div": "mc",
+   "pool": "D",
+   "court": 10,
+   "bkk": "2026-12-07T18:30+07:00",
+   "pt": "2026-12-07T03:30-08:00",
+   "pt_label": "Mon Dec 7, 3:30 AM PT",
+   "a": "can",
+   "b": "sco"
+  },
+  {
+   "div": "mc",
+   "pool": "B",
+   "court": 11,
+   "bkk": "2026-12-07T18:30+07:00",
+   "pt": "2026-12-07T03:30-08:00",
+   "pt_label": "Mon Dec 7, 3:30 AM PT",
+   "a": "mas",
+   "b": "wal"
+  },
+  {
+   "div": "mc",
+   "pool": "D",
+   "court": 13,
+   "bkk": "2026-12-07T18:30+07:00",
+   "pt": "2026-12-07T03:30-08:00",
+   "pt_label": "Mon Dec 7, 3:30 AM PT",
+   "a": "ger",
+   "b": "arg"
+  },
+  {
+   "div": "xf",
+   "pool": "E",
+   "court": 1,
+   "bkk": "2026-12-07T19:40+07:00",
+   "pt": "2026-12-07T04:40-08:00",
+   "pt_label": "Mon Dec 7, 4:40 AM PT",
+   "a": "pak",
+   "b": "ind",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "xf",
+   "pool": "A",
+   "court": 2,
+   "bkk": "2026-12-07T19:40+07:00",
+   "pt": "2026-12-07T04:40-08:00",
+   "pt_label": "Mon Dec 7, 4:40 AM PT",
+   "a": "hkg",
+   "b": "npl",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "wf",
+   "pool": "C",
+   "court": 3,
+   "bkk": "2026-12-07T19:40+07:00",
+   "pt": "2026-12-07T04:40-08:00",
+   "pt_label": "Mon Dec 7, 4:40 AM PT",
+   "a": "ind",
+   "b": "ger",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "wf",
+   "pool": "A",
+   "court": 4,
+   "bkk": "2026-12-07T19:40+07:00",
+   "pt": "2026-12-07T04:40-08:00",
+   "pt_label": "Mon Dec 7, 4:40 AM PT",
+   "a": "aut",
+   "b": "arg"
+  },
+  {
+   "div": "xf",
+   "pool": "E",
+   "court": 5,
+   "bkk": "2026-12-07T19:40+07:00",
+   "pt": "2026-12-07T04:40-08:00",
+   "pt_label": "Mon Dec 7, 4:40 AM PT",
+   "a": "arg",
+   "b": "can",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "wf",
+   "pool": "A",
+   "court": 6,
+   "bkk": "2026-12-07T19:40+07:00",
+   "pt": "2026-12-07T04:40-08:00",
+   "pt_label": "Mon Dec 7, 4:40 AM PT",
+   "a": "mex",
+   "b": "usa",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "wf",
+   "pool": "A",
+   "court": 7,
+   "bkk": "2026-12-07T19:40+07:00",
+   "pt": "2026-12-07T04:40-08:00",
+   "pt_label": "Mon Dec 7, 4:40 AM PT",
+   "a": "irl",
+   "b": "tpe"
+  },
+  {
+   "div": "xc",
+   "pool": "E",
+   "court": 8,
+   "bkk": "2026-12-07T19:40+07:00",
+   "pt": "2026-12-07T04:40-08:00",
+   "pt_label": "Mon Dec 7, 4:40 AM PT",
+   "a": "civ",
+   "b": "pur"
+  },
+  {
+   "div": "wcl",
+   "pool": "A",
+   "court": 9,
+   "bkk": "2026-12-07T19:40+07:00",
+   "pt": "2026-12-07T04:40-08:00",
+   "pt_label": "Mon Dec 7, 4:40 AM PT",
+   "a": "ksa",
+   "b": "egy"
+  },
+  {
+   "div": "xc",
+   "pool": "C",
+   "court": 10,
+   "bkk": "2026-12-07T19:40+07:00",
+   "pt": "2026-12-07T04:40-08:00",
+   "pt_label": "Mon Dec 7, 4:40 AM PT",
+   "a": "ven",
+   "b": "swe"
+  },
+  {
+   "div": "wcl",
+   "pool": "A",
+   "court": 11,
+   "bkk": "2026-12-07T19:40+07:00",
+   "pt": "2026-12-07T04:40-08:00",
+   "pt_label": "Mon Dec 7, 4:40 AM PT",
+   "a": "aus",
+   "b": "fra"
+  },
+  {
+   "div": "xc",
+   "pool": "E",
+   "court": 12,
+   "bkk": "2026-12-07T19:40+07:00",
+   "pt": "2026-12-07T04:40-08:00",
+   "pt_label": "Mon Dec 7, 4:40 AM PT",
+   "a": "aut",
+   "b": "sco"
+  },
+  {
+   "div": "wcl",
+   "pool": "B",
+   "court": 13,
+   "bkk": "2026-12-07T19:40+07:00",
+   "pt": "2026-12-07T04:40-08:00",
+   "pt_label": "Mon Dec 7, 4:40 AM PT",
+   "a": "esp",
+   "b": "mex"
+  },
+  {
+   "div": "wf",
+   "pool": "B",
+   "court": 1,
+   "bkk": "2026-12-07T20:50+07:00",
+   "pt": "2026-12-07T05:50-08:00",
+   "pt_label": "Mon Dec 7, 5:50 AM PT",
+   "a": "swe",
+   "b": "eng",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "xc",
+   "pool": "F",
+   "court": 2,
+   "bkk": "2026-12-07T20:50+07:00",
+   "pt": "2026-12-07T05:50-08:00",
+   "pt_label": "Mon Dec 7, 5:50 AM PT",
+   "a": "bfa",
+   "b": "irl",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "wf",
+   "pool": "B",
+   "court": 3,
+   "bkk": "2026-12-07T20:50+07:00",
+   "pt": "2026-12-07T05:50-08:00",
+   "pt_label": "Mon Dec 7, 5:50 AM PT",
+   "a": "ita",
+   "b": "aus",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "wf",
+   "pool": "C",
+   "court": 4,
+   "bkk": "2026-12-07T20:50+07:00",
+   "pt": "2026-12-07T05:50-08:00",
+   "pt_label": "Mon Dec 7, 5:50 AM PT",
+   "a": "nzl",
+   "b": "mas"
+  },
+  {
+   "div": "wf",
+   "pool": "B",
+   "court": 5,
+   "bkk": "2026-12-07T20:50+07:00",
+   "pt": "2026-12-07T05:50-08:00",
+   "pt_label": "Mon Dec 7, 5:50 AM PT",
+   "a": "jpn",
+   "b": "sgp",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "xf",
+   "pool": "E",
+   "court": 6,
+   "bkk": "2026-12-07T20:50+07:00",
+   "pt": "2026-12-07T05:50-08:00",
+   "pt_label": "Mon Dec 7, 5:50 AM PT",
+   "a": "col",
+   "b": "esp",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "xf",
+   "pool": "A",
+   "court": 7,
+   "bkk": "2026-12-07T20:50+07:00",
+   "pt": "2026-12-07T05:50-08:00",
+   "pt_label": "Mon Dec 7, 5:50 AM PT",
+   "a": "ger",
+   "b": "irl"
+  },
+  {
+   "div": "xc",
+   "pool": "A",
+   "court": 8,
+   "bkk": "2026-12-07T20:50+07:00",
+   "pt": "2026-12-07T05:50-08:00",
+   "pt_label": "Mon Dec 7, 5:50 AM PT",
+   "a": "aus",
+   "b": "eng"
+  },
+  {
+   "div": "wcl",
+   "pool": "D",
+   "court": 10,
+   "bkk": "2026-12-07T20:50+07:00",
+   "pt": "2026-12-07T05:50-08:00",
+   "pt_label": "Mon Dec 7, 5:50 AM PT",
+   "a": "cze",
+   "b": "nir"
+  },
+  {
+   "div": "wcl",
+   "pool": "D",
+   "court": 11,
+   "bkk": "2026-12-07T20:50+07:00",
+   "pt": "2026-12-07T05:50-08:00",
+   "pt_label": "Mon Dec 7, 5:50 AM PT",
+   "a": "jpn",
+   "b": "bel"
+  },
+  {
+   "div": "wcl",
+   "pool": "B",
+   "court": 12,
+   "bkk": "2026-12-07T20:50+07:00",
+   "pt": "2026-12-07T05:50-08:00",
+   "pt_label": "Mon Dec 7, 5:50 AM PT",
+   "a": "rsa",
+   "b": "arg"
+  },
+  {
+   "div": "wcl",
+   "pool": "A",
+   "court": 13,
+   "bkk": "2026-12-07T20:50+07:00",
+   "pt": "2026-12-07T05:50-08:00",
+   "pt_label": "Mon Dec 7, 5:50 AM PT",
+   "a": "hun",
+   "b": "ned"
+  },
+  {
+   "div": "mc",
+   "pool": "A",
+   "court": 1,
+   "bkk": "2026-12-07T22:00+07:00",
+   "pt": "2026-12-07T07:00-08:00",
+   "pt_label": "Mon Dec 7, 7:00 AM PT",
+   "a": "fra",
+   "b": "swe",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "mf",
+   "pool": "B",
+   "court": 2,
+   "bkk": "2026-12-07T22:00+07:00",
+   "pt": "2026-12-07T07:00-08:00",
+   "pt_label": "Mon Dec 7, 7:00 AM PT",
+   "a": "aut",
+   "b": "can",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "mf",
+   "pool": "C",
+   "court": 3,
+   "bkk": "2026-12-07T22:00+07:00",
+   "pt": "2026-12-07T07:00-08:00",
+   "pt_label": "Mon Dec 7, 7:00 AM PT",
+   "a": "wal",
+   "b": "ger",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "mf",
+   "pool": "C",
+   "court": 4,
+   "bkk": "2026-12-07T22:00+07:00",
+   "pt": "2026-12-07T07:00-08:00",
+   "pt_label": "Mon Dec 7, 7:00 AM PT",
+   "a": "civ",
+   "b": "eng"
+  },
+  {
+   "div": "mf",
+   "pool": "B",
+   "court": 5,
+   "bkk": "2026-12-07T22:00+07:00",
+   "pt": "2026-12-07T07:00-08:00",
+   "pt_label": "Mon Dec 7, 7:00 AM PT",
+   "a": "sgp",
+   "b": "bfa",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "mf",
+   "pool": "C",
+   "court": 6,
+   "bkk": "2026-12-07T22:00+07:00",
+   "pt": "2026-12-07T07:00-08:00",
+   "pt_label": "Mon Dec 7, 7:00 AM PT",
+   "a": "mex",
+   "b": "usa",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "mf",
+   "pool": "D",
+   "court": 7,
+   "bkk": "2026-12-07T22:00+07:00",
+   "pt": "2026-12-07T07:00-08:00",
+   "pt_label": "Mon Dec 7, 7:00 AM PT",
+   "a": "jpn",
+   "b": "mas"
+  },
+  {
+   "div": "mc",
+   "pool": "C",
+   "court": 8,
+   "bkk": "2026-12-07T22:00+07:00",
+   "pt": "2026-12-07T07:00-08:00",
+   "pt_label": "Mon Dec 7, 7:00 AM PT",
+   "a": "bel",
+   "b": "esp"
+  },
+  {
+   "div": "mc",
+   "pool": "B",
+   "court": 9,
+   "bkk": "2026-12-07T22:00+07:00",
+   "pt": "2026-12-07T07:00-08:00",
+   "pt_label": "Mon Dec 7, 7:00 AM PT",
+   "a": "ita",
+   "b": "nir"
+  },
+  {
+   "div": "mc",
+   "pool": "A",
+   "court": 11,
+   "bkk": "2026-12-07T22:00+07:00",
+   "pt": "2026-12-07T07:00-08:00",
+   "pt_label": "Mon Dec 7, 7:00 AM PT",
+   "a": "jpn",
+   "b": "ned"
+  },
+  {
+   "div": "mc",
+   "pool": "B",
+   "court": 12,
+   "bkk": "2026-12-07T22:00+07:00",
+   "pt": "2026-12-07T07:00-08:00",
+   "pt_label": "Mon Dec 7, 7:00 AM PT",
+   "a": "egy",
+   "b": "mas"
+  },
+  {
+   "div": "mc",
+   "pool": "C",
+   "court": 13,
+   "bkk": "2026-12-07T22:00+07:00",
+   "pt": "2026-12-07T07:00-08:00",
+   "pt_label": "Mon Dec 7, 7:00 AM PT",
+   "a": "col",
+   "b": "aus"
+  },
+  {
+   "div": "wf",
+   "pool": "C",
+   "court": 1,
+   "bkk": "2026-12-08T11:30+07:00",
+   "pt": "2026-12-07T20:30-08:00",
+   "pt_label": "Mon Dec 7, 8:30 PM PT",
+   "a": "can",
+   "b": "hkg",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "xf",
+   "pool": "C",
+   "court": 2,
+   "bkk": "2026-12-08T11:30+07:00",
+   "pt": "2026-12-07T20:30-08:00",
+   "pt_label": "Mon Dec 7, 8:30 PM PT",
+   "a": "fra",
+   "b": "swe",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "xf",
+   "pool": "A",
+   "court": 3,
+   "bkk": "2026-12-08T11:30+07:00",
+   "pt": "2026-12-07T20:30-08:00",
+   "pt_label": "Mon Dec 7, 8:30 PM PT",
+   "a": "jpn",
+   "b": "irl",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "xf",
+   "pool": "C",
+   "court": 4,
+   "bkk": "2026-12-08T11:30+07:00",
+   "pt": "2026-12-07T20:30-08:00",
+   "pt_label": "Mon Dec 7, 8:30 PM PT",
+   "a": "pur",
+   "b": "civ"
+  },
+  {
+   "div": "xf",
+   "pool": "B",
+   "court": 5,
+   "bkk": "2026-12-08T11:30+07:00",
+   "pt": "2026-12-07T20:30-08:00",
+   "pt_label": "Mon Dec 7, 8:30 PM PT",
+   "a": "egy",
+   "b": "sgp",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "xf",
+   "pool": "B",
+   "court": 6,
+   "bkk": "2026-12-08T11:30+07:00",
+   "pt": "2026-12-07T20:30-08:00",
+   "pt_label": "Mon Dec 7, 8:30 PM PT",
+   "a": "bru",
+   "b": "wal",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "wf",
+   "pool": "A",
+   "court": 7,
+   "bkk": "2026-12-08T11:30+07:00",
+   "pt": "2026-12-07T20:30-08:00",
+   "pt_label": "Mon Dec 7, 8:30 PM PT",
+   "a": "tpe",
+   "b": "arg"
+  },
+  {
+   "div": "xc",
+   "pool": "B",
+   "court": 8,
+   "bkk": "2026-12-08T11:30+07:00",
+   "pt": "2026-12-07T20:30-08:00",
+   "pt_label": "Mon Dec 7, 8:30 PM PT",
+   "a": "ger",
+   "b": "sui"
+  },
+  {
+   "div": "xc",
+   "pool": "B",
+   "court": 9,
+   "bkk": "2026-12-08T11:30+07:00",
+   "pt": "2026-12-07T20:30-08:00",
+   "pt_label": "Mon Dec 7, 8:30 PM PT",
+   "a": "lux",
+   "b": "hun"
+  },
+  {
+   "div": "xc",
+   "pool": "C",
+   "court": 10,
+   "bkk": "2026-12-08T11:30+07:00",
+   "pt": "2026-12-07T20:30-08:00",
+   "pt_label": "Mon Dec 7, 8:30 PM PT",
+   "a": "rsa",
+   "b": "arg"
+  },
+  {
+   "div": "wcl",
+   "pool": "B",
+   "court": 11,
+   "bkk": "2026-12-08T11:30+07:00",
+   "pt": "2026-12-07T20:30-08:00",
+   "pt_label": "Mon Dec 7, 8:30 PM PT",
+   "a": "usa",
+   "b": "ita"
+  },
+  {
+   "div": "xc",
+   "pool": "A",
+   "court": 12,
+   "bkk": "2026-12-08T11:30+07:00",
+   "pt": "2026-12-07T20:30-08:00",
+   "pt_label": "Mon Dec 7, 8:30 PM PT",
+   "a": "mas",
+   "b": "ned"
+  },
+  {
+   "div": "xc",
+   "pool": "A",
+   "court": 13,
+   "bkk": "2026-12-08T11:30+07:00",
+   "pt": "2026-12-07T20:30-08:00",
+   "pt_label": "Mon Dec 7, 8:30 PM PT",
+   "a": "nzl",
+   "b": "esp"
+  },
+  {
+   "div": "wcl",
+   "pool": "B",
+   "court": 1,
+   "bkk": "2026-12-08T12:40+07:00",
+   "pt": "2026-12-07T21:40-08:00",
+   "pt_label": "Mon Dec 7, 9:40 PM PT",
+   "a": "arg",
+   "b": "mex",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "wf",
+   "pool": "A",
+   "court": 2,
+   "bkk": "2026-12-08T12:40+07:00",
+   "pt": "2026-12-07T21:40-08:00",
+   "pt_label": "Mon Dec 7, 9:40 PM PT",
+   "a": "irl",
+   "b": "aut",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "wf",
+   "pool": "C",
+   "court": 3,
+   "bkk": "2026-12-08T12:40+07:00",
+   "pt": "2026-12-07T21:40-08:00",
+   "pt_label": "Mon Dec 7, 9:40 PM PT",
+   "a": "ger",
+   "b": "nzl",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "xf",
+   "pool": "D",
+   "court": 4,
+   "bkk": "2026-12-08T12:40+07:00",
+   "pt": "2026-12-07T21:40-08:00",
+   "pt_label": "Mon Dec 7, 9:40 PM PT",
+   "a": "ven",
+   "b": "tpe"
+  },
+  {
+   "div": "xf",
+   "pool": "E",
+   "court": 5,
+   "bkk": "2026-12-08T12:40+07:00",
+   "pt": "2026-12-07T21:40-08:00",
+   "pt_label": "Mon Dec 7, 9:40 PM PT",
+   "a": "col",
+   "b": "ind",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "xf",
+   "pool": "E",
+   "court": 6,
+   "bkk": "2026-12-08T12:40+07:00",
+   "pt": "2026-12-07T21:40-08:00",
+   "pt_label": "Mon Dec 7, 9:40 PM PT",
+   "a": "pak",
+   "b": "esp",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "xf",
+   "pool": "A",
+   "court": 7,
+   "bkk": "2026-12-08T12:40+07:00",
+   "pt": "2026-12-07T21:40-08:00",
+   "pt_label": "Mon Dec 7, 9:40 PM PT",
+   "a": "nzl",
+   "b": "hkg"
+  },
+  {
+   "div": "xc",
+   "pool": "E",
+   "court": 8,
+   "bkk": "2026-12-08T12:40+07:00",
+   "pt": "2026-12-07T21:40-08:00",
+   "pt_label": "Mon Dec 7, 9:40 PM PT",
+   "a": "ind",
+   "b": "civ"
+  },
+  {
+   "div": "xc",
+   "pool": "E",
+   "court": 9,
+   "bkk": "2026-12-08T12:40+07:00",
+   "pt": "2026-12-07T21:40-08:00",
+   "pt_label": "Mon Dec 7, 9:40 PM PT",
+   "a": "jpn",
+   "b": "pur"
+  },
+  {
+   "div": "xc",
+   "pool": "F",
+   "court": 10,
+   "bkk": "2026-12-08T12:40+07:00",
+   "pt": "2026-12-07T21:40-08:00",
+   "pt_label": "Mon Dec 7, 9:40 PM PT",
+   "a": "pol",
+   "b": "por"
+  },
+  {
+   "div": "wcl",
+   "pool": "A",
+   "court": 11,
+   "bkk": "2026-12-08T12:40+07:00",
+   "pt": "2026-12-07T21:40-08:00",
+   "pt_label": "Mon Dec 7, 9:40 PM PT",
+   "a": "egy",
+   "b": "ned"
+  },
+  {
+   "div": "xc",
+   "pool": "F",
+   "court": 12,
+   "bkk": "2026-12-08T12:40+07:00",
+   "pt": "2026-12-07T21:40-08:00",
+   "pt_label": "Mon Dec 7, 9:40 PM PT",
+   "a": "bel",
+   "b": "bfa"
+  },
+  {
+   "div": "wcl",
+   "pool": "A",
+   "court": 13,
+   "bkk": "2026-12-08T12:40+07:00",
+   "pt": "2026-12-07T21:40-08:00",
+   "pt_label": "Mon Dec 7, 9:40 PM PT",
+   "a": "hun",
+   "b": "aus"
+  },
+  {
+   "div": "mc",
+   "pool": "A",
+   "court": 1,
+   "bkk": "2026-12-08T13:50+07:00",
+   "pt": "2026-12-07T22:50-08:00",
+   "pt_label": "Mon Dec 7, 10:50 PM PT",
+   "a": "rsa",
+   "b": "civ",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "mf",
+   "pool": "D",
+   "court": 2,
+   "bkk": "2026-12-08T13:50+07:00",
+   "pt": "2026-12-07T22:50-08:00",
+   "pt_label": "Mon Dec 7, 10:50 PM PT",
+   "a": "swe",
+   "b": "hkg",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "mf",
+   "pool": "A",
+   "court": 3,
+   "bkk": "2026-12-08T13:50+07:00",
+   "pt": "2026-12-07T22:50-08:00",
+   "pt_label": "Mon Dec 7, 10:50 PM PT",
+   "a": "irl",
+   "b": "nzl",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "mf",
+   "pool": "B",
+   "court": 4,
+   "bkk": "2026-12-08T13:50+07:00",
+   "pt": "2026-12-07T22:50-08:00",
+   "pt_label": "Mon Dec 7, 10:50 PM PT",
+   "a": "sgp",
+   "b": "arg"
+  },
+  {
+   "div": "mf",
+   "pool": "B",
+   "court": 5,
+   "bkk": "2026-12-08T13:50+07:00",
+   "pt": "2026-12-07T22:50-08:00",
+   "pt_label": "Mon Dec 7, 10:50 PM PT",
+   "a": "esp",
+   "b": "bfa",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "mf",
+   "pool": "C",
+   "court": 6,
+   "bkk": "2026-12-08T13:50+07:00",
+   "pt": "2026-12-07T22:50-08:00",
+   "pt_label": "Mon Dec 7, 10:50 PM PT",
+   "a": "wal",
+   "b": "eng",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "mf",
+   "pool": "C",
+   "court": 7,
+   "bkk": "2026-12-08T13:50+07:00",
+   "pt": "2026-12-07T22:50-08:00",
+   "pt_label": "Mon Dec 7, 10:50 PM PT",
+   "a": "ger",
+   "b": "usa"
+  },
+  {
+   "div": "mc",
+   "pool": "B",
+   "court": 8,
+   "bkk": "2026-12-08T13:50+07:00",
+   "pt": "2026-12-07T22:50-08:00",
+   "pt_label": "Mon Dec 7, 10:50 PM PT",
+   "a": "mas",
+   "b": "ita"
+  },
+  {
+   "div": "mc",
+   "pool": "B",
+   "court": 9,
+   "bkk": "2026-12-08T13:50+07:00",
+   "pt": "2026-12-07T22:50-08:00",
+   "pt_label": "Mon Dec 7, 10:50 PM PT",
+   "a": "egy",
+   "b": "mex"
+  },
+  {
+   "div": "mc",
+   "pool": "A",
+   "court": 11,
+   "bkk": "2026-12-08T13:50+07:00",
+   "pt": "2026-12-07T22:50-08:00",
+   "pt_label": "Mon Dec 7, 10:50 PM PT",
+   "a": "jpn",
+   "b": "fra"
+  },
+  {
+   "div": "wcl",
+   "pool": "D",
+   "court": 1,
+   "bkk": "2026-12-08T15:00+07:00",
+   "pt": "2026-12-08T00:00-08:00",
+   "pt_label": "Tue Dec 8, 12:00 AM PT",
+   "a": "bel",
+   "b": "cze",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "wcl",
+   "pool": "C",
+   "court": 2,
+   "bkk": "2026-12-08T15:00+07:00",
+   "pt": "2026-12-08T00:00-08:00",
+   "pt_label": "Tue Dec 8, 12:00 AM PT",
+   "a": "sco",
+   "b": "can",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "wf",
+   "pool": "B",
+   "court": 3,
+   "bkk": "2026-12-08T15:00+07:00",
+   "pt": "2026-12-08T00:00-08:00",
+   "pt_label": "Tue Dec 8, 12:00 AM PT",
+   "a": "eng",
+   "b": "sgp",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "wf",
+   "pool": "B",
+   "court": 4,
+   "bkk": "2026-12-08T15:00+07:00",
+   "pt": "2026-12-08T00:00-08:00",
+   "pt_label": "Tue Dec 8, 12:00 AM PT",
+   "a": "jpn",
+   "b": "swe"
+  },
+  {
+   "div": "wf",
+   "pool": "C",
+   "court": 5,
+   "bkk": "2026-12-08T15:00+07:00",
+   "pt": "2026-12-08T00:00-08:00",
+   "pt_label": "Tue Dec 8, 12:00 AM PT",
+   "a": "ind",
+   "b": "mas",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "xf",
+   "pool": "D",
+   "court": 6,
+   "bkk": "2026-12-08T15:00+07:00",
+   "pt": "2026-12-08T00:00-08:00",
+   "pt_label": "Tue Dec 8, 12:00 AM PT",
+   "a": "ksa",
+   "b": "aut",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "xf",
+   "pool": "A",
+   "court": 7,
+   "bkk": "2026-12-08T15:00+07:00",
+   "pt": "2026-12-08T00:00-08:00",
+   "pt_label": "Tue Dec 8, 12:00 AM PT",
+   "a": "npl",
+   "b": "ger"
+  },
+  {
+   "div": "xc",
+   "pool": "F",
+   "court": 9,
+   "bkk": "2026-12-08T15:00+07:00",
+   "pt": "2026-12-08T00:00-08:00",
+   "pt_label": "Tue Dec 8, 12:00 AM PT",
+   "a": "irl",
+   "b": "nir"
+  },
+  {
+   "div": "xc",
+   "pool": "C",
+   "court": 10,
+   "bkk": "2026-12-08T15:00+07:00",
+   "pt": "2026-12-08T00:00-08:00",
+   "pt_label": "Tue Dec 8, 12:00 AM PT",
+   "a": "ven",
+   "b": "wal"
+  },
+  {
+   "div": "wcl",
+   "pool": "D",
+   "court": 11,
+   "bkk": "2026-12-08T15:00+07:00",
+   "pt": "2026-12-08T00:00-08:00",
+   "pt_label": "Tue Dec 8, 12:00 AM PT",
+   "a": "aut",
+   "b": "jpn"
+  },
+  {
+   "div": "wcl",
+   "pool": "A",
+   "court": 12,
+   "bkk": "2026-12-08T15:00+07:00",
+   "pt": "2026-12-08T00:00-08:00",
+   "pt_label": "Tue Dec 8, 12:00 AM PT",
+   "a": "ksa",
+   "b": "hun"
+  },
+  {
+   "div": "wcl",
+   "pool": "B",
+   "court": 13,
+   "bkk": "2026-12-08T15:00+07:00",
+   "pt": "2026-12-08T00:00-08:00",
+   "pt_label": "Tue Dec 8, 12:00 AM PT",
+   "a": "rsa",
+   "b": "esp"
+  },
+  {
+   "div": "mc",
+   "pool": "B",
+   "court": 1,
+   "bkk": "2026-12-08T16:10+07:00",
+   "pt": "2026-12-08T01:10-08:00",
+   "pt_label": "Tue Dec 8, 1:10 AM PT",
+   "a": "wal",
+   "b": "nir",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "mc",
+   "pool": "A",
+   "court": 2,
+   "bkk": "2026-12-08T16:10+07:00",
+   "pt": "2026-12-08T01:10-08:00",
+   "pt_label": "Tue Dec 8, 1:10 AM PT",
+   "a": "ned",
+   "b": "swe",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "mf",
+   "pool": "D",
+   "court": 3,
+   "bkk": "2026-12-08T16:10+07:00",
+   "pt": "2026-12-08T01:10-08:00",
+   "pt_label": "Tue Dec 8, 1:10 AM PT",
+   "a": "tpe",
+   "b": "mas",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "mf",
+   "pool": "A",
+   "court": 4,
+   "bkk": "2026-12-08T16:10+07:00",
+   "pt": "2026-12-08T01:10-08:00",
+   "pt_label": "Tue Dec 8, 1:10 AM PT",
+   "a": "aus",
+   "b": "nzl"
+  },
+  {
+   "div": "mf",
+   "pool": "C",
+   "court": 5,
+   "bkk": "2026-12-08T16:10+07:00",
+   "pt": "2026-12-08T01:10-08:00",
+   "pt_label": "Tue Dec 8, 1:10 AM PT",
+   "a": "civ",
+   "b": "mex",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "mf",
+   "pool": "D",
+   "court": 6,
+   "bkk": "2026-12-08T16:10+07:00",
+   "pt": "2026-12-08T01:10-08:00",
+   "pt_label": "Tue Dec 8, 1:10 AM PT",
+   "a": "jpn",
+   "b": "ind",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "mc",
+   "pool": "D",
+   "court": 8,
+   "bkk": "2026-12-08T16:10+07:00",
+   "pt": "2026-12-08T01:10-08:00",
+   "pt_label": "Tue Dec 8, 1:10 AM PT",
+   "a": "arg",
+   "b": "sco"
+  },
+  {
+   "div": "mc",
+   "pool": "E",
+   "court": 9,
+   "bkk": "2026-12-08T16:10+07:00",
+   "pt": "2026-12-08T01:10-08:00",
+   "pt_label": "Tue Dec 8, 1:10 AM PT",
+   "a": "eng",
+   "b": "hun"
+  },
+  {
+   "div": "mc",
+   "pool": "E",
+   "court": 10,
+   "bkk": "2026-12-08T16:10+07:00",
+   "pt": "2026-12-08T01:10-08:00",
+   "pt_label": "Tue Dec 8, 1:10 AM PT",
+   "a": "cze",
+   "b": "sui"
+  },
+  {
+   "div": "mc",
+   "pool": "D",
+   "court": 12,
+   "bkk": "2026-12-08T16:10+07:00",
+   "pt": "2026-12-08T01:10-08:00",
+   "pt_label": "Tue Dec 8, 1:10 AM PT",
+   "a": "ger",
+   "b": "usa"
+  },
+  {
+   "div": "mc",
+   "pool": "C",
+   "court": 13,
+   "bkk": "2026-12-08T16:10+07:00",
+   "pt": "2026-12-08T01:10-08:00",
+   "pt_label": "Tue Dec 8, 1:10 AM PT",
+   "a": "col",
+   "b": "esp"
+  },
+  {
+   "div": "xf",
+   "pool": "C",
+   "court": 1,
+   "bkk": "2026-12-08T17:20+07:00",
+   "pt": "2026-12-08T02:20-08:00",
+   "pt_label": "Tue Dec 8, 2:20 AM PT",
+   "a": "pur",
+   "b": "eng",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "xf",
+   "pool": "A",
+   "court": 2,
+   "bkk": "2026-12-08T17:20+07:00",
+   "pt": "2026-12-08T02:20-08:00",
+   "pt_label": "Tue Dec 8, 2:20 AM PT",
+   "a": "hkg",
+   "b": "jpn",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "xf",
+   "pool": "B",
+   "court": 3,
+   "bkk": "2026-12-08T17:20+07:00",
+   "pt": "2026-12-08T02:20-08:00",
+   "pt_label": "Tue Dec 8, 2:20 AM PT",
+   "a": "egy",
+   "b": "ita",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "xf",
+   "pool": "D",
+   "court": 4,
+   "bkk": "2026-12-08T17:20+07:00",
+   "pt": "2026-12-08T02:20-08:00",
+   "pt_label": "Tue Dec 8, 2:20 AM PT",
+   "a": "mex",
+   "b": "usa"
+  },
+  {
+   "div": "xf",
+   "pool": "B",
+   "court": 5,
+   "bkk": "2026-12-08T17:20+07:00",
+   "pt": "2026-12-08T02:20-08:00",
+   "pt_label": "Tue Dec 8, 2:20 AM PT",
+   "a": "mas",
+   "b": "bru",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "xf",
+   "pool": "C",
+   "court": 6,
+   "bkk": "2026-12-08T17:20+07:00",
+   "pt": "2026-12-08T02:20-08:00",
+   "pt_label": "Tue Dec 8, 2:20 AM PT",
+   "a": "fra",
+   "b": "aus",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "xf",
+   "pool": "E",
+   "court": 7,
+   "bkk": "2026-12-08T17:20+07:00",
+   "pt": "2026-12-08T02:20-08:00",
+   "pt_label": "Tue Dec 8, 2:20 AM PT",
+   "a": "ind",
+   "b": "can"
+  },
+  {
+   "div": "xc",
+   "pool": "B",
+   "court": 8,
+   "bkk": "2026-12-08T17:20+07:00",
+   "pt": "2026-12-08T02:20-08:00",
+   "pt_label": "Tue Dec 8, 2:20 AM PT",
+   "a": "usa",
+   "b": "ger"
+  },
+  {
+   "div": "xc",
+   "pool": "B",
+   "court": 9,
+   "bkk": "2026-12-08T17:20+07:00",
+   "pt": "2026-12-08T02:20-08:00",
+   "pt_label": "Tue Dec 8, 2:20 AM PT",
+   "a": "cze",
+   "b": "lux"
+  },
+  {
+   "div": "xc",
+   "pool": "C",
+   "court": 10,
+   "bkk": "2026-12-08T17:20+07:00",
+   "pt": "2026-12-08T02:20-08:00",
+   "pt_label": "Tue Dec 8, 2:20 AM PT",
+   "a": "rsa",
+   "b": "swe"
+  },
+  {
+   "div": "xc",
+   "pool": "A",
+   "court": 11,
+   "bkk": "2026-12-08T17:20+07:00",
+   "pt": "2026-12-08T02:20-08:00",
+   "pt_label": "Tue Dec 8, 2:20 AM PT",
+   "a": "mas",
+   "b": "eng"
+  },
+  {
+   "div": "xc",
+   "pool": "D",
+   "court": 12,
+   "bkk": "2026-12-08T17:20+07:00",
+   "pt": "2026-12-08T02:20-08:00",
+   "pt_label": "Tue Dec 8, 2:20 AM PT",
+   "a": "ita",
+   "b": "ksa"
+  },
+  {
+   "div": "xc",
+   "pool": "A",
+   "court": 13,
+   "bkk": "2026-12-08T17:20+07:00",
+   "pt": "2026-12-08T02:20-08:00",
+   "pt_label": "Tue Dec 8, 2:20 AM PT",
+   "a": "aus",
+   "b": "nzl"
+  },
+  {
+   "div": "mc",
+   "pool": "B",
+   "court": 1,
+   "bkk": "2026-12-08T18:30+07:00",
+   "pt": "2026-12-08T03:30-08:00",
+   "pt_label": "Tue Dec 8, 3:30 AM PT",
+   "a": "mas",
+   "b": "nir",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "mf",
+   "pool": "B",
+   "court": 2,
+   "bkk": "2026-12-08T18:30+07:00",
+   "pt": "2026-12-08T03:30-08:00",
+   "pt_label": "Tue Dec 8, 3:30 AM PT",
+   "a": "sgp",
+   "b": "can",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "mf",
+   "pool": "A",
+   "court": 3,
+   "bkk": "2026-12-08T18:30+07:00",
+   "pt": "2026-12-08T03:30-08:00",
+   "pt_label": "Tue Dec 8, 3:30 AM PT",
+   "a": "col",
+   "b": "ita",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "mf",
+   "pool": "B",
+   "court": 4,
+   "bkk": "2026-12-08T18:30+07:00",
+   "pt": "2026-12-08T03:30-08:00",
+   "pt_label": "Tue Dec 8, 3:30 AM PT",
+   "a": "bfa",
+   "b": "aut"
+  },
+  {
+   "div": "mf",
+   "pool": "A",
+   "court": 5,
+   "bkk": "2026-12-08T18:30+07:00",
+   "pt": "2026-12-08T03:30-08:00",
+   "pt_label": "Tue Dec 8, 3:30 AM PT",
+   "a": "aus",
+   "b": "irl",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "mf",
+   "pool": "C",
+   "court": 6,
+   "bkk": "2026-12-08T18:30+07:00",
+   "pt": "2026-12-08T03:30-08:00",
+   "pt_label": "Tue Dec 8, 3:30 AM PT",
+   "a": "mex",
+   "b": "wal",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "mf",
+   "pool": "C",
+   "court": 7,
+   "bkk": "2026-12-08T18:30+07:00",
+   "pt": "2026-12-08T03:30-08:00",
+   "pt_label": "Tue Dec 8, 3:30 AM PT",
+   "a": "civ",
+   "b": "ger"
+  },
+  {
+   "div": "mc",
+   "pool": "A",
+   "court": 8,
+   "bkk": "2026-12-08T18:30+07:00",
+   "pt": "2026-12-08T03:30-08:00",
+   "pt_label": "Tue Dec 8, 3:30 AM PT",
+   "a": "jpn",
+   "b": "swe"
+  },
+  {
+   "div": "mc",
+   "pool": "C",
+   "court": 9,
+   "bkk": "2026-12-08T18:30+07:00",
+   "pt": "2026-12-08T03:30-08:00",
+   "pt_label": "Tue Dec 8, 3:30 AM PT",
+   "a": "esp",
+   "b": "aut"
+  },
+  {
+   "div": "mc",
+   "pool": "E",
+   "court": 10,
+   "bkk": "2026-12-08T18:30+07:00",
+   "pt": "2026-12-08T03:30-08:00",
+   "pt_label": "Tue Dec 8, 3:30 AM PT",
+   "a": "sui",
+   "b": "irl"
+  },
+  {
+   "div": "mc",
+   "pool": "D",
+   "court": 11,
+   "bkk": "2026-12-08T18:30+07:00",
+   "pt": "2026-12-08T03:30-08:00",
+   "pt_label": "Tue Dec 8, 3:30 AM PT",
+   "a": "can",
+   "b": "arg"
+  },
+  {
+   "div": "mc",
+   "pool": "A",
+   "court": 13,
+   "bkk": "2026-12-08T18:30+07:00",
+   "pt": "2026-12-08T03:30-08:00",
+   "pt_label": "Tue Dec 8, 3:30 AM PT",
+   "a": "fra",
+   "b": "rsa"
+  },
+  {
+   "div": "xc",
+   "pool": "D",
+   "court": 1,
+   "bkk": "2026-12-08T19:40+07:00",
+   "pt": "2026-12-08T04:40-08:00",
+   "pt_label": "Tue Dec 8, 4:40 AM PT",
+   "a": "egy",
+   "b": "ksa",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "wcl",
+   "pool": "A",
+   "court": 2,
+   "bkk": "2026-12-08T19:40+07:00",
+   "pt": "2026-12-08T04:40-08:00",
+   "pt_label": "Tue Dec 8, 4:40 AM PT",
+   "a": "aus",
+   "b": "ksa",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "xf",
+   "pool": "E",
+   "court": 3,
+   "bkk": "2026-12-08T19:40+07:00",
+   "pt": "2026-12-08T04:40-08:00",
+   "pt_label": "Tue Dec 8, 4:40 AM PT",
+   "a": "pak",
+   "b": "arg",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "wf",
+   "pool": "B",
+   "court": 4,
+   "bkk": "2026-12-08T19:40+07:00",
+   "pt": "2026-12-08T04:40-08:00",
+   "pt_label": "Tue Dec 8, 4:40 AM PT",
+   "a": "sgp",
+   "b": "aus"
+  },
+  {
+   "div": "wf",
+   "pool": "A",
+   "court": 5,
+   "bkk": "2026-12-08T19:40+07:00",
+   "pt": "2026-12-08T04:40-08:00",
+   "pt_label": "Tue Dec 8, 4:40 AM PT",
+   "a": "mex",
+   "b": "irl",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "xf",
+   "pool": "D",
+   "court": 6,
+   "bkk": "2026-12-08T19:40+07:00",
+   "pt": "2026-12-08T04:40-08:00",
+   "pt_label": "Tue Dec 8, 4:40 AM PT",
+   "a": "mex",
+   "b": "ven",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "xf",
+   "pool": "B",
+   "court": 7,
+   "bkk": "2026-12-08T19:40+07:00",
+   "pt": "2026-12-08T04:40-08:00",
+   "pt_label": "Tue Dec 8, 4:40 AM PT",
+   "a": "wal",
+   "b": "mas"
+  },
+  {
+   "div": "xc",
+   "pool": "E",
+   "court": 8,
+   "bkk": "2026-12-08T19:40+07:00",
+   "pt": "2026-12-08T04:40-08:00",
+   "pt_label": "Tue Dec 8, 4:40 AM PT",
+   "a": "jpn",
+   "b": "aut"
+  },
+  {
+   "div": "xc",
+   "pool": "E",
+   "court": 9,
+   "bkk": "2026-12-08T19:40+07:00",
+   "pt": "2026-12-08T04:40-08:00",
+   "pt_label": "Tue Dec 8, 4:40 AM PT",
+   "a": "ind",
+   "b": "sco"
+  },
+  {
+   "div": "wcl",
+   "pool": "B",
+   "court": 10,
+   "bkk": "2026-12-08T19:40+07:00",
+   "pt": "2026-12-08T04:40-08:00",
+   "pt_label": "Tue Dec 8, 4:40 AM PT",
+   "a": "usa",
+   "b": "rsa"
+  },
+  {
+   "div": "wcl",
+   "pool": "D",
+   "court": 11,
+   "bkk": "2026-12-08T19:40+07:00",
+   "pt": "2026-12-08T04:40-08:00",
+   "pt_label": "Tue Dec 8, 4:40 AM PT",
+   "a": "nir",
+   "b": "aut"
+  },
+  {
+   "div": "wcl",
+   "pool": "C",
+   "court": 12,
+   "bkk": "2026-12-08T19:40+07:00",
+   "pt": "2026-12-08T04:40-08:00",
+   "pt_label": "Tue Dec 8, 4:40 AM PT",
+   "a": "ger",
+   "b": "can"
+  },
+  {
+   "div": "wcl",
+   "pool": "B",
+   "court": 13,
+   "bkk": "2026-12-08T19:40+07:00",
+   "pt": "2026-12-08T04:40-08:00",
+   "pt_label": "Tue Dec 8, 4:40 AM PT",
+   "a": "arg",
+   "b": "ita"
+  },
+  {
+   "div": "wcl",
+   "pool": "D",
+   "court": 1,
+   "bkk": "2026-12-08T20:50+07:00",
+   "pt": "2026-12-08T05:50-08:00",
+   "pt_label": "Tue Dec 8, 5:50 AM PT",
+   "a": "jpn",
+   "b": "cze",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "xc",
+   "pool": "D",
+   "court": 2,
+   "bkk": "2026-12-08T20:50+07:00",
+   "pt": "2026-12-08T05:50-08:00",
+   "pt_label": "Tue Dec 8, 5:50 AM PT",
+   "a": "mex",
+   "b": "ita",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "xf",
+   "pool": "D",
+   "court": 3,
+   "bkk": "2026-12-08T20:50+07:00",
+   "pt": "2026-12-08T05:50-08:00",
+   "pt_label": "Tue Dec 8, 5:50 AM PT",
+   "a": "usa",
+   "b": "ksa",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "wf",
+   "pool": "C",
+   "court": 4,
+   "bkk": "2026-12-08T20:50+07:00",
+   "pt": "2026-12-08T05:50-08:00",
+   "pt_label": "Tue Dec 8, 5:50 AM PT",
+   "a": "ger",
+   "b": "can"
+  },
+  {
+   "div": "wf",
+   "pool": "B",
+   "court": 5,
+   "bkk": "2026-12-08T20:50+07:00",
+   "pt": "2026-12-08T05:50-08:00",
+   "pt_label": "Tue Dec 8, 5:50 AM PT",
+   "a": "jpn",
+   "b": "ita",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "wf",
+   "pool": "C",
+   "court": 6,
+   "bkk": "2026-12-08T20:50+07:00",
+   "pt": "2026-12-08T05:50-08:00",
+   "pt_label": "Tue Dec 8, 5:50 AM PT",
+   "a": "ind",
+   "b": "hkg",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "wf",
+   "pool": "A",
+   "court": 7,
+   "bkk": "2026-12-08T20:50+07:00",
+   "pt": "2026-12-08T05:50-08:00",
+   "pt_label": "Tue Dec 8, 5:50 AM PT",
+   "a": "usa",
+   "b": "tpe"
+  },
+  {
+   "div": "wcl",
+   "pool": "C",
+   "court": 9,
+   "bkk": "2026-12-08T20:50+07:00",
+   "pt": "2026-12-08T05:50-08:00",
+   "pt_label": "Tue Dec 8, 5:50 AM PT",
+   "a": "eng",
+   "b": "irl"
+  },
+  {
+   "div": "xc",
+   "pool": "F",
+   "court": 10,
+   "bkk": "2026-12-08T20:50+07:00",
+   "pt": "2026-12-08T05:50-08:00",
+   "pt_label": "Tue Dec 8, 5:50 AM PT",
+   "a": "pol",
+   "b": "nir"
+  },
+  {
+   "div": "xc",
+   "pool": "C",
+   "court": 11,
+   "bkk": "2026-12-08T20:50+07:00",
+   "pt": "2026-12-08T05:50-08:00",
+   "pt_label": "Tue Dec 8, 5:50 AM PT",
+   "a": "wal",
+   "b": "fra"
+  },
+  {
+   "div": "xc",
+   "pool": "C",
+   "court": 12,
+   "bkk": "2026-12-08T20:50+07:00",
+   "pt": "2026-12-08T05:50-08:00",
+   "pt_label": "Tue Dec 8, 5:50 AM PT",
+   "a": "arg",
+   "b": "swe"
+  },
+  {
+   "div": "wcl",
+   "pool": "A",
+   "court": 13,
+   "bkk": "2026-12-08T20:50+07:00",
+   "pt": "2026-12-08T05:50-08:00",
+   "pt_label": "Tue Dec 8, 5:50 AM PT",
+   "a": "fra",
+   "b": "egy"
+  },
+  {
+   "div": "mc",
+   "pool": "D",
+   "court": 1,
+   "bkk": "2026-12-08T22:00+07:00",
+   "pt": "2026-12-08T07:00-08:00",
+   "pt_label": "Tue Dec 8, 7:00 AM PT",
+   "a": "can",
+   "b": "usa",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "mc",
+   "pool": "D",
+   "court": 2,
+   "bkk": "2026-12-08T22:00+07:00",
+   "pt": "2026-12-08T07:00-08:00",
+   "pt_label": "Tue Dec 8, 7:00 AM PT",
+   "a": "sco",
+   "b": "ger",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "mf",
+   "pool": "D",
+   "court": 3,
+   "bkk": "2026-12-08T22:00+07:00",
+   "pt": "2026-12-08T07:00-08:00",
+   "pt_label": "Tue Dec 8, 7:00 AM PT",
+   "a": "swe",
+   "b": "ind",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "mf",
+   "pool": "D",
+   "court": 4,
+   "bkk": "2026-12-08T22:00+07:00",
+   "pt": "2026-12-08T07:00-08:00",
+   "pt_label": "Tue Dec 8, 7:00 AM PT",
+   "a": "hkg",
+   "b": "tpe"
+  },
+  {
+   "div": "mf",
+   "pool": "B",
+   "court": 5,
+   "bkk": "2026-12-08T22:00+07:00",
+   "pt": "2026-12-08T07:00-08:00",
+   "pt_label": "Tue Dec 8, 7:00 AM PT",
+   "a": "arg",
+   "b": "esp",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "mc",
+   "pool": "B",
+   "court": 8,
+   "bkk": "2026-12-08T22:00+07:00",
+   "pt": "2026-12-08T07:00-08:00",
+   "pt_label": "Tue Dec 8, 7:00 AM PT",
+   "a": "ita",
+   "b": "egy"
+  },
+  {
+   "div": "mc",
+   "pool": "A",
+   "court": 9,
+   "bkk": "2026-12-08T22:00+07:00",
+   "pt": "2026-12-08T07:00-08:00",
+   "pt_label": "Tue Dec 8, 7:00 AM PT",
+   "a": "civ",
+   "b": "ned"
+  },
+  {
+   "div": "mc",
+   "pool": "E",
+   "court": 10,
+   "bkk": "2026-12-08T22:00+07:00",
+   "pt": "2026-12-08T07:00-08:00",
+   "pt_label": "Tue Dec 8, 7:00 AM PT",
+   "a": "eng",
+   "b": "irl"
+  },
+  {
+   "div": "mc",
+   "pool": "E",
+   "court": 11,
+   "bkk": "2026-12-08T22:00+07:00",
+   "pt": "2026-12-08T07:00-08:00",
+   "pt_label": "Tue Dec 8, 7:00 AM PT",
+   "a": "hun",
+   "b": "cze"
+  },
+  {
+   "div": "mc",
+   "pool": "B",
+   "court": 12,
+   "bkk": "2026-12-08T22:00+07:00",
+   "pt": "2026-12-08T07:00-08:00",
+   "pt_label": "Tue Dec 8, 7:00 AM PT",
+   "a": "mex",
+   "b": "wal"
+  },
+  {
+   "div": "mc",
+   "pool": "C",
+   "court": 13,
+   "bkk": "2026-12-08T22:00+07:00",
+   "pt": "2026-12-08T07:00-08:00",
+   "pt_label": "Tue Dec 8, 7:00 AM PT",
+   "a": "col",
+   "b": "aut"
+  },
+  {
+   "div": "xf",
+   "pool": "A",
+   "court": 1,
+   "bkk": "2026-12-09T11:30+07:00",
+   "pt": "2026-12-08T20:30-08:00",
+   "pt_label": "Tue Dec 8, 8:30 PM PT",
+   "a": "ger",
+   "b": "nzl",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "xf",
+   "pool": "D",
+   "court": 2,
+   "bkk": "2026-12-09T11:30+07:00",
+   "pt": "2026-12-08T20:30-08:00",
+   "pt_label": "Tue Dec 8, 8:30 PM PT",
+   "a": "aut",
+   "b": "usa",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "xf",
+   "pool": "A",
+   "court": 3,
+   "bkk": "2026-12-09T11:30+07:00",
+   "pt": "2026-12-08T20:30-08:00",
+   "pt_label": "Tue Dec 8, 8:30 PM PT",
+   "a": "hkg",
+   "b": "irl",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "xf",
+   "pool": "C",
+   "court": 4,
+   "bkk": "2026-12-09T11:30+07:00",
+   "pt": "2026-12-08T20:30-08:00",
+   "pt_label": "Tue Dec 8, 8:30 PM PT",
+   "a": "eng",
+   "b": "civ"
+  },
+  {
+   "div": "wf",
+   "pool": "B",
+   "court": 5,
+   "bkk": "2026-12-09T11:30+07:00",
+   "pt": "2026-12-08T20:30-08:00",
+   "pt_label": "Tue Dec 8, 8:30 PM PT",
+   "a": "eng",
+   "b": "aus",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "xf",
+   "pool": "B",
+   "court": 6,
+   "bkk": "2026-12-09T11:30+07:00",
+   "pt": "2026-12-08T20:30-08:00",
+   "pt_label": "Tue Dec 8, 8:30 PM PT",
+   "a": "sgp",
+   "b": "ita",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "xf",
+   "pool": "C",
+   "court": 7,
+   "bkk": "2026-12-09T11:30+07:00",
+   "pt": "2026-12-08T20:30-08:00",
+   "pt_label": "Tue Dec 8, 8:30 PM PT",
+   "a": "swe",
+   "b": "aus"
+  },
+  {
+   "div": "xc",
+   "pool": "B",
+   "court": 8,
+   "bkk": "2026-12-09T11:30+07:00",
+   "pt": "2026-12-08T20:30-08:00",
+   "pt_label": "Tue Dec 8, 8:30 PM PT",
+   "a": "hun",
+   "b": "cze"
+  },
+  {
+   "div": "xc",
+   "pool": "B",
+   "court": 9,
+   "bkk": "2026-12-09T11:30+07:00",
+   "pt": "2026-12-08T20:30-08:00",
+   "pt_label": "Tue Dec 8, 8:30 PM PT",
+   "a": "sui",
+   "b": "usa"
+  },
+  {
+   "div": "wcl",
+   "pool": "A",
+   "court": 11,
+   "bkk": "2026-12-09T11:30+07:00",
+   "pt": "2026-12-08T20:30-08:00",
+   "pt_label": "Tue Dec 8, 8:30 PM PT",
+   "a": "aus",
+   "b": "egy"
+  },
+  {
+   "div": "xc",
+   "pool": "A",
+   "court": 12,
+   "bkk": "2026-12-09T11:30+07:00",
+   "pt": "2026-12-08T20:30-08:00",
+   "pt_label": "Tue Dec 8, 8:30 PM PT",
+   "a": "ned",
+   "b": "eng"
+  },
+  {
+   "div": "xc",
+   "pool": "A",
+   "court": 13,
+   "bkk": "2026-12-09T11:30+07:00",
+   "pt": "2026-12-08T20:30-08:00",
+   "pt_label": "Tue Dec 8, 8:30 PM PT",
+   "a": "mas",
+   "b": "esp"
+  },
+  {
+   "div": "xc",
+   "pool": "F",
+   "court": 1,
+   "bkk": "2026-12-09T12:40+07:00",
+   "pt": "2026-12-08T21:40-08:00",
+   "pt_label": "Tue Dec 8, 9:40 PM PT",
+   "a": "irl",
+   "b": "por",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "wf",
+   "pool": "A",
+   "court": 2,
+   "bkk": "2026-12-09T12:40+07:00",
+   "pt": "2026-12-08T21:40-08:00",
+   "pt_label": "Tue Dec 8, 9:40 PM PT",
+   "a": "aut",
+   "b": "mex",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "xf",
+   "pool": "D",
+   "court": 3,
+   "bkk": "2026-12-09T12:40+07:00",
+   "pt": "2026-12-08T21:40-08:00",
+   "pt_label": "Tue Dec 8, 9:40 PM PT",
+   "a": "tpe",
+   "b": "mex",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "xf",
+   "pool": "E",
+   "court": 4,
+   "bkk": "2026-12-09T12:40+07:00",
+   "pt": "2026-12-08T21:40-08:00",
+   "pt_label": "Tue Dec 8, 9:40 PM PT",
+   "a": "col",
+   "b": "can"
+  },
+  {
+   "div": "wf",
+   "pool": "C",
+   "court": 5,
+   "bkk": "2026-12-09T12:40+07:00",
+   "pt": "2026-12-08T21:40-08:00",
+   "pt_label": "Tue Dec 8, 9:40 PM PT",
+   "a": "ger",
+   "b": "mas",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "wf",
+   "pool": "A",
+   "court": 6,
+   "bkk": "2026-12-09T12:40+07:00",
+   "pt": "2026-12-08T21:40-08:00",
+   "pt_label": "Tue Dec 8, 9:40 PM PT",
+   "a": "usa",
+   "b": "arg",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "wf",
+   "pool": "C",
+   "court": 7,
+   "bkk": "2026-12-09T12:40+07:00",
+   "pt": "2026-12-08T21:40-08:00",
+   "pt_label": "Tue Dec 8, 9:40 PM PT",
+   "a": "nzl",
+   "b": "can"
+  },
+  {
+   "div": "xc",
+   "pool": "E",
+   "court": 8,
+   "bkk": "2026-12-09T12:40+07:00",
+   "pt": "2026-12-08T21:40-08:00",
+   "pt_label": "Tue Dec 8, 9:40 PM PT",
+   "a": "sco",
+   "b": "civ"
+  },
+  {
+   "div": "xc",
+   "pool": "E",
+   "court": 9,
+   "bkk": "2026-12-09T12:40+07:00",
+   "pt": "2026-12-08T21:40-08:00",
+   "pt_label": "Tue Dec 8, 9:40 PM PT",
+   "a": "pur",
+   "b": "aut"
+  },
+  {
+   "div": "xc",
+   "pool": "C",
+   "court": 10,
+   "bkk": "2026-12-09T12:40+07:00",
+   "pt": "2026-12-08T21:40-08:00",
+   "pt_label": "Tue Dec 8, 9:40 PM PT",
+   "a": "swe",
+   "b": "fra"
+  },
+  {
+   "div": "wcl",
+   "pool": "B",
+   "court": 11,
+   "bkk": "2026-12-09T12:40+07:00",
+   "pt": "2026-12-08T21:40-08:00",
+   "pt_label": "Tue Dec 8, 9:40 PM PT",
+   "a": "esp",
+   "b": "usa"
+  },
+  {
+   "div": "xc",
+   "pool": "F",
+   "court": 12,
+   "bkk": "2026-12-09T12:40+07:00",
+   "pt": "2026-12-08T21:40-08:00",
+   "pt_label": "Tue Dec 8, 9:40 PM PT",
+   "a": "bel",
+   "b": "nir"
+  },
+  {
+   "div": "xc",
+   "pool": "D",
+   "court": 13,
+   "bkk": "2026-12-09T12:40+07:00",
+   "pt": "2026-12-08T21:40-08:00",
+   "pt_label": "Tue Dec 8, 9:40 PM PT",
+   "a": "can",
+   "b": "egy"
+  },
+  {
+   "div": "xc",
+   "pool": "B",
+   "court": 1,
+   "bkk": "2026-12-09T13:50+07:00",
+   "pt": "2026-12-08T22:50-08:00",
+   "pt_label": "Tue Dec 8, 10:50 PM PT",
+   "a": "usa",
+   "b": "lux",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "wcl",
+   "pool": "A",
+   "court": 2,
+   "bkk": "2026-12-09T13:50+07:00",
+   "pt": "2026-12-08T22:50-08:00",
+   "pt_label": "Tue Dec 8, 10:50 PM PT",
+   "a": "ned",
+   "b": "fra",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "wf",
+   "pool": "B",
+   "court": 3,
+   "bkk": "2026-12-09T13:50+07:00",
+   "pt": "2026-12-08T22:50-08:00",
+   "pt_label": "Tue Dec 8, 10:50 PM PT",
+   "a": "ita",
+   "b": "swe",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "xf",
+   "pool": "E",
+   "court": 4,
+   "bkk": "2026-12-09T13:50+07:00",
+   "pt": "2026-12-08T22:50-08:00",
+   "pt_label": "Tue Dec 8, 10:50 PM PT",
+   "a": "arg",
+   "b": "esp"
+  },
+  {
+   "div": "xf",
+   "pool": "B",
+   "court": 5,
+   "bkk": "2026-12-09T13:50+07:00",
+   "pt": "2026-12-08T22:50-08:00",
+   "pt_label": "Tue Dec 8, 10:50 PM PT",
+   "a": "egy",
+   "b": "mas",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "xf",
+   "pool": "A",
+   "court": 6,
+   "bkk": "2026-12-09T13:50+07:00",
+   "pt": "2026-12-08T22:50-08:00",
+   "pt_label": "Tue Dec 8, 10:50 PM PT",
+   "a": "jpn",
+   "b": "ger",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "xf",
+   "pool": "B",
+   "court": 7,
+   "bkk": "2026-12-09T13:50+07:00",
+   "pt": "2026-12-08T22:50-08:00",
+   "pt_label": "Tue Dec 8, 10:50 PM PT",
+   "a": "ita",
+   "b": "bru"
+  },
+  {
+   "div": "wcl",
+   "pool": "B",
+   "court": 8,
+   "bkk": "2026-12-09T13:50+07:00",
+   "pt": "2026-12-08T22:50-08:00",
+   "pt_label": "Tue Dec 8, 10:50 PM PT",
+   "a": "mex",
+   "b": "ita"
+  },
+  {
+   "div": "xc",
+   "pool": "A",
+   "court": 9,
+   "bkk": "2026-12-09T13:50+07:00",
+   "pt": "2026-12-08T22:50-08:00",
+   "pt_label": "Tue Dec 8, 10:50 PM PT",
+   "a": "eng",
+   "b": "nzl"
+  },
+  {
+   "div": "xc",
+   "pool": "A",
+   "court": 10,
+   "bkk": "2026-12-09T13:50+07:00",
+   "pt": "2026-12-08T22:50-08:00",
+   "pt_label": "Tue Dec 8, 10:50 PM PT",
+   "a": "mas",
+   "b": "aus"
+  },
+  {
+   "div": "xc",
+   "pool": "D",
+   "court": 11,
+   "bkk": "2026-12-09T13:50+07:00",
+   "pt": "2026-12-08T22:50-08:00",
+   "pt_label": "Tue Dec 8, 10:50 PM PT",
+   "a": "ksa",
+   "b": "mex"
+  },
+  {
+   "div": "wcl",
+   "pool": "C",
+   "court": 12,
+   "bkk": "2026-12-09T13:50+07:00",
+   "pt": "2026-12-08T22:50-08:00",
+   "pt_label": "Tue Dec 8, 10:50 PM PT",
+   "a": "sco",
+   "b": "irl"
+  },
+  {
+   "div": "wcl",
+   "pool": "D",
+   "court": 13,
+   "bkk": "2026-12-09T13:50+07:00",
+   "pt": "2026-12-08T22:50-08:00",
+   "pt_label": "Tue Dec 8, 10:50 PM PT",
+   "a": "bel",
+   "b": "aut"
+  },
+  {
+   "div": "mf",
+   "pool": "D",
+   "court": 1,
+   "bkk": "2026-12-09T15:00+07:00",
+   "pt": "2026-12-09T00:00-08:00",
+   "pt_label": "Wed Dec 9, 12:00 AM PT",
+   "a": "mas",
+   "b": "hkg",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "mf",
+   "pool": "C",
+   "court": 2,
+   "bkk": "2026-12-09T15:00+07:00",
+   "pt": "2026-12-09T00:00-08:00",
+   "pt_label": "Wed Dec 9, 12:00 AM PT",
+   "a": "ger",
+   "b": "eng",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "mf",
+   "pool": "D",
+   "court": 3,
+   "bkk": "2026-12-09T15:00+07:00",
+   "pt": "2026-12-09T00:00-08:00",
+   "pt_label": "Wed Dec 9, 12:00 AM PT",
+   "a": "jpn",
+   "b": "swe",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "mf",
+   "pool": "B",
+   "court": 4,
+   "bkk": "2026-12-09T15:00+07:00",
+   "pt": "2026-12-09T00:00-08:00",
+   "pt_label": "Wed Dec 9, 12:00 AM PT",
+   "a": "arg",
+   "b": "can"
+  },
+  {
+   "div": "mf",
+   "pool": "C",
+   "court": 5,
+   "bkk": "2026-12-09T15:00+07:00",
+   "pt": "2026-12-09T00:00-08:00",
+   "pt_label": "Wed Dec 9, 12:00 AM PT",
+   "a": "usa",
+   "b": "wal",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "mf",
+   "pool": "B",
+   "court": 6,
+   "bkk": "2026-12-09T15:00+07:00",
+   "pt": "2026-12-09T00:00-08:00",
+   "pt_label": "Wed Dec 9, 12:00 AM PT",
+   "a": "esp",
+   "b": "aut",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "mc",
+   "pool": "C",
+   "court": 8,
+   "bkk": "2026-12-09T15:00+07:00",
+   "pt": "2026-12-09T00:00-08:00",
+   "pt_label": "Wed Dec 9, 12:00 AM PT",
+   "a": "bel",
+   "b": "aus"
+  },
+  {
+   "div": "mc",
+   "pool": "B",
+   "court": 9,
+   "bkk": "2026-12-09T15:00+07:00",
+   "pt": "2026-12-09T00:00-08:00",
+   "pt_label": "Wed Dec 9, 12:00 AM PT",
+   "a": "nir",
+   "b": "egy"
+  },
+  {
+   "div": "mc",
+   "pool": "B",
+   "court": 11,
+   "bkk": "2026-12-09T15:00+07:00",
+   "pt": "2026-12-09T00:00-08:00",
+   "pt_label": "Wed Dec 9, 12:00 AM PT",
+   "a": "mex",
+   "b": "ita"
+  },
+  {
+   "div": "mc",
+   "pool": "D",
+   "court": 12,
+   "bkk": "2026-12-09T15:00+07:00",
+   "pt": "2026-12-09T00:00-08:00",
+   "pt_label": "Wed Dec 9, 12:00 AM PT",
+   "a": "usa",
+   "b": "sco"
+  },
+  {
+   "div": "mc",
+   "pool": "A",
+   "court": 13,
+   "bkk": "2026-12-09T15:00+07:00",
+   "pt": "2026-12-09T00:00-08:00",
+   "pt_label": "Wed Dec 9, 12:00 AM PT",
+   "a": "civ",
+   "b": "fra"
+  },
+  {
+   "div": "xf",
+   "pool": "A",
+   "court": 1,
+   "bkk": "2026-12-09T16:10+07:00",
+   "pt": "2026-12-09T01:10-08:00",
+   "pt_label": "Wed Dec 9, 1:10 AM PT",
+   "a": "npl",
+   "b": "irl",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "wcl",
+   "pool": "C",
+   "court": 2,
+   "bkk": "2026-12-09T16:10+07:00",
+   "pt": "2026-12-09T01:10-08:00",
+   "pt_label": "Wed Dec 9, 1:10 AM PT",
+   "a": "eng",
+   "b": "can",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "xf",
+   "pool": "E",
+   "court": 3,
+   "bkk": "2026-12-09T16:10+07:00",
+   "pt": "2026-12-09T01:10-08:00",
+   "pt_label": "Wed Dec 9, 1:10 AM PT",
+   "a": "pak",
+   "b": "can",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "xf",
+   "pool": "D",
+   "court": 4,
+   "bkk": "2026-12-09T16:10+07:00",
+   "pt": "2026-12-09T01:10-08:00",
+   "pt_label": "Wed Dec 9, 1:10 AM PT",
+   "a": "ven",
+   "b": "aut"
+  },
+  {
+   "div": "wf",
+   "pool": "A",
+   "court": 5,
+   "bkk": "2026-12-09T16:10+07:00",
+   "pt": "2026-12-09T01:10-08:00",
+   "pt_label": "Wed Dec 9, 1:10 AM PT",
+   "a": "tpe",
+   "b": "mex",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "wf",
+   "pool": "B",
+   "court": 6,
+   "bkk": "2026-12-09T16:10+07:00",
+   "pt": "2026-12-09T01:10-08:00",
+   "pt_label": "Wed Dec 9, 1:10 AM PT",
+   "a": "sgp",
+   "b": "ita",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "xf",
+   "pool": "B",
+   "court": 7,
+   "bkk": "2026-12-09T16:10+07:00",
+   "pt": "2026-12-09T01:10-08:00",
+   "pt_label": "Wed Dec 9, 1:10 AM PT",
+   "a": "egy",
+   "b": "wal"
+  },
+  {
+   "div": "wcl",
+   "pool": "A",
+   "court": 8,
+   "bkk": "2026-12-09T16:10+07:00",
+   "pt": "2026-12-09T01:10-08:00",
+   "pt_label": "Wed Dec 9, 1:10 AM PT",
+   "a": "ksa",
+   "b": "ned"
+  },
+  {
+   "div": "xc",
+   "pool": "E",
+   "court": 9,
+   "bkk": "2026-12-09T16:10+07:00",
+   "pt": "2026-12-09T01:10-08:00",
+   "pt_label": "Wed Dec 9, 1:10 AM PT",
+   "a": "ind",
+   "b": "pur"
+  },
+  {
+   "div": "xc",
+   "pool": "E",
+   "court": 10,
+   "bkk": "2026-12-09T16:10+07:00",
+   "pt": "2026-12-09T01:10-08:00",
+   "pt_label": "Wed Dec 9, 1:10 AM PT",
+   "a": "civ",
+   "b": "jpn"
+  },
+  {
+   "div": "xc",
+   "pool": "F",
+   "court": 11,
+   "bkk": "2026-12-09T16:10+07:00",
+   "pt": "2026-12-09T01:10-08:00",
+   "pt_label": "Wed Dec 9, 1:10 AM PT",
+   "a": "pol",
+   "b": "irl"
+  },
+  {
+   "div": "wcl",
+   "pool": "D",
+   "court": 12,
+   "bkk": "2026-12-09T16:10+07:00",
+   "pt": "2026-12-09T01:10-08:00",
+   "pt_label": "Wed Dec 9, 1:10 AM PT",
+   "a": "bel",
+   "b": "nir"
+  },
+  {
+   "div": "wcl",
+   "pool": "D",
+   "court": 13,
+   "bkk": "2026-12-09T16:10+07:00",
+   "pt": "2026-12-09T01:10-08:00",
+   "pt_label": "Wed Dec 9, 1:10 AM PT",
+   "a": "cze",
+   "b": "aut"
+  },
+  {
+   "div": "xf",
+   "pool": "B",
+   "court": 1,
+   "bkk": "2026-12-09T17:20+07:00",
+   "pt": "2026-12-09T02:20-08:00",
+   "pt_label": "Wed Dec 9, 2:20 AM PT",
+   "a": "bru",
+   "b": "sgp",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "xc",
+   "pool": "B",
+   "court": 2,
+   "bkk": "2026-12-09T17:20+07:00",
+   "pt": "2026-12-09T02:20-08:00",
+   "pt_label": "Wed Dec 9, 2:20 AM PT",
+   "a": "lux",
+   "b": "sui",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "xf",
+   "pool": "C",
+   "court": 3,
+   "bkk": "2026-12-09T17:20+07:00",
+   "pt": "2026-12-09T02:20-08:00",
+   "pt_label": "Wed Dec 9, 2:20 AM PT",
+   "a": "swe",
+   "b": "pur",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "wf",
+   "pool": "B",
+   "court": 4,
+   "bkk": "2026-12-09T17:20+07:00",
+   "pt": "2026-12-09T02:20-08:00",
+   "pt_label": "Wed Dec 9, 2:20 AM PT",
+   "a": "jpn",
+   "b": "aus"
+  },
+  {
+   "div": "wf",
+   "pool": "A",
+   "court": 5,
+   "bkk": "2026-12-09T17:20+07:00",
+   "pt": "2026-12-09T02:20-08:00",
+   "pt_label": "Wed Dec 9, 2:20 AM PT",
+   "a": "irl",
+   "b": "arg",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "xf",
+   "pool": "C",
+   "court": 6,
+   "bkk": "2026-12-09T17:20+07:00",
+   "pt": "2026-12-09T02:20-08:00",
+   "pt_label": "Wed Dec 9, 2:20 AM PT",
+   "a": "civ",
+   "b": "fra",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "xf",
+   "pool": "E",
+   "court": 7,
+   "bkk": "2026-12-09T17:20+07:00",
+   "pt": "2026-12-09T02:20-08:00",
+   "pt_label": "Wed Dec 9, 2:20 AM PT",
+   "a": "esp",
+   "b": "ind"
+  },
+  {
+   "div": "xc",
+   "pool": "F",
+   "court": 8,
+   "bkk": "2026-12-09T17:20+07:00",
+   "pt": "2026-12-09T02:20-08:00",
+   "pt_label": "Wed Dec 9, 2:20 AM PT",
+   "a": "bfa",
+   "b": "nir"
+  },
+  {
+   "div": "xc",
+   "pool": "B",
+   "court": 9,
+   "bkk": "2026-12-09T17:20+07:00",
+   "pt": "2026-12-09T02:20-08:00",
+   "pt_label": "Wed Dec 9, 2:20 AM PT",
+   "a": "ger",
+   "b": "hun"
+  },
+  {
+   "div": "xc",
+   "pool": "A",
+   "court": 10,
+   "bkk": "2026-12-09T17:20+07:00",
+   "pt": "2026-12-09T02:20-08:00",
+   "pt_label": "Wed Dec 9, 2:20 AM PT",
+   "a": "nzl",
+   "b": "ned"
+  },
+  {
+   "div": "xc",
+   "pool": "C",
+   "court": 11,
+   "bkk": "2026-12-09T17:20+07:00",
+   "pt": "2026-12-09T02:20-08:00",
+   "pt_label": "Wed Dec 9, 2:20 AM PT",
+   "a": "wal",
+   "b": "rsa"
+  },
+  {
+   "div": "xc",
+   "pool": "C",
+   "court": 12,
+   "bkk": "2026-12-09T17:20+07:00",
+   "pt": "2026-12-09T02:20-08:00",
+   "pt_label": "Wed Dec 9, 2:20 AM PT",
+   "a": "ven",
+   "b": "fra"
+  },
+  {
+   "div": "mf",
+   "pool": "C",
+   "court": 1,
+   "bkk": "2026-12-09T18:30+07:00",
+   "pt": "2026-12-09T03:30-08:00",
+   "pt_label": "Wed Dec 9, 3:30 AM PT",
+   "a": "eng",
+   "b": "usa",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "mf",
+   "pool": "D",
+   "court": 2,
+   "bkk": "2026-12-09T18:30+07:00",
+   "pt": "2026-12-09T03:30-08:00",
+   "pt_label": "Wed Dec 9, 3:30 AM PT",
+   "a": "jpn",
+   "b": "tpe",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "mf",
+   "pool": "B",
+   "court": 3,
+   "bkk": "2026-12-09T18:30+07:00",
+   "pt": "2026-12-09T03:30-08:00",
+   "pt_label": "Wed Dec 9, 3:30 AM PT",
+   "a": "esp",
+   "b": "sgp",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "mf",
+   "pool": "A",
+   "court": 4,
+   "bkk": "2026-12-09T18:30+07:00",
+   "pt": "2026-12-09T03:30-08:00",
+   "pt_label": "Wed Dec 9, 3:30 AM PT",
+   "a": "irl",
+   "b": "col"
+  },
+  {
+   "div": "mf",
+   "pool": "D",
+   "court": 6,
+   "bkk": "2026-12-09T18:30+07:00",
+   "pt": "2026-12-09T03:30-08:00",
+   "pt_label": "Wed Dec 9, 3:30 AM PT",
+   "a": "mas",
+   "b": "ind",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "mf",
+   "pool": "B",
+   "court": 7,
+   "bkk": "2026-12-09T18:30+07:00",
+   "pt": "2026-12-09T03:30-08:00",
+   "pt_label": "Wed Dec 9, 3:30 AM PT",
+   "a": "bfa",
+   "b": "arg"
+  },
+  {
+   "div": "mc",
+   "pool": "A",
+   "court": 8,
+   "bkk": "2026-12-09T18:30+07:00",
+   "pt": "2026-12-09T03:30-08:00",
+   "pt_label": "Wed Dec 9, 3:30 AM PT",
+   "a": "swe",
+   "b": "rsa"
+  },
+  {
+   "div": "mc",
+   "pool": "D",
+   "court": 9,
+   "bkk": "2026-12-09T18:30+07:00",
+   "pt": "2026-12-09T03:30-08:00",
+   "pt_label": "Wed Dec 9, 3:30 AM PT",
+   "a": "can",
+   "b": "ger"
+  },
+  {
+   "div": "mc",
+   "pool": "B",
+   "court": 10,
+   "bkk": "2026-12-09T18:30+07:00",
+   "pt": "2026-12-09T03:30-08:00",
+   "pt_label": "Wed Dec 9, 3:30 AM PT",
+   "a": "egy",
+   "b": "wal"
+  },
+  {
+   "div": "mc",
+   "pool": "C",
+   "court": 11,
+   "bkk": "2026-12-09T18:30+07:00",
+   "pt": "2026-12-09T03:30-08:00",
+   "pt_label": "Wed Dec 9, 3:30 AM PT",
+   "a": "aus",
+   "b": "aut"
+  },
+  {
+   "div": "mc",
+   "pool": "A",
+   "court": 12,
+   "bkk": "2026-12-09T18:30+07:00",
+   "pt": "2026-12-09T03:30-08:00",
+   "pt_label": "Wed Dec 9, 3:30 AM PT",
+   "a": "jpn",
+   "b": "civ"
+  },
+  {
+   "div": "mc",
+   "pool": "B",
+   "court": 13,
+   "bkk": "2026-12-09T18:30+07:00",
+   "pt": "2026-12-09T03:30-08:00",
+   "pt_label": "Wed Dec 9, 3:30 AM PT",
+   "a": "mas",
+   "b": "mex"
+  },
+  {
+   "div": "wf",
+   "pool": "A",
+   "court": 1,
+   "bkk": "2026-12-09T19:40+07:00",
+   "pt": "2026-12-09T04:40-08:00",
+   "pt_label": "Wed Dec 9, 4:40 AM PT",
+   "a": "tpe",
+   "b": "aut",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "xf",
+   "pool": "C",
+   "court": 2,
+   "bkk": "2026-12-09T19:40+07:00",
+   "pt": "2026-12-09T04:40-08:00",
+   "pt_label": "Wed Dec 9, 4:40 AM PT",
+   "a": "aus",
+   "b": "pur",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "xf",
+   "pool": "D",
+   "court": 3,
+   "bkk": "2026-12-09T19:40+07:00",
+   "pt": "2026-12-09T04:40-08:00",
+   "pt_label": "Wed Dec 9, 4:40 AM PT",
+   "a": "ksa",
+   "b": "tpe",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "xf",
+   "pool": "E",
+   "court": 4,
+   "bkk": "2026-12-09T19:40+07:00",
+   "pt": "2026-12-09T04:40-08:00",
+   "pt_label": "Wed Dec 9, 4:40 AM PT",
+   "a": "pak",
+   "b": "col"
+  },
+  {
+   "div": "xf",
+   "pool": "C",
+   "court": 5,
+   "bkk": "2026-12-09T19:40+07:00",
+   "pt": "2026-12-09T04:40-08:00",
+   "pt_label": "Wed Dec 9, 4:40 AM PT",
+   "a": "fra",
+   "b": "eng",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "wf",
+   "pool": "B",
+   "court": 6,
+   "bkk": "2026-12-09T19:40+07:00",
+   "pt": "2026-12-09T04:40-08:00",
+   "pt_label": "Wed Dec 9, 4:40 AM PT",
+   "a": "jpn",
+   "b": "eng",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "wf",
+   "pool": "B",
+   "court": 7,
+   "bkk": "2026-12-09T19:40+07:00",
+   "pt": "2026-12-09T04:40-08:00",
+   "pt_label": "Wed Dec 9, 4:40 AM PT",
+   "a": "swe",
+   "b": "sgp"
+  },
+  {
+   "div": "xc",
+   "pool": "E",
+   "court": 8,
+   "bkk": "2026-12-09T19:40+07:00",
+   "pt": "2026-12-09T04:40-08:00",
+   "pt_label": "Wed Dec 9, 4:40 AM PT",
+   "a": "ind",
+   "b": "aut"
+  },
+  {
+   "div": "xc",
+   "pool": "F",
+   "court": 9,
+   "bkk": "2026-12-09T19:40+07:00",
+   "pt": "2026-12-09T04:40-08:00",
+   "pt_label": "Wed Dec 9, 4:40 AM PT",
+   "a": "bfa",
+   "b": "por"
+  },
+  {
+   "div": "wcl",
+   "pool": "C",
+   "court": 10,
+   "bkk": "2026-12-09T19:40+07:00",
+   "pt": "2026-12-09T04:40-08:00",
+   "pt_label": "Wed Dec 9, 4:40 AM PT",
+   "a": "eng",
+   "b": "sco"
+  },
+  {
+   "div": "wcl",
+   "pool": "C",
+   "court": 11,
+   "bkk": "2026-12-09T19:40+07:00",
+   "pt": "2026-12-09T04:40-08:00",
+   "pt_label": "Wed Dec 9, 4:40 AM PT",
+   "a": "ger",
+   "b": "irl"
+  },
+  {
+   "div": "xc",
+   "pool": "C",
+   "court": 12,
+   "bkk": "2026-12-09T19:40+07:00",
+   "pt": "2026-12-09T04:40-08:00",
+   "pt_label": "Wed Dec 9, 4:40 AM PT",
+   "a": "ven",
+   "b": "arg"
+  },
+  {
+   "div": "xc",
+   "pool": "A",
+   "court": 13,
+   "bkk": "2026-12-09T19:40+07:00",
+   "pt": "2026-12-09T04:40-08:00",
+   "pt_label": "Wed Dec 9, 4:40 AM PT",
+   "a": "esp",
+   "b": "aus"
+  },
+  {
+   "div": "xc",
+   "pool": "E",
+   "court": 1,
+   "bkk": "2026-12-09T20:50+07:00",
+   "pt": "2026-12-09T05:50-08:00",
+   "pt_label": "Wed Dec 9, 5:50 AM PT",
+   "a": "jpn",
+   "b": "sco",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "wcl",
+   "pool": "A",
+   "court": 2,
+   "bkk": "2026-12-09T20:50+07:00",
+   "pt": "2026-12-09T05:50-08:00",
+   "pt_label": "Wed Dec 9, 5:50 AM PT",
+   "a": "fra",
+   "b": "ksa",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "wf",
+   "pool": "C",
+   "court": 3,
+   "bkk": "2026-12-09T20:50+07:00",
+   "pt": "2026-12-09T05:50-08:00",
+   "pt_label": "Wed Dec 9, 5:50 AM PT",
+   "a": "hkg",
+   "b": "mas",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "wf",
+   "pool": "C",
+   "court": 4,
+   "bkk": "2026-12-09T20:50+07:00",
+   "pt": "2026-12-09T05:50-08:00",
+   "pt_label": "Wed Dec 9, 5:50 AM PT",
+   "a": "ind",
+   "b": "nzl"
+  },
+  {
+   "div": "xf",
+   "pool": "E",
+   "court": 5,
+   "bkk": "2026-12-09T20:50+07:00",
+   "pt": "2026-12-09T05:50-08:00",
+   "pt_label": "Wed Dec 9, 5:50 AM PT",
+   "a": "arg",
+   "b": "ind",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "wf",
+   "pool": "A",
+   "court": 6,
+   "bkk": "2026-12-09T20:50+07:00",
+   "pt": "2026-12-09T05:50-08:00",
+   "pt_label": "Wed Dec 9, 5:50 AM PT",
+   "a": "usa",
+   "b": "irl",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "xf",
+   "pool": "A",
+   "court": 7,
+   "bkk": "2026-12-09T20:50+07:00",
+   "pt": "2026-12-09T05:50-08:00",
+   "pt_label": "Wed Dec 9, 5:50 AM PT",
+   "a": "nzl",
+   "b": "npl"
+  },
+  {
+   "div": "wcl",
+   "pool": "B",
+   "court": 8,
+   "bkk": "2026-12-09T20:50+07:00",
+   "pt": "2026-12-09T05:50-08:00",
+   "pt_label": "Wed Dec 9, 5:50 AM PT",
+   "a": "rsa",
+   "b": "mex"
+  },
+  {
+   "div": "wcl",
+   "pool": "B",
+   "court": 9,
+   "bkk": "2026-12-09T20:50+07:00",
+   "pt": "2026-12-09T05:50-08:00",
+   "pt_label": "Wed Dec 9, 5:50 AM PT",
+   "a": "arg",
+   "b": "esp"
+  },
+  {
+   "div": "xc",
+   "pool": "F",
+   "court": 10,
+   "bkk": "2026-12-09T20:50+07:00",
+   "pt": "2026-12-09T05:50-08:00",
+   "pt_label": "Wed Dec 9, 5:50 AM PT",
+   "a": "bel",
+   "b": "pol"
+  },
+  {
+   "div": "xc",
+   "pool": "D",
+   "court": 11,
+   "bkk": "2026-12-09T20:50+07:00",
+   "pt": "2026-12-09T05:50-08:00",
+   "pt_label": "Wed Dec 9, 5:50 AM PT",
+   "a": "ksa",
+   "b": "can"
+  },
+  {
+   "div": "xc",
+   "pool": "B",
+   "court": 12,
+   "bkk": "2026-12-09T20:50+07:00",
+   "pt": "2026-12-09T05:50-08:00",
+   "pt_label": "Wed Dec 9, 5:50 AM PT",
+   "a": "ger",
+   "b": "cze"
+  },
+  {
+   "div": "wcl",
+   "pool": "A",
+   "court": 13,
+   "bkk": "2026-12-09T20:50+07:00",
+   "pt": "2026-12-09T05:50-08:00",
+   "pt_label": "Wed Dec 9, 5:50 AM PT",
+   "a": "egy",
+   "b": "hun"
+  },
+  {
+   "div": "mf",
+   "pool": "B",
+   "court": 1,
+   "bkk": "2026-12-09T22:00+07:00",
+   "pt": "2026-12-09T07:00-08:00",
+   "pt_label": "Wed Dec 9, 7:00 AM PT",
+   "a": "sgp",
+   "b": "aut",
+   "stream": "https://youtu.be/3ZoEvX4Ujkk"
+  },
+  {
+   "div": "mf",
+   "pool": "C",
+   "court": 2,
+   "bkk": "2026-12-09T22:00+07:00",
+   "pt": "2026-12-09T07:00-08:00",
+   "pt_label": "Wed Dec 9, 7:00 AM PT",
+   "a": "ger",
+   "b": "mex",
+   "stream": "https://youtu.be/h0ZQ7HMQ2PI"
+  },
+  {
+   "div": "mf",
+   "pool": "A",
+   "court": 3,
+   "bkk": "2026-12-09T22:00+07:00",
+   "pt": "2026-12-09T07:00-08:00",
+   "pt_label": "Wed Dec 9, 7:00 AM PT",
+   "a": "irl",
+   "b": "ita",
+   "stream": "https://youtu.be/cMngJx2o4J0"
+  },
+  {
+   "div": "mf",
+   "pool": "D",
+   "court": 4,
+   "bkk": "2026-12-09T22:00+07:00",
+   "pt": "2026-12-09T07:00-08:00",
+   "pt_label": "Wed Dec 9, 7:00 AM PT",
+   "a": "tpe",
+   "b": "swe"
+  },
+  {
+   "div": "mf",
+   "pool": "C",
+   "court": 5,
+   "bkk": "2026-12-09T22:00+07:00",
+   "pt": "2026-12-09T07:00-08:00",
+   "pt_label": "Wed Dec 9, 7:00 AM PT",
+   "a": "wal",
+   "b": "civ",
+   "stream": "https://youtu.be/e9WfUoyuNtU"
+  },
+  {
+   "div": "mf",
+   "pool": "B",
+   "court": 6,
+   "bkk": "2026-12-09T22:00+07:00",
+   "pt": "2026-12-09T07:00-08:00",
+   "pt_label": "Wed Dec 9, 7:00 AM PT",
+   "a": "bfa",
+   "b": "can",
+   "stream": "https://youtu.be/NEOrGrU1mzI"
+  },
+  {
+   "div": "mf",
+   "pool": "D",
+   "court": 7,
+   "bkk": "2026-12-09T22:00+07:00",
+   "pt": "2026-12-09T07:00-08:00",
+   "pt_label": "Wed Dec 9, 7:00 AM PT",
+   "a": "ind",
+   "b": "hkg"
+  },
+  {
+   "div": "mc",
+   "pool": "C",
+   "court": 8,
+   "bkk": "2026-12-09T22:00+07:00",
+   "pt": "2026-12-09T07:00-08:00",
+   "pt_label": "Wed Dec 9, 7:00 AM PT",
+   "a": "col",
+   "b": "bel"
+  },
+  {
+   "div": "mc",
+   "pool": "A",
+   "court": 9,
+   "bkk": "2026-12-09T22:00+07:00",
+   "pt": "2026-12-09T07:00-08:00",
+   "pt_label": "Wed Dec 9, 7:00 AM PT",
+   "a": "rsa",
+   "b": "ned"
+  },
+  {
+   "div": "mc",
+   "pool": "E",
+   "court": 10,
+   "bkk": "2026-12-09T22:00+07:00",
+   "pt": "2026-12-09T07:00-08:00",
+   "pt_label": "Wed Dec 9, 7:00 AM PT",
+   "a": "irl",
+   "b": "hun"
+  },
+  {
+   "div": "mc",
+   "pool": "E",
+   "court": 11,
+   "bkk": "2026-12-09T22:00+07:00",
+   "pt": "2026-12-09T07:00-08:00",
+   "pt_label": "Wed Dec 9, 7:00 AM PT",
+   "a": "eng",
+   "b": "sui"
+  },
+  {
+   "div": "mc",
+   "pool": "D",
+   "court": 13,
+   "bkk": "2026-12-09T22:00+07:00",
+   "pt": "2026-12-09T07:00-08:00",
+   "pt_label": "Wed Dec 9, 7:00 AM PT",
+   "a": "usa",
+   "b": "arg"
+  }
+ ],
+ "missing_nations": [
+  {
+   "id": "npl",
+   "name": "Nepal"
+  },
+  {
+   "id": "hkg",
+   "name": "Hong Kong, China"
+  },
+  {
+   "id": "sgp",
+   "name": "Singapore"
+  },
+  {
+   "id": "mas",
+   "name": "Malaysia"
+  },
+  {
+   "id": "bru",
+   "name": "Brunei"
+  },
+  {
+   "id": "egy",
+   "name": "Egypt"
+  },
+  {
+   "id": "pur",
+   "name": "Puerto Rico"
+  },
+  {
+   "id": "ind",
+   "name": "India"
+  },
+  {
+   "id": "col",
+   "name": "Colombia"
+  },
+  {
+   "id": "pak",
+   "name": "Pakistan"
+  },
+  {
+   "id": "bfa",
+   "name": "Burkina Faso"
+  },
+  {
+   "id": "pol",
+   "name": "Poland"
+  },
+  {
+   "id": "bel",
+   "name": "Belgium"
+  },
+  {
+   "id": "nir",
+   "name": "Northern Ireland"
+  },
+  {
+   "id": "por",
+   "name": "Portugal"
+  }
+ ]
+}

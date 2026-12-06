@@ -185,7 +185,7 @@ function tac2NonMale(t) { const ps = (t.players || []).concat(t.boss ? [t.boss] 
 // edited: entering World Champions snapshots RULES, and leaving restores the snapshot (wcEnter / wcExit).
 // Sources: ~/work/worlds-dodgeball-20261205/RESEARCH.md, US-ROSTERS.md sections 6 to 8, WDBF Foam Rules 2026 and WDBF Cloth Rules 2026.
 // Public game: nations by name and flag colors only. No federation logos or marks, no athlete names (numbers only).
-const WC = { on: false, fmt: null, div: null, home: null, saved: null };
+const WC = { on: false, fmt: null, div: null, home: null, saved: null, nat: null };   // nat: the nation the player plays as (USA by default)
 function HOMEN() { return WC.on && WC.home ? WC.home.name : 'FINAL BOSS'; }
 const WC_RULES = {
   // Foam (WDBF Foam Rules 2026): 6 balls, 3 designated per team on its right (11.1.1), activation line 3 m (1.2.4), Burden 10 s with the
@@ -231,57 +231,61 @@ const WC_NAT = {
   rsa: { name: 'SOUTH AFRICA', short: 'S. AFRICA', code: 'RSA', colors: ['#007749', '#FFB81C', '#E03C31', '#001489'], sig: '#ffb81c', dark: '#003d26' },
   lux: { name: 'LUXEMBOURG', short: 'LUXEMBOURG', code: 'LUX', colors: ['#EF3340', '#FFFFFF', '#00A1DE', '#00445f'], sig: '#4cc6ff', dark: '#00445f' },
 };
+// the crowd's sign atlas has a flag card for each nation above, in this order (crowd-signs-atlas rows 6 to 9); nations added below have none
+const WC_ATLAS = Object.keys(WC_NAT);
+// the rest of the 2026 field (all-pools-2026.json missing_nations, Dodgeball Hub names; Gordon 12/6 "play as any nation").
+// derived: true marks colors DERIVED from each flag (a design choice, not a fact). Hong Kong, China as Hub and WDBF write it;
+// Northern Ireland is its own team, in its sporting green and white.
+Object.assign(WC_NAT, {
+  npl: { name: 'NEPAL', short: 'NEPAL', code: 'NEP', colors: ['#DC143C', '#FFFFFF', '#003893', '#5a0818'], sig: '#ff5a72', dark: '#5a0818', derived: true },
+  hkg: { name: 'HONG KONG, CHINA', short: 'HONG KONG, CHINA', code: 'HKG', colors: ['#DE2910', '#FFFFFF', '#FFFFFF', '#6a1005'], sig: '#ff6a52', dark: '#5a0e04', derived: true },
+  sgp: { name: 'SINGAPORE', short: 'SINGAPORE', code: 'SGP', colors: ['#EF3340', '#FFFFFF', '#FFFFFF', '#6a0a12'], sig: '#ff5a66', dark: '#5a0a12', derived: true },
+  mas: { name: 'MALAYSIA', short: 'MALAYSIA', code: 'MAS', colors: ['#010066', '#FFFFFF', '#CC0001', '#FFCC00'], sig: '#ffcc00', dark: '#010066', derived: true },
+  bru: { name: 'BRUNEI', short: 'BRUNEI', code: 'BRU', colors: ['#F7E017', '#FFFFFF', '#141414', '#5a5000'], sig: '#f7e017', dark: '#3a3400', derived: true },
+  egy: { name: 'EGYPT', short: 'EGYPT', code: 'EGY', colors: ['#CE1126', '#FFFFFF', '#141414', '#5a0810'], sig: '#ff5a66', dark: '#141414', derived: true },
+  pur: { name: 'PUERTO RICO', short: 'PUERTO RICO', code: 'PUR', colors: ['#ED0000', '#FFFFFF', '#0050F0', '#00287a'], sig: '#5a9bff', dark: '#00287a', derived: true },
+  ind: { name: 'INDIA', short: 'INDIA', code: 'IND', colors: ['#FF9933', '#FFFFFF', '#138808', '#000080'], sig: '#ffa64d', dark: '#000060', derived: true },
+  col: { name: 'COLOMBIA', short: 'COLOMBIA', code: 'COL', colors: ['#FCD116', '#003893', '#CE1126', '#001f52'], sig: '#fcd116', dark: '#001f52', derived: true },
+  pak: { name: 'PAKISTAN', short: 'PAKISTAN', code: 'PAK', colors: ['#01411C', '#FFFFFF', '#FFFFFF', '#01290f'], sig: '#3fd07a', dark: '#01290f', derived: true },
+  bfa: { name: 'BURKINA FASO', short: 'BURKINA FASO', code: 'BUR', colors: ['#EF2B2D', '#009E49', '#FCD116', '#5a0a0b'], sig: '#fcd116', dark: '#4a0a0b', derived: true },
+  pol: { name: 'POLAND', short: 'POLAND', code: 'POL', colors: ['#FFFFFF', '#DC143C', '#DC143C', '#5a0818'], sig: '#ff5a72', dark: '#5a0818', derived: true },
+  bel: { name: 'BELGIUM', short: 'BELGIUM', code: 'BEL', colors: ['#141414', '#FDDA24', '#EF3340', '#141414'], sig: '#fdda24', dark: '#141414', derived: true },
+  nir: { name: 'NORTHERN IRELAND', short: 'N. IRELAND', code: 'NIR', colors: ['#00843D', '#FFFFFF', '#00843D', '#00401e'], sig: '#3fd07a', dark: '#00401e', derived: true },
+  por: { name: 'PORTUGAL', short: 'PORTUGAL', code: 'POR', colors: ['#006600', '#FF0000', '#FFE000', '#003a00'], sig: '#ff5a4d', dark: '#3a0000', derived: true },
+});
+// how a nation is named in running copy: 'Team USA' keeps its name; the rest in title case (Côte d'Ivoire, Hong Kong, China)
+const WC_NICE = { usa: 'Team USA', civ: 'Côte d\'Ivoire', hkg: 'Hong Kong, China', tpe: 'Chinese Taipei' };
+function wcNice(id) { if (WC_NICE[id]) return WC_NICE[id]; const N = WC_NAT[id]; return N ? N.name.toLowerCase().replace(/(^|[\s-])(\S)/g, (m, a, b) => a + b.toUpperCase()) : String(id); }
+function wcTeamName(id) { return id === 'usa' ? 'TEAM USA' : (WC_NAT[id] ? WC_NAT[id].short : String(id).toUpperCase()); }
+function ME() { return WC.nat || 'usa'; }
 // Team USA's real 2026 pools (US-ROSTERS.md section 8, each row sourced there; Men's Cloth from section 9, the USA Dodgeball schedule graphic, in match order).
 // backIn: Women's Foam back lines sit 1 m in, a 17 m court (WDBF Foam Rules 2026, 1.2.2.1; not in the Cloth rules).
 // holder: the 2024 champion when it is Team USA (Men's Foam). Then the gold match is a WDBF historical favorite in Foam that is in the 2026 field
 // (Canada; RESEARCH.md: WDBF's historical favorites in Foam are the US, Malaysia and Canada; Malaysia is not confirmed for 2026), and the copy says Team USA defends the title.
 // the real event's live standings (Dodgeball Hub runs Bangkok 2026 for WDBF; RESEARCH.md s9). A link only, credited; we never call its API.
 const WC_HUB = 'https://www.dodgeballhub.com/events/worlds-2026';
-// Team USA's 29 real pool matches in Bangkok (Dodgeball Hub schedule, copied from the public page 12/5 23:0x PT; usa-schedule-2026.json):
-// [start (PT), division, opponent, court, PT label, optional YouTube court stream]. Slots are 70 minutes. Results are not included.
-// Court streams (Dodgeball Hub event data, 12/5): Court 1, 2, 3, 5, 6 only; other courts have none yet.
-const WC_SCHED = [
-  ['2026-12-06T20:30-08:00', 'xc', 'hun', 9, 'Sun Dec 6, 8:30 PM PT'],
-  ['2026-12-06T21:40-08:00', 'xf', 'tpe', 4, 'Sun Dec 6, 9:40 PM PT'],
-  ['2026-12-06T21:40-08:00', 'wf', 'aut', 6, 'Sun Dec 6, 9:40 PM PT', 'https://youtu.be/NEOrGrU1mzI'],
-  ['2026-12-06T22:50-08:00', 'wcl', 'mex', 13, 'Sun Dec 6, 10:50 PM PT'],
-  ['2026-12-07T01:10-08:00', 'xc', 'cze', 8, 'Mon Dec 7, 1:10 AM PT'],
-  ['2026-12-07T02:20-08:00', 'xf', 'ven', 4, 'Mon Dec 7, 2:20 AM PT'],
-  ['2026-12-07T02:20-08:00', 'wcl', 'arg', 12, 'Mon Dec 7, 2:20 AM PT'],
-  ['2026-12-07T03:30-08:00', 'mf', 'civ', 7, 'Mon Dec 7, 3:30 AM PT'],
-  ['2026-12-07T04:40-08:00', 'wf', 'mex', 6, 'Mon Dec 7, 4:40 AM PT', 'https://youtu.be/NEOrGrU1mzI'],
-  ['2026-12-07T07:00-08:00', 'mf', 'mex', 6, 'Mon Dec 7, 7:00 AM PT', 'https://youtu.be/NEOrGrU1mzI'],
-  ['2026-12-07T20:30-08:00', 'wcl', 'ita', 11, 'Mon Dec 7, 8:30 PM PT'],
-  ['2026-12-07T22:50-08:00', 'mf', 'ger', 7, 'Mon Dec 7, 10:50 PM PT'],
-  ['2026-12-08T01:10-08:00', 'mc', 'ger', 12, 'Tue Dec 8, 1:10 AM PT'],
-  ['2026-12-08T02:20-08:00', 'xf', 'mex', 4, 'Tue Dec 8, 2:20 AM PT'],
-  ['2026-12-08T02:20-08:00', 'xc', 'ger', 8, 'Tue Dec 8, 2:20 AM PT'],
-  ['2026-12-08T04:40-08:00', 'wcl', 'rsa', 10, 'Tue Dec 8, 4:40 AM PT'],
-  ['2026-12-08T05:50-08:00', 'xf', 'ksa', 3, 'Tue Dec 8, 5:50 AM PT', 'https://youtu.be/cMngJx2o4J0'],
-  ['2026-12-08T05:50-08:00', 'wf', 'tpe', 7, 'Tue Dec 8, 5:50 AM PT'],
-  ['2026-12-08T07:00-08:00', 'mc', 'can', 1, 'Tue Dec 8, 7:00 AM PT', 'https://youtu.be/3ZoEvX4Ujkk'],
-  ['2026-12-08T20:30-08:00', 'xf', 'aut', 2, 'Tue Dec 8, 8:30 PM PT', 'https://youtu.be/h0ZQ7HMQ2PI'],
-  ['2026-12-08T20:30-08:00', 'xc', 'sui', 9, 'Tue Dec 8, 8:30 PM PT'],
-  ['2026-12-08T21:40-08:00', 'wf', 'arg', 6, 'Tue Dec 8, 9:40 PM PT', 'https://youtu.be/NEOrGrU1mzI'],
-  ['2026-12-08T21:40-08:00', 'wcl', 'esp', 11, 'Tue Dec 8, 9:40 PM PT'],
-  ['2026-12-08T22:50-08:00', 'xc', 'lux', 1, 'Tue Dec 8, 10:50 PM PT', 'https://youtu.be/3ZoEvX4Ujkk'],
-  ['2026-12-09T00:00-08:00', 'mf', 'wal', 5, 'Wed Dec 9, 12:00 AM PT', 'https://youtu.be/e9WfUoyuNtU'],
-  ['2026-12-09T00:00-08:00', 'mc', 'sco', 12, 'Wed Dec 9, 12:00 AM PT'],
-  ['2026-12-09T03:30-08:00', 'mf', 'eng', 1, 'Wed Dec 9, 3:30 AM PT', 'https://youtu.be/3ZoEvX4Ujkk'],
-  ['2026-12-09T05:50-08:00', 'wf', 'irl', 6, 'Wed Dec 9, 5:50 AM PT', 'https://youtu.be/NEOrGrU1mzI'],
-  ['2026-12-09T07:00-08:00', 'mc', 'arg', 13, 'Wed Dec 9, 7:00 AM PT']
-];
+// every real pool and pool match in Bangkok, all six divisions (Dodgeball Hub schedule, copied from the public pages 12/6; all-pools-2026.json).
+// Court streams (Dodgeball Hub event data, 12/5): Court 1, 2, 3, 5, 6 only. Results are not included. Refresh: tools/import_pools.py
+// WC_ALL:BEGIN (generated by tools/import_pools.py from all-pools-2026.json; do not edit by hand)
+// m rows: [start PT, division, pool, court, team a, team b, PT label, stream index (1-based, optional)]. Pool play only, no results.
+const WC_ALL = {"credit":"Data: Dodgeball Hub","copied":"2026-12-06, no API calls","pools":{"xf":{"A":["npl","hkg","irl","nzl","ger","jpn"],"B":["sgp","ita","wal","mas","bru","egy"],"C":["eng","civ","aus","swe","fra","pur"],"D":["aut","ven","usa","ksa","tpe","mex"],"E":["esp","can","ind","arg","col","pak"]},"wf":{"A":["aut","irl","usa","tpe","mex","arg"],"B":["sgp","eng","ita","aus","swe","jpn"],"C":["can","hkg","nzl","ind","mas","ger"]},"mf":{"A":["irl","ita","aus","nzl","col"],"B":["esp","sgp","aut","can","arg","bfa"],"C":["eng","usa","civ","mex","wal","ger"],"D":["hkg","tpe","swe","ind","mas","jpn"]},"xc":{"A":["esp","ned","eng","aus","nzl","mas"],"B":["lux","sui","cze","usa","ger","hun"],"C":["fra","rsa","wal","swe","arg","ven"],"D":["ksa","egy","can","ita","mex"],"E":["aut","jpn","civ","sco","ind","pur"],"F":["bel","irl","pol","nir","por","bfa"]},"wcl":{"A":["ned","ksa","aus","fra","egy","hun"],"B":["esp","rsa","ita","usa","mex","arg"],"C":["eng","can","irl","sco","ger"],"D":["bel","aut","cze","jpn","nir"]},"mc":{"A":["ned","rsa","jpn","civ","fra","swe"],"B":["ita","egy","mex","wal","nir","mas"],"C":["esp","bel","aut","aus","col"],"D":["can","usa","sco","ger","arg"],"E":["sui","eng","cze","irl","hun"]}},"streams":["https://youtu.be/3ZoEvX4Ujkk","https://youtu.be/NEOrGrU1mzI","https://youtu.be/cMngJx2o4J0","https://youtu.be/e9WfUoyuNtU","https://youtu.be/h0ZQ7HMQ2PI"],"m":[["2026-12-06T20:30-08:00","xc","A",1,"ned","aus","Sun Dec 6, 8:30 PM PT",1],["2026-12-06T20:30-08:00","xf","C",2,"swe","eng","Sun Dec 6, 8:30 PM PT",5],["2026-12-06T20:30-08:00","xf","A",3,"irl","nzl","Sun Dec 6, 8:30 PM PT",3],["2026-12-06T20:30-08:00","wf","A",4,"arg","mex","Sun Dec 6, 8:30 PM PT"],["2026-12-06T20:30-08:00","xf","B",5,"wal","ita","Sun Dec 6, 8:30 PM PT",4],["2026-12-06T20:30-08:00","xf","B",6,"sgp","mas","Sun Dec 6, 8:30 PM PT",2],["2026-12-06T20:30-08:00","xf","C",7,"aus","civ","Sun Dec 6, 8:30 PM PT"],["2026-12-06T20:30-08:00","xc","B",8,"sui","cze","Sun Dec 6, 8:30 PM PT"],["2026-12-06T20:30-08:00","xc","B",9,"hun","usa","Sun Dec 6, 8:30 PM PT"],["2026-12-06T20:30-08:00","wcl","C",10,"ger","sco","Sun Dec 6, 8:30 PM PT"],["2026-12-06T20:30-08:00","xc","A",11,"esp","eng","Sun Dec 6, 8:30 PM PT"],["2026-12-06T20:30-08:00","xc","D",12,"mex","can","Sun Dec 6, 8:30 PM PT"],["2026-12-06T20:30-08:00","xc","C",13,"arg","fra","Sun Dec 6, 8:30 PM PT"],["2026-12-06T21:40-08:00","xf","E",1,"col","arg","Sun Dec 6, 9:40 PM PT",1],["2026-12-06T21:40-08:00","wf","C",2,"nzl","hkg","Sun Dec 6, 9:40 PM PT",5],["2026-12-06T21:40-08:00","xf","D",3,"mex","aut","Sun Dec 6, 9:40 PM PT",3],["2026-12-06T21:40-08:00","xf","D",4,"tpe","usa","Sun Dec 6, 9:40 PM PT"],["2026-12-06T21:40-08:00","xf","E",5,"esp","can","Sun Dec 6, 9:40 PM PT",4],["2026-12-06T21:40-08:00","wf","A",6,"aut","usa","Sun Dec 6, 9:40 PM PT",2],["2026-12-06T21:40-08:00","xf","A",7,"ger","hkg","Sun Dec 6, 9:40 PM PT"],["2026-12-06T21:40-08:00","xc","E",8,"aut","civ","Sun Dec 6, 9:40 PM PT"],["2026-12-06T21:40-08:00","xc","E",9,"pur","sco","Sun Dec 6, 9:40 PM PT"],["2026-12-06T21:40-08:00","xc","F",10,"por","nir","Sun Dec 6, 9:40 PM PT"],["2026-12-06T21:40-08:00","xc","F",11,"irl","bel","Sun Dec 6, 9:40 PM PT"],["2026-12-06T21:40-08:00","xc","D",12,"egy","ita","Sun Dec 6, 9:40 PM PT"],["2026-12-06T21:40-08:00","xc","C",13,"wal","swe","Sun Dec 6, 9:40 PM PT"],["2026-12-06T22:50-08:00","wcl","B",1,"esp","ita","Sun Dec 6, 10:50 PM PT",1],["2026-12-06T22:50-08:00","wcl","D",2,"jpn","nir","Sun Dec 6, 10:50 PM PT",5],["2026-12-06T22:50-08:00","wf","B",3,"swe","aus","Sun Dec 6, 10:50 PM PT",3],["2026-12-06T22:50-08:00","wf","B",4,"eng","ita","Sun Dec 6, 10:50 PM PT"],["2026-12-06T22:50-08:00","xf","D",5,"ven","ksa","Sun Dec 6, 10:50 PM PT",4],["2026-12-06T22:50-08:00","xf","A",7,"jpn","nzl","Sun Dec 6, 10:50 PM PT"],["2026-12-06T22:50-08:00","wcl","A",8,"hun","fra","Sun Dec 6, 10:50 PM PT"],["2026-12-06T22:50-08:00","wcl","C",9,"eng","ger","Sun Dec 6, 10:50 PM PT"],["2026-12-06T22:50-08:00","xc","C",10,"fra","rsa","Sun Dec 6, 10:50 PM PT"],["2026-12-06T22:50-08:00","wcl","C",11,"can","irl","Sun Dec 6, 10:50 PM PT"],["2026-12-06T22:50-08:00","wcl","A",12,"ned","aus","Sun Dec 6, 10:50 PM PT"],["2026-12-06T22:50-08:00","wcl","B",13,"mex","usa","Sun Dec 6, 10:50 PM PT"],["2026-12-07T00:00-08:00","wf","C",1,"mas","can","Mon Dec 7, 12:00 AM PT",1],["2026-12-07T00:00-08:00","mc","C",2,"esp","aus","Mon Dec 7, 12:00 AM PT",5],["2026-12-07T00:00-08:00","mf","C",3,"eng","mex","Mon Dec 7, 12:00 AM PT",3],["2026-12-07T00:00-08:00","mf","A",4,"col","aus","Mon Dec 7, 12:00 AM PT"],["2026-12-07T00:00-08:00","mf","B",5,"arg","aut","Mon Dec 7, 12:00 AM PT",4],["2026-12-07T00:00-08:00","mf","A",6,"nzl","ita","Mon Dec 7, 12:00 AM PT",2],["2026-12-07T00:00-08:00","mf","D",7,"jpn","hkg","Mon Dec 7, 12:00 AM PT"],["2026-12-07T00:00-08:00","mc","B",8,"wal","ita","Mon Dec 7, 12:00 AM PT"],["2026-12-07T00:00-08:00","mc","A",9,"civ","swe","Mon Dec 7, 12:00 AM PT"],["2026-12-07T00:00-08:00","mc","C",10,"bel","aut","Mon Dec 7, 12:00 AM PT"],["2026-12-07T00:00-08:00","mc","E",11,"irl","cze","Mon Dec 7, 12:00 AM PT"],["2026-12-07T00:00-08:00","mc","A",12,"ned","fra","Mon Dec 7, 12:00 AM PT"],["2026-12-07T00:00-08:00","mc","B",13,"mex","nir","Mon Dec 7, 12:00 AM PT"],["2026-12-07T01:10-08:00","xc","C",1,"rsa","ven","Mon Dec 7, 1:10 AM PT",1],["2026-12-07T01:10-08:00","xf","B",2,"sgp","wal","Mon Dec 7, 1:10 AM PT",5],["2026-12-07T01:10-08:00","xf","D",3,"ksa","mex","Mon Dec 7, 1:10 AM PT",3],["2026-12-07T01:10-08:00","xf","A",4,"npl","jpn","Mon Dec 7, 1:10 AM PT"],["2026-12-07T01:10-08:00","xf","B",5,"ita","mas","Mon Dec 7, 1:10 AM PT",4],["2026-12-07T01:10-08:00","xf","B",6,"egy","bru","Mon Dec 7, 1:10 AM PT",2],["2026-12-07T01:10-08:00","xf","C",7,"eng","aus","Mon Dec 7, 1:10 AM PT"],["2026-12-07T01:10-08:00","xc","B",8,"cze","usa","Mon Dec 7, 1:10 AM PT"],["2026-12-07T01:10-08:00","xc","F",9,"por","bel","Mon Dec 7, 1:10 AM PT"],["2026-12-07T01:10-08:00","xc","B",10,"lux","ger","Mon Dec 7, 1:10 AM PT"],["2026-12-07T01:10-08:00","xc","D",11,"can","ita","Mon Dec 7, 1:10 AM PT"],["2026-12-07T01:10-08:00","xc","B",12,"hun","sui","Mon Dec 7, 1:10 AM PT"],["2026-12-07T01:10-08:00","xc","E",13,"jpn","ind","Mon Dec 7, 1:10 AM PT"],["2026-12-07T02:20-08:00","xc","F",1,"bfa","pol","Mon Dec 7, 2:20 AM PT",1],["2026-12-07T02:20-08:00","wf","C",2,"hkg","ger","Mon Dec 7, 2:20 AM PT",5],["2026-12-07T02:20-08:00","xf","C",3,"fra","pur","Mon Dec 7, 2:20 AM PT",3],["2026-12-07T02:20-08:00","xf","D",4,"usa","ven","Mon Dec 7, 2:20 AM PT"],["2026-12-07T02:20-08:00","xf","C",5,"civ","swe","Mon Dec 7, 2:20 AM PT",4],["2026-12-07T02:20-08:00","wf","C",6,"ind","can","Mon Dec 7, 2:20 AM PT",2],["2026-12-07T02:20-08:00","xf","D",7,"tpe","aut","Mon Dec 7, 2:20 AM PT"],["2026-12-07T02:20-08:00","xc","A",8,"nzl","mas","Mon Dec 7, 2:20 AM PT"],["2026-12-07T02:20-08:00","wcl","B",9,"rsa","ita","Mon Dec 7, 2:20 AM PT"],["2026-12-07T02:20-08:00","xc","C",10,"arg","wal","Mon Dec 7, 2:20 AM PT"],["2026-12-07T02:20-08:00","xc","D",11,"egy","mex","Mon Dec 7, 2:20 AM PT"],["2026-12-07T02:20-08:00","wcl","B",12,"usa","arg","Mon Dec 7, 2:20 AM PT"],["2026-12-07T02:20-08:00","xc","A",13,"esp","ned","Mon Dec 7, 2:20 AM PT"],["2026-12-07T03:30-08:00","mc","E",1,"hun","sui","Mon Dec 7, 3:30 AM PT",1],["2026-12-07T03:30-08:00","mf","A",2,"col","nzl","Mon Dec 7, 3:30 AM PT",5],["2026-12-07T03:30-08:00","mf","D",3,"ind","tpe","Mon Dec 7, 3:30 AM PT",3],["2026-12-07T03:30-08:00","mf","D",4,"swe","mas","Mon Dec 7, 3:30 AM PT"],["2026-12-07T03:30-08:00","mf","A",5,"ita","aus","Mon Dec 7, 3:30 AM PT",4],["2026-12-07T03:30-08:00","mf","B",6,"can","esp","Mon Dec 7, 3:30 AM PT",2],["2026-12-07T03:30-08:00","mf","C",7,"usa","civ","Mon Dec 7, 3:30 AM PT"],["2026-12-07T03:30-08:00","mc","A",8,"rsa","jpn","Mon Dec 7, 3:30 AM PT"],["2026-12-07T03:30-08:00","mc","E",9,"eng","cze","Mon Dec 7, 3:30 AM PT"],["2026-12-07T03:30-08:00","mc","D",10,"can","sco","Mon Dec 7, 3:30 AM PT"],["2026-12-07T03:30-08:00","mc","B",11,"mas","wal","Mon Dec 7, 3:30 AM PT"],["2026-12-07T03:30-08:00","mc","D",13,"ger","arg","Mon Dec 7, 3:30 AM PT"],["2026-12-07T04:40-08:00","xf","E",1,"pak","ind","Mon Dec 7, 4:40 AM PT",1],["2026-12-07T04:40-08:00","xf","A",2,"hkg","npl","Mon Dec 7, 4:40 AM PT",5],["2026-12-07T04:40-08:00","wf","C",3,"ind","ger","Mon Dec 7, 4:40 AM PT",3],["2026-12-07T04:40-08:00","wf","A",4,"aut","arg","Mon Dec 7, 4:40 AM PT"],["2026-12-07T04:40-08:00","xf","E",5,"arg","can","Mon Dec 7, 4:40 AM PT",4],["2026-12-07T04:40-08:00","wf","A",6,"mex","usa","Mon Dec 7, 4:40 AM PT",2],["2026-12-07T04:40-08:00","wf","A",7,"irl","tpe","Mon Dec 7, 4:40 AM PT"],["2026-12-07T04:40-08:00","xc","E",8,"civ","pur","Mon Dec 7, 4:40 AM PT"],["2026-12-07T04:40-08:00","wcl","A",9,"ksa","egy","Mon Dec 7, 4:40 AM PT"],["2026-12-07T04:40-08:00","xc","C",10,"ven","swe","Mon Dec 7, 4:40 AM PT"],["2026-12-07T04:40-08:00","wcl","A",11,"aus","fra","Mon Dec 7, 4:40 AM PT"],["2026-12-07T04:40-08:00","xc","E",12,"aut","sco","Mon Dec 7, 4:40 AM PT"],["2026-12-07T04:40-08:00","wcl","B",13,"esp","mex","Mon Dec 7, 4:40 AM PT"],["2026-12-07T05:50-08:00","wf","B",1,"swe","eng","Mon Dec 7, 5:50 AM PT",1],["2026-12-07T05:50-08:00","xc","F",2,"bfa","irl","Mon Dec 7, 5:50 AM PT",5],["2026-12-07T05:50-08:00","wf","B",3,"ita","aus","Mon Dec 7, 5:50 AM PT",3],["2026-12-07T05:50-08:00","wf","C",4,"nzl","mas","Mon Dec 7, 5:50 AM PT"],["2026-12-07T05:50-08:00","wf","B",5,"jpn","sgp","Mon Dec 7, 5:50 AM PT",4],["2026-12-07T05:50-08:00","xf","E",6,"col","esp","Mon Dec 7, 5:50 AM PT",2],["2026-12-07T05:50-08:00","xf","A",7,"ger","irl","Mon Dec 7, 5:50 AM PT"],["2026-12-07T05:50-08:00","xc","A",8,"aus","eng","Mon Dec 7, 5:50 AM PT"],["2026-12-07T05:50-08:00","wcl","D",10,"cze","nir","Mon Dec 7, 5:50 AM PT"],["2026-12-07T05:50-08:00","wcl","D",11,"jpn","bel","Mon Dec 7, 5:50 AM PT"],["2026-12-07T05:50-08:00","wcl","B",12,"rsa","arg","Mon Dec 7, 5:50 AM PT"],["2026-12-07T05:50-08:00","wcl","A",13,"hun","ned","Mon Dec 7, 5:50 AM PT"],["2026-12-07T07:00-08:00","mc","A",1,"fra","swe","Mon Dec 7, 7:00 AM PT",1],["2026-12-07T07:00-08:00","mf","B",2,"aut","can","Mon Dec 7, 7:00 AM PT",5],["2026-12-07T07:00-08:00","mf","C",3,"wal","ger","Mon Dec 7, 7:00 AM PT",3],["2026-12-07T07:00-08:00","mf","C",4,"civ","eng","Mon Dec 7, 7:00 AM PT"],["2026-12-07T07:00-08:00","mf","B",5,"sgp","bfa","Mon Dec 7, 7:00 AM PT",4],["2026-12-07T07:00-08:00","mf","C",6,"mex","usa","Mon Dec 7, 7:00 AM PT",2],["2026-12-07T07:00-08:00","mf","D",7,"jpn","mas","Mon Dec 7, 7:00 AM PT"],["2026-12-07T07:00-08:00","mc","C",8,"bel","esp","Mon Dec 7, 7:00 AM PT"],["2026-12-07T07:00-08:00","mc","B",9,"ita","nir","Mon Dec 7, 7:00 AM PT"],["2026-12-07T07:00-08:00","mc","A",11,"jpn","ned","Mon Dec 7, 7:00 AM PT"],["2026-12-07T07:00-08:00","mc","B",12,"egy","mas","Mon Dec 7, 7:00 AM PT"],["2026-12-07T07:00-08:00","mc","C",13,"col","aus","Mon Dec 7, 7:00 AM PT"],["2026-12-07T20:30-08:00","wf","C",1,"can","hkg","Mon Dec 7, 8:30 PM PT",1],["2026-12-07T20:30-08:00","xf","C",2,"fra","swe","Mon Dec 7, 8:30 PM PT",5],["2026-12-07T20:30-08:00","xf","A",3,"jpn","irl","Mon Dec 7, 8:30 PM PT",3],["2026-12-07T20:30-08:00","xf","C",4,"pur","civ","Mon Dec 7, 8:30 PM PT"],["2026-12-07T20:30-08:00","xf","B",5,"egy","sgp","Mon Dec 7, 8:30 PM PT",4],["2026-12-07T20:30-08:00","xf","B",6,"bru","wal","Mon Dec 7, 8:30 PM PT",2],["2026-12-07T20:30-08:00","wf","A",7,"tpe","arg","Mon Dec 7, 8:30 PM PT"],["2026-12-07T20:30-08:00","xc","B",8,"ger","sui","Mon Dec 7, 8:30 PM PT"],["2026-12-07T20:30-08:00","xc","B",9,"lux","hun","Mon Dec 7, 8:30 PM PT"],["2026-12-07T20:30-08:00","xc","C",10,"rsa","arg","Mon Dec 7, 8:30 PM PT"],["2026-12-07T20:30-08:00","wcl","B",11,"usa","ita","Mon Dec 7, 8:30 PM PT"],["2026-12-07T20:30-08:00","xc","A",12,"mas","ned","Mon Dec 7, 8:30 PM PT"],["2026-12-07T20:30-08:00","xc","A",13,"nzl","esp","Mon Dec 7, 8:30 PM PT"],["2026-12-07T21:40-08:00","wcl","B",1,"arg","mex","Mon Dec 7, 9:40 PM PT",1],["2026-12-07T21:40-08:00","wf","A",2,"irl","aut","Mon Dec 7, 9:40 PM PT",5],["2026-12-07T21:40-08:00","wf","C",3,"ger","nzl","Mon Dec 7, 9:40 PM PT",3],["2026-12-07T21:40-08:00","xf","D",4,"ven","tpe","Mon Dec 7, 9:40 PM PT"],["2026-12-07T21:40-08:00","xf","E",5,"col","ind","Mon Dec 7, 9:40 PM PT",4],["2026-12-07T21:40-08:00","xf","E",6,"pak","esp","Mon Dec 7, 9:40 PM PT",2],["2026-12-07T21:40-08:00","xf","A",7,"nzl","hkg","Mon Dec 7, 9:40 PM PT"],["2026-12-07T21:40-08:00","xc","E",8,"ind","civ","Mon Dec 7, 9:40 PM PT"],["2026-12-07T21:40-08:00","xc","E",9,"jpn","pur","Mon Dec 7, 9:40 PM PT"],["2026-12-07T21:40-08:00","xc","F",10,"pol","por","Mon Dec 7, 9:40 PM PT"],["2026-12-07T21:40-08:00","wcl","A",11,"egy","ned","Mon Dec 7, 9:40 PM PT"],["2026-12-07T21:40-08:00","xc","F",12,"bel","bfa","Mon Dec 7, 9:40 PM PT"],["2026-12-07T21:40-08:00","wcl","A",13,"hun","aus","Mon Dec 7, 9:40 PM PT"],["2026-12-07T22:50-08:00","mc","A",1,"rsa","civ","Mon Dec 7, 10:50 PM PT",1],["2026-12-07T22:50-08:00","mf","D",2,"swe","hkg","Mon Dec 7, 10:50 PM PT",5],["2026-12-07T22:50-08:00","mf","A",3,"irl","nzl","Mon Dec 7, 10:50 PM PT",3],["2026-12-07T22:50-08:00","mf","B",4,"sgp","arg","Mon Dec 7, 10:50 PM PT"],["2026-12-07T22:50-08:00","mf","B",5,"esp","bfa","Mon Dec 7, 10:50 PM PT",4],["2026-12-07T22:50-08:00","mf","C",6,"wal","eng","Mon Dec 7, 10:50 PM PT",2],["2026-12-07T22:50-08:00","mf","C",7,"ger","usa","Mon Dec 7, 10:50 PM PT"],["2026-12-07T22:50-08:00","mc","B",8,"mas","ita","Mon Dec 7, 10:50 PM PT"],["2026-12-07T22:50-08:00","mc","B",9,"egy","mex","Mon Dec 7, 10:50 PM PT"],["2026-12-07T22:50-08:00","mc","A",11,"jpn","fra","Mon Dec 7, 10:50 PM PT"],["2026-12-08T00:00-08:00","wcl","D",1,"bel","cze","Tue Dec 8, 12:00 AM PT",1],["2026-12-08T00:00-08:00","wcl","C",2,"sco","can","Tue Dec 8, 12:00 AM PT",5],["2026-12-08T00:00-08:00","wf","B",3,"eng","sgp","Tue Dec 8, 12:00 AM PT",3],["2026-12-08T00:00-08:00","wf","B",4,"jpn","swe","Tue Dec 8, 12:00 AM PT"],["2026-12-08T00:00-08:00","wf","C",5,"ind","mas","Tue Dec 8, 12:00 AM PT",4],["2026-12-08T00:00-08:00","xf","D",6,"ksa","aut","Tue Dec 8, 12:00 AM PT",2],["2026-12-08T00:00-08:00","xf","A",7,"npl","ger","Tue Dec 8, 12:00 AM PT"],["2026-12-08T00:00-08:00","xc","F",9,"irl","nir","Tue Dec 8, 12:00 AM PT"],["2026-12-08T00:00-08:00","xc","C",10,"ven","wal","Tue Dec 8, 12:00 AM PT"],["2026-12-08T00:00-08:00","wcl","D",11,"aut","jpn","Tue Dec 8, 12:00 AM PT"],["2026-12-08T00:00-08:00","wcl","A",12,"ksa","hun","Tue Dec 8, 12:00 AM PT"],["2026-12-08T00:00-08:00","wcl","B",13,"rsa","esp","Tue Dec 8, 12:00 AM PT"],["2026-12-08T01:10-08:00","mc","B",1,"wal","nir","Tue Dec 8, 1:10 AM PT",1],["2026-12-08T01:10-08:00","mc","A",2,"ned","swe","Tue Dec 8, 1:10 AM PT",5],["2026-12-08T01:10-08:00","mf","D",3,"tpe","mas","Tue Dec 8, 1:10 AM PT",3],["2026-12-08T01:10-08:00","mf","A",4,"aus","nzl","Tue Dec 8, 1:10 AM PT"],["2026-12-08T01:10-08:00","mf","C",5,"civ","mex","Tue Dec 8, 1:10 AM PT",4],["2026-12-08T01:10-08:00","mf","D",6,"jpn","ind","Tue Dec 8, 1:10 AM PT",2],["2026-12-08T01:10-08:00","mc","D",8,"arg","sco","Tue Dec 8, 1:10 AM PT"],["2026-12-08T01:10-08:00","mc","E",9,"eng","hun","Tue Dec 8, 1:10 AM PT"],["2026-12-08T01:10-08:00","mc","E",10,"cze","sui","Tue Dec 8, 1:10 AM PT"],["2026-12-08T01:10-08:00","mc","D",12,"ger","usa","Tue Dec 8, 1:10 AM PT"],["2026-12-08T01:10-08:00","mc","C",13,"col","esp","Tue Dec 8, 1:10 AM PT"],["2026-12-08T02:20-08:00","xf","C",1,"pur","eng","Tue Dec 8, 2:20 AM PT",1],["2026-12-08T02:20-08:00","xf","A",2,"hkg","jpn","Tue Dec 8, 2:20 AM PT",5],["2026-12-08T02:20-08:00","xf","B",3,"egy","ita","Tue Dec 8, 2:20 AM PT",3],["2026-12-08T02:20-08:00","xf","D",4,"mex","usa","Tue Dec 8, 2:20 AM PT"],["2026-12-08T02:20-08:00","xf","B",5,"mas","bru","Tue Dec 8, 2:20 AM PT",4],["2026-12-08T02:20-08:00","xf","C",6,"fra","aus","Tue Dec 8, 2:20 AM PT",2],["2026-12-08T02:20-08:00","xf","E",7,"ind","can","Tue Dec 8, 2:20 AM PT"],["2026-12-08T02:20-08:00","xc","B",8,"usa","ger","Tue Dec 8, 2:20 AM PT"],["2026-12-08T02:20-08:00","xc","B",9,"cze","lux","Tue Dec 8, 2:20 AM PT"],["2026-12-08T02:20-08:00","xc","C",10,"rsa","swe","Tue Dec 8, 2:20 AM PT"],["2026-12-08T02:20-08:00","xc","A",11,"mas","eng","Tue Dec 8, 2:20 AM PT"],["2026-12-08T02:20-08:00","xc","D",12,"ita","ksa","Tue Dec 8, 2:20 AM PT"],["2026-12-08T02:20-08:00","xc","A",13,"aus","nzl","Tue Dec 8, 2:20 AM PT"],["2026-12-08T03:30-08:00","mc","B",1,"mas","nir","Tue Dec 8, 3:30 AM PT",1],["2026-12-08T03:30-08:00","mf","B",2,"sgp","can","Tue Dec 8, 3:30 AM PT",5],["2026-12-08T03:30-08:00","mf","A",3,"col","ita","Tue Dec 8, 3:30 AM PT",3],["2026-12-08T03:30-08:00","mf","B",4,"bfa","aut","Tue Dec 8, 3:30 AM PT"],["2026-12-08T03:30-08:00","mf","A",5,"aus","irl","Tue Dec 8, 3:30 AM PT",4],["2026-12-08T03:30-08:00","mf","C",6,"mex","wal","Tue Dec 8, 3:30 AM PT",2],["2026-12-08T03:30-08:00","mf","C",7,"civ","ger","Tue Dec 8, 3:30 AM PT"],["2026-12-08T03:30-08:00","mc","A",8,"jpn","swe","Tue Dec 8, 3:30 AM PT"],["2026-12-08T03:30-08:00","mc","C",9,"esp","aut","Tue Dec 8, 3:30 AM PT"],["2026-12-08T03:30-08:00","mc","E",10,"sui","irl","Tue Dec 8, 3:30 AM PT"],["2026-12-08T03:30-08:00","mc","D",11,"can","arg","Tue Dec 8, 3:30 AM PT"],["2026-12-08T03:30-08:00","mc","A",13,"fra","rsa","Tue Dec 8, 3:30 AM PT"],["2026-12-08T04:40-08:00","xc","D",1,"egy","ksa","Tue Dec 8, 4:40 AM PT",1],["2026-12-08T04:40-08:00","wcl","A",2,"aus","ksa","Tue Dec 8, 4:40 AM PT",5],["2026-12-08T04:40-08:00","xf","E",3,"pak","arg","Tue Dec 8, 4:40 AM PT",3],["2026-12-08T04:40-08:00","wf","B",4,"sgp","aus","Tue Dec 8, 4:40 AM PT"],["2026-12-08T04:40-08:00","wf","A",5,"mex","irl","Tue Dec 8, 4:40 AM PT",4],["2026-12-08T04:40-08:00","xf","D",6,"mex","ven","Tue Dec 8, 4:40 AM PT",2],["2026-12-08T04:40-08:00","xf","B",7,"wal","mas","Tue Dec 8, 4:40 AM PT"],["2026-12-08T04:40-08:00","xc","E",8,"jpn","aut","Tue Dec 8, 4:40 AM PT"],["2026-12-08T04:40-08:00","xc","E",9,"ind","sco","Tue Dec 8, 4:40 AM PT"],["2026-12-08T04:40-08:00","wcl","B",10,"usa","rsa","Tue Dec 8, 4:40 AM PT"],["2026-12-08T04:40-08:00","wcl","D",11,"nir","aut","Tue Dec 8, 4:40 AM PT"],["2026-12-08T04:40-08:00","wcl","C",12,"ger","can","Tue Dec 8, 4:40 AM PT"],["2026-12-08T04:40-08:00","wcl","B",13,"arg","ita","Tue Dec 8, 4:40 AM PT"],["2026-12-08T05:50-08:00","wcl","D",1,"jpn","cze","Tue Dec 8, 5:50 AM PT",1],["2026-12-08T05:50-08:00","xc","D",2,"mex","ita","Tue Dec 8, 5:50 AM PT",5],["2026-12-08T05:50-08:00","xf","D",3,"usa","ksa","Tue Dec 8, 5:50 AM PT",3],["2026-12-08T05:50-08:00","wf","C",4,"ger","can","Tue Dec 8, 5:50 AM PT"],["2026-12-08T05:50-08:00","wf","B",5,"jpn","ita","Tue Dec 8, 5:50 AM PT",4],["2026-12-08T05:50-08:00","wf","C",6,"ind","hkg","Tue Dec 8, 5:50 AM PT",2],["2026-12-08T05:50-08:00","wf","A",7,"usa","tpe","Tue Dec 8, 5:50 AM PT"],["2026-12-08T05:50-08:00","wcl","C",9,"eng","irl","Tue Dec 8, 5:50 AM PT"],["2026-12-08T05:50-08:00","xc","F",10,"pol","nir","Tue Dec 8, 5:50 AM PT"],["2026-12-08T05:50-08:00","xc","C",11,"wal","fra","Tue Dec 8, 5:50 AM PT"],["2026-12-08T05:50-08:00","xc","C",12,"arg","swe","Tue Dec 8, 5:50 AM PT"],["2026-12-08T05:50-08:00","wcl","A",13,"fra","egy","Tue Dec 8, 5:50 AM PT"],["2026-12-08T07:00-08:00","mc","D",1,"can","usa","Tue Dec 8, 7:00 AM PT",1],["2026-12-08T07:00-08:00","mc","D",2,"sco","ger","Tue Dec 8, 7:00 AM PT",5],["2026-12-08T07:00-08:00","mf","D",3,"swe","ind","Tue Dec 8, 7:00 AM PT",3],["2026-12-08T07:00-08:00","mf","D",4,"hkg","tpe","Tue Dec 8, 7:00 AM PT"],["2026-12-08T07:00-08:00","mf","B",5,"arg","esp","Tue Dec 8, 7:00 AM PT",4],["2026-12-08T07:00-08:00","mc","B",8,"ita","egy","Tue Dec 8, 7:00 AM PT"],["2026-12-08T07:00-08:00","mc","A",9,"civ","ned","Tue Dec 8, 7:00 AM PT"],["2026-12-08T07:00-08:00","mc","E",10,"eng","irl","Tue Dec 8, 7:00 AM PT"],["2026-12-08T07:00-08:00","mc","E",11,"hun","cze","Tue Dec 8, 7:00 AM PT"],["2026-12-08T07:00-08:00","mc","B",12,"mex","wal","Tue Dec 8, 7:00 AM PT"],["2026-12-08T07:00-08:00","mc","C",13,"col","aut","Tue Dec 8, 7:00 AM PT"],["2026-12-08T20:30-08:00","xf","A",1,"ger","nzl","Tue Dec 8, 8:30 PM PT",1],["2026-12-08T20:30-08:00","xf","D",2,"aut","usa","Tue Dec 8, 8:30 PM PT",5],["2026-12-08T20:30-08:00","xf","A",3,"hkg","irl","Tue Dec 8, 8:30 PM PT",3],["2026-12-08T20:30-08:00","xf","C",4,"eng","civ","Tue Dec 8, 8:30 PM PT"],["2026-12-08T20:30-08:00","wf","B",5,"eng","aus","Tue Dec 8, 8:30 PM PT",4],["2026-12-08T20:30-08:00","xf","B",6,"sgp","ita","Tue Dec 8, 8:30 PM PT",2],["2026-12-08T20:30-08:00","xf","C",7,"swe","aus","Tue Dec 8, 8:30 PM PT"],["2026-12-08T20:30-08:00","xc","B",8,"hun","cze","Tue Dec 8, 8:30 PM PT"],["2026-12-08T20:30-08:00","xc","B",9,"sui","usa","Tue Dec 8, 8:30 PM PT"],["2026-12-08T20:30-08:00","wcl","A",11,"aus","egy","Tue Dec 8, 8:30 PM PT"],["2026-12-08T20:30-08:00","xc","A",12,"ned","eng","Tue Dec 8, 8:30 PM PT"],["2026-12-08T20:30-08:00","xc","A",13,"mas","esp","Tue Dec 8, 8:30 PM PT"],["2026-12-08T21:40-08:00","xc","F",1,"irl","por","Tue Dec 8, 9:40 PM PT",1],["2026-12-08T21:40-08:00","wf","A",2,"aut","mex","Tue Dec 8, 9:40 PM PT",5],["2026-12-08T21:40-08:00","xf","D",3,"tpe","mex","Tue Dec 8, 9:40 PM PT",3],["2026-12-08T21:40-08:00","xf","E",4,"col","can","Tue Dec 8, 9:40 PM PT"],["2026-12-08T21:40-08:00","wf","C",5,"ger","mas","Tue Dec 8, 9:40 PM PT",4],["2026-12-08T21:40-08:00","wf","A",6,"usa","arg","Tue Dec 8, 9:40 PM PT",2],["2026-12-08T21:40-08:00","wf","C",7,"nzl","can","Tue Dec 8, 9:40 PM PT"],["2026-12-08T21:40-08:00","xc","E",8,"sco","civ","Tue Dec 8, 9:40 PM PT"],["2026-12-08T21:40-08:00","xc","E",9,"pur","aut","Tue Dec 8, 9:40 PM PT"],["2026-12-08T21:40-08:00","xc","C",10,"swe","fra","Tue Dec 8, 9:40 PM PT"],["2026-12-08T21:40-08:00","wcl","B",11,"esp","usa","Tue Dec 8, 9:40 PM PT"],["2026-12-08T21:40-08:00","xc","F",12,"bel","nir","Tue Dec 8, 9:40 PM PT"],["2026-12-08T21:40-08:00","xc","D",13,"can","egy","Tue Dec 8, 9:40 PM PT"],["2026-12-08T22:50-08:00","xc","B",1,"usa","lux","Tue Dec 8, 10:50 PM PT",1],["2026-12-08T22:50-08:00","wcl","A",2,"ned","fra","Tue Dec 8, 10:50 PM PT",5],["2026-12-08T22:50-08:00","wf","B",3,"ita","swe","Tue Dec 8, 10:50 PM PT",3],["2026-12-08T22:50-08:00","xf","E",4,"arg","esp","Tue Dec 8, 10:50 PM PT"],["2026-12-08T22:50-08:00","xf","B",5,"egy","mas","Tue Dec 8, 10:50 PM PT",4],["2026-12-08T22:50-08:00","xf","A",6,"jpn","ger","Tue Dec 8, 10:50 PM PT",2],["2026-12-08T22:50-08:00","xf","B",7,"ita","bru","Tue Dec 8, 10:50 PM PT"],["2026-12-08T22:50-08:00","wcl","B",8,"mex","ita","Tue Dec 8, 10:50 PM PT"],["2026-12-08T22:50-08:00","xc","A",9,"eng","nzl","Tue Dec 8, 10:50 PM PT"],["2026-12-08T22:50-08:00","xc","A",10,"mas","aus","Tue Dec 8, 10:50 PM PT"],["2026-12-08T22:50-08:00","xc","D",11,"ksa","mex","Tue Dec 8, 10:50 PM PT"],["2026-12-08T22:50-08:00","wcl","C",12,"sco","irl","Tue Dec 8, 10:50 PM PT"],["2026-12-08T22:50-08:00","wcl","D",13,"bel","aut","Tue Dec 8, 10:50 PM PT"],["2026-12-09T00:00-08:00","mf","D",1,"mas","hkg","Wed Dec 9, 12:00 AM PT",1],["2026-12-09T00:00-08:00","mf","C",2,"ger","eng","Wed Dec 9, 12:00 AM PT",5],["2026-12-09T00:00-08:00","mf","D",3,"jpn","swe","Wed Dec 9, 12:00 AM PT",3],["2026-12-09T00:00-08:00","mf","B",4,"arg","can","Wed Dec 9, 12:00 AM PT"],["2026-12-09T00:00-08:00","mf","C",5,"usa","wal","Wed Dec 9, 12:00 AM PT",4],["2026-12-09T00:00-08:00","mf","B",6,"esp","aut","Wed Dec 9, 12:00 AM PT",2],["2026-12-09T00:00-08:00","mc","C",8,"bel","aus","Wed Dec 9, 12:00 AM PT"],["2026-12-09T00:00-08:00","mc","B",9,"nir","egy","Wed Dec 9, 12:00 AM PT"],["2026-12-09T00:00-08:00","mc","B",11,"mex","ita","Wed Dec 9, 12:00 AM PT"],["2026-12-09T00:00-08:00","mc","D",12,"usa","sco","Wed Dec 9, 12:00 AM PT"],["2026-12-09T00:00-08:00","mc","A",13,"civ","fra","Wed Dec 9, 12:00 AM PT"],["2026-12-09T01:10-08:00","xf","A",1,"npl","irl","Wed Dec 9, 1:10 AM PT",1],["2026-12-09T01:10-08:00","wcl","C",2,"eng","can","Wed Dec 9, 1:10 AM PT",5],["2026-12-09T01:10-08:00","xf","E",3,"pak","can","Wed Dec 9, 1:10 AM PT",3],["2026-12-09T01:10-08:00","xf","D",4,"ven","aut","Wed Dec 9, 1:10 AM PT"],["2026-12-09T01:10-08:00","wf","A",5,"tpe","mex","Wed Dec 9, 1:10 AM PT",4],["2026-12-09T01:10-08:00","wf","B",6,"sgp","ita","Wed Dec 9, 1:10 AM PT",2],["2026-12-09T01:10-08:00","xf","B",7,"egy","wal","Wed Dec 9, 1:10 AM PT"],["2026-12-09T01:10-08:00","wcl","A",8,"ksa","ned","Wed Dec 9, 1:10 AM PT"],["2026-12-09T01:10-08:00","xc","E",9,"ind","pur","Wed Dec 9, 1:10 AM PT"],["2026-12-09T01:10-08:00","xc","E",10,"civ","jpn","Wed Dec 9, 1:10 AM PT"],["2026-12-09T01:10-08:00","xc","F",11,"pol","irl","Wed Dec 9, 1:10 AM PT"],["2026-12-09T01:10-08:00","wcl","D",12,"bel","nir","Wed Dec 9, 1:10 AM PT"],["2026-12-09T01:10-08:00","wcl","D",13,"cze","aut","Wed Dec 9, 1:10 AM PT"],["2026-12-09T02:20-08:00","xf","B",1,"bru","sgp","Wed Dec 9, 2:20 AM PT",1],["2026-12-09T02:20-08:00","xc","B",2,"lux","sui","Wed Dec 9, 2:20 AM PT",5],["2026-12-09T02:20-08:00","xf","C",3,"swe","pur","Wed Dec 9, 2:20 AM PT",3],["2026-12-09T02:20-08:00","wf","B",4,"jpn","aus","Wed Dec 9, 2:20 AM PT"],["2026-12-09T02:20-08:00","wf","A",5,"irl","arg","Wed Dec 9, 2:20 AM PT",4],["2026-12-09T02:20-08:00","xf","C",6,"civ","fra","Wed Dec 9, 2:20 AM PT",2],["2026-12-09T02:20-08:00","xf","E",7,"esp","ind","Wed Dec 9, 2:20 AM PT"],["2026-12-09T02:20-08:00","xc","F",8,"bfa","nir","Wed Dec 9, 2:20 AM PT"],["2026-12-09T02:20-08:00","xc","B",9,"ger","hun","Wed Dec 9, 2:20 AM PT"],["2026-12-09T02:20-08:00","xc","A",10,"nzl","ned","Wed Dec 9, 2:20 AM PT"],["2026-12-09T02:20-08:00","xc","C",11,"wal","rsa","Wed Dec 9, 2:20 AM PT"],["2026-12-09T02:20-08:00","xc","C",12,"ven","fra","Wed Dec 9, 2:20 AM PT"],["2026-12-09T03:30-08:00","mf","C",1,"eng","usa","Wed Dec 9, 3:30 AM PT",1],["2026-12-09T03:30-08:00","mf","D",2,"jpn","tpe","Wed Dec 9, 3:30 AM PT",5],["2026-12-09T03:30-08:00","mf","B",3,"esp","sgp","Wed Dec 9, 3:30 AM PT",3],["2026-12-09T03:30-08:00","mf","A",4,"irl","col","Wed Dec 9, 3:30 AM PT"],["2026-12-09T03:30-08:00","mf","D",6,"mas","ind","Wed Dec 9, 3:30 AM PT",2],["2026-12-09T03:30-08:00","mf","B",7,"bfa","arg","Wed Dec 9, 3:30 AM PT"],["2026-12-09T03:30-08:00","mc","A",8,"swe","rsa","Wed Dec 9, 3:30 AM PT"],["2026-12-09T03:30-08:00","mc","D",9,"can","ger","Wed Dec 9, 3:30 AM PT"],["2026-12-09T03:30-08:00","mc","B",10,"egy","wal","Wed Dec 9, 3:30 AM PT"],["2026-12-09T03:30-08:00","mc","C",11,"aus","aut","Wed Dec 9, 3:30 AM PT"],["2026-12-09T03:30-08:00","mc","A",12,"jpn","civ","Wed Dec 9, 3:30 AM PT"],["2026-12-09T03:30-08:00","mc","B",13,"mas","mex","Wed Dec 9, 3:30 AM PT"],["2026-12-09T04:40-08:00","wf","A",1,"tpe","aut","Wed Dec 9, 4:40 AM PT",1],["2026-12-09T04:40-08:00","xf","C",2,"aus","pur","Wed Dec 9, 4:40 AM PT",5],["2026-12-09T04:40-08:00","xf","D",3,"ksa","tpe","Wed Dec 9, 4:40 AM PT",3],["2026-12-09T04:40-08:00","xf","E",4,"pak","col","Wed Dec 9, 4:40 AM PT"],["2026-12-09T04:40-08:00","xf","C",5,"fra","eng","Wed Dec 9, 4:40 AM PT",4],["2026-12-09T04:40-08:00","wf","B",6,"jpn","eng","Wed Dec 9, 4:40 AM PT",2],["2026-12-09T04:40-08:00","wf","B",7,"swe","sgp","Wed Dec 9, 4:40 AM PT"],["2026-12-09T04:40-08:00","xc","E",8,"ind","aut","Wed Dec 9, 4:40 AM PT"],["2026-12-09T04:40-08:00","xc","F",9,"bfa","por","Wed Dec 9, 4:40 AM PT"],["2026-12-09T04:40-08:00","wcl","C",10,"eng","sco","Wed Dec 9, 4:40 AM PT"],["2026-12-09T04:40-08:00","wcl","C",11,"ger","irl","Wed Dec 9, 4:40 AM PT"],["2026-12-09T04:40-08:00","xc","C",12,"ven","arg","Wed Dec 9, 4:40 AM PT"],["2026-12-09T04:40-08:00","xc","A",13,"esp","aus","Wed Dec 9, 4:40 AM PT"],["2026-12-09T05:50-08:00","xc","E",1,"jpn","sco","Wed Dec 9, 5:50 AM PT",1],["2026-12-09T05:50-08:00","wcl","A",2,"fra","ksa","Wed Dec 9, 5:50 AM PT",5],["2026-12-09T05:50-08:00","wf","C",3,"hkg","mas","Wed Dec 9, 5:50 AM PT",3],["2026-12-09T05:50-08:00","wf","C",4,"ind","nzl","Wed Dec 9, 5:50 AM PT"],["2026-12-09T05:50-08:00","xf","E",5,"arg","ind","Wed Dec 9, 5:50 AM PT",4],["2026-12-09T05:50-08:00","wf","A",6,"usa","irl","Wed Dec 9, 5:50 AM PT",2],["2026-12-09T05:50-08:00","xf","A",7,"nzl","npl","Wed Dec 9, 5:50 AM PT"],["2026-12-09T05:50-08:00","wcl","B",8,"rsa","mex","Wed Dec 9, 5:50 AM PT"],["2026-12-09T05:50-08:00","wcl","B",9,"arg","esp","Wed Dec 9, 5:50 AM PT"],["2026-12-09T05:50-08:00","xc","F",10,"bel","pol","Wed Dec 9, 5:50 AM PT"],["2026-12-09T05:50-08:00","xc","D",11,"ksa","can","Wed Dec 9, 5:50 AM PT"],["2026-12-09T05:50-08:00","xc","B",12,"ger","cze","Wed Dec 9, 5:50 AM PT"],["2026-12-09T05:50-08:00","wcl","A",13,"egy","hun","Wed Dec 9, 5:50 AM PT"],["2026-12-09T07:00-08:00","mf","B",1,"sgp","aut","Wed Dec 9, 7:00 AM PT",1],["2026-12-09T07:00-08:00","mf","C",2,"ger","mex","Wed Dec 9, 7:00 AM PT",5],["2026-12-09T07:00-08:00","mf","A",3,"irl","ita","Wed Dec 9, 7:00 AM PT",3],["2026-12-09T07:00-08:00","mf","D",4,"tpe","swe","Wed Dec 9, 7:00 AM PT"],["2026-12-09T07:00-08:00","mf","C",5,"wal","civ","Wed Dec 9, 7:00 AM PT",4],["2026-12-09T07:00-08:00","mf","B",6,"bfa","can","Wed Dec 9, 7:00 AM PT",2],["2026-12-09T07:00-08:00","mf","D",7,"ind","hkg","Wed Dec 9, 7:00 AM PT"],["2026-12-09T07:00-08:00","mc","C",8,"col","bel","Wed Dec 9, 7:00 AM PT"],["2026-12-09T07:00-08:00","mc","A",9,"rsa","ned","Wed Dec 9, 7:00 AM PT"],["2026-12-09T07:00-08:00","mc","E",10,"irl","hun","Wed Dec 9, 7:00 AM PT"],["2026-12-09T07:00-08:00","mc","E",11,"eng","sui","Wed Dec 9, 7:00 AM PT"],["2026-12-09T07:00-08:00","mc","D",13,"usa","arg","Wed Dec 9, 7:00 AM PT"]],"missing":[{"id":"npl","name":"Nepal"},{"id":"hkg","name":"Hong Kong, China"},{"id":"sgp","name":"Singapore"},{"id":"mas","name":"Malaysia"},{"id":"bru","name":"Brunei"},{"id":"egy","name":"Egypt"},{"id":"pur","name":"Puerto Rico"},{"id":"ind","name":"India"},{"id":"col","name":"Colombia"},{"id":"pak","name":"Pakistan"},{"id":"bfa","name":"Burkina Faso"},{"id":"pol","name":"Poland"},{"id":"bel","name":"Belgium"},{"id":"nir","name":"Northern Ireland"},{"id":"por","name":"Portugal"}]};
+// WC_ALL:END
+function wcMatches(nat, div) {
+  // a nation's real pool matches, in time order: { t, div, opp, court, label, stream }
+  if (!WC_ALL) return [];
+  return WC_ALL.m.filter(m => (m[4] === nat || m[5] === nat) && (!div || m[1] === div)).map(m => ({ t: +new Date(m[0]), div: m[1], opp: m[4] === nat ? m[5] : m[4], court: m[3], label: m[6], stream: m[7] ? WC_ALL.streams[m[7] - 1] : null }));
+}
 function wcNow() { return (typeof window !== 'undefined' && window.FBG_NOW) ? +new Date(window.FBG_NOW) : Date.now(); }   // QA can set window.FBG_NOW
-function wcRealNext(div) {
+function wcRealNext(div, nat) {
   // the match on now (inside its 70 min slot), else the next one; null after the last pool match
-  const now = wcNow(), L = WC_SCHED.filter(m => !div || m[1] === div).map(m => ({ t: +new Date(m[0]), div: m[1], opp: m[2], court: m[3], label: m[4], stream: m[5] || null }));
+  const now = wcNow(), L = wcMatches(nat || ME(), div);
   const live = L.find(m => now >= m.t && now < m.t + 70 * 60000); if (live) return Object.assign({ live: true }, live);
   return L.find(m => m.t > now) || null;
 }
-function wcRealSlot() {
-  // every Team USA match in the slot on now (or the next slot): Bangkok has 5 double slots, e.g. Sun 9:40 PM PT Men's Foam and Women's Foam
-  const f = wcRealNext(); if (!f) return null;
-  return WC_SCHED.filter(m => +new Date(m[0]) === f.t).map(m => ({ t: f.t, live: f.live, div: m[1], opp: m[2], court: m[3], label: m[4], stream: m[5] || null }));
+function wcRealSlot(nat) {
+  // every match the nation plays in the slot on now (or the next slot): Bangkok has double slots, e.g. Sun 9:40 PM PT Men's Foam and Women's Foam
+  const f = wcRealNext(null, nat); if (!f) return null;
+  return wcMatches(nat || ME()).filter(m => m.t === f.t).map(m => Object.assign({ live: f.live }, m));
 }
 // PAST CHAMPIONS (WDBF World Championships history page, cross-checked with Wikipedia; RESEARCH.md s8). Golds only; before 2022 Men's and Women's (Foam).
 const WC_HIST = [
@@ -401,8 +405,61 @@ const WC_FACT = {
   lux: { all: 'Made its European Championships debut in 2025.' },
   tha: { all: 'The host nation. Bangkok, December 7 to 12.' },
 };
-function wcFact(id, div) { const f = WC_FACT[id]; if (f) return f[div] || f.all || null; return null; }
-function wcLine(id, div, inPool) { return wcFact(id, div) || (inPool ? 'In Team USA\'s pool in Bangkok.' : 'In the 2026 field: 45 nations, 159 teams.'); }
+// a line written from Team USA's side ("In Team USA's ... pool.") is dropped when the player plays another nation; the rest is nation-level fact
+function wcFact(id, div) { const f = WC_FACT[id]; let s = f ? (f[div] || f.all || null) : null; if (s && ME() !== 'usa') s = s.replace(/In Team USA's [^.]*\.\s*/g, '').trim() || null; return s; }
+function wcLine(id, div, inPool) { return wcFact(id, div) || (id === ME() ? 'In the 2026 field: 45 nations, 159 teams.' : (inPool ? `In ${wcNice(ME())}'s pool in Bangkok.` : 'In the 2026 field: 45 nations, 159 teams.')); }
+// ---- play as any nation (Gordon 12/6: a "Playing as" chip, 2 taps, USA by default; the choice is saved per division on this device)
+// the 2024 champion of each division (WC_HIST, Graz 2024): the gold medal match is against them, or, when the player IS the champion, a title defense
+const WC_DIVNICE = { xf: 'Men\'s Foam', wf: 'Women\'s Foam', mf: 'Mixed Foam', xc: 'Men\'s Cloth', wcl: 'Women\'s Cloth', mc: 'Mixed Cloth' };
+const WC_CHAMP24 = { xf: 'usa', wf: 'can', mf: 'can', xc: 'aut', wcl: 'aut', mc: 'aut' };
+// the division storyline for a nation other than Team USA: champion-level facts only (WC_HIST), never an invented stat
+const WC_STORY = {
+  xf: 'The United States is the defending Men\'s Foam champion (Graz 2024).', wf: 'Canada is going for a Women\'s Foam three-peat.',
+  mf: 'Canada has won every Mixed Foam title (2022, 2024).', xc: 'Austria is the defending Men\'s Cloth champion (Graz 2024).',
+  wcl: 'Austria swept all three 2024 Cloth golds, Women\'s Cloth included.', mc: 'Austria has won every Mixed Cloth title (2022, 2024).' };
+function wcField(div) { const P = WC_ALL && WC_ALL.pools[div]; if (!P) return WC_DIVS[div].pool.slice(); const o = []; for (const k of Object.keys(P).sort()) for (const id of P[k]) if (WC_NAT[id] && !o.includes(id)) o.push(id); return o; }
+function wcPoolOf(div, nat) {
+  // the nation's real pool: { name: 'POOL B', ids: [nat, then its opponents in real match order] }
+  const P = WC_ALL && WC_ALL.pools[div]; if (!P) return nat === 'usa' ? { name: WC_DIVS[div].poolName, ids: WC_DIVS[div].pool.slice() } : null;
+  const k = Object.keys(P).find(k => P[k].includes(nat)); if (!k) return null;
+  const order = wcMatches(nat, div).map(m => m.opp), rest = P[k].filter(id => id !== nat && WC_NAT[id]);
+  rest.sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+  return { name: 'POOL ' + k, ids: [nat].concat(rest) };
+}
+function wcDiv(div, nat) {
+  // the division as the player sees it: their nation's pool, the gold match opponent, the storyline
+  const B = WC_DIVS[div]; nat = nat || 'usa'; if (!B) return null;
+  const P = wcPoolOf(div, nat) || wcPoolOf(div, 'usa'), champ = WC_CHAMP24[div], holder = nat === champ;
+  let gold = champ;
+  if (holder) { const R = WC_RANK[div] || {}, f = wcField(div); gold = nat === 'usa' ? B.gold : (Object.keys(R).filter(id => id !== nat && f.includes(id)).sort((a, b) => R[a] - R[b])[0] || f.find(id => id !== nat)); }
+  const story = nat === 'usa' ? B.story : (holder ? `Defend the title: ${wcNice(nat)} won ${WC_DIVNICE[div]} gold at Graz 2024.` : WC_STORY[div]);
+  return Object.assign({}, B, { nat, pool: P.ids, poolName: P.name, gold, holder: holder ? nat : null, story });
+}
+const WC_NAT_KEY = 'fbg-wc-nation-v1';
+function wcNatAll() { try { const v = JSON.parse(localStorage.getItem(WC_NAT_KEY) || 'null'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+function wcNatFor(div) { const id = wcNatAll()[div]; return id && WC_NAT[id] && wcField(div).includes(id) ? id : 'usa'; }
+function wcNatSet(div, id) { try { const v = wcNatAll(); v[div] = id; localStorage.setItem(WC_NAT_KEY, JSON.stringify(v)); } catch (e) { } }
+// a small flag tile (the crowd's stripes-only shapes, WCC.flags; kit-color bands for a nation with none). No emblems, no text.
+function wcFlagSVG(id) {
+  const F = typeof WCC !== 'undefined' && WCC.flags[id], k = (WC_NAT[id] || WC_NAT.usa).colors, r = (c, x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+  let b = '';
+  if (!F) b = r(k[0], 0, 0, 30, 20) + r(k[1], 0, 0, 13, 9);   // no stripes-only flag (AUS, NZL, RSA, N. Ireland): a field and a plain canton, never bands that read as another nation
+  else { const [m, a, c, d] = F;
+    if (m === 0) b = r(a, 0, 0, 10, 20) + r(c, 10, 0, 10, 20) + r(d, 20, 0, 10, 20);
+    else if (m === 1) b = r(a, 0, 0, 30, 7) + r(c, 0, 7, 30, 6) + r(d, 0, 13, 30, 7);
+    else if (m === 2) b = r(a, 0, 0, 30, 20) + r(c, 0, 5, 30, 10);
+    else if (m === 3) b = r(a, 0, 0, 30, 20) + r(c, 0, 3.33, 30, 13.33) + r(d, 0, 6.67, 30, 6.67);
+    else if (m === 4) b = r(a, 0, 0, 30, 10) + r(c, 0, 10, 30, 10);
+    else if (m === 5) b = r(a, 0, 0, 30, 20);
+    else if (m === 6) b = r(a, 0, 0, 30, 20) + `<circle cx="15" cy="10" r="6" fill="${c}"/>`;
+    else if (m === 7) b = r(a, 0, 0, 30, 20) + r(c, 12, 0, 6, 20) + r(c, 0, 7.2, 30, 5.6);
+    else if (m === 8) b = r(a, 0, 0, 30, 20) + r(c, 8.4, 0, 4.8, 20) + r(c, 0, 7.6, 30, 4.8);
+    else if (m === 9) b = r(a, 0, 0, 30, 20) + `<path d="M0 0L30 20M30 0L0 20" stroke="${c}" stroke-width="4"/>`;
+    else if (m === 10) { for (let i = 0; i < 7; i++) b += r(i % 2 ? c : a, 0, i * 20 / 7, 30, 20 / 7 + 0.1); b += r(d, 0, 0, 12, 80 / 7); }
+    else if (m === 11) b = r(a, 0, 0, 30, 20) + r(c, 0, 0, 15, 10);
+    else b = r(a, 0, 0, 30, 10) + r(c, 0, 10, 30, 10) + `<path d="M0 0L13.5 10L0 20z" fill="${d}"/>`; }
+  return `<svg class="fbg-wc-flag" viewBox="0 0 30 20" aria-hidden="true" preserveAspectRatio="none">${b}<rect x=".5" y=".5" width="29" height="19" fill="none" stroke="rgba(0,0,0,.35)"/></svg>`;
+}
 // game roles come from the WDBF rules themselves (US-ROSTERS.md section 6), never from any real athlete
 const WC_ROLES = [
   { role: 'CAPTAIN', s: { catch: 0.84, comp: 0.86, aware: 0.8 } },
@@ -442,10 +499,13 @@ function wcTeam(id, div) {
     w: { patience: 0.35 + H('pa') * 0.4, push: 0.35 + H('pu') * 0.4, fake: 0.2 + H('fk') * 0.4, flank: 0.3 + H('fl') * 0.4, calls: 0.3 + H('ca') * 0.4, lastBall: 0.8, multi: 0.2 + H('mu') * 0.4, catchFirst: 0.3 + H('cf') * 0.5, aimLow: 0.4 + H('al') * 0.3 },
     boss: Object.assign({}, ppl[0], { stage: 'CAPTAIN ' + ppl[0].num }), players: ppl.slice(1) };
 }
-// the home side: Team USA, numbers only (USA 1 to 99), roles from the rules; coed in Mixed, one gender in Men's or Women's
-function wcHomeDefs(div) { const t = wcTeam('usa', div); return [t.boss].concat(t.players).map(p => Object.assign({}, p, { label: p.key })); }
+// the home side: the player's nation (Team USA by default), numbers only, roles from the rules; coed in Mixed, one gender in Men's or Women's
+function wcHomeDefs(div, nat) { const t = wcTeam(nat || 'usa', div); return [t.boss].concat(t.players).map(p => Object.assign({}, p, { label: p.key })); }
 const WC_KEY = 'fbg-worlds-v1';
-function wcLoad() { try { const v = JSON.parse(localStorage.getItem(WC_KEY) || 'null'); return v && v.v === 1 && WC_DIVS[v.div] ? v : null; } catch (e) { return null; } }
+function wcLoad() {
+  // a saved run; runs from before play-as-any-nation are Team USA's (their results were kept under .usa)
+  try { const v = JSON.parse(localStorage.getItem(WC_KEY) || 'null'); if (!(v && v.v === 1 && WC_DIVS[v.div])) return null;
+    if (!v.nat || !WC_NAT[v.nat]) v.nat = 'usa'; if (!v.me) v.me = v.usa || []; delete v.usa; return v; } catch (e) { return null; } }
 function wcSave(t) { try { if (t) localStorage.setItem(WC_KEY, JSON.stringify(t)); else localStorage.removeItem(WC_KEY); } catch (e) { } }
 // tier ratings: the defending champions sit at the top; a WDBF historical favorite next; the rest of the field together. Hidden, like every rating.
 const WC_TIER = { field: 0.56, fav: 0.62, champ: 0.68 };
@@ -461,6 +521,9 @@ const WC_RANK = {
   mc: { aut: 1, eng: 2, swe: 3 },
 };
 function wcRankPower(id, div) { const r = (WC_RANK[div] || {})[id]; if (!r) return null; return r <= 20 ? 0.56 + 0.12 * (20 - r) / 19 : 0.56 - 0.03 * Math.min(1, (r - 20) / 30); }
+// the AI level of an opponent, relative to the player's nation by WDBF rank: Team USA (0.66) sees each opponent at its own power, as before;
+// a lower-ranked nation finds the same opponent harder, a higher-ranked one easier (clamped, so no match is out of reach)
+function wcOppLevel(opp, div, me) { return 0.66 + Math.max(-0.14, Math.min(0.14, wcPower(opp, div) - wcPower(me || 'usa', div))); }
 function wcPower(id, div) {
   if (id === 'usa') return 0.66;
   const tier = WC_TIER[wcTier(id, div)], rk = wcRankPower(id, div);
@@ -541,24 +604,41 @@ const WC_KITS = {
   ksa: '#FFFFFF|#FFFFFF|#006C35|#006C35|#006C35|#FFFFFF|#006C35|plain|#006C35|#FFFFFF|#006C35',
   rsa: '#007749|#FFB81C|#FFB81C|#FFFFFF|#FFB81C|#003D26|#007749|plain|#FFB81C|#007749|#007749',
   lux: '#00A1DE|#00A1DE|#EF3340|#FFFFFF|#FFFFFF|#00445F|#FFFFFF|plain|#FFFFFF|#EF3340|#00A1DE',
+  // the rest of the 2026 field, DERIVED from each flag (12/6, play as any nation)
+  npl: '#DC143C|#DC143C|#003893|#FFFFFF|#FFFFFF|#5A0818|#003893|plain|#FFFFFF|#DC143C|#003893',
+  hkg: '#DE2910|#DE2910|#FFFFFF|#FFFFFF|#FFFFFF|#6A1005|#FFFFFF|plain|#FFFFFF|#DE2910|#DE2910',
+  sgp: '#EF3340|#EF3340|#FFFFFF|#FFFFFF|#FFFFFF|#6A0A12|#FFFFFF|band|#FFFFFF|#EF3340|#EF3340',
+  mas: '#010066|#010066|#FFCC00|#CC0001|#FFCC00|#000033|#010066|stripes|#FFCC00|#010066|#010066',
+  bru: '#F7E017|#F7E017|#141414|#FFFFFF|#141414|#FFFFFF|#141414|sash|#141414|#F7E017|#141414',
+  egy: '#CE1126|#CE1126|#FFFFFF|#141414|#FFFFFF|#5A0810|#141414|band|#FFFFFF|#CE1126|#141414',
+  pur: '#0050F0|#0050F0|#FFFFFF|#ED0000|#FFFFFF|#00287A|#FFFFFF|stripes|#FFFFFF|#ED0000|#ED0000',
+  ind: '#000080|#000080|#FF9933|#138808|#FFFFFF|#000040|#000080|band|#FF9933|#000080|#FFFFFF',
+  col: '#FCD116|#FCD116|#003893|#CE1126|#003893|#FFFFFF|#003893|plain|#003893|#FCD116|#CE1126',
+  pak: '#01411C|#01411C|#FFFFFF|#FFFFFF|#FFFFFF|#01290F|#FFFFFF|plain|#FFFFFF|#01411C|#01411C',
+  bfa: '#009E49|#009E49|#EF2B2D|#FCD116|#FFFFFF|#004a22|#EF2B2D|band|#EF2B2D|#FFFFFF|#009E49',
+  pol: '#FFFFFF|#FFFFFF|#DC143C|#DC143C|#DC143C|#FFFFFF|#DC143C|band|#DC143C|#FFFFFF|#FFFFFF',
+  bel: '#C8102E|#C8102E|#FDDA24|#141414|#FDDA24|#5A0812|#141414|band|#141414|#FDDA24|#141414',
+  nir: '#00843D|#00843D|#FFFFFF|#FFFFFF|#FFFFFF|#00401E|#FFFFFF|plain|#FFFFFF|#00843D|#00843D',
+  por: '#C8102E|#C8102E|#006600|#FFE000|#FFFFFF|#5A0812|#006600|band|#FFFFFF|#C8102E|#006600',
 };
 // pattern color: the band/hoop/stripes/sash/chevron paint (JERSEYS.md s2 notes): Germany and Italy and Thailand get a thin flag band, the rest use trim
-const WC_PAT = { ger: ['#141414', '#DD0000', '#FFCE00'], ita: ['#009246', '#FFFFFF', '#CE2B37'], tha: ['#A51931', '#FFFFFF', '#A51931'], hun: ['#FFFFFF', '#477050'], mex: ['#CE1126', '#FFFFFF'], sco: ['#FFFFFF'], cze: ['#11457E'], civ: ['#009E60'], arg: ['#FFFFFF'], can: ['#F1E9D2', '#B3202A'], aut: ['#FFFFFF'] };
+const WC_PAT = { egy: ['#FFFFFF', '#141414'], ind: ['#FF9933', '#FFFFFF', '#138808'], bel: ['#141414', '#FDDA24', '#C8102E'], bfa: ['#EF2B2D', '#FCD116'], ger: ['#141414', '#DD0000', '#FFCE00'], ita: ['#009246', '#FFFFFF', '#CE2B37'], tha: ['#A51931', '#FFFFFF', '#A51931'], hun: ['#FFFFFF', '#477050'], mex: ['#CE1126', '#FFFFFF'], sco: ['#FFFFFF'], cze: ['#11457E'], civ: ['#009E60'], arg: ['#FFFFFF'], can: ['#F1E9D2', '#B3202A'], aut: ['#FFFFFF'] };
 function wcKit(id, which) {
   // which: 'home' (default), 'away', or 'playoff' (Team USA's navy knockout kit, his Primary / Playoff system)
-  const r = (WC_KITS[id] || WC_KITS.usa).split('|'), N = WC_NAT[id] || WC_NAT.usa;
+  const N = WC_NAT[id] || WC_NAT.usa, fc = N.colors, r = (WC_KITS[id] || (WC_NAT[id] ? [fc[0], fc[0], fc[1], fc[2], fc[1], fc[3], fc[1], 'plain', fc[1], fc[0], fc[0]].join('|') : WC_KITS.usa)).split('|');   // a nation with no kit row: flag-derived
   let k;
   if (which === 'away' || which === 'playoff') { const b = r[7] ? r[8] : r[0], n = r[9], sh = r[10]; k = { base: b, sleeve: b, trim: n, accent: id === 'usa' ? '#B31942' : n, num: n, outline: lum(b) > 0.5 ? shade(n, -0.35) : '#120818', shorts: sh, pattern: 'plain' }; }
   else k = { base: r[0], sleeve: r[1], trim: r[2], accent: r[3], num: r[4], outline: r[5], shorts: r[6], pattern: r[7] };
   k.extra = k.trim; k.all = [k.base, k.trim, k.accent, k.num];
-  k.wc = { id, code: N.code, flag: N.colors.slice(0, 3), pc: (which === 'away' || which === 'playoff') ? [k.num] : (WC_PAT[id] || [k.trim]), bkk: id === 'usa', which: which || 'home' };
+  k.wc = { id, code: N.code, flag: N.colors.slice(0, 3), pc: (which === 'away' || which === 'playoff') ? [k.num] : (WC_PAT[id] || [k.trim]), bkk: id === 'usa', which: which || 'home', derived: id !== 'usa' && id !== 'can' };   // "BKK 26" over the heart: Team USA only
   return k;
 }
 function wcClash(a, b) { return contrast(a.base, b.base) < 1.6; }   // JERSEYS.md s3: the opponent changes on a clash (WDBF has no clash rule; the game's choice)
 // medal art: a gold, silver or bronze disc on a ribbon in the home kit colors (drawn here, no marks)
-function wcMedalSVG(kind) {
+function wcMedalSVG(kind, nat) {
+  const F = (WC_NAT[nat] || WC_NAT.usa).colors, rb = nat && nat !== 'usa' ? [F[0], F[2].toUpperCase() === '#FFFFFF' ? F[3] : F[2], F[1]] : ['#B31942', '#0A3161', '#fff'];
   const c = { gold: ['#ffe27a', '#f2b23a', '#a86a10'], silver: ['#f4f6fa', '#c3c9d4', '#7d8594'], bronze: ['#f0b27a', '#c47a3a', '#7a4418'] }[kind] || ['#fff', '#ccc', '#888'];
-  return `<svg class="fbg-wc-medal" viewBox="0 0 120 170" aria-hidden="true"><path d="M30 0h22l14 62H44z" fill="#B31942"/><path d="M68 0h22L76 62H54z" fill="#0A3161"/><path d="M52 0h16l-4 62h-8z" fill="#fff"/>
+  return `<svg class="fbg-wc-medal" viewBox="0 0 120 170" aria-hidden="true"><path d="M30 0h22l14 62H44z" fill="${rb[0]}"/><path d="M68 0h22L76 62H54z" fill="${rb[1]}"/><path d="M52 0h16l-4 62h-8z" fill="${rb[2]}"/>
     <circle cx="60" cy="112" r="50" fill="${c[2]}"/><circle cx="60" cy="110" r="46" fill="${c[1]}"/><circle cx="60" cy="110" r="36" fill="${c[0]}" stroke="${c[2]}" stroke-width="3"/>
     <circle cx="60" cy="110" r="20" fill="none" stroke="${c[2]}" stroke-width="3"/><path d="M42 102c12 6 24 6 36 0M42 118c12-6 24-6 36 0" fill="none" stroke="${c[2]}" stroke-width="3"/><path d="M28 80 q10 -14 22 -18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/></svg>`;
 }
@@ -3037,8 +3117,8 @@ class Game {
       </details>
       <ol class="fbg-how">${how}</ol>
       <div class="fbg-lineup"><h3>PICK YOUR PLAYER</h3><div class="fbg-pool"></div></div>
-      ${this.settingsHTML()}<div class="fbg-row"><button class="fbg-btn fbg-go fbg-wkb" type="button">${(() => { const w = wkLoad(); return w && !w.done && w.fb.length ? 'CONTINUE WEEKEND' : 'SIN CITY WEEKEND'; })()}</button><button class="fbg-btn fbg-wcb" type="button">${(() => { const t = wcLoad(); return t && !t.done && t.usa.length ? 'CONTINUE WORLDS' : 'WORLD CHAMPIONS'; })()}</button><button class="fbg-btn ghost fbg-quick" type="button">Quick match</button><button class="fbg-btn ghost fbg-staffb" type="button">Thank you, Staff</button><button class="fbg-btn ghost fbg-snd" type="button">${this.sfx.on ? 'Sound on' : 'Sound off'}</button></div>
-      <p class="fbg-wkp">World Champions: play Team USA at the Bangkok 2026 World Championships, with real nations and the WDBF 2026 Foam and Cloth rules. Sin City Weekend: Saturday pools, then Sunday double elimination against 16 fabulous teams. Quick match: one match against a team drawn at random from all ${QUICK_POOL().length}.</p>`;
+      ${this.settingsHTML()}<div class="fbg-row"><button class="fbg-btn fbg-go fbg-wkb" type="button">${(() => { const w = wkLoad(); return w && !w.done && w.fb.length ? 'CONTINUE WEEKEND' : 'SIN CITY WEEKEND'; })()}</button><button class="fbg-btn fbg-wcb" type="button">${(() => { const t = wcLoad(); return t && !t.done && t.me.length ? 'CONTINUE WORLDS' : 'WORLD CHAMPIONS'; })()}</button><button class="fbg-btn ghost fbg-quick" type="button">Quick match</button><button class="fbg-btn ghost fbg-staffb" type="button">Thank you, Staff</button><button class="fbg-btn ghost fbg-snd" type="button">${this.sfx.on ? 'Sound on' : 'Sound off'}</button></div>
+      <p class="fbg-wkp">World Champions: play as any nation at the Bangkok 2026 World Championships (Team USA by default), against real nations and the WDBF 2026 Foam and Cloth rules. Sin City Weekend: Saturday pools, then Sunday double elimination against 16 fabulous teams. Quick match: one match against a team drawn at random from all ${QUICK_POOL().length}.</p>`;
     this.renderPicker(); this.syncMenu(); this.bindEdChip('title');
     // Gordon 10/26: Sin City Weekend is the default; a quick match is one tap away
     this.$.card.querySelector('.fbg-wkb').addEventListener('click', () => { this.sfx.ui('select'); this.showBracket(); });
@@ -4417,7 +4497,7 @@ class Game {
     }
     const mj = TAC2_MAJ(), maj = WC.on ? -2 : (held[0] >= mj ? 0 : (held[1] >= mj ? 1 : -1));
     if (WC.on) this.wcBurden();   // World Champions: Foam Burden or Cloth Advantage (WDBF 2026) instead of Sin City ball control
-    if (WC.on) { const m = this.mom || 0; this.wcChantOn = this.wcChantOn ? m > 0.2 : m > 0.45; this.sfx.wcChant(this.wcChantOn && !this.paused); }
+    if (WC.on) { const m = this.mom || 0; this.wcChantOn = ME() === 'usa' && (this.wcChantOn ? m > 0.2 : m > 0.45); this.sfx.wcChant(this.wcChantOn && !this.paused); }   // the U-S-A chant: Team USA only
     else if (maj < 0 || maj !== this.ctlTeam) { if (this.ctlTeam >= 0 && maj < 0) this.$.ctl.hidden = true; this.ctlTeam = maj; this.ctlT = 0; this.lastCtlSec = -1; this.ctlCountdown(0); }
     if (!WC.on && maj >= 0) {
       this.ctlT += DT; const left = Math.max(0, Math.ceil(RULES.control - this.ctlT));
@@ -4494,7 +4574,7 @@ class Game {
     this.points[w] += WC.on ? WC.R.setWin : 1; this.lastGameWinner = w; if (WC.on && this.wcS) this.wcS.played.push(w);
     const after = this.points[0] - this.points[1];
     this.phase = 'gameover'; this.gameEndT = 0;
-    if (WC.on) this.popBrush('SET!', (w === 0 ? 'USA' : this.opp.short) + ' +' + WC.R.setWin + (WC.R.setWin > 1 ? ' POINTS' : ' POINT'), w === 0 ? '' : 'lime');
+    if (WC.on) this.popBrush('SET!', (w === 0 ? WC.home.name : this.opp.short) + ' +' + WC.R.setWin + (WC.R.setWin > 1 ? ' POINTS' : ' POINT'), w === 0 ? '' : 'lime');
     else this.popBrush('GAME!', w === 0 ? 'POINT FINAL BOSS' : 'POINT ' + this.opp.short, w === 0 ? '' : 'lime');
     if (before < 0 && after >= 0) { this.crowdReact('lead'); this.ref(after > 0 ? HOMEN() + ' takes the lead' : 'All square'); }
     else if (before > 0 && after <= 0) { this.crowdReact('opplead'); this.ref(after < 0 ? '' + this.opp.name + ' take the lead' : 'All square'); }
@@ -5000,7 +5080,8 @@ class Game {
       c.globalAlpha = 0.25; c.fillStyle = '#000'; for (let x = 0; x < w; x += 60) { c.beginPath(); c.moveTo(x, h); c.lineTo(x + 24, 0); c.lineTo(x + 38, 0); c.lineTo(x + 14, h); c.fill(); } c.globalAlpha = 1;
       c.textBaseline = 'middle'; c.textAlign = 'center'; c.font = font(54);
       const txt = (t, x, col, st) => { c.save(); c.translate(x, h / 2 + 3); c.transform(1, 0, -0.18, 1, 0, 0); c.lineWidth = 5; c.strokeStyle = st; c.strokeText(t, 0, 0); c.fillStyle = col; c.fillText(t, 0, 0); c.restore(); };
-      txt(WC.on ? 'TEAM USA' : 'FINAL BOSS', L * 0.5, '#fff7e8', '#2a0a0a'); if (!WC.on) { crown(c, L * 0.18, h / 2 + 2, 16, '#ffc83d', '#3a1a00'); crown(c, L * 0.82, h / 2 + 2, 16, '#ffc83d', '#3a1a00'); }
+      if (WC.on) { const tw = c.measureText(wcTeamName(ME())).width, mw = L * 0.86; if (tw > mw) c.font = font(Math.floor(54 * mw / tw)); }
+      txt(WC.on ? wcTeamName(ME()) : 'FINAL BOSS', L * 0.5, '#fff7e8', '#2a0a0a'); c.font = font(54); if (!WC.on) { crown(c, L * 0.18, h / 2 + 2, 16, '#ffc83d', '#3a1a00'); crown(c, L * 0.82, h / 2 + 2, 16, '#ffc83d', '#3a1a00'); }
       c.font = font(40); txt(WC.on ? 'W O R L D S   2 0 2 6' : 'B O S S   R U S H', w / 2, vc ? '#7ff3ff' : '#d8d0e8', '#000');
       c.font = font(54); txt('' + this.opp.name + '', Rr + (w - Rr) * 0.5, vc ? '#7ff3ff' : shade(OPPC.sig, 0.35), '#0a1a02');
       for (const x of [Rr + (w - Rr) * 0.15, Rr + (w - Rr) * 0.85]) { if (OPPC.id === 'glitches') glitchGlyph(c, x, h / 2, 14, vc ? '#7ff3ff' : OPPC.sig); else if (this.tex.t1 && this.tex.t1.image) { c.save(); c.globalAlpha = 0.9; try { c.drawImage(this.tex.t1.image, x - 22, h / 2 - 22, 44, 44); } catch (e) { } c.restore(); } }
@@ -5954,17 +6035,18 @@ Object.assign(Game.prototype, {
 
 // ---------------------------------------------------------------- WORLD CHAMPIONS: mode, tournament, rules engine, ceremony
 Object.assign(Game.prototype, {
-  wcEnter(div) {
+  wcEnter(div, nat) {
     const D = WC_DIVS[div]; if (!D) return;
+    nat = nat && WC_NAT[nat] ? nat : wcNatFor(div); const N = WC_NAT[nat];
     const R = WC_RULES[D.fmt];
     if (!WC.on) { WC.saved = Object.assign({}, RULES); this.wcPrevLook = this.look; this.wcPrevMode = this.mode; }
     else Object.assign(RULES, WC.saved);   // switching divisions: start from the Sin City snapshot again
-    WC.on = true; WC.div = div; WC.fmt = D.fmt; WC.R = R; WC.home = { name: 'USA', full: 'UNITED STATES' };
+    WC.on = true; WC.div = div; WC.fmt = D.fmt; WC.R = R; WC.nat = nat; WC.home = { name: N.short, full: N.name };
     Object.assign(RULES, R.engine); ATK = R.atk; HX = HX_FULL - (D.backIn || 0); HZ = WC_COURT_W / 2; this.wcCourtLines();
     this.wkMatch = null; this.quickOppId = null;
-    this.wcSetHome(wcHomeDefs(div));
+    this.wcSetHome(wcHomeDefs(div, nat));
     this.rebuildBalls();
-    this.applyLook({ id: 'wc-usa', name: 'TEAM USA', mode: 'fb', colors: WC_NAT.usa.colors, kit: wcKit('usa') });
+    this.applyLook({ id: 'wc-' + nat, name: wcTeamName(nat), mode: 'fb', colors: N.colors, kit: wcKit(nat) });
     this.applyMode('fb');
     this.wcChrome(true);
     for (const n of ['wc_champ', 'wc_win', 'wc_point', 'wc_rush', 'wc_noblock', 'wc_final', 'vo_handup', 'crowd_handup', 'crowd_catch_build',
@@ -5973,7 +6055,7 @@ Object.assign(Game.prototype, {
   wcExit() {
     if (!WC.on) return;
     this.sfx.wcChant(false); this.wcChantOn = false;
-    Object.assign(RULES, WC.saved); WC.on = false; WC.home = null; WC.div = WC.fmt = WC.R = null; ATK = 3; HX = HX_FULL; HZ = HZ_FULL; this.wcCourtLines();
+    Object.assign(RULES, WC.saved); WC.on = false; WC.home = null; WC.nat = null; WC.div = WC.fmt = WC.R = null; ATK = 3; HX = HX_FULL; HZ = HZ_FULL; this.wcCourtLines();
     this.wcMatch = null; this.wcS = null; this.noBlock = false;
     this.wcSetHome(ROSTER);
     this.rebuildBalls();
@@ -5994,13 +6076,16 @@ Object.assign(Game.prototype, {
   wcChrome(on) {
     // HUD name and crest, the coach card, the crowd's signs and the marquee follow the mode
     const tn = this.root.querySelector('.fbg-team.l .fbg-tname');
-    if (tn) tn.innerHTML = on ? `<span class="fbg-crest">${wcTeam('usa', WC.div).crest}</span><span>USA</span>` : `<span class="fbg-crest">${CREST_FB}</span><span>FINAL BOSS</span>`;
-    const cl = this.root.querySelector('.fbg-coach > span'); if (cl) cl.textContent = on || this.opts.worlds ? 'NINA FIORE PLAYBOOK' : 'COACH FIORE';
+    const me = ME(), MN = WC_NAT[me];
+    if (tn) tn.innerHTML = on ? `<span class="fbg-crest">${wcTeam(me, WC.div).crest}</span><span>${esc(MN.code)}</span>` : `<span class="fbg-crest">${CREST_FB}</span><span>FINAL BOSS</span>`;
+    // the bench card: NINA FIORE PLAYBOOK is Team USA's (approved name); any other nation reads PLAYBOOK
+    const cl = this.root.querySelector('.fbg-coach > span'); if (cl) cl.textContent = on ? (me === 'usa' ? 'NINA FIORE PLAYBOOK' : 'PLAYBOOK') : (this.opts.worlds ? 'NINA FIORE PLAYBOOK' : 'COACH FIORE');
     this.root.classList.toggle('wc-on', on);
     if (this.signs) {
       if (on) {
         if (!this.wcSignDefs) this.wcSignDefs = this.signs.map(s => s.def);
-        const T = [['USA!', 'USA!'], ['GO', 'TEAM USA'], ['BANGKOK', '2026'], ['GOOD LUCK', 'TEAM USA'], ['CATCH', 'IT!'], ['OPENING', 'RUSH!'], ['HAND UP', 'HONOR'], ['45 NATIONS', 'ONE FLOOR'], ['ALL HEART', 'all the way'], ['DEFENSE!']];
+        const tm = me === 'usa' ? 'TEAM USA' : MN.short;
+        const T = [[MN.code + '!', MN.code + '!'], ['GO', tm], ['BANGKOK', '2026'], ['GOOD LUCK', tm], ['CATCH', 'IT!'], ['OPENING', 'RUSH!'], ['HAND UP', 'HONOR'], ['45 NATIONS', 'ONE FLOOR'], ['ALL HEART', 'all the way'], ['DEFENSE!']];
         this.signs.forEach((s, i) => { const d = this.wcSignDefs[i]; s.def = Object.assign({}, d, { t: i < T.length ? T[i] : (i % 3 ? T[i % T.length] : ['BANGKOK', '2026']), who: d.who === '*go' ? '*go' : (d.who === '*p2' ? '*wc' : '*wc' + i) }); });   // every sign, not just the first 10
       } else if (this.wcSignDefs) this.signs.forEach((s, i) => { s.def = this.wcSignDefs[i]; });
       ALLUDE_NOW = on ? WC_ALLUDE : ALLUDE; MARQUEE_NOW = on ? WC_MARQUEE : MARQUEE;
@@ -6029,9 +6114,13 @@ Object.assign(Game.prototype, {
     if (this.uStar) for (const b of this.balls) b.shadow.renderOrder = 3;
   },
   // ---------------------------------------------------------------- the tournament
-  wcNew(div) {
-    const D = WC_DIVS[div], seed = (Math.random() * 1e9) | 0, R = seeded(seed);
-    const ko = D.ko.filter(id => !D.pool.includes(id) && id !== D.gold).map(id => [R(), id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  wcD(T) { T = T || this.wcT; return T ? wcDiv(T.div, T.nat) : wcDiv(WC.div, ME()); },
+  wcNew(div, nat) {
+    nat = nat && WC_NAT[nat] ? nat : (WC.on && WC.div === div ? ME() : wcNatFor(div));
+    const D = wcDiv(div, nat), seed = (Math.random() * 1e9) | 0, R = seeded(seed), ok = (id) => !D.pool.includes(id) && id !== D.gold && WC_NAT[id];
+    // knockout opponents: a game draw from the 2026 field outside the player's pool (the division's usual knockout nations first)
+    let ko = D.ko.filter(ok).map(id => [R(), id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    if (ko.length < 3) ko = ko.concat(wcField(div).filter(id => ok(id) && !ko.includes(id)).map(id => [R(), id]).sort((a, b) => a[0] - b[0]).map(x => x[1]));
     const sim = [], P = D.pool;
     for (let i = 1; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
       const a = P[i], b = P[j], pa = 1 / (1 + Math.exp(-(wcPower(a, div) - wcPower(b, div)) * 22)), r = R();
@@ -6039,23 +6128,23 @@ Object.assign(Game.prototype, {
       const aw = R() < pa, big = D.fmt === 'cloth' ? 4 + 2 * ((R() * 2) | 0) : 2 + ((R() * 2) | 0), small = D.fmt === 'cloth' ? 2 * ((R() * 2) | 0) : (R() * big) | 0;
       sim.push({ a, b, w: aw ? a : b, s: aw ? [big, small] : [small, big] });
     }
-    return { v: 1, div, seed, stage: 'pool', sim, usa: [], ko: { qf: ko[0], sf: ko[1], bronze: ko[2], step: 0 }, done: null };
+    return { v: 1, div, nat, seed, stage: 'pool', sim, me: [], ko: { qf: ko[0], sf: ko[1], bronze: ko[2], step: 0 }, done: null };
   },
   wcStand(T) {
-    const D = WC_DIVS[T.div], S = {}; for (const id of D.pool) S[id] = { id, W: 0, D: 0, L: 0, d: 0 };
+    const D = this.wcD(T), me = T.nat, S = {}; for (const id of D.pool) S[id] = { id, W: 0, D: 0, L: 0, d: 0 };
     const add = (a, b, w, s) => { S[a].d += s[0] - s[1]; S[b].d += s[1] - s[0]; if (!w) { S[a].D++; S[b].D++; } else if (w === a) { S[a].W++; S[b].L++; } else { S[b].W++; S[a].L++; } };
-    // Game standings, not real Bangkok results: everyone starts 0-0-0 and the simulated games of a round count only once Team USA has played
-    // that round (round r = USA vs pool[r + 1]; the other games are placed greedily into rounds where neither side already plays)
-    const k = T.usa.filter(r => r.stage === 'pool').length, done = k >= D.pool.length - 1, P = D.pool, busy = [], round = new Map();
-    for (let r = 0; r < P.length - 1; r++) busy[r] = new Set(['usa', P[r + 1]]);
+    // Game standings, not real Bangkok results: everyone starts 0-0-0 and the simulated games of a round count only once the player's nation has played
+    // that round (round r = the player vs pool[r + 1]; the other games are placed greedily into rounds where neither side already plays)
+    const k = T.me.filter(r => r.stage === 'pool').length, done = k >= D.pool.length - 1, P = D.pool, busy = [], round = new Map();
+    for (let r = 0; r < P.length - 1; r++) busy[r] = new Set([me, P[r + 1]]);
     for (const g of T.sim) { let r = 0; while (r < P.length - 1 && (busy[r].has(g.a) || busy[r].has(g.b))) r++; if (r < P.length - 1) { busy[r].add(g.a); busy[r].add(g.b); } round.set(g, r); }
     for (const g of T.sim) if (done || round.get(g) < k) add(g.a, g.b, g.w, g.s);
-    for (const r of T.usa.filter(r => r.stage === 'pool')) add('usa', r.opp, r.res === 'W' ? 'usa' : (r.res === 'L' ? r.opp : null), r.pts);
+    for (const r of T.me.filter(r => r.stage === 'pool')) add(me, r.opp, r.res === 'W' ? me : (r.res === 'L' ? r.opp : null), r.pts);
     return Object.values(S).sort((a, b) => (b.W * 3 + b.D) - (a.W * 3 + a.D) || b.d - a.d || wcPower(b.id, T.div) - wcPower(a.id, T.div));
   },
   wcNext(T) {
-    T = T || this.wcT; if (!T || T.done) return null; const D = WC_DIVS[T.div];
-    if (T.stage === 'pool') { const i = T.usa.filter(r => r.stage === 'pool').length; return { stage: 'pool', opp: D.pool[1 + i], label: `${D.poolName}: GAME ${i + 1} OF ${D.pool.length - 1}`, short: 'POOL', i, off: -0.2 + 0.025 * i }; }   // v2 (critique G3): ramp from the Sin City opening-round level
+    T = T || this.wcT; if (!T || T.done) return null; const D = this.wcD(T);
+    if (T.stage === 'pool') { const i = T.me.filter(r => r.stage === 'pool').length; return { stage: 'pool', opp: D.pool[1 + i], label: `${D.poolName}: GAME ${i + 1} OF ${D.pool.length - 1}`, short: 'POOL', i, off: -0.2 + 0.025 * i }; }   // v2 (critique G3): ramp from the Sin City opening-round level
     const K = T.ko;
     if (K.step === 0) return { stage: 'qf', opp: K.qf, label: 'QUARTERFINAL', short: 'QUARTERFINAL', off: -0.12, ko: true };
     if (K.step === 1) return { stage: 'sf', opp: K.sf, label: 'SEMIFINAL', short: 'SEMIFINAL', off: -0.08, ko: true };
@@ -6069,20 +6158,20 @@ Object.assign(Game.prototype, {
   },
   wcLog(n, res, pts, extra) {
     const T = this.wcT; this.wcFactDue = true;   // wc-facts: a result opens a transition, and the board shows its fun fact
-    T.usa.push(Object.assign({ stage: n.stage, opp: n.opp, res, pts, label: n.short }, extra || {}));
-    const D = WC_DIVS[T.div], nm = (id) => WC_NAT[id].name;
+    T.me.push(Object.assign({ stage: n.stage, opp: n.opp, res, pts, label: n.short }, extra || {}));
+    const D = this.wcD(T), nm = (id) => WC_NAT[id].name, us = wcNice(T.nat);
     if (n.recorded !== undefined) n.recorded = true;
     if (n.stage === 'pool') {
-      if (T.usa.filter(r => r.stage === 'pool').length >= D.pool.length - 1) {
-        const st = this.wcStand(T), place = st.findIndex(r => r.id === 'usa') + 1;
-        if (place > 2) T.done = { medal: null, place, why: `Team USA finished ${ord(place)} in the pool. The top 2 reach the knockouts.` };
+      if (T.me.filter(r => r.stage === 'pool').length >= D.pool.length - 1) {
+        const st = this.wcStand(T), place = st.findIndex(r => r.id === T.nat) + 1;
+        if (place > 2) T.done = { medal: null, place, why: `${us} finished ${ord(place)} in the pool. The top 2 reach the knockouts.` };
         else T.stage = 'ko';
       }
     } else if (n.stage === 'qf') { if (res === 'W') T.ko.step = 1; else T.done = { medal: null, place: 5, why: `${nm(n.opp)} won the quarterfinal.` }; }
     else if (n.stage === 'sf') { if (res === 'W') T.ko.step = 2; else T.ko.step = 'bronze'; }
-    else if (n.stage === 'bronze') T.done = res === 'W' ? { medal: 'bronze', place: 3, why: 'Bronze for Team USA.' } : { medal: null, place: 4, why: `${nm(n.opp)} took bronze. Fourth in the world.` };
-    else if (n.stage === 'gold') T.done = WC_DIVS[T.div].holder === 'usa' ? (res === 'W' ? { medal: 'gold', place: 1, why: `Team USA beat ${nm(n.opp)} for gold. Title defended.` } : { medal: 'silver', place: 2, why: `Silver. ${nm(n.opp)} take the title, for now.` })
-      : (res === 'W' ? { medal: 'gold', place: 1, why: `Team USA beat ${nm(n.opp)}, the defending champions, for gold.` } : { medal: 'silver', place: 2, why: `Silver. ${nm(n.opp)} keep the title, for now.` });
+    else if (n.stage === 'bronze') T.done = res === 'W' ? { medal: 'bronze', place: 3, why: `Bronze for ${us}.` } : { medal: null, place: 4, why: `${nm(n.opp)} took bronze. Fourth in the world.` };
+    else if (n.stage === 'gold') T.done = D.holder === T.nat ? (res === 'W' ? { medal: 'gold', place: 1, why: `${us} beat ${nm(n.opp)} for gold. Title defended.` } : { medal: 'silver', place: 2, why: `Silver. ${nm(n.opp)} take the title, for now.` })
+      : (res === 'W' ? { medal: 'gold', place: 1, why: `${us} beat ${nm(n.opp)}, the defending champions, for gold.` } : { medal: 'silver', place: 2, why: `Silver. ${nm(n.opp)} keep the title, for now.` });
     wcSave(T);
   },
   wcShowBoard(pick) {
@@ -6092,48 +6181,54 @@ Object.assign(Game.prototype, {
     this.root.style.setProperty('--wc-arena', `url('${this.base}assets/art/wc/arena-empty.jpg')`);
     if (!this.wcT) this.wcT = wcLoad();
     const T = pick ? null : this.wcT;
-    if (T && (!WC.on || WC.div !== T.div)) this.wcEnter(T.div);
+    if (T && (!WC.on || WC.div !== T.div || WC.nat !== T.nat)) this.wcEnter(T.div, T.nat);
     this.sfx.music('music_weekend');
     // World Champions key art: the 16:9 take on landscape, the 9:16 take on portrait (assets-v2; generic cartoon players, no text, no marks)
     const art = this.base + 'assets/art/wc/keyart-' + ((window.innerHeight || 0) > (window.innerWidth || 0) ? '9x16' : '16x9') + '.jpg';
     const chip = (t) => `<i class="fbg-wc-chip">${t}</i>`;
     const rulesOf = (D) => (D.fmt === 'foam' ? ['6 balls', '3 m activation', '10 s Burden', 'set = 1 pt', 'No-Blocking at 3:00'] : ['5 balls', '5.5 m attack line', 'Advantage 5 + 5 s', 'set = 2 pts', '90 s final set']).concat(D.backIn ? ['17 m court'] : []);
+    // PLAYING AS: the nation chip (Gordon 12/6: USA by default, 2 taps to change). On the board it is the run's nation; on the picker, the last division's.
+    const selDiv = T ? T.div : (this.wcSelDiv && WC_DIVS[this.wcSelDiv] ? this.wcSelDiv : (WC.div || (this.wcT && this.wcT.div) || 'xf'));
+    this.wcSelDiv = selDiv;
+    const me = T ? T.nat : wcNatFor(selDiv), MN = WC_NAT[me];
+    const asChip = `<div class="fbg-wc-as"><span class="fbg-wc-as-l">Playing as</span><button type="button" class="fbg-wc-asb" aria-haspopup="dialog" aria-label="Playing as ${esc(wcNice(me))}${T ? '' : ', ' + esc(WC_DIVNICE[selDiv])}. Change nation">${wcFlagSVG(me)}<b>${esc(me === 'usa' ? 'USA' : MN.short)}</b><span aria-hidden="true">·</span><u>Change</u></button></div>`;
     let body = '';
     if (!T) {
-      // TODAY IN BANGKOK: Team USA's next real match (or the one on now), from the Hub schedule, by this device's clock
-      const slot = wcRealSlot(), nx = slot && slot[0], dn = (id) => WC_DIVS[id] ? WC_DIVS[id].name : id;
+      // TODAY IN BANGKOK: the chosen nation's next real match (or the one on now), from the Hub schedule, by this device's clock
+      const slot = wcRealSlot(me), nx = slot && slot[0], dn = (id) => WC_DIVS[id] ? WC_DIVS[id].name : id;
       const watch = (m) => m.stream && /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(m.stream) ? ` <a class="fbg-wc-watch" href="${esc(m.stream)}" target="_blank" rel="noopener">WATCH LIVE</a>` : '';
-      const today = `<section class="fbg-wc-today${nx && nx.live ? ' live' : ''}"><h3>TODAY IN BANGKOK</h3>${nx ? `<p><b>${nx.live ? 'ON NOW' : 'NEXT'}</b> ${esc(nx.label)}</p>${slot.map(m => `<p class="fbg-wc-tm">Team USA ${esc(dn(m.div))} vs ${esc(WC_NAT[m.opp].name)} · Court ${m.court}${watch(m)}</p>`).join('')}` : `<p>Pool play is done. <a href="${WC_HUB}" target="_blank" rel="noopener">See live results</a></p>`}<small>Schedule${slot && slot.some(m => m.stream) ? ' and streams' : ''}: Dodgeball Hub. <a href="${WC_HUB}/schedule" target="_blank" rel="noopener">Full schedule</a></small></section>`;
-      body = `${today}<section class="fbg-wc-divs"><h3>PICK YOUR DIVISION <button type="button" class="fbg-btn ghost fbg-wc-histb">Past champions</button></h3><div class="fbg-wc-dgrid">${Object.values(WC_DIVS).map(D => `<button type="button" class="fbg-wc-div" data-div="${D.id}"><b>${D.name}</b><span class="fbg-wc-crests">${D.pool.map(id => `<span class="fbg-wk-cr" title="${esc(WC_NAT[id].name)}">${wcTeam(id, D.id).crest}</span>`).join('')}</span><small>${D.pool.map(id => WC_NAT[id].short).join(' · ')}</small><span class="fbg-wc-chips">${rulesOf(D).map(chip).join('')}</span><em class="fbg-wc-story">${esc(D.story)}</em>${(() => { const m = wcRealNext(D.id); return m ? `<small class="fbg-wc-real">${m.live ? 'On now' : 'Real next'}: vs ${esc(WC_NAT[m.opp].short)}, ${esc(m.label)}, Court ${m.court}</small>` : ''; })()}</button>`).join('')}</div>
-        <p class="fbg-wk-note">Team USA's real Bangkok pools. Teams play in their real divisions. Numbers only, no real athlete names.</p></section>`;
+      const today = `<section class="fbg-wc-today${nx && nx.live ? ' live' : ''}"><h3>TODAY IN BANGKOK</h3>${nx ? `<p><b>${nx.live ? 'ON NOW' : 'NEXT'}</b> ${esc(nx.label)}</p>${slot.map(m => `<p class="fbg-wc-tm">${esc(me === 'usa' ? 'Team USA' : wcNice(me))} ${esc(dn(m.div))} vs ${esc(WC_NAT[m.opp] ? WC_NAT[m.opp].name : m.opp)} · Court ${m.court}${watch(m)}</p>`).join('')}` : `<p>Pool play is done. <a href="${WC_HUB}" target="_blank" rel="noopener">See live results</a></p>`}<small>Schedule${slot && slot.some(m => m.stream) ? ' and streams' : ''}: Dodgeball Hub. <a href="${WC_HUB}/schedule" target="_blank" rel="noopener">Full schedule</a></small></section>`;
+      body = `${today}<section class="fbg-wc-divs"><h3>PICK YOUR DIVISION <button type="button" class="fbg-btn ghost fbg-wc-histb">Past champions</button></h3><div class="fbg-wc-dgrid">${Object.values(WC_DIVS).map(B => { const dn = wcNatFor(B.id), D = wcDiv(B.id, dn); return `<button type="button" class="fbg-wc-div" data-div="${D.id}"><b>${D.name}</b><span class="fbg-wc-crests">${D.pool.map(id => `<span class="fbg-wk-cr" title="${esc(WC_NAT[id].name)}">${wcTeam(id, D.id).crest}</span>`).join('')}</span><small>${D.pool.map(id => WC_NAT[id].short).join(' · ')}</small><span class="fbg-wc-chips">${rulesOf(D).map(chip).join('')}</span><em class="fbg-wc-story">${esc(D.story)}</em>${(() => { const m = wcRealNext(D.id, dn); return m ? `<small class="fbg-wc-real">${m.live ? 'On now' : 'Real next'}: ${dn === 'usa' ? '' : esc(WC_NAT[dn].short) + ' '}vs ${esc(WC_NAT[m.opp].short)}, ${esc(m.label)}, Court ${m.court}</small>` : ''; })()}</button>`; }).join('')}</div>
+        <p class="fbg-wk-note">Each nation's real Bangkok pool. Teams play in their real divisions. Numbers only, no real athlete names.</p></section>`;
     } else {
-      const D = WC_DIVS[T.div], n = this.wcNext(T), st = this.wcStand(T);
+      const D = this.wcD(T), n = this.wcNext(T), st = this.wcStand(T), us = wcNice(T.nat), tn = wcTeamName(T.nat);
       let next = '';
       if (n) { const id = n.opp, t = wcTeam(id, T.div);
         next = `<section class="fbg-wk-next fbg-wc-next${n.stage === 'gold' ? ' gold' : ''}"><div class="fbg-wk-crest"><span class="fbg-wk-svg">${t.crest}</span></div><div class="fbg-wk-nt"><small>${esc(D.name)} · ${esc(n.label)}</small><h3>${esc(WC_NAT[id].name)}</h3><p>${esc(wcLine(id, T.div, n.stage === 'pool'))}</p><p class="fbg-wc-story">${esc(D.story)}</p><p class="fbg-wk-scout"><b>Rules</b> ${rulesOf(D).join(', ')}.</p></div></section>`;
       } else if (T.done) {
-        next = `<section class="fbg-wk-next done fbg-wc-done${T.done.medal ? ' ' + T.done.medal : ''}"><div class="fbg-wk-crest">${T.done.medal ? wcMedalSVG(T.done.medal) : `<span class="fbg-wk-svg">${wcTeam('usa', T.div).crest}</span>`}</div><div class="fbg-wk-nt"><small>${esc(D.name)} · ${T.done.medal ? T.done.medal.toUpperCase() + ' MEDAL' : 'BANGKOK 2026'}</small><h3>${T.done.medal === 'gold' ? 'TEAM USA <em>WORLD CHAMPIONS</em>' : 'TEAM USA: ' + ord(T.done.place).toUpperCase()}</h3><p>${esc(T.done.why)}</p><p class="fbg-wk-scout">${(() => { const c = (k) => T.usa.filter(r => r.res === k).length, pl = (n, a, b) => n + ' ' + (n === 1 ? a : b); return [pl(c('W'), 'win', 'wins'), pl(c('D'), 'draw', 'draws'), pl(c('L'), 'loss', 'losses'), pl(T.usa.reduce((a, r) => a + (r.c || 0), 0), 'catch', 'catches')].join(', '); })()}. Good luck in Bangkok, Team USA.</p></div></section>`;
+        next = `<section class="fbg-wk-next done fbg-wc-done${T.done.medal ? ' ' + T.done.medal : ''}"><div class="fbg-wk-crest">${T.done.medal ? wcMedalSVG(T.done.medal, T.nat) : `<span class="fbg-wk-svg">${wcTeam(T.nat, T.div).crest}</span>`}</div><div class="fbg-wk-nt"><small>${esc(D.name)} · ${T.done.medal ? T.done.medal.toUpperCase() + ' MEDAL' : 'BANGKOK 2026'}</small><h3>${T.done.medal === 'gold' ? esc(tn) + ' <em>WORLD CHAMPIONS</em>' : esc(tn) + ': ' + ord(T.done.place).toUpperCase()}</h3><p>${esc(T.done.why)}</p><p class="fbg-wk-scout">${(() => { const c = (k) => T.me.filter(r => r.res === k).length, pl = (n, a, b) => n + ' ' + (n === 1 ? a : b); return [pl(c('W'), 'win', 'wins'), pl(c('D'), 'draw', 'draws'), pl(c('L'), 'loss', 'losses'), pl(T.me.reduce((a, r) => a + (r.c || 0), 0), 'catch', 'catches')].join(', '); })()}. Good luck in Bangkok, ${esc(us)}.</p></div></section>`;
       }
       const name = (id) => WC_NAT[id].short;
-      const pool = `<div class="fbg-wk-pool mine"><h4>${esc(D.poolName)}: GAME STANDINGS (SIMULATED) <small class="fbg-wc-simnote">Not real results. <a href="${WC_HUB}" target="_blank" rel="noopener">Live Bangkok standings</a> · Data: Dodgeball Hub</small></h4><ol>${st.map((r, i) => `<li class="${r.id === 'usa' ? 'fb' : ''}${i < 2 ? ' adv' : ''}"><span class="fbg-wk-cr">${wcTeam(r.id, T.div).crest}</span><b>${esc(name(r.id))}</b><i>${r.W}-${r.D}-${r.L}</i></li>`).join('')}</ol></div>`;
-      const K = T.ko, played = (stage) => T.usa.find(r => r.stage === stage);
+      const pool = `<div class="fbg-wk-pool mine"><h4>${esc(D.poolName)}: GAME STANDINGS (SIMULATED) <small class="fbg-wc-simnote">Not real results. <a href="${WC_HUB}" target="_blank" rel="noopener">Live Bangkok standings</a> · Data: Dodgeball Hub</small></h4><ol>${st.map((r, i) => `<li class="${r.id === T.nat ? 'fb' : ''}${i < 2 ? ' adv' : ''}"><span class="fbg-wk-cr">${wcTeam(r.id, T.div).crest}</span><b>${esc(name(r.id))}</b><i>${r.W}-${r.D}-${r.L}</i></li>`).join('')}</ol></div>`;
+      const K = T.ko, played = (stage) => T.me.find(r => r.stage === stage);
       const goldOpen = K.step === 2 || !!played('gold'), reveal = goldOpen && !T.goldSeen && !played('gold');
       const row = (stage, label, id) => { const r = played(stage), cur = n && n.stage === stage, hid = stage === 'gold' && !goldOpen; return `<li class="${r ? (r.res === 'W' ? 'won' : 'lost') : (cur ? 'next' : 'up')}${stage === 'gold' && reveal ? ' wc-reveal' : ''}"><small>${label}</small><span class="fbg-wk-cr">${id && T.stage === 'ko' && !hid ? wcTeam(id, T.div).crest : ''}</span><b>${hid ? (T.stage === 'ko' ? '?' : 'TBD') : (T.stage === 'ko' || r ? esc(name(id)) : 'TBD')}</b><em>${r ? (r.res === 'W' ? 'WON' : 'LOST') : (cur ? 'NEXT' : '')}</em></li>`; };
       const path = `<ol class="fbg-wk-path">${row('qf', 'QUARTERFINAL', K.qf)}${row('sf', 'SEMIFINAL', K.sf)}${K.step === 'bronze' || played('bronze') ? row('bronze', 'BRONZE MEDAL', K.bronze) : ''}${row('gold', 'GOLD MEDAL', D.gold)}</ol>`;
       body = `${next}
         <div class="fbg-row fbg-wk-row">${n ? `<button class="fbg-btn fbg-wk-go fbg-wc-go" type="button">${n.stage === 'gold' ? 'PLAY FOR GOLD' : 'PLAY ' + esc(WC_NAT[n.opp].short)}</button>` : `<button class="fbg-btn fbg-wc-again" type="button">RUN IT BACK</button>`}${n && n.stage === 'pool' ? '<button class="fbg-btn ghost fbg-wc-sim" type="button">Sim this one</button>' : ''}<button class="fbg-btn ghost fbg-wc-pick" type="button">Change division</button>${this.opts.worlds ? '' : '<button class="fbg-btn ghost fbg-wc-back" type="button">Back</button>'}</div>
-        <div class="fbg-wk-days"><section class="fbg-wk-sat"><h3>${esc(D.name)}: POOL</h3><div class="fbg-wk-pools">${pool}</div><p class="fbg-wk-note">Team USA's real 2026 pool. Top 2 reach the knockouts. A pool match can be played (about ${D.fmt === 'cloth' ? 3 : 5} minutes) or simmed by the odds; knockouts are always played.</p>${T.usa.length ? `<p class="fbg-wc-catches"><b>${T.usa.reduce((a, r) => a + (r.c || 0), 0)}</b> catches · <b>${T.usa.reduce((a, r) => a + (r.b || 0), 0)}</b> teammates back in, this tournament</p>` : ''}</section>
+        <div class="fbg-wk-days"><section class="fbg-wk-sat"><h3>${esc(D.name)}: POOL</h3><div class="fbg-wk-pools">${pool}</div><p class="fbg-wk-note">${esc(us)}'s real 2026 pool. Top 2 reach the knockouts. A pool match can be played (about ${D.fmt === 'cloth' ? 3 : 5} minutes) or simmed by the odds; knockouts are always played.</p>${T.me.length ? `<p class="fbg-wc-catches"><b>${T.me.reduce((a, r) => a + (r.c || 0), 0)}</b> catches · <b>${T.me.reduce((a, r) => a + (r.b || 0), 0)}</b> teammates back in, this tournament</p>` : ''}</section>
         <section class="fbg-wk-sun"><h3>KNOCKOUTS</h3>${path}<p class="fbg-wk-note">Knockout opponents are a game draw from nations in the 2026 field; the real bracket is decided in Bangkok. Lose a semifinal and you play for bronze.</p></section></div>`;
     }
     this.$.card.classList.remove('is-picker'); this.$.ov.classList.remove('picker'); this.$.card.classList.add('is-wk');
     this.$.card.innerHTML = `<div class="fbg-wk fbg-wc" style="--wk-art:url('${art}')">
-      <header class="fbg-wk-h">${this.opts.worlds ? '<h2>WORLD <em>CHAMPIONSHIPS</em></h2><p>Bangkok 2026. Union Hall, December 7 to 12. 45 nations, 159 teams. Play Team USA' : '<h2>WORLD <em>CHAMPIONS</em></h2><p>Bangkok, December 7 to 12, 2026. Play Team USA'} against real nations under the WDBF 2026 rules. Match time is shortened to 4 minutes; every set rule is real.</p></header>
+      <header class="fbg-wk-h">${asChip}${this.opts.worlds ? '<h2>WORLD <em>CHAMPIONSHIPS</em></h2><p>Bangkok 2026. Union Hall, December 7 to 12. 45 nations, 159 teams. Play as any nation' : '<h2>WORLD <em>CHAMPIONS</em></h2><p>Bangkok, December 7 to 12, 2026. Play as any nation'} against real nations under the WDBF 2026 rules. Match time is shortened to 4 minutes; every set rule is real.</p></header>
       ${body}${!T && !this.opts.worlds ? `<div class="fbg-row fbg-wk-row"><button class="fbg-btn ghost fbg-wc-back" type="button">Back</button></div>` : ''}</div>`;
     const q = (s) => this.$.card.querySelector(s);
-    this.$.card.querySelectorAll('.fbg-wc-div').forEach(b => b.addEventListener('click', () => { this.sfx.ui('select'); const div = b.dataset.div; this.wcEnter(div); this.wcT = this.wcNew(div); wcSave(this.wcT); this.wcShowBoard(); }));
+    q('.fbg-wc-asb').addEventListener('click', () => { this.sfx.ui('select'); this.wcNationSheet(selDiv, !!T); });
+    this.$.card.querySelectorAll('.fbg-wc-div').forEach(b => b.addEventListener('click', () => { this.sfx.ui('select'); const div = b.dataset.div, nat = wcNatFor(div); this.wcSelDiv = div; this.wcEnter(div, nat); this.wcT = this.wcNew(div, nat); wcSave(this.wcT); this.wcShowBoard(); }));
     if (q('.fbg-wc-go')) q('.fbg-wc-go').addEventListener('click', () => this.wcStartMatch());
     if (q('.fbg-wc-sim')) q('.fbg-wc-sim').addEventListener('click', () => this.wcSimMatch());
-    if (q('.fbg-wc-again')) q('.fbg-wc-again').addEventListener('click', () => { this.wcT = this.wcNew(T.div); wcSave(this.wcT); this.wcShowBoard(); });
+    if (q('.fbg-wc-again')) q('.fbg-wc-again').addEventListener('click', () => { this.wcT = this.wcNew(T.div, T.nat); wcSave(this.wcT); this.wcShowBoard(); });
     if (q('.fbg-wc-pick')) q('.fbg-wc-pick').addEventListener('click', () => this.wcShowBoard(true));
     if (q('.fbg-wc-histb')) q('.fbg-wc-histb').addEventListener('click', () => { this.sfx.ui('select'); this.wcShowHistory(); });
     if (q('.wc-reveal') && T && !T.goldSeen) { T.goldSeen = true; wcSave(T); setTimeout(() => { this.sfx.whistle(); this.sfx.roar(0.5); }, 450); }   // the gold opponent, revealed once
@@ -6143,10 +6238,50 @@ Object.assign(Game.prototype, {
     const go = q('.fbg-wc-go') || q('.fbg-wc-again') || q('.fbg-wc-div'); try { go.focus({ preventScroll: true }); } catch (e) { }
     if (T && this.wcFactDue) { this.wcFactDue = false; if (this.opts.wcFacts !== false && WCF.show(this, 'board')) this.wcFactGap = true; }   // wc-facts: one card per transition
   },
+  wcNationSheet(div, onBoard) {
+    // the nation sheet: flag tiles for the division's field, the player's pool first, then each other pool, grouped and labelled. One tap picks and closes.
+    // A modal dialog: focus moves in and is kept in (Tab wraps), Escape or the backdrop closes, focus returns to the chip. The list scrolls inside
+    // (overscroll contained), and the header with Close never scrolls away, so it is never a trap.
+    this.wcSheetClose(true);
+    const T = onBoard ? this.wcT : null, cur = T ? T.nat : wcNatFor(div), P = WC_ALL && WC_ALL.pools[div], mine = wcPoolOf(div, cur);
+    const groups = [[`YOUR POOL · ${mine ? mine.name : ''}`, mine ? mine.ids : [cur]]];
+    if (P) for (const k of Object.keys(P).sort()) if (!P[k].includes(cur)) groups.push(['POOL ' + k, P[k].filter(id => WC_NAT[id])]);
+    const tile = (id) => `<button type="button" class="fbg-wc-tile${id === cur ? ' on' : ''}" data-nat="${id}" aria-pressed="${id === cur}">${wcFlagSVG(id)}<b>${esc(WC_NAT[id].short)}</b><small>${esc(WC_NAT[id].code)}</small></button>`;
+    const tabs = onBoard ? '' : `<div class="fbg-wc-sh-tabs" role="group" aria-label="Division">${Object.values(WC_DIVS).map(D => `<button type="button" class="fbg-wc-sh-tab" data-div="${D.id}" aria-pressed="${D.id === div}">${esc(D.name)}</button>`).join('')}</div>`;
+    const busy = T && T.me && T.me.length;
+    const el = document.createElement('div'); el.className = 'fbg-wc-sheet';
+    el.innerHTML = `<div class="fbg-wc-sh-bg" data-close="1"></div><div class="fbg-wc-sh-in" role="dialog" aria-modal="true" aria-labelledby="fbg-wc-sh-h">
+      <header class="fbg-wc-sh-hd"><h3 id="fbg-wc-sh-h">PLAY AS <small>${esc(WC_DIVS[div].name)}</small></h3><button type="button" class="fbg-btn ghost fbg-wc-sh-x" data-close="1">Close</button></header>
+      ${tabs}<div class="fbg-wc-sh-list">${groups.map((g, i) => `<section class="fbg-wc-sh-g${i ? '' : ' mine'}" role="group" aria-labelledby="fbg-wc-sh-g${i}"><h4 id="fbg-wc-sh-g${i}">${esc(g[0])}</h4><div class="fbg-wc-tiles">${g[1].map(tile).join('')}</div></section>`).join('')}
+      <p class="fbg-wk-note">${busy ? 'A new nation starts a new run in this division. ' : ''}Real 2026 pools: Dodgeball Hub. Every nation's kit is drawn from its flag; numbers only.</p></div></div>`;
+    this.root.appendChild(el); this.wcSheet = el;
+    const close = () => this.wcSheetClose();
+    el.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-close],.fbg-wc-tile,.fbg-wc-sh-tab'); if (!t) return;
+      if (t.dataset.close) return close();
+      if (t.classList.contains('fbg-wc-sh-tab')) { this.wcSelDiv = t.dataset.div; return this.wcNationSheet(t.dataset.div, false); }
+      const id = t.dataset.nat; this.sfx.ui('select'); wcNatSet(div, id); this.wcSheetClose(true);
+      if (onBoard) { if (!T || id !== T.nat) { this.wcEnter(div, id); this.wcT = this.wcNew(div, id); wcSave(this.wcT); } this.wcShowBoard(); }
+      else this.wcShowBoard(true);
+      const b = this.$.card.querySelector('.fbg-wc-asb'); try { b.focus({ preventScroll: true }); } catch (e2) { }
+    });
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return close(); }
+      if (e.key !== 'Tab') return;
+      const f = [...el.querySelectorAll('button')]; if (!f.length) return; const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    });
+    const first = el.querySelector('.fbg-wc-tile.on') || el.querySelector('.fbg-wc-tile'); try { first.focus({ preventScroll: false }); } catch (e) { }
+    this.qaLog && this.qaLog('wcSheet', { div, cur, groups: groups.length });
+  },
+  wcSheetClose(silent) {
+    const el = this.wcSheet; if (!el) return; this.wcSheet = null; el.remove();
+    if (!silent) { const b = this.$.card.querySelector('.fbg-wc-asb'); try { b.focus({ preventScroll: true }); } catch (e) { } }
+  },
   wcSimMatch() {
     // v2 (critique L2): a pool match can be played or simmed by the odds (knockouts are always played). Simmed matches add no catches.
     const T = this.wcT, n = this.wcNext(T); if (!n || n.stage !== 'pool') return;
-    const D = WC_DIVS[T.div], cloth = D.fmt === 'cloth', pu = 1 / (1 + Math.exp(-(0.6 - (wcPower(n.opp, T.div) + n.off)) * 9)), r = Math.random();
+    const D = WC_DIVS[T.div], cloth = D.fmt === 'cloth', pu = 1 / (1 + Math.exp(-(0.6 - (wcOppLevel(n.opp, T.div, T.nat) + n.off)) * 9)), r = Math.random();
     const res = Math.abs(pu - 0.5) < 0.2 && r < 0.12 ? 'D' : (Math.random() < pu ? 'W' : 'L');
     const a = cloth ? 6 + 2 * ((Math.random() * 3) | 0) : 5 + ((Math.random() * 4) | 0), b = res === 'D' ? a : (cloth ? 2 * ((Math.random() * (a / 2)) | 0) : (Math.random() * a) | 0);
     this.wcLog(n, res, res === 'L' ? [b, a] : [a, b], { sim: true, c: 0, b: 0 });
@@ -6156,15 +6291,19 @@ Object.assign(Game.prototype, {
     this.root.classList.remove('wc-home');
     WCF.hide(); this.wcFactIntro = !this.wcFactGap && this.opts.wcFacts !== false; this.wcFactGap = false; this.wcFactDue = false;   // wc-facts: no board card this transition, so the intro gets one
     const T = this.wcT, n = this.wcNext(T); if (!n) return this.wcShowBoard();
-    if (!WC.on || WC.div !== T.div) this.wcEnter(T.div);
-    this.wkView = false; this.$.card.classList.remove('is-wk');
-    const t = wcTeam(n.opp, T.div), b = wcPower(n.opp, T.div) + n.off + (DIFF_OFF[this.opts.difficulty] || 0) * 0.5;
+    if (!WC.on || WC.div !== T.div || WC.nat !== T.nat) this.wcEnter(T.div, T.nat);
+    this.wcSheetClose(true); this.wkView = false; this.$.card.classList.remove('is-wk');
+    if (this.$.ctl) { this.$.ctl.hidden = true; this.$.ctl.innerHTML = ''; } this.lastCtlSec = -1;   // never carry the last match's ADVANTAGE / Burden pill into the next one
+    const t = wcTeam(n.opp, T.div), b = wcOppLevel(n.opp, T.div, T.nat) + n.off + (DIFF_OFF[this.opts.difficulty] || 0) * 0.5;
     t.rt = {}; t.brt = {}; for (const k of ['aware', 'catch', 'acc', 'power', 'foot', 'comp']) { t.rt[k] = b; t.brt[k] = b + 0.1; }
     t.id = n.opp + '-' + T.div + '-' + n.stage; t.nid = n.opp; t.rank = 0;
-    // kits (JERSEYS.md s3, s5): Team USA home white in pools, the navy playoff kit in knockouts; the opponent wears away on a clash
-    const usaKit = wcKit('usa', n.ko ? 'playoff' : 'home'); if (!this.kit || !this.kit.wc || this.kit.wc.which !== usaKit.wc.which) this.applyLook(Object.assign({}, this.look, { kit: usaKit }));
-    const home = wcKit(n.opp); t.wcKit = wcClash(home, usaKit) ? wcKit(n.opp, 'away') : home;
-    this.qaLog('kit', { usa: usaKit.wc.which, opp: n.opp, oppKit: t.wcKit.wc.which, contrast: +contrast(home.base, usaKit.base).toFixed(2) });
+    // kits (JERSEYS.md s3, s5): Team USA home white in pools, the navy playoff kit in knockouts; any other nation plays in its home kit.
+    // On a clash the opponent wears away; if that still clashes, the player's nation changes to its away kit instead.
+    const me = T.nat, home = wcKit(n.opp); let myKit = wcKit(me, me === 'usa' && n.ko ? 'playoff' : 'home'), oppKit = home;
+    if (wcClash(home, myKit)) { const away = wcKit(n.opp, 'away'); if (!wcClash(away, myKit)) oppKit = away; else { const mine2 = wcKit(me, 'away'); if (!wcClash(home, mine2)) myKit = mine2; else oppKit = away; } }
+    if (!this.kit || !this.kit.wc || this.kit.wc.which !== myKit.wc.which || this.kit.wc.id !== me) this.applyLook(Object.assign({}, this.look, { kit: myKit }));
+    t.wcKit = oppKit;
+    this.qaLog('kit', { me, mine: myKit.wc.which, opp: n.opp, oppKit: oppKit.wc.which, contrast: +contrast(oppKit.base, myKit.base).toFixed(2) });
     if (n.stage === 'sf' || n.stage === 'gold') { this.sfx.loadOne('wc_gold_fanfare', this.sfx.base + 'wc_gold_fanfare.mp3'); const gb = this.base + 'assets/wc/'; wcGLB(gb + 'medal_gold.glb').catch(() => { }); wcGLB(gb + 'podium.glb').catch(() => { }); }
     this.wcMatch = n; this.setOpponent(t);
     this.start();
@@ -6233,7 +6372,7 @@ Object.assign(Game.prototype, {
   },
   wcEndMatch(w) {
     const [p0, p1] = this.points, opp = this.opp.name, unit = WC.fmt === 'cloth' ? 'points' : 'sets';
-    const msg = w < 0 ? `A draw, ${p0} ${unit} each. In pool play a draw stands.` : (w === 0 ? `Team USA wins, ${p0} ${unit} to ${p1}.` : `${opp} win, ${p1} ${unit} to ${p0}.`);
+    const msg = w < 0 ? `A draw, ${p0} ${unit} each. In pool play a draw stands.` : (w === 0 ? `${wcNice(ME())} wins, ${p0} ${unit} to ${p1}.` : `${opp} win, ${p1} ${unit} to ${p0}.`);
     this.endMatch({ win: w === 0, draw: w < 0, msg });
   },
   wcOnThrow(a) {
@@ -6257,7 +6396,7 @@ Object.assign(Game.prototype, {
       t = l0 !== l1 ? (l0 > l1 ? 0 : 1) : (this.wcLastThrowT >= 0 ? 1 - this.wcLastThrowT : (this.points[0] !== this.points[1] ? (this.points[0] > this.points[1] ? 0 : 1) : (this.lastGameWinner >= 0 ? this.lastGameWinner : -1)));
     }
     if (this.rushT < RULES.rushF) t = -1;
-    const name = (x) => x === 0 ? 'USA' : this.opp.short;
+    const name = (x) => x === 0 ? WC.home.name : this.opp.short;
     if (t !== this.ctlTeam) { this.ctlTeam = t; this.ctlT = 0; this.lastCtlSec = -1; this.ctlCountdown(0); this.wcPlayN = null; if (t < 0) this.$.ctl.hidden = true; }
     if (this.wcThrew) { this.wcThrew = false; if (WC.fmt === 'foam' && t >= 0) { this.ctlT = 0; this.lastCtlSec = -1; this.ctlCountdown(0); } }   // 15.3.2: a valid attempt by either team resets the count
     if (t < 0) return;
@@ -6383,7 +6522,7 @@ Object.assign(Game.prototype, {
     const k = this.balls.filter(b => b.holder && b.holder.team === t).length;
     this.qaLog('violation', { team: t, balls: k });
     this.wcRestart('burden', t);
-    this.ref(k ? k + (k > 1 ? ' balls go' : ' ball goes') + ' to ' + (t === 0 ? this.opp.short : 'USA') + '. Back line, no rush.' : 'Back line, no rush.');
+    this.ref(k ? k + (k > 1 ? ' balls go' : ' ball goes') + ' to ' + (t === 0 ? this.opp.short : WC.home.name) + '. Back line, no rush.' : 'Back line, no rush.');
     this.wcTeach('violation', 'BURDEN VIOLATION', 'Play stops, the balls in their hands go over, and both teams restart from the back line.');
   },
   wcRestart(kind, t) {
@@ -6432,7 +6571,7 @@ Object.assign(Game.prototype, {
     const spot = S.tb ? (foam ? 'Tie-breaking set: 3 minutes, then No-Blocking. First team to win the set wins the match.' : 'Tie-breaking set: 3 minutes, then sudden death. The first team to get an out wins.')
       : S.final ? 'Final set: 90 seconds and the match clock stops. Most points after it wins.'
       : this.noBlock ? 'This set starts in No-Blocking: the half ended inside 5 seconds.'
-      : (S.setNo === 1 ? (foam ? 'WDBF Foam 2026. Six on court. A won set is 1 point; most points when time runs out wins.' : 'WDBF Cloth 2026. Six on court. A won set is 2 points, a drawn set 1 each.') : `Score: USA ${this.points[0]}, ${this.opp.short} ${this.points[1]}.`);
+      : (S.setNo === 1 ? (foam ? 'WDBF Foam 2026. Six on court. A won set is 1 point; most points when time runs out wins.' : 'WDBF Cloth 2026. Six on court. A won set is 2 points, a drawn set 1 each.') : `Score: ${WC.home.name} ${this.points[0]}, ${this.opp.short} ${this.points[1]}.`);
     const compact = S.setNo > 1 && !S.tb && !S.final, shown = compact ? [rules[(S.setNo - 2) % rules.length]] : rules;   // v2 (critique L1): set 2 on, one rule at a time
     const ctl = touch ? 'Left pad moves (flick to dash). <b>THROW</b>, <b>CATCH</b> (hold to duck), <b>JUMP</b>, <b>PASS</b>.' : '<span class="fbg-kbd">WASD</span> move, double-tap to dash. <span class="fbg-kbd">J</span> throw, <span class="fbg-kbd">K</span> catch or block (hold to duck), <span class="fbg-kbd">L</span> jump, <span class="fbg-kbd">Shift</span> pass, <span class="fbg-kbd">Q</span> switch.';
     this.$.vs.innerHTML = `<div class="fbg-rps fbg-brief fbg-wc-brief" role="dialog" aria-label="${title} rules"><h3>${title} <small>${esc(WC_DIVS[WC.div].name)}</small></h3>
@@ -6454,22 +6593,22 @@ Object.assign(Game.prototype, {
   wcNoBlockHit(f, B) { this.pop(f, 'NO-BLOCKING', 'small red'); this.awStat('noBlockHit'); return this.applyHit(f, B); },
   wcShowVS() {
     // the walkout card: Team USA and the nation, each player as a number and a game role (no names), and the true line about the nation
-    const t0 = this.teams[0], t1 = this.teams[1], n = this.wcMatch, D = WC_DIVS[WC.div], nid = this.opp.wk && this.opp.wk.nid;
+    const t0 = this.teams[0], t1 = this.teams[1], n = this.wcMatch, D = this.wcD(), nid = this.opp.wk && this.opp.wk.nid, me = ME();
     const role = (a) => a.def && a.def.role ? `<em>${esc(a.def.role)}</em>` : '';
-    this.$.vs.innerHTML = `<div class="fbg-vsp l"><small>${esc(D.name)}</small><h3>UNITED STATES</h3><p class="fbg-vswho">${esc(wcLine('usa', WC.div, true))}</p><ul class="two">${t0.map(a => `<li${a === this.user ? ' class="me"' : ''}><span>#${a.num}</span>${role(a)}</li>`).join('')}</ul></div>
+    this.$.vs.innerHTML = `<div class="fbg-vsp l"><small>${esc(D.name)}</small><h3>${esc(WC_NAT[me].name)}</h3><p class="fbg-vswho">${esc(wcLine(me, WC.div, true))}</p><ul class="two">${t0.map(a => `<li${a === this.user ? ' class="me"' : ''}><span>#${a.num}</span>${role(a)}</li>`).join('')}</ul></div>
       <div class="fbg-vsp r${n && n.stage === 'gold' ? ' gold' : ''}"><small>${esc(n ? n.label : 'BANGKOK 2026')}</small><h3>${esc(this.opp.name)}</h3><p class="fbg-vswho">${esc(nid ? wcLine(nid, WC.div, n && n.stage === 'pool') : '')}</p><ul class="two">${t1.map(a => `<li>${role(a)}<span>#${a.num}</span></li>`).join('')}</ul></div><div class="fbg-vsx">VS</div>`;
     this.$.vs.hidden = false;
     if (this.wcFactIntro) { this.wcFactIntro = false; WCF.show(this, 'intro'); }   // wc-facts: the fun fact rides the walkout, docked under the VS card
-    if (n && n.stage === 'gold') setTimeout(() => { if (this.phase === 'intro') { this.popBrush('GOLD MEDAL MATCH', WC_DIVS[WC.div].holder === 'usa' ? 'DEFEND THE TITLE' : 'THE DEFENDING CHAMPIONS', 'gold', 0.3, 1.6); this.sfx.roar(0.8); } }, 700);
+    if (n && n.stage === 'gold') setTimeout(() => { if (this.phase === 'intro') { this.popBrush('GOLD MEDAL MATCH', D.holder === me ? 'DEFEND THE TITLE' : 'THE DEFENDING CHAMPIONS', 'gold', 0.3, 1.6); this.sfx.roar(0.8); } }, 700);
   },
   // ---------------------------------------------------------------- results and the gold medal moment
   wcFact(where, id) { return WCF.show(this, where || 'board', id); },   // wc-facts QA hook: FBGame._game().wcFact('board', 'ban-03')
   wcFactHide() { WCF.hide(true); },
   wcShowResults() {
-    const r = this.result, s = this.stats, T = this.wcT, n = this.wcNext(T), D = WC_DIVS[WC.div];
+    const r = this.result, s = this.stats, T = this.wcT, n = this.wcNext(T), D = this.wcD();
     this.sfx.music('music_menu');
     if (T && T.done && T.done.medal && !this.wcCeremonyDone) { this.wcCeremonyDone = true; return this.wcCeremony(T.done.medal); }
-    const head = r.draw ? 'A <em>DRAW</em>' : (r.win ? 'USA <em>WINS</em>' : 'NICE <em>TRY</em>');
+    const head = r.draw ? 'A <em>DRAW</em>' : (r.win ? esc(WC.home.name) + ' <em>WINS</em>' : 'NICE <em>TRY</em>');
     const nextLine = T && T.done ? T.done.why : (n ? `Next: ${n.label.toLowerCase().replace(/^\w/, c => c.toUpperCase())} against ${WC_NAT[n.opp].name}.` : '');
     if (r.win && !(T && T.done)) setTimeout(() => { if (this.phase === 'result') this.sfx.vo('wc_win', 3); }, 900);
     this.$.card.innerHTML = `<h2>${head}</h2><p>${esc(r.msg)}</p>${nextLine ? `<p class="fbg-wk-res">${esc(nextLine)}</p>` : ''}
@@ -6484,24 +6623,24 @@ Object.assign(Game.prototype, {
   },
   wcCeremony(medal) {
     // the medal moment: anticipation (a hush and a drum of light), the reveal (medal drops and swings), then the roar and confetti in the kit colors
-    const T = this.wcT, D = WC_DIVS[T.div], gold = medal === 'gold';
-    const goldNat = gold ? 'usa' : D.gold, silverNat = gold ? D.gold : (medal === 'silver' ? 'usa' : D.gold), bronzeNat = medal === 'bronze' ? 'usa' : (T.ko.bronze || T.ko.sf);
+    const T = this.wcT, D = this.wcD(T), gold = medal === 'gold', me = T.nat, MN = WC_NAT[me];
+    const goldNat = gold ? me : D.gold, silverNat = gold ? D.gold : (medal === 'silver' ? me : D.gold), bronzeNat = medal === 'bronze' ? me : (T.ko.bronze || T.ko.sf);
     this.wcCer3D(medal);
-    const pod = (id, cls, h) => `<div class="fbg-wc-pod ${cls}${id === 'usa' ? ' us' : ''}" style="--h:${h}"><span class="fbg-wk-cr">${wcTeam(id, T.div).crest}</span><b>${esc(WC_NAT[id].short)}</b><i></i></div>`;
+    const pod = (id, cls, h) => `<div class="fbg-wc-pod ${cls}${id === me ? ' us' : ''}" style="--h:${h}"><span class="fbg-wk-cr">${wcTeam(id, T.div).crest}</span><b>${esc(WC_NAT[id].short)}</b><i></i></div>`;
     const title = gold ? 'WORLD <em>CHAMPIONS</em>' : (medal === 'silver' ? 'SILVER <em>MEDALISTS</em>' : 'BRONZE <em>MEDALISTS</em>');
-    const head = gold ? this.wcxGoldCardHTML(D.name) : `<div class="fbg-wc-rays" aria-hidden="true"></div>
-      <div class="fbg-wc-mwrap">${wcMedalSVG(medal)}</div>
-      <h2>${title}</h2><p class="fbg-wc-sub">TEAM USA · ${esc(D.name)} · BANGKOK 2026</p>`;   // gold: the GOLD-MEDAL reveal card (wc-anim)
+    const head = gold ? this.wcxGoldCardHTML(D.name, me) : `<div class="fbg-wc-rays" aria-hidden="true"></div>
+      <div class="fbg-wc-mwrap">${wcMedalSVG(medal, me)}</div>
+      <h2>${title}</h2><p class="fbg-wc-sub">${esc(wcTeamName(me))} · ${esc(D.name)} · BANGKOK 2026</p>`;   // gold: the GOLD-MEDAL reveal card (wc-anim)
     this.$.card.innerHTML = `<div class="fbg-wc-cer ${medal}${gold ? ' wcx-has-gc' : ''}" role="dialog" aria-label="${medal} medal" style="--wc-lights:url('${this.base}assets/art/wc/arena-lights.jpg')">
       ${head}
       <div class="fbg-wc-podium">${pod(silverNat, 's', 0.68)}${pod(goldNat, 'g', 1)}${pod(bronzeNat, 'b', 0.49)}</div>
-      <p class="fbg-wc-catchline"><b>${T.usa.reduce((a, r) => a + (r.c || 0), 0)}</b><span>catches</span><b>${T.usa.reduce((a, r) => a + (r.b || 0), 0)}</b><span>teammates back in</span></p>
-      <p class="fbg-wc-note">${esc(T.done.why)} Catches win games. Good luck in Bangkok, Team USA, December 7 to 12. From FINAL BOSS, with love.</p>
+      <p class="fbg-wc-catchline"><b>${T.me.reduce((a, r) => a + (r.c || 0), 0)}</b><span>catches</span><b>${T.me.reduce((a, r) => a + (r.b || 0), 0)}</b><span>teammates back in</span></p>
+      ${gold ? `<p class="fbg-wc-yours">Your World Champions, ${esc(wcNice(me))}!</p>` : ''}<p class="fbg-wc-note">${esc(T.done.why)} Catches win games. Good luck in Bangkok, ${esc(wcNice(me))}, December 7 to 12. From FINAL BOSS, with love.</p>
       <div class="fbg-row"><button class="fbg-btn fbg-go" type="button">SEE THE TOURNAMENT</button></div></div>`;
     this.$.ov.hidden = false; this.$.card.classList.add('is-cer');
     this.sfx.music(null);
     // the court celebrates under the card: team bursts in the kit colors and a big crowd roar
-    const cols = ['#B31942', '#FFFFFF', '#0A3161', '#ffc93c'];
+    const cols = me === 'usa' ? ['#B31942', '#FFFFFF', '#0A3161', '#ffc93c'] : MN.colors.slice(0, 3).concat(['#ffc93c']);
     const pop = (k) => { if (this.dead || this.phase !== 'result') return; for (const a of this.teams[0]) if (a.active) this.burst(a.x, 2.2, a.z, cols[(k + a.num.length) % cols.length], this.rm ? 6 : 18); };
     if (gold) setTimeout(() => this.sfx.smp('wc_gold_fanfare', 0.9), 350);   // assets-v2 brass and timpani, under the medal drop
     setTimeout(() => { this.sfx.roar(1); this.sfx.vo(gold ? 'wc_champ' : 'vo_handup', 5); pop(0); }, 900);
@@ -6627,7 +6766,7 @@ Object.assign(Game.prototype, {
       el = document.createElement('div'); el.className = 'wcx wcx-bd t' + t + ' ' + (L.row ? 'row' : 'col'); el.setAttribute('aria-hidden', 'true');
       el.innerHTML = `<div class="wcx-in"><div class="wcx-rg"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="41.2"/><circle class="arc" cx="50" cy="50" r="41.2" pathLength="100" stroke-dasharray="100 100"/></svg>
         <div class="wcx-disc">${L.row ? '' : '<span class="wcx-bl">BURDEN</span>'}<b class="wcx-dg">5</b></div></div>
-        <div class="wcx-who">${L.row ? `<small>${t === 0 ? 'USA' : esc(this.opp.short || '')} BURDEN</small>` : ''}<span style="font-size:${wcxFit(who, L.row ? 140 : 160, L.row ? 16 : 14)}px">${esc(who)}</span></div></div>`;
+        <div class="wcx-who">${L.row ? `<small>${t === 0 ? esc(WC.home.name) : esc(this.opp.short || '')} BURDEN</small>` : ''}<span style="font-size:${wcxFit(who, L.row ? 140 : 160, L.row ? 16 : 14)}px">${esc(who)}</span></div></div>`;
       this.wcxPlace(el, L, L.row ? 220 : 170, L.row ? 64 : 150);
       this.$.world.appendChild(el); this._wcxBD = el; this._wcxArc = el.querySelector('.arc'); this.wcxRingOn = true;
       this.root.classList.add('cd-on');   // the Burden pill hides and tips hold off, as for the countdown disc
@@ -6661,15 +6800,15 @@ Object.assign(Game.prototype, {
     this.say('Opening rush. ' + sub.replace(/ · /g, ', ')); this.qaLog('wcx', { k: 'rush', balls: n });
   },
   // 4. GOLD-MEDAL reveal card for the ceremony (360 x 480 Rive artboard, card 340 x 460; every size below is in card units, --u = 1/340 of its width)
-  wcxGoldCardHTML(divName) {
-    const team = 'TEAM USA', det = divName + ' · BANGKOK 2026';
+  wcxGoldCardHTML(divName, nat) {
+    nat = nat || ME(); const team = wcTeamName(nat), det = divName + ' · BANGKOK 2026', F = WC_NAT[nat].colors, sc = nat === 'usa' ? ['#0A2240', '#B31942'] : [F[0], F[2].toUpperCase() === '#FFFFFF' ? F[3] : F[2]];
     const strap = (a, c) => `<g transform="translate(${a * 30} -150) rotate(${a * 19.5})"><rect x="-20" y="-75" width="14" height="150" fill="${c[0]}"/><rect x="-6" y="-75" width="12" height="150" fill="#fff"/><rect x="6" y="-75" width="14" height="150" fill="${c[1]}"/></g>`;
     const medal = `<svg class="wcx-gc-ms" viewBox="-100 -240 200 330" aria-hidden="true"><defs><radialGradient id="wcxGd" gradientUnits="userSpaceOnUse" cx="-28" cy="-30" r="147"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".45" stop-color="#E2BE5E"/><stop offset="1" stop-color="#A87C22"/></radialGradient><clipPath id="wcxGc"><circle r="71"/></clipPath></defs>
-      ${strap(-1, ['#0A2240', '#B31942'])}${strap(1, ['#B31942', '#0A2240'])}<ellipse cy="-80" rx="15" ry="12" fill="none" stroke="#D8B35A" stroke-width="6"/>
+      ${strap(-1, sc)}${strap(1, [sc[1], sc[0]])}<ellipse cy="-80" rx="15" ry="12" fill="none" stroke="#D8B35A" stroke-width="6"/>
       <circle r="75" fill="url(#wcxGd)" stroke="#B8902F" stroke-width="8"/><circle r="58" fill="none" stroke="#F3D98A" stroke-width="3"/>
       <path d="${wcxStar(5, 37, 16.6, -2, -5)}" fill="#FBE39A"/><path d="${wcxStar(5, 37, 16.6, 0, -2)}" fill="#B8902F"/>
       <g clip-path="url(#wcxGc)"><g transform="rotate(28.6)"><rect class="wcx-gc-sh" x="-13" y="-115" width="26" height="230" fill="#fff" fill-opacity=".6"/></g></g></svg>`;
-    return `<div class="wcx-gc" role="img" aria-label="Gold medal. World champions, ${esc(team)}, ${esc(det)}."><div class="wcx-gc-in">
+    return `<div class="wcx-gc" role="img" aria-label="Gold medal. Your World Champions, ${esc(wcNice(nat))}! ${esc(det)}."><div class="wcx-gc-in">
       <svg class="wcx-gc-rays" viewBox="0 0 520 520" aria-hidden="true"><path d="${wcxStar(18, 260, 41.6, 260, 260)}"/></svg><i class="wcx-gc-glow"></i>
       <div class="wcx-gc-m">${medal}</div>
       <b class="wcx-gc-t">WORLD CHAMPIONS</b><span class="wcx-gc-team" style="--fs:${wcxFit(team, 310, 30)}">${esc(team)}</span><span class="wcx-gc-d" style="--fs:${wcxFit(det, 300, 15)}">${esc(det)}</span></div></div>`;
@@ -6704,6 +6843,11 @@ const WCC = {
   host: [[0, 5], [1, 5], [2, 5], [3, 5]],
   vol: ['#0F5C5E', '#D8B35A'],
 };
+// the rest of the 2026 field (12/6), stripes and simple shapes only like the rest (no emblems, no text): Hong Kong, China plain red; Nepal as bands;
+// Northern Ireland has no stripes-only flag, so its fans wave the sporting green and white (kit bands, like AUS, NZL and RSA)
+Object.assign(WCC.flags, { npl: [2, '#003893', '#DC143C'], hkg: [5, '#DE2910'], sgp: [4, '#EF3340', '#FFFFFF'], mas: [10, '#CC0001', '#FFFFFF', '#010066'], bru: [5, '#F7E017'],
+  egy: [1, '#CE1126', '#FFFFFF', '#141414'], pur: [12, '#ED0000', '#FFFFFF', '#0050F0'], ind: [1, '#FF9933', '#FFFFFF', '#138808'], col: [1, '#FCD116', '#003893', '#CE1126'],
+  pak: [0, '#FFFFFF', '#01411C', '#01411C'], bfa: [4, '#EF2B2D', '#009E49'], pol: [4, '#FFFFFF', '#DC143C'], bel: [0, '#141414', '#FDDA24', '#EF3340'], por: [0, '#006600', '#FF0000', '#FF0000'] });
 function wcFlagPaint(c, id, w, h) {
   // the WCC.flags shapes on a canvas (hoist at x = 0), matching the fan shader's flagC; kit-color bands for a nation with none
   const F = id && WCC.flags[id], k = id ? WC_NAT[id].colors : ['#0F5C5E', '#D8B35A', '#0F5C5E'];
@@ -6965,7 +7109,7 @@ Object.assign(Game.prototype, {
     this.shafts.forEach(s => s.material.color.set('#FFE6B8')); this.haze.material.color.set('#FFE2B0');
     if (this.bbSprite) this.bbSprite.visible = false;
     const oid = this.wcOppId();
-    if (!W.seeded || W.oppId !== oid || W.div !== WC.div) this.wcCrowdSeed(oid);
+    if (!W.seeded || W.oppId !== oid || W.div !== WC.div || W.meId !== ME()) this.wcCrowdSeed(oid);
     if (this.rafters) this.rafters.forEach((m, i) => { m.material.map = W.raftTex[i]; m.material.needsUpdate = true; });
     for (const o of [W.mesh, W.signMesh, W.garland]) o.visible = true;
     W.conf.visible = W.u.uGold.value >= 0;
@@ -7030,8 +7174,9 @@ Object.assign(Game.prototype, {
     // sections by nation (CROWD-SPEC 3): USA behind the home bench (screen left), the opponent behind theirs (right), every other nation sprinkled
     // through the middle in blocks of 3 to 8; Thai hosts about 12% of every section; skin, hair and bodies drawn the same way in every section
     const C = this.wcC; C.seeded = true; C.oppId = oid; C.div = WC.div;
-    const r = wcRand('wc-crowd:' + (oid || 'none') + ':' + (WC.div || '')), keys = Object.keys(WC_NAT), pick = (a) => a[(r() * a.length) | 0];
-    const others = keys.filter(k => k !== 'usa' && k !== oid), away = oid || 'world', col = new THREE.Color();
+    const me = ME(); C.meId = me;   // the home section is the player's nation (Team USA by default)
+    const r = wcRand('wc-crowd:' + (oid || 'none') + ':' + (WC.div || '') + (me === 'usa' ? '' : ':' + me)), keys = WC_ATLAS, pick = (a) => a[(r() * a.length) | 0];
+    const others = Object.keys(WC_NAT).filter(k => k !== me && k !== oid), away = oid || 'world', col = new THREE.Color();
     for (let i = others.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [others[i], others[j]] = [others[j], others[i]]; }
     // sprinkle blocks along each row, left to right
     const nat = new Array(C.seats.length), byRow = {};
@@ -7041,19 +7186,19 @@ Object.assign(Game.prototype, {
       const idx = byRow[ri].sort((a, b) => C.seats[a].fx - C.seats[b].fx); let left = 0, cur = 'world';
       for (const i of idx) {
         const s = C.seats[i], q = r();
-        if (s.fx < -0.2) nat[i] = q < 0.78 ? 'usa' : pick(others);
+        if (s.fx < -0.2) nat[i] = q < 0.78 ? me : pick(others);
         else if (s.fx > 0.2) nat[i] = q < 0.72 ? away : pick(others);
         else { if (left <= 0) { left = 3 + ((r() * 6) | 0); cur = r() < 0.2 ? 'world' : others[oi++ % others.length]; } left--; nat[i] = cur; }
       }
     }
     const sec = (fx) => fx < -0.2 ? 0 : (fx > 0.2 ? 1 : 2);
-    const flagCard = (id) => { const i = keys.indexOf(id); return [i % 8, 6 + ((i / 8) | 0)]; };
+    const flagCard = (id) => { const i = keys.indexOf(id); return i < 0 ? WCC.uni[0] : [i % 8, 6 + ((i / 8) | 0)]; };   // nations added 12/6 have no atlas card
     const pools = {}, cnt = {}, poolOf = (k) => {
       if (!pools[k]) {
         let a;
         if (k === 'host') a = WCC.host.concat(WCC.cheers.tha, [[3, 4], [7, 4]]);
         else if (k === 'world') a = WCC.uni.slice();
-        else { const i = keys.indexOf(k); a = (WCC.cheers[k] || []).concat([flagCard(k)], i < 16 ? [[i % 8, 10 + ((i / 8) | 0)]] : [], WCC.uni.filter(() => r() < 0.5)); }
+        else { const i = keys.indexOf(k); a = (WCC.cheers[k] || []).concat(i < 0 ? [] : [flagCard(k)], i >= 0 && i < 16 ? [[i % 8, 10 + ((i / 8) | 0)]] : [], WCC.uni.filter(() => r() < 0.5)); if (!a.length) a = WCC.uni.slice(); }
         for (let i = a.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; }
         pools[k] = a; cnt[k] = 0;
       }
@@ -7089,7 +7234,7 @@ Object.assign(Game.prototype, {
     C.signN = Math.min(signs.length, S.aSign.array.length / 2); for (const k in S) S[k].needsUpdate = true;
     C.geo.instanceCount = C.halved ? C.seats.length >> 1 : C.seats.length; this.wcSignCount();
     // rafter banners in the two finalists' colors
-    if (C.raftTex) ['usa', oid].forEach((id, i) => C.raftTex[i].userData.redraw((c, w, h) => {
+    if (C.raftTex) [me, oid].forEach((id, i) => C.raftTex[i].userData.redraw((c, w, h) => {
       // a hanging flag (turned a quarter, as flags hang); nations without a stripes-only flag in WCC.flags hang their kit colors in bands
       c.clearRect(0, 0, w, h); const shape = () => { c.beginPath(); c.moveTo(8, 18); c.lineTo(w - 8, 18); c.lineTo(w - 8, h - 50); c.lineTo(w / 2, h - 8); c.lineTo(8, h - 50); c.closePath(); };
       c.save(); shape(); c.clip(); c.translate(w, 18); c.rotate(Math.PI / 2); wcFlagPaint(c, id, h - 18, w); c.restore();
@@ -7142,14 +7287,15 @@ Object.assign(Game.prototype, {
     c.textBaseline = 'middle'; c.textAlign = 'center';
     const txt = (t, x, col, size) => { c.font = font(size); const tw = c.measureText(t).width, pad = 26; c.fillStyle = '#0F5C5E'; c.fillRect(x - tw / 2 - pad, 6, tw + pad * 2, h - 12); c.lineWidth = 5; c.strokeStyle = '#07302f'; c.strokeText(t, x, h / 2 + 3); c.fillStyle = col; c.fillText(t, x, h / 2 + 3); };
     const L = w * 0.42, Rr = w * 0.58, oc = OPPC.sig && contrast(OPPC.sig, '#0F5C5E') >= 2.2 ? OPPC.sig : shade(OPPC.sig || '#ffffff', 0.5);
-    txt('TEAM USA', L * 0.5, '#fff7e8', 54); txt('BANGKOK 2026 · สวัสดี', w / 2, '#D8B35A', 40); txt('' + this.opp.name + '', Rr + (w - Rr) * 0.5, oc, 54);
+    const fit = (t, mw, size) => { c.font = font(size); const tw = c.measureText(t).width + 52; return tw > mw ? Math.floor(size * mw / tw) : size; }, hn = wcTeamName(ME());
+    txt(hn, L * 0.5, '#fff7e8', fit(hn, L * 0.9, 54)); txt('BANGKOK 2026 · สวัสดี', w / 2, '#D8B35A', 40); txt('' + this.opp.name + '', Rr + (w - Rr) * 0.5, oc, 54);
   },
   wcDrawSigns() {
     // the 15 big signs, redrawn from the sign atlas (CROWD-SPEC 4.3): home end USA cheers and universal signs, the middle the sprinkle, the away end
     // the opponent's cheer and flag card. The opponent slots show the opponent's flag card and never fall back to THE GLITCHES' signs.
-    const C = this.wcC, img = C && C.tex.signs && C.tex.signs.image && C.tex.signs.image.width ? C.tex.signs.image : null, keys = Object.keys(WC_NAT), oid = this.wcOppId();
-    const card = (id) => { const i = keys.indexOf(id); return [i % 8, 6 + ((i / 8) | 0)]; };
-    const home = [[0, 0], [1, 0], card('usa'), [0, 4], [1, 4], [5, 4]], mid = [[0, 5], [3, 4], [7, 4], [2, 4]];
+    const C = this.wcC, img = C && C.tex.signs && C.tex.signs.image && C.tex.signs.image.width ? C.tex.signs.image : null, keys = WC_ATLAS, oid = this.wcOppId(), me = ME();
+    const card = (id) => { const i = keys.indexOf(id); return i < 0 ? [2, 4] : [i % 8, 6 + ((i / 8) | 0)]; };   // a nation added 12/6 has no flag card: a universal sign
+    const home = (WCC.cheers[me] || [[3, 4], [6, 4]]).concat([card(me), [0, 4], [1, 4], [5, 4]]), mid = [[0, 5], [3, 4], [7, 4], [2, 4]];
     const away = oid ? (WCC.cheers[oid] || []).concat([card(oid), [6, 4], [4, 4], [1, 4]]) : [[7, 4], [6, 4], [3, 4], [4, 4], [2, 4]];
     const order = [0, 10, 1, 13, 2, 3, 11, 8, 4, 14, 5, 12, 6, 7, 9];
     this.signs.forEach((sg, i) => {
@@ -7229,7 +7375,7 @@ const API = {
   _game() { return G; },
   qa() { return G ? G.qa.slice() : []; },
   weekend() { if (G && !G.dead) { G.showBracket(); return true; } return false; },
-  worlds(div) { if (!G || G.dead) return false; if (div && WC_DIVS[div]) { G.wcEnter(div); G.wcT = G.wcNew(div); wcSave(G.wcT); } G.wcShowBoard(); return true; },
+  worlds(div, nat) { if (!G || G.dead) return false; if (div && WC_DIVS[div]) { if (nat && WC_NAT[nat] && wcField(div).includes(nat)) wcNatSet(div, nat); G.wcEnter(div); G.wcT = G.wcNew(div); wcSave(G.wcT); } G.wcShowBoard(); return true; },
   wc() { return { on: WC.on, div: WC.div, fmt: WC.fmt, rules: Object.assign({}, RULES), atk: ATK, t: G && G.wcT, s: G && G.wcS, setClock: G && G.setClock, noBlock: G && !!G.noBlock, ctl: G ? [G.ctlTeam, +(G.ctlT || 0).toFixed(2)] : null, playN: G && G.wcPlayN }; },
   fact() { if (!G || G.dead || G.phase === 'fact') return false; G.preloadFact(); G.startFact(); return true; },
   opponent(id) { if (!G || G.dead) return false; G.wkMatch = null; G.setOpponent(id ? wkTeam(id) : null); return G.opp.name; },
