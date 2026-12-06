@@ -2608,7 +2608,7 @@ class Game {
     for (const b of this.balls) this.placeBallMesh(b);
     if (this.lineT === 45) { this.popCenter('SET', 'big', 0.45, 0.75); this.sfx.vo('vo_set', 2); }
     if (this.lanes && this.lanesOn) for (const m of this.lanes) m.material.opacity = 0.34 + 0.1 * Math.sin(this.lineT * 0.15);
-    if (this.lineT === 90) { this.phase = 'play'; this.rushT = 0; this.ninaRushStart(); this.cheer('*go'); if (WC.on) { this._wcBrushUntil = 0; this._wcBrushQ = []; this.popBrush('OPENING RUSH!', this.noBlock ? 'NO-BLOCKING FROM THE START' : (WC.fmt === 'foam' ? '3 BALLS EACH, ON YOUR RIGHT' : '2 ON YOUR LEFT + THE CENTER BALL'), this.noBlock ? 'red' : '', 0.3, 1.3); if (this.noBlock) { this.root.classList.add('wc-nb'); this.wcTeach('noblock', 'NO-BLOCKING', 'The half ended inside 5 seconds, so this set starts with blocking off. Dodge it or catch it.'); } } else this.popBrush('RUSH!', (this.rpsWinner === 0 ? 'FINAL BOSS' : '' + this.opp.short + '') + ' rush 3 balls', '', 0.3, 1.3); this.sfx.crowd(true); this.sfx.vo('vo_go', 3); this.sfx.whistle(); }
+    if (this.lineT === 90) { this.phase = 'play'; this.rushT = 0; this.ninaRushStart(); this.cheer('*go'); if (WC.on) { this._wcBrushUntil = 0; this._wcBrushQ = []; this.wcxRush(this.noBlock ? 'NO-BLOCKING FROM THE START' : (WC.fmt === 'foam' ? '3 BALLS EACH · ON YOUR RIGHT' : '5 BALLS · CROSS THE ATTACK LINE'), this.noBlock); if (this.noBlock) { this.root.classList.add('wc-nb'); this.wcTeach('noblock', 'NO-BLOCKING', 'The half ended inside 5 seconds, so this set starts with blocking off. Dodge it or catch it.'); } } else this.popBrush('RUSH!', (this.rpsWinner === 0 ? 'FINAL BOSS' : '' + this.opp.short + '') + ' rush 3 balls', '', 0.3, 1.3); this.sfx.crowd(true); this.sfx.vo('vo_go', 3); this.sfx.whistle(); }
   }
   pause(auto) {
     if (this.phase === 'handshake') { if (!auto) this.finishHandshake(); return; }
@@ -3894,9 +3894,11 @@ class Game {
       if (WC.on) {
         // World Champions catch-back beat (DESIGN-ASSESSMENT #3, WDBF Foam 22 to 23): a short hit-stop, the catcher flashes, the teammate SPRINTS in
         // from the queue tagged "#N BACK IN", and consecutive Team USA catch-backs count a CHAIN with a rising catch pitch
-        this.hitstop = this.rm ? 2 : 5; r.sprintBack = true; if (f.team === 0) this.sfx.smp('wc_catch_back', 0.8); this.pop(r, '#' + r.num + ' BACK IN', 'small ' + (f.team === 0 ? 'gold sh0' : 'lime sh1'));
+        this.hitstop = this.rm ? 2 : 5; r.sprintBack = true; if (f.team === 0) this.sfx.smp('wc_catch_back', 0.8); else this.pop(r, '#' + r.num + ' BACK IN', 'small lime sh1');
         const ch = f.team === 0 ? (this.wcChain = (this.wcChain || 0) + 1) : 0;
-        if (!save) this.popBrush(ch >= 2 ? 'CHAIN x' + ch : 'CATCH!', `#${r.num} BACK IN`, f.team === 0 ? '' : 'lime');
+        // Team USA: the CATCH-BACK burst says CATCH! and #N IS BACK IN (after the SAVE! sequence on a save); the opponent keeps the plain banner
+        if (f.team === 0) { if (!save) this.wcxCatchBack(r.num, ch); else { const n = r.num; clearTimeout(this._wcxCBT); this._wcxCBT = setTimeout(() => { if (this.phase === 'play') this.wcxCatchBack(n, ch); }, 1440); } }
+        else if (!save) this.popBrush('CATCH!', `#${r.num} BACK IN`, 'lime');
         if (ch >= 2) { this.sfx.smp('catch', 0.5, Math.min(1.6, 1 + 0.12 * (ch - 1)), 0.08); this.sfx.roar(Math.min(1, 0.35 + 0.15 * ch)); }
         this.qaLog('catchBack', { team: f.team, num: r.num, chain: ch });
       } else if (!save) this.popBrush('CATCH!', `${r.name} ${r.num} BACK IN`, f.team === 0 ? '' : 'lime');
@@ -3905,7 +3907,7 @@ class Game {
     } else if (save) { /* the sequence below says it */ } else if (f.team === 0) this.popBrush(clean ? 'CATCH!' : 'BOBBLE!', thrower ? `${thrower.name} OUT` : '', ''); else this.pop(f, 'CATCH!', 'lime');
     if (cev && back) { cev.kind = 'catchBack'; cev.back = back.name; }
     if (WC.on && back && f.team === 0) this.wcTeach('catch', 'CATCH = BACK IN', 'Your catch put their thrower out and brought ' + back.name + ' back. Catches win games.');
-    if (save) { const cl = f.team === 0 ? 'gold' : 'lime'; this.calloutSeq([{ t: 'SAVE!', sub: (saved.length ? saved.map(v => v.name).join(' AND ') + (saved.length > 1 ? ' STAY IN' : ' STAYS IN') : 'CAUGHT OFF THE DEFLECTION'), cls: cl, dur: 1.05 }, { t: (thrower ? thrower.name : 'THROWER') + ' OUT', sub: 'CAUGHT OFF THE DEFLECTION', cls: 'red', dur: 1.0 }].concat(back ? [{ t: 'BACK IN', sub: WC.on ? back.name : `${back.name} ${back.num}`, cls: cl, dur: 1.1 }] : [])); this.qaLog('saveSeq', { steps: back ? 3 : 2 }); }
+    if (save) { const cl = f.team === 0 ? 'gold' : 'lime'; this.calloutSeq([{ t: 'SAVE!', sub: (saved.length ? saved.map(v => v.name).join(' AND ') + (saved.length > 1 ? ' STAY IN' : ' STAYS IN') : 'CAUGHT OFF THE DEFLECTION'), cls: cl, dur: 1.05 }, { t: (thrower ? thrower.name : 'THROWER') + ' OUT', sub: 'CAUGHT OFF THE DEFLECTION', cls: 'red', dur: 1.0 }].concat(back && !(WC.on && f.team === 0) ? [{ t: 'BACK IN', sub: WC.on ? back.name : `${back.name} ${back.num}`, cls: cl, dur: 1.1 }] : [])); this.qaLog('saveSeq', { steps: back ? 3 : 2 }); }
     this.checkTide();
     this.renderLive();
     this.say(`${f.name} catches. ${thrower ? thrower.name + ' is out.' : ''}`);
@@ -4124,13 +4126,15 @@ class Game {
   ctlCountdown(n, team) {
     // Gordon 2026-10-26: a vocal and visual 3, 2, 1 when the ball control clock is down to 3 seconds
     const el = this.$.cd; if (!el) return;
-    if (!n) { if (this.wcSqueeze) { this.wcSqueeze = false; this.root.classList.remove('wc-squeeze', 'wc-sq0', 'wc-sq1'); } if (!el.hidden) { el.hidden = true; el.classList.remove('go'); this.root.classList.remove('cd-on'); } return; }
-    this.root.classList.add('cd-on');
+    if (!n) { if (this.wcxRingOn) this.wcxBurdenEnd(false); if (this.wcSqueeze) { this.wcSqueeze = false; this.root.classList.remove('wc-squeeze', 'wc-sq0', 'wc-sq1'); } if (!el.hidden) { el.hidden = true; el.classList.remove('go'); this.root.classList.remove('cd-on'); } return; }
     const mine = team === 0; // the player is always on FINAL BOSS
-    el.className = 'fbg-cd t' + team + (mine ? ' mine' : ' theirs'); el.hidden = false;
-    this.$.cdN.textContent = String(n);
-    this.$.cdT.textContent = mine ? 'THROW IT!' : 'THEY MUST THROW';
-    void el.offsetWidth; el.classList.add('go');
+    if (!this.wcxRingOn) {   // World Champions Foam Burden shows its ring instead of the disc
+      this.root.classList.add('cd-on');
+      el.className = 'fbg-cd t' + team + (mine ? ' mine' : ' theirs'); el.hidden = false;
+      this.$.cdN.textContent = String(n);
+      this.$.cdT.textContent = mine ? 'THROW IT!' : 'THEY MUST THROW';
+      void el.offsetWidth; el.classList.add('go');
+    }
     this.sfx.smp('tick_' + n, 0.9); if (!this.wcVoiced) this.sfx.vo(['', 'vo_one', 'vo_two', 'vo_three'][n], 5);   // World Champions Burden says its own count
     if (mine) this.haptic(n === 1 ? [30, 40, 30] : 18);
     this.say(n + '. ' + (mine ? 'Throw it.' : 'They must throw.'));
@@ -5888,6 +5892,7 @@ Object.assign(Game.prototype, {
         if (left <= R.burdenCall && left > 0) this.wcCount(left, t);   // 15.3.3: the last 5 seconds are counted out loud
         if (left === 7) this.wcTeach('burden', 'BURDEN', (t === 0 ? 'You have' : this.opp.short + ' has') + ' more balls (or more players): throw within 10 s or the balls in your hands go over.');
       }
+      this.wcxBurdenArc((R.burden - this.ctlT) / R.burdenCall);   // the ring drains with the game's own count (it freezes on a time out)
       if (this.ctlT >= R.burden) this.wcBurdenViolation(t);
       return;
     }
@@ -5914,10 +5919,11 @@ Object.assign(Game.prototype, {
     const hb = 0.55 + 0.05 * (5 - n); this.sfx.smp('k_step0', 0.95, hb); this.sfx.smp('k_step1', 0.7, hb * 0.9, 0.17);
     const W = { 5: [0, 0.62], 4: [0.67, 0.48], 3: [1.17, 0.6], 2: [1.80, 0.75], 1: [2.59, 0.62] }[n];
     this.wcVoiced = !!(W && this.sfx.smpAt('wc_burden_count', 1, W[0], W[1], this.sfx.vBus));
-    if (n <= 3) { this.ctlCountdown(n, t); this.wcVoiced = false; return; } this.ctlCountdown(0); const el = this.$.cd; if (!el) return; this.root.classList.add('cd-on'); el.className = 'fbg-cd t' + t + (t === 0 ? ' mine' : ' theirs'); el.hidden = false; this.$.cdN.textContent = String(n); this.$.cdT.textContent = t === 0 ? 'THROW IT!' : 'THEY MUST THROW'; void el.offsetWidth; el.classList.add('go'); this.sfx.tick(); this.qaLog('cd', { n, team: t }); },
+    if (WC.fmt === 'foam') this.wcxBurden(n, t);   // Foam Burden: the ring is the count (no pill, no disc); the voice, ticks and haptics stay
+    if (n <= 3) { this.ctlCountdown(n, t); this.wcVoiced = false; return; } if (this.wcxRingOn) { this.sfx.tick(); this.qaLog('cd', { n, team: t }); return; } this.ctlCountdown(0); const el = this.$.cd; if (!el) return; this.root.classList.add('cd-on'); el.className = 'fbg-cd t' + t + (t === 0 ? ' mine' : ' theirs'); el.hidden = false; this.$.cdN.textContent = String(n); this.$.cdT.textContent = t === 0 ? 'THROW IT!' : 'THEY MUST THROW'; void el.offsetWidth; el.classList.add('go'); this.sfx.tick(); this.qaLog('cd', { n, team: t }); },
   wcBurdenViolation(t) {
     // Foam 15.4: play stops, the team with Burden forfeits every ball in its control, everyone lines up on the back line, restart with no Opening Rush
-    this.popCenter('BURDEN: VIOLATION', 'big red', 0.36); this.sfx.buzz(); this.sfx.ooh(); if (!this.rm) this.shakeScreen(3, 8);
+    this.wcxBurdenEnd(true); this.popCenter('BURDEN: VIOLATION', 'big red', 0.36); this.sfx.buzz(); this.sfx.ooh(); if (!this.rm) this.shakeScreen(3, 8);
     const k = this.balls.filter(b => b.holder && b.holder.team === t).length;
     this.qaLog('violation', { team: t, balls: k });
     this.wcRestart('burden', t);
@@ -6021,10 +6027,11 @@ Object.assign(Game.prototype, {
     this.wcCer3D(medal);
     const pod = (id, cls, h) => `<div class="fbg-wc-pod ${cls}${id === 'usa' ? ' us' : ''}" style="--h:${h}"><span class="fbg-wk-cr">${wcTeam(id, T.div).crest}</span><b>${esc(WC_NAT[id].short)}</b><i></i></div>`;
     const title = gold ? 'WORLD <em>CHAMPIONS</em>' : (medal === 'silver' ? 'SILVER <em>MEDALISTS</em>' : 'BRONZE <em>MEDALISTS</em>');
-    this.$.card.innerHTML = `<div class="fbg-wc-cer ${medal}" role="dialog" aria-label="${medal} medal" style="--wc-lights:url('${this.base}assets/art/wc/arena-lights.jpg')">
-      <div class="fbg-wc-rays" aria-hidden="true"></div>
+    const head = gold ? this.wcxGoldCardHTML(D.name) : `<div class="fbg-wc-rays" aria-hidden="true"></div>
       <div class="fbg-wc-mwrap">${wcMedalSVG(medal)}</div>
-      <h2>${title}</h2><p class="fbg-wc-sub">TEAM USA · ${esc(D.name)} · BANGKOK 2026</p>
+      <h2>${title}</h2><p class="fbg-wc-sub">TEAM USA · ${esc(D.name)} · BANGKOK 2026</p>`;   // gold: the GOLD-MEDAL reveal card (wc-anim)
+    this.$.card.innerHTML = `<div class="fbg-wc-cer ${medal}${gold ? ' wcx-has-gc' : ''}" role="dialog" aria-label="${medal} medal" style="--wc-lights:url('${this.base}assets/art/wc/arena-lights.jpg')">
+      ${head}
       <div class="fbg-wc-podium">${pod(silverNat, 's', 0.68)}${pod(goldNat, 'g', 1)}${pod(bronzeNat, 'b', 0.49)}</div>
       <p class="fbg-wc-catchline"><b>${T.usa.reduce((a, r) => a + (r.c || 0), 0)}</b><span>catches</span><b>${T.usa.reduce((a, r) => a + (r.b || 0), 0)}</b><span>teammates back in</span></p>
       <p class="fbg-wc-note">${esc(T.done.why)} Catches win games. Good luck in Bangkok, Team USA, December 7 to 12. From FINAL BOSS, with love.</p>
@@ -6059,14 +6066,15 @@ Object.assign(Game.prototype, {
     let raf = 0, live = true;
     const stop = () => { live = false; cancelAnimationFrame(raf); for (const st of stages) try { st.dispose(); } catch (e) { } stages.length = 0; if (this.wcCerStop === stop) this.wcCerStop = null; };
     this.wcCerStop = stop;
-    Promise.all([wcGLB(base + 'medal_' + medal + '.glb'), wcGLB(base + 'podium.glb')]).then(([medalSrc, podSrc]) => {
+    Promise.all([medal === 'gold' ? null : wcGLB(base + 'medal_' + medal + '.glb'), wcGLB(base + 'podium.glb')])   // gold: the reveal card draws its own medal (wc-anim)
+      .then(([medalSrc, podSrc]) => {
       if (!live || this.dead) return;
       const card = this.$.card.querySelector('.fbg-wc-cer'); if (!card) return stop();
       const mw = card.querySelector('.fbg-wc-mwrap'), pw = card.querySelector('.fbg-wc-podium');
       // medal: pivot at the top of the ribbon, drops in at 0.35 s, then a damped swing and a slow turn to catch the light
-      const mc = document.createElement('canvas'); mc.className = 'fbg-wc-m3d'; mw.appendChild(mc);
-      const M = wcStage(mc); stages.push(M);
-      const pivot = new THREE.Group(), medalObj = medalSrc.clone(); medalObj.position.y = -3.4; pivot.add(medalObj); pivot.position.y = 3.0; M.scene.add(pivot);
+      const mc = document.createElement('canvas'); mc.className = 'fbg-wc-m3d'; if (mw && medalSrc) mw.appendChild(mc);
+      const M = mw && medalSrc ? wcStage(mc) : null; if (M) stages.push(M);
+      const pivot = new THREE.Group(), medalObj = M ? medalSrc.clone() : new THREE.Group(); medalObj.position.y = -3.4; pivot.add(medalObj); pivot.position.y = 3.0; if (M) M.scene.add(pivot);
       const mcam = new THREE.PerspectiveCamera(30, 0.72, 0.1, 100); mcam.position.set(0, 1.0, 12.5); mcam.lookAt(0, 1.0, 0);
       // podium: orthographic, framed so the three steps fill the row exactly; it rises at 1.7 s like the CSS steps it replaces
       const pc = document.createElement('canvas'); pc.className = 'fbg-wc-p3d'; pw.insertBefore(pc, pw.firstChild);
@@ -6074,8 +6082,8 @@ Object.assign(Game.prototype, {
       const podObj = podSrc.clone(); const rise = new THREE.Group(); rise.add(podObj); Pz.scene.add(rise);
       const pcam = new THREE.OrthographicCamera(-2.4, 2.4, 1, 0, 0.1, 50); pcam.position.set(0, 0.25, 10); pcam.lookAt(0, 0.25, 0);
       const fit = () => {
-        const mwW = mw.clientWidth, mwH = mw.clientHeight, mW = Math.max(60, Math.min(mwW, Math.round(mwH * 0.72)));
-        M.r.setSize(mW, mwH, false); mc.style.width = mW + 'px'; mc.style.height = mwH + 'px'; mcam.aspect = mW / mwH; mcam.updateProjectionMatrix();
+        if (M) { const mwW = mw.clientWidth, mwH = mw.clientHeight, mW = Math.max(60, Math.min(mwW, Math.round(mwH * 0.72)));
+        M.r.setSize(mW, mwH, false); mc.style.width = mW + 'px'; mc.style.height = mwH + 'px'; mcam.aspect = mW / mwH; mcam.updateProjectionMatrix(); }
         const W = pw.clientWidth, H = pw.clientHeight, gi = pw.querySelector('.fbg-wc-pod.g i'), K = gi ? gi.offsetHeight : H * 0.6;
         Pz.r.setSize(W, H, false); const u = W / 4.8; pcam.left = -2.4; pcam.right = 2.4; pcam.top = H / u; pcam.bottom = 0; pcam.position.y = 0; pcam.lookAt(0, 0, 0); pcam.updateProjectionMatrix();
         rise.userData.ys = (K / u) / 1.58;   // the gold step top (1.58 in the GLB) lands at the height of the gold label's step
@@ -6089,11 +6097,116 @@ Object.assign(Game.prototype, {
         pivot.rotation.z = 0.32 * Math.exp(-sw / 2.2) * Math.sin(sw * 2.6); medalObj.rotation.y = rm ? 0.25 : 0.35 * Math.sin(t * 0.8);
         const rs = rm ? 1 : Math.min(1, Math.max(0, (t - 1.7) / 0.5)), re = rs < 1 ? 1 - Math.pow(1 - rs, 3) * (1 - 0.15 * Math.sin(rs * Math.PI)) : 1;
         rise.scale.y = Math.max(0.001, re * (rise.userData.ys || 1));
-        M.r.render(M.scene, mcam); Pz.r.render(Pz.scene, pcam);
+        if (M) M.r.render(M.scene, mcam); Pz.r.render(Pz.scene, pcam);
         raf = requestAnimationFrame(loop);
       };
       this.qaLog('cer3d', { medal }); raf = requestAnimationFrame(loop);
     }).catch(() => stop());   // the SVG medal and the CSS steps stay
+  },
+});
+
+// ================================================================ World Champions UI animations, native (wc-anim, 12/6)
+// Gordon skipped Rive (the free plan watermarks the .riv), so the four designs in worlds-boss-rush-20261205/rive-src are rebuilt here in CSS and SVG,
+// with the same look and timing: the CATCH-BACK burst (1.4 s), the BURDEN ring (the last 5 s of Foam Burden, driven by the game's own count), the
+// OPENING RUSH sting (1.9 s) and the GOLD-MEDAL reveal card (1.6 s, then an idle shimmer). In play each overlay sits in the band between the HUD and
+// the far court line and scales to fit it, so the court and the players stay clear. Reduced motion gets plain fades. Sin City never calls these.
+function wcxStar(n, r0, r1, cx = 50, cy = 50) {
+  let d = '';
+  for (let i = 0; i < n * 2; i++) { const a = Math.PI * i / n - Math.PI / 2, r = i % 2 ? r1 : r0; d += (i ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1); }
+  return d + 'Z';
+}
+// text fit for the bold expanded face (about 0.74 em a character): the base size, or smaller so the line fits the width
+function wcxFit(s, w, base) { return Math.min(base, w / (Math.max(1, s.length) * 0.74)).toFixed(1); }
+Object.assign(Game.prototype, {
+  wcxLayout() {
+    // the free band above the court: from under the HUD's middle block down to the chest height of a player on the far back line (stage pixels),
+    // so no player stands under an overlay. A short band (landscape phone) gets the row layout, a tall one (portrait) the stacked layout.
+    const rr = this.$.stage.getBoundingClientRect(), mid = this.root.querySelector('.fbg-mid');
+    const mb = mid ? mid.getBoundingClientRect().bottom - rr.top : this.H * 0.12;
+    const far = Math.min(this.toScreen(0, 0, -HZ).y - 14, this.toScreen(0, 1.1, -HZ + 0.6).y - 8);
+    const top = Math.max(4, mb - 4), bot = Math.max(top + 44, far);
+    return { top, h: bot - top, cy: (top + bot) / 2, row: bot - top < 124 && this.W > 560 };
+  },
+  wcxPlace(el, L, w, h) {
+    const s = Math.max(0.5, Math.min(1.15, L.h / h, (this.W - 16) / w));
+    el.style.cssText = `width:${w}px;height:${h}px;left:${(this.W / 2).toFixed(1)}px;top:${L.cy.toFixed(1)}px;transform:translate(-50%,-50%) scale(${s.toFixed(3)})`;
+  },
+  wcxClaim(ms, label) {
+    // take the one-banner slot through the banners' own gate (so the World Champions banner rules still apply), then hold it for this overlay
+    this._wcBrushUntil = 0; this.wcBrushGate(label, '', '', 0.2, ms / 1000); this._wcBrushUntil = performance.now() + ms;
+    if (this._brush && this._brush.isConnected) { const o = this._brush; o.classList.add('out'); setTimeout(() => o.remove(), 170); }
+  },
+  // 1. CATCH-BACK burst: Team USA's catch brings #N back in
+  wcxCatchBack(num, chain) {
+    if (!WC.on || this.dead || !this.$.world) return;
+    this.wcxClaim(1150, 'CATCH!');
+    if (this._wcxCB) this._wcxCB.remove();
+    const L = this.wcxLayout(), el = document.createElement('div');
+    el.className = 'wcx wcx-cb ' + (L.row ? 'row' : 'col'); el.setAttribute('aria-hidden', 'true');
+    const st = (c, n, k) => `<i class="wcx-st ${c}"><svg viewBox="0 0 100 100"><path d="${wcxStar(n, 50, 50 * k)}"/></svg></i>`;
+    el.innerHTML = `<div class="wcx-in">${st('g', 16, 0.55)}${st('r', 12, 0.62)}<i class="wcx-ring"></i>
+      <div class="wcx-pg"><div class="wcx-pl"><b>CATCH!</b>${chain >= 2 ? `<em>CHAIN x${chain}</em>` : ''}</div><div class="wcx-tag">#${esc(String(num))} IS BACK IN</div></div></div>`;
+    this.wcxPlace(el, L, L.row ? 470 : 300, L.row ? 72 : 180);
+    this.$.world.appendChild(el); this._wcxCB = el;
+    setTimeout(() => { el.remove(); if (this._wcxCB === el) this._wcxCB = null; }, 1450);
+    this.say('Catch! Number ' + num + ' is back in.'); this.qaLog('wcx', { k: 'catchBack', num });
+  },
+  // 2. BURDEN ring: shown for the last 5 s of Foam Burden (WDBF Foam 15.3.3), in place of the Burden pill and the big countdown disc
+  wcxBurden(n, t) {
+    if (!WC.on || !this.$.world) return;
+    let el = this._wcxBD;
+    if (!this.wcxRingOn || !el || !el.isConnected) {
+      if (el) el.remove(); clearTimeout(this._wcxBDT);
+      const L = this.wcxLayout(), who = t === 0 ? 'THROW IT!' : (this.opp.short || 'THEY') + ' MUST THROW';
+      el = document.createElement('div'); el.className = 'wcx wcx-bd t' + t + ' ' + (L.row ? 'row' : 'col'); el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = `<div class="wcx-in"><div class="wcx-rg"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="41.2"/><circle class="arc" cx="50" cy="50" r="41.2" pathLength="100" stroke-dasharray="100 100"/></svg>
+        <div class="wcx-disc">${L.row ? '' : '<span class="wcx-bl">BURDEN</span>'}<b class="wcx-dg">5</b></div></div>
+        <div class="wcx-who">${L.row ? `<small>${t === 0 ? 'USA' : esc(this.opp.short || '')} BURDEN</small>` : ''}<span style="font-size:${wcxFit(who, L.row ? 140 : 160, L.row ? 16 : 14)}px">${esc(who)}</span></div></div>`;
+      this.wcxPlace(el, L, L.row ? 220 : 170, L.row ? 64 : 150);
+      this.$.world.appendChild(el); this._wcxBD = el; this._wcxArc = el.querySelector('.arc'); this.wcxRingOn = true;
+      this.root.classList.add('cd-on');   // the Burden pill hides and tips hold off, as for the countdown disc
+    }
+    el.classList.toggle('hot', n <= 2); el.classList.toggle('last', n <= 1);
+    const dg = el.querySelector('.wcx-dg'); dg.textContent = String(n); dg.className = 'wcx-dg'; void dg.offsetWidth; dg.className = 'wcx-dg pop' + (n <= 1 ? ' p3' : n <= 2 ? ' p2' : '');
+    this.qaLog('wcx', { k: 'burden', n, team: t });
+  },
+  wcxBurdenArc(f) { if (this.wcxRingOn && this._wcxArc) this._wcxArc.style.strokeDasharray = (Math.max(0, Math.min(1, f)) * 100).toFixed(2) + ' 100'; },
+  wcxBurdenEnd(expired) {
+    const el = this._wcxBD; if (!this.wcxRingOn) return;
+    this.wcxRingOn = false; this.root.classList.remove('cd-on'); if (!el) return;
+    if (expired) { el.classList.add('hot', 'last', 'bang'); const dg = el.querySelector('.wcx-dg'); dg.textContent = '!'; dg.className = 'wcx-dg'; if (this._wcxArc) this._wcxArc.style.strokeDasharray = '0 100'; }
+    el.classList.add('out'); clearTimeout(this._wcxBDT);
+    this._wcxBDT = setTimeout(() => { el.remove(); if (this._wcxBD === el) { this._wcxBD = null; this._wcxArc = null; } }, expired ? 720 : 280);
+    this.qaLog('wcx', { k: 'burdenEnd', expired: !!expired });
+  },
+  // 3. OPENING RUSH sting: Foam 6 balls ("3 BALLS EACH · ON YOUR RIGHT"), Cloth 5 ("5 BALLS · CROSS THE ATTACK LINE")
+  wcxRush(sub, nb) {
+    if (!WC.on || this.dead || !this.$.world) return;
+    this.wcxClaim(1750, 'OPENING RUSH!');
+    if (this._wcxRS) this._wcxRS.remove();
+    const L = this.wcxLayout(), el = document.createElement('div'), n = WC.fmt === 'cloth' ? 5 : 6;
+    el.className = 'wcx wcx-rush ' + (L.row ? 'row' : 'col') + (nb ? ' nb' : ''); el.setAttribute('aria-hidden', 'true');
+    let balls = ''; for (let i = 0; i < n; i++) balls += `<i class="b" style="--i:${i};--f:${((i - (n - 1) / 2) / ((n - 1) / 2)).toFixed(3)}"></i>`;
+    el.innerHTML = `<div class="wcx-in"><i class="wcx-sl r"></i><i class="wcx-sl t"></i><b class="wcx-ti">OPENING RUSH!</b>
+      <div class="wcx-balls"><i class="ln"></i>${balls}</div><div class="wcx-sub"><span style="font-size:${wcxFit(sub, L.row ? 296 : 330, 16)}px">${esc(sub)}</span></div></div>`;
+    this.wcxPlace(el, L, L.row ? 700 : 440, L.row ? 64 : 196);
+    this.$.world.appendChild(el); this._wcxRS = el;
+    setTimeout(() => { el.remove(); if (this._wcxRS === el) this._wcxRS = null; }, 1950);
+    this.say('Opening rush. ' + sub.replace(/ · /g, ', ')); this.qaLog('wcx', { k: 'rush', balls: n });
+  },
+  // 4. GOLD-MEDAL reveal card for the ceremony (360 x 480 Rive artboard, card 340 x 460; every size below is in card units, --u = 1/340 of its width)
+  wcxGoldCardHTML(divName) {
+    const team = 'TEAM USA', det = divName + ' · BANGKOK 2026';
+    const strap = (a, c) => `<g transform="translate(${a * 30} -150) rotate(${a * 19.5})"><rect x="-20" y="-75" width="14" height="150" fill="${c[0]}"/><rect x="-6" y="-75" width="12" height="150" fill="#fff"/><rect x="6" y="-75" width="14" height="150" fill="${c[1]}"/></g>`;
+    const medal = `<svg class="wcx-gc-ms" viewBox="-100 -240 200 330" aria-hidden="true"><defs><radialGradient id="wcxGd" gradientUnits="userSpaceOnUse" cx="-28" cy="-30" r="147"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".45" stop-color="#E2BE5E"/><stop offset="1" stop-color="#A87C22"/></radialGradient><clipPath id="wcxGc"><circle r="71"/></clipPath></defs>
+      ${strap(-1, ['#0A2240', '#B31942'])}${strap(1, ['#B31942', '#0A2240'])}<ellipse cy="-80" rx="15" ry="12" fill="none" stroke="#D8B35A" stroke-width="6"/>
+      <circle r="75" fill="url(#wcxGd)" stroke="#B8902F" stroke-width="8"/><circle r="58" fill="none" stroke="#F3D98A" stroke-width="3"/>
+      <path d="${wcxStar(5, 37, 16.6, -2, -5)}" fill="#FBE39A"/><path d="${wcxStar(5, 37, 16.6, 0, -2)}" fill="#B8902F"/>
+      <g clip-path="url(#wcxGc)"><g transform="rotate(28.6)"><rect class="wcx-gc-sh" x="-13" y="-115" width="26" height="230" fill="#fff" fill-opacity=".6"/></g></g></svg>`;
+    return `<div class="wcx-gc" role="img" aria-label="Gold medal. World champions, ${esc(team)}, ${esc(det)}."><div class="wcx-gc-in">
+      <svg class="wcx-gc-rays" viewBox="0 0 520 520" aria-hidden="true"><path d="${wcxStar(18, 260, 41.6, 260, 260)}"/></svg><i class="wcx-gc-glow"></i>
+      <div class="wcx-gc-m">${medal}</div>
+      <b class="wcx-gc-t">WORLD CHAMPIONS</b><span class="wcx-gc-team" style="--fs:${wcxFit(team, 310, 30)}">${esc(team)}</span><span class="wcx-gc-d" style="--fs:${wcxFit(det, 300, 15)}">${esc(det)}</span></div></div>`;
   },
 });
 
