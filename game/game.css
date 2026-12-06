@@ -1344,9 +1344,9 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 .fbg-ftue-home.wc{background:linear-gradient(180deg, rgba(14,11,22,.2), rgba(14,11,22,.9) 70%), var(--ftue-art) 50% 30%/cover no-repeat; min-height:min(78vh,560px); align-content:end; border-radius:4px}
 .fbg-ftue-home h2{margin:0}
 .fbg-ftue-home p{margin:0; max-width:32ch; font-size:17px; line-height:1.4; color:#fff; background:rgba(10,6,18,.72); padding:8px 12px}
-.fbg-ftue-home .fbg-ftue-play{min-width:min(280px,80vw); min-height:72px; font-size:34px; letter-spacing:.08em; animation:fbg-ftue-breathe 1.6s ease-in-out infinite}
+.fbg-card .fbg-ftue-home .fbg-btn.fbg-ftue-play{min-width:min(280px,80vw); min-height:72px; padding:14px 28px; font-size:34px; letter-spacing:.08em; animation:fbg-ftue-breathe 1.6s ease-in-out infinite}
 .fbg-ftue-home .fbg-ftue-def{color:var(--fbg-bone); font:600 13px/1.3 var(--fbg-ui); background:rgba(10,6,18,.72); padding:3px 8px}
-.fbg-ftue-home .fbg-ftue-more{min-height:48px}
+.fbg-card .fbg-ftue-home .fbg-btn.fbg-ftue-more{min-height:48px; font-size:16px}
 @keyframes fbg-ftue-breathe{0%,100%{box-shadow:0 0 0 0 rgba(255,200,61,.7)}50%{box-shadow:0 0 0 12px rgba(255,200,61,0)}}
 .fbg-ftue{position:absolute; left:50%; top:58%; transform:translate(-50%,10px); z-index:7; display:grid; gap:2px; justify-items:center; text-align:center; padding:10px 18px; max-width:min(460px,88%);
   background:rgba(12,6,18,.9); border:3px solid #fff; box-shadow:0 6px 20px rgba(0,0,0,.5); color:#fff; font:600 15px/1.3 var(--fbg-ui); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s}
