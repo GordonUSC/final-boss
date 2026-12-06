@@ -28,9 +28,19 @@ const TUNE = {
   wind: 6, rel: 2, rec: 10, pWind: 9, pRel: 3, pRec: 14,
   vNormal: 14, vDash: 17, vJump: 15, vPass: 12,
   catchClean: 10, catchBobble: 16, catchLate: 3, catchCool: 24,
-  hsNormal: 4, hsPower: 8, hsKO: 12,
+  hsNormal: 5, hsPower: 8, hsKO: 12, koSlowS: 0.4,   // hit stop: plain out 5, power out 8, game-winning out 12 plus 0.4 s at half speed (MOVES.md impact stack)
   clock: 90, fever: 30, shot: 8,
-  turnF: 10, duckAfter: 16, duckMax: 30,
+  turnF: 10, duckAfter: 8, duckAfterUser: 16, duckMax: 30,   // a held catch becomes a duck after 8 ticks (MOVES.md); the human keeps 16 so a slow tap stays a catch
+};
+// MOVE TIMING from WDBF Worlds 2024 footage (worlds-boss-rush-20261205/footage/MOVES.md), in 60 Hz ticks.
+// duckRise and the hit fold apply in every mode. The rest is World Champions only, and only for AI athletes where it would lock the human's controls.
+const MV = {
+  duckRise: 20,                                       // ease back up out of a duck (every mode)
+  ai: { wind: 14, rec: 18, pWind: 14, pRec: 28 },     // World Champions AI throws telegraph and follow through (the human keeps TUNE)
+  cloth: { rel: 4, rec: 24, pRec: 32 },               // cloth AI: one-handed palm grip, longer arm action and deeper finish
+  pump: 24, pumpCock: 10, pumpPush: 16,               // pump fake: cock, forward push with the ball kept (the sell), back to hold
+  hitstun: 30, admitAt: 22, walkOff: 2.2,             // hit: fold, arm up to admit the out, walk off
+  block: 30, catch: 20, land: 14, scoop: 12,          // AI athletes; the human keeps 12 / 14 / 6 so nothing they press waits on a tail
 };
 const AI_LEVEL = { easy: { c: 0.15, p: 0.10, r: 20 }, normal: { c: 0.40, p: 0.35, r: 12 }, hard: { c: 0.65, p: 0.70, r: 8 } };
 
@@ -1278,7 +1288,7 @@ class Game {
     this.sfx.onVo = (n) => this.qaLog('vo', { n });
     this.keys = {}; this.edge = {}; this.lastTap = { dir: 0, f: -99 };
     this.touch = { mx: 0, mz: 0, run: false, btn: {} };
-    this.frame = 0; this.phase = 'title'; this.paused = false; this.visible = true; this.hitstop = 0;
+    this.frame = 0; this.phase = 'title'; this.paused = false; this.visible = true; this.hitstop = 0; this.slowS = 0;
     this.shakeAmp = 0; this.shakeF = 0; this.shakeMax = 1; this.fever = false;
     this.fx = []; this.queue = [[], []]; this.rushT = 999;
     this.stats = { hits: 0, catches: 0, power: 0, kos: 0, bestCombo: 0, headshots: 0, backIn: 0, blocks: 0 };
@@ -1819,7 +1829,9 @@ class Game {
       return;
     }
     this.fpsS = (this.fpsS || 60) * 0.95 + (1 / Math.max(0.001, dt)) * 0.05; this.autoQuality(dt);
-    this.acc += dt; let n = 0;
+    // game-winning out: after its hit stop, 0.4 s of real time at half speed (reduced motion: 75%)
+    let sdt = dt; if (this.slowS > 0 && this.hitstop <= 0) { this.slowS -= dt; sdt = dt * (this.rm ? 0.75 : 0.5); }
+    this.acc += sdt; let n = 0;
     while (this.acc >= DT && n < 6) { this.acc -= DT; this.tick(); n++; }
     if (n >= 6) this.acc = 0;
     this.render();
@@ -1831,21 +1843,21 @@ class Game {
     const gait = this.updateCourtGait(a);
     let P;
     switch (s) {
-      case 'idle': P = a.role === 'outline' ? this.poseBench(a) : (a.hasBall ? this.poseHold(a) : this.poseIdle(a)); k = 0.25; break;
-      case 'block': P = this.poseCatch(a); k = a.st < 4 ? 0.9 : 0.3; break;
-      case 'walk': P = this.poseWalk(a); k = 0.3; break;
+      case 'idle': P = a.role === 'outline' ? this.poseBench(a) : (a.hasBall ? this.poseHold(a) : this.poseIdle(a)); k = a.riseF > 0 ? 0.15 : 0.25; break;
+      case 'block': if (this.mvAI(a) && t >= 10) { P = this.poseHold(a); const d = Math.max(0, 1 - (t - 10) / 14); P.kn = [0.95 + 0.5 * d, 0.95 + 0.5 * d]; P.hipY -= 0.2 * d; P.head += 0.3 * d; k = 0.2; } else { P = this.poseCatch(a); k = a.st < 4 ? 0.9 : 0.3; } break;
+      case 'walk': P = this.poseWalk(a); k = a.riseF > 0 ? 0.15 : 0.3; break;
       case 'run': P = this.poseRun(a); k = 0.45; break;
       case 'squat': P = this.poseSquat(a); k = 0.6; break;
       case 'air': P = this.poseAir(a); k = 0.35; break;
-      case 'land': P = this.poseSquat(a, 1 - t / 6); k = 0.6; break;
+      case 'land': P = this.poseSquat(a, 1 - t / (this.mvAI(a) ? MV.land : 6)); k = 0.6; break;
       case 'windup': case 'pwind': P = this.poseWind(a, s === 'pwind'); k = s === 'pwind' ? 0.35 : 0.5; break;
       case 'release': case 'prel': P = this.poseRelease(a, s === 'prel'); k = 0.85; break;
       case 'recover': case 'prec': P = this.poseRecover(a); k = 0.25; break;
       case 'catchready': P = this.poseCatchReady(a); k = 0.6; break;
       case 'catch': P = this.poseCatch(a); k = t < 4 ? 0.9 : 0.3; break;
       case 'bobble': P = this.poseBobble(a); k = 0.5; break;
-      case 'duck': P = this.poseDuck(a); k = 0.5; break;
-      case 'hitstun': P = this.poseHit(a); k = t < 3 ? 0.9 : 0.25; break;
+      case 'duck': P = this.poseDuck(a); k = 0.6; break;
+      case 'hitstun': P = this.poseHit(a); k = t < 6 ? 0.6 : 0.3; break;
       case 'knock': P = this.poseKnock(a); k = 0.4; break;
       case 'down': P = this.poseDown(a); k = 0.4; break;
       case 'getup': P = this.poseGetup(a); k = 0.3; break;
@@ -1854,7 +1866,8 @@ class Game {
       case 'walkin': P = this.poseWalk(a); k = 0.3; break;
       case 'drop': P = this.poseHit(a); k = 0.3; break;
       case 'teeter': P = this.poseTeeter(a); k = 0.5; break;
-      case 'pump': P = a.st < 8 ? this.poseWind(a, false) : this.poseHold(a); k = 0.55; break;
+      case 'pump': if (WC.on) { P = t < MV.pumpCock ? this.poseWind(a, false, MV.pumpCock) : t < MV.pumpPush ? this.poseRelease(a, false) : this.poseHold(a); k = t < MV.pumpPush ? 0.55 : 0.3; }   // cock, then the forward push with the ball kept (the sell)
+        else { P = a.st < 8 ? this.poseWind(a, false) : this.poseHold(a); k = 0.55; } break;
       case 'lean': P = this.poseLean(a); k = t < 3 ? 0.7 : 0.4; break;
       case 'spin': P = this.poseRun(a); P.twist = Math.sin(t * 0.8) * 0.6; P.lean = 0.25; k = 0.5; break;
       case 'matador': P = this.poseLean(a); P.sh = [-2.6, 0.9, -2.6, 0.9]; P.twist = 0.7; k = 0.8; break;
@@ -1863,6 +1876,8 @@ class Game {
       default: P = this.poseIdle(a);
     }
     if (gait) this.styleCourtGait(a, P, gait);
+    if (a.riseF > 0) a.riseF--;
+    if (a.scoopF > 0) { a.scoopF--; if (s === 'idle' || s === 'walk' || s === 'run') { P = this.poseScoop(a); k = 0.5; } }
     a.setExpr(exprFor(a, this));
     a.tgt = P; this.blend(a, k); this.place(a);
   }
@@ -1907,29 +1922,57 @@ class Game {
       0.13 + Math.max(0, side) * clearance * (0.31 - swing * 0.14)];
   }
   bp(a) { return a.blankPose(); }
+  // World Champions move timing (MV, from MOVES.md) for AI athletes; the human and every other mode keep TUNE
+  mvAI(a) { return WC.on && a !== this.user; }
+  thrN(a, key) {
+    if (!this.mvAI(a)) return TUNE[key];
+    const c = WC.fmt === 'cloth' ? MV.cloth[{ rel: 'rel', rec: 'rec', pRec: 'pRec' }[key]] : null;
+    return c != null ? c : (MV.ai[key] != null ? MV.ai[key] : TUNE[key]);
+  }
+  poseScoop(a) {
+    // rush pickup: bent deep at the ball, one arm straight down scooping it, then up to the chest (MOVES.md rush_pickup)
+    const p = this.poseHold(a), r = a.scoopF / MV.scoop, d = Math.min(1, r * 1.6);
+    p.lean = 0.42 + 0.85 * d; p.hipY = -0.13 - 0.25 * d; p.kn = [0.95 + 0.6 * d, 0.95 + 0.4 * d]; p.hp = [-0.62 - 0.6 * d, -0.62 - 0.35 * d];
+    p.sh[2] = -0.9 * (1 - d) - 0.35 * d; p.el[1] = -1.5 * (1 - d) - 0.1 * d; p.head = -0.25 + 0.3 * d; return p;
+  }
   poseIdle(a) { const p = this.bp(a); const t = (this.frame + a.num.length * 17) * 0.09; if (a.role !== 'in') { p.hipY = -0.02; p.kn = [0.25, 0.25]; p.hp = [-0.12, -0.12]; p.sh = [-0.5, 0.2, -0.5, 0.2]; p.el = [-1.0, -1.0]; return p; } p.hipY = Math.sin(t) * 0.02 - 0.13; p.kn = [0.95, 0.95]; p.hp = [-0.62, -0.62]; p.spread = [0.2, 0.2]; p.lean = 0.42 + Math.sin(t) * 0.025; p.sh = [-0.85, 0.38, -0.85, 0.38]; p.el = [-0.95, -0.95]; p.head = -0.25 + Math.sin(t * 0.5) * 0.05; return p; }
   poseHold(a) { const p = this.poseIdle(a); p.sh[2] = -0.9; p.sh[3] = 0.35; p.el[1] = -1.5; p.twist = -0.15; return p; }
   poseWalk(a) { const p = this.bp(a); const ph = a.st * 0.32 + (a.num.length); const s = Math.sin(ph); p.hp = [s * 0.55 - 0.1, -s * 0.55 - 0.1]; p.kn = [Math.max(0, -Math.cos(ph)) * 0.8 + 0.15, Math.max(0, Math.cos(ph)) * 0.8 + 0.15]; p.sh = [-s * 0.5 - 0.1, 0.15, s * 0.5 - 0.1, 0.15]; p.el = [-0.7, -0.7]; p.hipY = Math.abs(Math.cos(ph)) * 0.04 - 0.02; p.lean = 0.14; if (a.hasBall) { p.sh[2] = -0.9; p.el[1] = -1.5; } return p; }
   poseRun(a) { const p = this.bp(a); const ph = (a.runF / TUNE.stepF) * Math.PI; const s = Math.sin(ph); p.hp = [s * 1.0 - 0.25, -s * 1.0 - 0.25]; p.kn = [Math.max(0, -Math.cos(ph)) * 1.5 + 0.3, Math.max(0, Math.cos(ph)) * 1.5 + 0.3]; p.sh = [-s * 1.1, 0.12, s * 1.1, 0.12]; p.el = [-1.5, -1.5]; p.hipY = Math.abs(Math.sin(ph)) * 0.08 - 0.05; p.lean = 0.42; p.sq = 1 + Math.abs(Math.cos(ph)) * 0.04; if (a.hasBall) { p.sh[2] = -0.7 + s * 0.3; p.el[1] = -1.7; } return p; }
   poseSquat(a, f = 1) { const p = this.bp(a); p.hipY = -0.2 * f; p.kn = [1.3 * f, 1.3 * f]; p.hp = [-0.9 * f, -0.9 * f]; p.lean = 0.45 * f; p.sh = [0.5 * f, 0.2, 0.5 * f, 0.2]; p.sq = 1 - 0.14 * f; if (a.cheer) { p.sh = [-2.8, 0.3, -2.8, 0.3]; } return p; }
   poseAir(a) { const p = this.bp(a); const up = a.vh > 0; p.kn = up ? [0.4, 1.4] : [1.2, 0.6]; p.hp = up ? [-0.3, -1.0] : [-0.9, -0.3]; p.sh = [-2.4, 0.4, -2.4, 0.4]; p.el = [-0.4, -0.4]; p.lean = 0.1; p.sq = up ? 1.12 : 1.04; if (a.hasBall) { p.sh = [-1.2, 0.3, 2.6, 0.2]; p.el = [-0.5, -1.2]; p.twist = -0.6; } if (a.state === 'air' && a.airF > 26) p.sq = 1; if (a.boss && this.phase === 'p2intro') { p.sh = [-1.4, 1.2, -1.4, 1.2]; } return p; }
-  poseWind(a, power) {
-    const p = this.bp(a); const n = power ? TUNE.pWind : TUNE.wind; const f = Math.min(1, a.st / n);
+  poseWind(a, power, nOver) {
+    const p = this.bp(a); const mv = this.mvAI(a), n = nOver || this.thrN(a, power ? 'pWind' : 'wind') * (a.windMul || 1); const f = Math.min(1, a.st / (mv ? 0.7 * n : n));
     const e = 1 - Math.pow(1 - f, 3);
     if (a.passing) { p.sh = [-0.9 * e, 0.2, -0.9 * e, -0.2]; p.el = [-0.9, -0.9]; p.lean = 0.05; p.kn = [0.3, 0.3]; return p; }
     p.twist = -0.9 * e * (power ? 1.25 : 1); p.lean = -0.18 * e - (power ? 0.12 : 0); p.side = -0.08 * e;
     p.sh = [-1.3 * e, 0.3, 2.5 * e + (power ? 0.4 : 0), 0.35]; p.el = [-0.3, -1.4 * e];
+    if (mv && WC.fmt === 'cloth') { p.el[1] = -0.6 * e; p.sh[2] = 2.2 * e + (power ? 0.4 : 0); }   // cloth palm grip: ball carried back at arm's length
     p.hp = [-0.6 * e, 0.35 * e]; p.kn = [0.3, 0.75 * e]; p.hipY = -0.08 * e; p.sq = 1 - 0.07 * e;
     if (a.state === 'air' || a.h > 0) { p.hp = [-0.8, -0.2]; p.kn = [1.0, 0.6]; }
     return p;
   }
   poseRelease(a, power) { const p = this.bp(a); if (a.passing) { p.sh = [-1.6, 0.1, -1.6, -0.1]; p.el = [-0.2, -0.2]; p.lean = 0.25; return p; } p.twist = 0.85; p.lean = 0.45; p.sh = [0.6, 0.3, -1.9, 0.15]; p.el = [-0.6, -0.15]; p.hp = [0.35, -0.85]; p.kn = [0.7, 0.2]; p.hipY = -0.05; p.sq = power ? 1.12 : 1.07; return p; }
-  poseRecover(a) { const p = this.bp(a); const f = Math.min(1, a.st / 10); p.twist = 0.9 * (1 - f) + 0.1; p.lean = 0.45 * (1 - f) + 0.12; p.sh = [0.3, 0.3, -0.9 + 0.5 * f, -0.4 * (1 - f)]; p.el = [-0.8, -0.6]; p.hp = [0.25 * (1 - f), -0.6 * (1 - f)]; p.kn = [0.5, 0.3]; return p; }
+  poseRecover(a) { const p = this.bp(a); const f = Math.min(1, a.st / (this.mvAI(a) ? 0.6 * this.thrN(a, a.state === 'prec' ? 'pRec' : 'rec') : 10)); p.twist = 0.9 * (1 - f) + 0.1; p.lean = 0.45 * (1 - f) + 0.12; p.sh = [0.3, 0.3, -0.9 + 0.5 * f, -0.4 * (1 - f)]; p.el = [-0.8, -0.6]; p.hp = [0.25 * (1 - f), -0.6 * (1 - f)]; p.kn = [0.5, 0.3]; return p; }
   poseCatchReady(a) { const p = this.bp(a); p.sh = [-1.45, 0.45, -1.45, 0.45]; p.el = [-0.35, -0.35]; p.kn = [0.6, 0.6]; p.hp = [-0.4, -0.4]; p.lean = 0.28; p.hipY = -0.07; p.head = 0.15; return p; }
   poseCatch(a) { const p = this.bp(a); const f = Math.min(1, a.st / 5); p.sh = [-0.85, -0.1, -0.85, -0.1]; p.el = [-1.9, -1.9]; p.lean = -0.3 * (1 - f) + 0.1; p.kn = [0.7, 0.7]; p.hp = [-0.3, -0.3]; p.sq = a.st < 3 ? 0.88 : 1; p.hipY = -0.05; return p; }
   poseBobble(a) { const p = this.bp(a); const w = Math.sin(a.st * 0.9); p.sh = [-1.9 + w * 0.6, 0.4, -1.9 - w * 0.6, 0.4]; p.el = [-0.6, -0.6]; p.lean = -0.1; p.head = -0.25; p.kn = [0.5, 0.5]; return p; }
-  poseDuck(a) { const p = this.bp(a); p.hipY = -0.42; p.kn = [1.9, 1.9]; p.hp = [-1.4, -1.4]; p.lean = 0.75; p.sh = [-2.4, 0.6, -2.4, 0.6]; p.el = [-1.9, -1.9]; p.head = 0.4; return p; }
-  poseHit(a) { const p = this.bp(a); const f = Math.min(1, a.st / 10); p.lean = -0.55 * (1 - f * 0.6); p.head = -0.5 * (1 - f); p.sh = [-1.6, 0.9, -1.4, 0.9]; p.el = [-0.3, -0.5]; p.kn = [0.5, 0.2]; p.hp = [0.25, -0.3]; p.sq = a.st < 3 ? 0.9 : 1; return p; }
+  poseDuck(a) { const p = this.bp(a); p.hipY = -0.42; p.kn = [1.9, 1.9]; p.hp = [-1.4, -1.4]; p.lean = 0.75; p.sh = [-2.4, 0.6, -2.4, 0.6]; p.el = [-1.9, -1.9]; p.head = 0.4;
+    if (WC.on && WC.fmt === 'cloth') { p.hipY = -0.48; p.lean = 1.15; p.head = 0.7; p.hp = [-1.6, -1.6]; }   // cloth ducks fold to about 90 deg, head below the hips (MOVES.md)
+    return p; }
+  poseHit(a) {
+    // a clean hit FOLDS FORWARD into a crouch within about 5 ticks, head down, arms tucked (MOVES.md); it is not a recoil back
+    const p = this.bp(a); const f = Math.min(1, a.st / 5), e = 1 - (1 - f) * (1 - f);
+    p.lean = 0.6 * e; p.head = 0.45 * e; p.hipY = -0.3 * e; p.kn = [1.3 * e + 0.2, 1.1 * e + 0.2]; p.hp = [-1.0 * e, -0.75 * e];
+    p.sh = [-0.9, 0.3, -0.75, 0.3]; p.el = [-1.7, -1.6]; p.sq = a.st < 3 ? 0.9 : 1;
+    if (WC.on && a.state === 'hitstun' && a.st >= MV.admitAt) {
+      // stand and raise one arm straight up: "I'm out"
+      const u = Math.min(1, (a.st - MV.admitAt) / 5), v = 1 - u;
+      p.lean = 0.6 * v + 0.08; p.head = 0.45 * v - 0.15 * u; p.hipY = -0.3 * v; p.kn = [1.5 * v + 0.15, 1.3 * v + 0.15]; p.hp = [-1.0 * v - 0.1, -0.75 * v - 0.1];
+      p.sh = [-0.9 * v - 0.2 * u, 0.3, -0.75 * v - 2.95 * u, 0.3 * v + 0.1]; p.el = [-1.7 * v - 0.4 * u, -1.6 * v - 0.05 * u];
+    }
+    return p;
+  }
   poseKnock(a) { const p = this.bp(a); p.lean = -1.0; p.roll = -Math.min(1.45, a.st * 0.09); p.sh = [-2.6, 1.1, -2.2, 1.0]; p.el = [-0.2, -0.3]; p.hp = [-0.8, 0.2]; p.kn = [0.9, 0.3]; p.head = -0.4; return p; }
   poseDown(a) { const p = this.bp(a); p.roll = -1.5; p.lean = 0; p.sh = [-2.9, 1.0, -2.9, 1.1]; p.el = [-0.2, -0.2]; p.hp = [-0.1, 0.1]; p.kn = [0.2, 0.4]; p.hipY = -0.62; const b = a.st < 8 ? Math.sin(a.st / 8 * Math.PI) * 0.12 : 0; p.hipY += b; return p; }
   poseGetup(a) { const p = this.bp(a); const f = Math.min(1, a.st / 16); p.roll = -1.5 * (1 - f); p.hipY = -0.62 * (1 - f) - 0.1 * Math.sin(f * Math.PI); p.lean = 0.6 * Math.sin(f * Math.PI); p.kn = [1.4 * (1 - f) + 0.3, 1.2 * (1 - f) + 0.3]; p.hp = [-1.1 * (1 - f), -0.8 * (1 - f)]; p.sh = [0.3, 0.3, 0.3, 0.3]; return p; }
@@ -1946,6 +1989,9 @@ class Game {
   }
   place(a) {
     const p = a.pose;
+    // sprite-only hit flash (flash-safety rule: never the full screen): tint this athlete's own torso and head for a few ticks
+    const fl = a.flashF > 0 ? (this.rm ? 0.3 : 0.6) : 0; if (a.flashF > 0) a.flashF--;
+    if (fl !== (a._fl || 0)) { a._fl = fl; a.mats.torso.emissive.setScalar(fl); a.mats.head.emissive.setScalar(fl); }
     a.root.position.set(a.x, a.h, a.z);
     a.root.rotation.set(0, a.yaw + p.flip, 0);
     a.hips.position.y = 0.96 + p.hipY;
@@ -2563,7 +2609,7 @@ class Game {
   resume() { if (!this.paused) return; const rot = this.root.querySelector('.fbg-rotate'); if (rot && !rot.hidden) return; this.paused = false; this.timeoutT = 0; this.$.ov.hidden = true; this.$.pause.textContent = this.timeoutUsed ? 'Pause' : 'Time out'; this.$.stage.focus({ preventScroll: true }); }
   endMatch(result) {
     if (this.over) return; this.over = true; this.phase = 'handshake'; this.resultT = 0; this.result = result;
-    this.paused = false; this.keys = {}; this.edge = {}; this.timeoutT = 0; this.hitstop = 0;
+    this.paused = false; this.keys = {}; this.edge = {}; this.timeoutT = 0; this.hitstop = 0; this.slowS = 0;
     this.$.ov.hidden = true; this.$.vs.hidden = true; this.$.pause.textContent = 'View result';
     this.handshake = { stage: 'assemble', frame: 0, pairs: new Set(), lines: this.teams.map(t => t.filter(a => a.active)) };
     for (const a of this.all) { a.held = null; a.h = 0; a.vx = a.vz = a.vh = 0; a.popScale = 1; a.shake = 0; a.role = 'ceremony'; a.oob = 0; a.stumbleT = 0; a.set('walk'); a.root.visible = a.active; }
@@ -3294,7 +3340,7 @@ class Game {
   control(a, it) {
     a.st++;
     if (a.catchCool > 0) a.catchCool--;
-    if (a.role === 'outline') { this.walkTo(a, a.qx, a.qz, 3.6); return; }
+    if (a.role === 'outline') { this.walkTo(a, a.qx, a.qz, WC.on ? MV.walkOff : 3.6); return; }   // World Champions: walk off at a real 2.2 m/s
     if (a.role === 'returning') {
       a.backF++;
       const tx = a.side * 6.2, tz = -HZ + 1.0;
@@ -3307,14 +3353,14 @@ class Game {
     const st = a.state;
     switch (st) {
       case 'squat': if (a.st >= 4) { a.set('air'); a.vh = GRAV * (TUNE.airF / 60) / 2 * (a.jumpMul || 1); a.jumpMul = 0; a.airF = 0; } return;
-      case 'land': if (a.st >= 6 + (a.landHold || 0)) { a.landHold = 0; a.set('idle'); } return;
-      case 'windup': case 'pwind': { const n = st === 'pwind' ? TUNE.pWind : TUNE.wind; if (a.st >= (a.passing ? 4 : Math.round(n * (a.windMul || 1)))) { a.set(st === 'pwind' ? 'prel' : 'release'); this.release(a); } return; }
-      case 'release': case 'prel': if (a.st >= (st === 'prel' ? TUNE.pRel : TUNE.rel)) a.set(st === 'prel' ? 'prec' : 'recover'); return;
-      case 'recover': case 'prec': if (a.st >= (a.passing ? 6 : (st === 'prec' ? TUNE.pRec : TUNE.rec))) { a.passing = false; a.set(a.h > 0 ? 'air' : 'idle'); } return;
-      case 'catch': if (a.st >= 14) a.set('idle'); return;
-      case 'block': if (a.st >= 12) a.set('idle'); return;
+      case 'land': if (a.st >= (this.mvAI(a) ? MV.land : 6) + (a.landHold || 0)) { a.landHold = 0; a.set('idle'); } return;
+      case 'windup': case 'pwind': { const n = this.thrN(a, st === 'pwind' ? 'pWind' : 'wind'); if (a.st >= (a.passing ? 4 : Math.round(n * (a.windMul || 1)))) { a.set(st === 'pwind' ? 'prel' : 'release'); this.release(a); } return; }
+      case 'release': case 'prel': if (a.st >= (a.passing ? TUNE.rel : this.thrN(a, st === 'prel' ? 'pRel' : 'rel'))) a.set(st === 'prel' ? 'prec' : 'recover'); return;
+      case 'recover': case 'prec': if (a.st >= (a.passing ? 6 : this.thrN(a, st === 'prec' ? 'pRec' : 'rec'))) { a.passing = false; a.set(a.h > 0 ? 'air' : 'idle'); } return;
+      case 'catch': if (a.st >= (this.mvAI(a) ? MV.catch : 14)) a.set('idle'); return;
+      case 'block': if (a.st >= (this.mvAI(a) ? MV.block : 12)) a.set('idle'); return;
       case 'bobble': if (a.st >= 22) a.set('idle'); return;
-      case 'hitstun': if (a.st >= 22) a.set('ko'); return;
+      case 'hitstun': if (a.st >= (WC.on ? MV.hitstun : 22)) a.set('ko'); return;
       case 'knock': return;
       case 'down': if (a.st >= 24) a.set('ko'); return;
       case 'walkin': if (a.st >= 20) a.set('idle'); return;
@@ -3324,16 +3370,16 @@ class Game {
       case 'matador': if (a.st >= 11) a.set('idle'); return;
       case 'dive': if (a.st >= 16) { a.set('getup'); a.vx = a.vz = 0; if (Math.abs(a.z) > HZ - 0.3 && this.startTeeter && this.phase === 'play') { a.set('idle'); this.startTeeter(a, 'side', Math.sign(a.z), 2.2); } } return;
       case 'getup': if (a.st >= 18) a.set('idle'); return;
-      case 'pump': if (a.st >= 14) a.set('idle'); return;
+      case 'pump': if (a.st >= (WC.on ? MV.pump : 14)) a.set('idle'); return;
     }
     if (it.catch && a.catchCool === 0 && st !== 'air') { a.catchF = this.wf || 0; a.set('catchready'); a.catchHeld = 0; }
     if (a.state === 'catchready') {
       a.catchHeld = it.catchHeld ? a.catchHeld + 1 : 0;
-      if (a.catchHeld > TUNE.duckAfter && !a.held) a.set('duck');
+      if (a.catchHeld > (a === this.user ? TUNE.duckAfterUser : TUNE.duckAfter) && !a.held) a.set('duck');
       else if (a.st >= 16) { if (it.catchHeld && !a.held) a.set('duck'); else { a.set('idle'); a.catchCool = TUNE.catchCool; } }
       else return;
     }
-    if (a.state === 'duck') { if (!it.catchHeld || a.st >= TUNE.duckMax) { a.set('idle'); a.catchCool = 8; } else return; }
+    if (a.state === 'duck') { if (!it.catchHeld || a.st >= TUNE.duckMax) { a.set('idle'); a.catchCool = 8; a.riseF = MV.duckRise; } else return; }
     if (a.held && (it.throw || it.pass) && a.oob === 0) { this.beginThrow(a, it); return; }
     const ground = a.h <= 0.0001;
     if (it.jump && ground && (a.state === 'idle' || a.state === 'walk' || a.state === 'run')) { a.airSteps = a.state === 'run' ? Math.max(1, a.steps) : 0; a.set('squat'); this.sfx.step(); return; }
@@ -3699,7 +3745,7 @@ class Game {
       else if (Math.sign(B.x) !== a.side && Math.abs(B.x) > 0.3) continue;
       const d = Math.hypot(a.x - B.x, a.z - B.z); if (d < bd) { bd = d; best = a; }
     }
-    if (best) { const wasRest = B.state === 'rest'; this.give(best, B); B.cleared = !wasRest; if (wasRest) this.ninaRushPick(best); if (wasRest && best === this.user) this.pop(best, 'CLEAR THE LINE', 'small cyan'); }
+    if (best) { const wasRest = B.state === 'rest'; this.give(best, B); if (wasRest && WC.on) best.scoopF = MV.scoop; B.cleared = !wasRest; if (wasRest) this.ninaRushPick(best); if (wasRest && best === this.user) this.pop(best, 'CLEAR THE LINE', 'small cyan'); }
   }
   killBall(B, why) {
     if (B.pop) { const P = B.pop; B.state = 'loose'; this.resolvePop(B, null); B.pop = null; void P; }
@@ -3803,7 +3849,7 @@ class Game {
     this.give(f, B); B.squash = 1; B.cleared = true;
     f.set(clean ? 'catch' : 'bobble');
     f.x += f.side * 0.2; this.clampAthlete(f);
-    this.hitstop = 6; this.flash(clean ? 0.3 : 0.14); this.ringFx(f, clean ? '#ffffff' : '#ffc83d'); this.catchFlash(f); if (f.team === 0 || f === this.user) this.punch(f.x, f.z, 1);
+    this.hitstop = 6; f.flashF = clean ? 4 : 2; this.ringFx(f, clean ? '#ffffff' : '#ffc83d'); this.catchFlash(f); if (f.team === 0 || f === this.user) this.punch(f.x, f.z, 1);
     this.sfx.catch(); if (f === this.user) this.haptic(clean ? [18, 30, 28] : 22);
     this.abOnCatch(f);
     if (this.aiPlays(f)) { this.awStat('catchOK_' + f.arch); f.ai.react = null; f.ai.plan = { k: 'throw' }; f.ai.delay = 8 + ((Math.random() * 10) | 0); f.ai.t = 0; }   // catch, then answer right away
@@ -3892,11 +3938,14 @@ class Game {
       this.sfx.hit(false); this.spark(B.x, B.h, B.z, 1.6); this.killBall(B, 'hit'); return;
     }
     B.hitSet.add(f);
-    this.hitstop = this.rm ? 4 : (power ? TUNE.hsPower : TUNE.hsKO);
+    // bug fix (MOVES.md): a plain out froze longer (hsKO 12) than a power out (8). Now plain 5, power 8, and the game-winning out 12 plus slow-mo
+    const lastOut = this.inPlayers(f.team).length <= 1;
+    this.hitstop = this.rm ? (lastOut ? 8 : power ? 5 : 3) : (lastOut ? TUNE.hsKO : power ? TUNE.hsPower : TUNE.hsNormal);   // reduced motion keeps a shorter, still scaled stop (3/5/8)
+    if (lastOut) this.slowS = TUNE.koSlowS;
     f.shake = this.hitstop + 6; f.shakeMax = f.shake;
     if (!this.rm) { if (power) this.shakeScreen(7, 16); else this.shakeScreen(4, 10); }
     this.spark(B.x, B.h, B.z, power ? 2.6 : 1.8); this.impact(B.x, B.h, B.z, power, B.thrower ? B.thrower.team : 1 - f.team);
-    if (!this.rm && power) this.flash(0.22, true);
+    if (power) f.flashF = 4;   // flash-safety rule: the power-hit flash is on the hit player's sprite, never the full screen
     this.sfx.hit(power); if (power || B.heavy) this.sfx.bigHit();
     if (this.aiPlays(f)) { const tr = this.dodgeTier(f); this.awStat('hitTaken_' + tr); const R = f.ai.react; if (R && R.B === B && R.aware && R.kind !== 'catch' && R.kind !== 'block') this.awStat('evHit_' + tr); }
     if (B.thrower && this.aiPlays(B.thrower)) { this.awStat('hit_' + B.thrower.arch); if (B.sync) this.awStat('syncHits'); else this.awStat('singleHits'); if (B.fakeShot) this.awStat('fakeShotHits'); }
@@ -3938,7 +3987,7 @@ class Game {
     if (a.state !== 'ko') {
       // physics for knock and hitstun while gone
       if (a.state === 'knock') { a.vh -= GRAV * DT; a.h += a.vh * DT; a.x += a.vx * DT; a.z += a.vz * DT; if (a.h <= 0) { a.h = 0; a.set('down'); this.dust(a, 5); } }
-      else if (a.state === 'hitstun') { if (a.knock && a.st < 12) { a.x += a.knock.dx / 12; a.z += a.knock.dz / 12; } if (a.st >= 22) a.set('ko'); }
+      else if (a.state === 'hitstun') { if (a.knock && a.st < 12) { a.x += a.knock.dx / 12; a.z += a.knock.dz / 12; } if (a.st >= (WC.on ? MV.hitstun : 22)) a.set('ko'); }
       else if (a.state === 'down') { if (a.st >= 24) a.set('ko'); }
       else a.set('ko');
       return;
