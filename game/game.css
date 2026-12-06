@@ -1159,3 +1159,6 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 .fbg-root.is-mobile.has-touch .fbg-touch > .fbg-tb.callb{left:auto; right:calc(16px + var(--sr)); bottom:calc(224px + var(--sb)); width:56px; height:44px; font-size:10px}
 .fbg-root.is-mobile.has-touch.is-narrow .fbg-touch > .fbg-tb.sw{right:calc(84px + var(--sr)); bottom:calc(180px + var(--sb))}
 .fbg-root.is-mobile.has-touch.is-narrow .fbg-touch > .fbg-tb.callb{right:calc(146px + var(--sr)); bottom:calc(180px + var(--sb))}
+/* TWO BALLS (wc-twoball): a small x2 chip on the YOU marker while the player you control holds a ball in each hand */
+.fbg-you .fbg-x2{display:inline-block; margin-left:4px; padding:1px 3px 0; font:700 11px/1 var(--fbg-disp); letter-spacing:.02em; color:var(--fbg-gold); background:#120818; vertical-align:1px}
+.fbg-you .fbg-x2[hidden]{display:none}
