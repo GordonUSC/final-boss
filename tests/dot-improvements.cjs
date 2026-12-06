@@ -22,5 +22,5 @@ test('clipboard rejection gives a selected manual copy link',()=>{assert.match(s
 test('audio play rejection returns control to retry state',()=>assert.match(source,/\.catch\(\(\)=>\{\s*if\(request!==announceRequest\)return;\s*announceReset\(\);ab\.textContent='Try the announcer again'/));
 test('a stale announcer request cannot flip the button',()=>{assert.match(source,/const request=\+\+announceRequest;/);assert.match(source,/vo\.play\(\)\.then\(\(\)=>\{\s*if\(request!==announceRequest\|\|vo\.paused\)return;/)});
 test('share summary avoids the dot separator',()=>assert.doesNotMatch(source,/' · '/));
-test('social preview image is absolute',()=>assert.match(source,/<meta property="og:image" content="https:\/\/gordonusc.github.io\/final-boss\/assets\/hero.jpg">/));
+test('social preview image is absolute',()=>assert.match(source,/<meta property="og:image" content="https:\/\/gordonusc.github.io\/final-boss\/assets\/hero.jpg(\?v=[\w-]+)?">/));
 console.log(`${checks} FINAL BOSS focused checks passed. State tests and source contracts; no gameplay/rendering asserted.`);
