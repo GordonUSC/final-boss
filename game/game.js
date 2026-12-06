@@ -1918,7 +1918,13 @@ class Game {
   sweat(a) { this.spawnSprite({ tex: this.tex.glow, x: a.x + (Math.random() - 0.5) * 0.3, y: a.h + 2.0 * a.scale, z: a.z, s: 0.22, s1: 0.12, life: 20, vx: (Math.random() - 0.5) * 2, vy: 2.5, g: 10, color: '#9fe8ff', normal: true }); }
   shakeScreen(px, f) { if (this.rm || !px) return; this.shakeAmp = Math.max(this.shakeAmp, px); this.shakeF = Math.max(this.shakeF, f); this.shakeMax = this.shakeF; }
   flash(a, inv) { if (this.rm) return; const el = this.$.flash; el.classList.toggle('inv', !!inv); el.style.transition = 'none'; el.style.opacity = String(a); requestAnimationFrame(() => { el.style.transition = 'opacity .18s'; el.style.opacity = '0'; }); }
-  pop(a, text, cls = '') { const v = this.toScreen(a.x, a.h + 2.4 * a.scale, a.z); this.popAt(v.x, v.y, text, cls); }
+  pop(a, text, cls = '') {
+    const v = this.toScreen(a.x, a.h + 2.4 * a.scale, a.z);
+    // World Champions: event pops (#N BACK IN, CAUGHT, OUT, BLOCK ...) are small and ride in the band above the court, over the player's column,
+    // so the court and the players stay clear (live-shot review 12/5)
+    if (WC.on && this.phase === 'play') return this.popAt(v.x, Math.min(v.y, (this.H || 400) * 0.2), text, (cls + ' wc-mini').replace(/\bbig\b/, ''));
+    this.popAt(v.x, v.y, text, cls);
+  }
   // World Champions: one banner at a time (DESIGN-ASSESSMENT #5). While a banner is up, a new one waits its turn (a short queue, stale items dropped);
   // a banner also clears any big centered pop under it (LINE UP). Sin City keeps its own behavior.
   wcBrushGate(text, sub, cls, y, dur) {
@@ -1937,8 +1943,9 @@ class Game {
     const b = q.shift(); this._wcBrushQ = q; this._wcBrushUntil = 0; this.popBrush(b.text, b.sub, b.cls, b.y, b.dur);
   }
   wcRushQuiet() { return WC.on && this.phase === 'play' && this.rushT < 66; }   // the first 1.1 s after GO belong to the OPENING RUSH banner
-  popCenter(text, cls = '', y = 0.42, dur = 1.6) { this.popAt(this.W / 2, this.H * y, text, cls, dur); }
+  popCenter(text, cls = '', y = 0.42, dur = 1.6) { if (WC.on && this.phase === 'play') { y = Math.min(y, 0.2); cls = (cls + ' wc-mini').replace(/\bbig\b/, ''); } this.popAt(this.W / 2, this.H * y, text, cls, dur); }
   popAt(x, y, text, cls, dur = 0.9) {
+    if (WC.on && this.phase === 'play' && !/wc-mini/.test(cls || '')) { y = Math.min(y, (this.H || 400) * 0.2); cls = ((cls || '') + ' wc-mini').replace(/\bbig\b/, ''); }   // every World Champions pop stays above the court
     x = Math.max(70, Math.min((this.W || 400) - 70, x));
     const el = document.createElement('div'); el.className = 'fbg-pop ' + cls; el.textContent = text; el.style.left = x + 'px'; el.style.top = y + 'px'; if (dur !== 0.9) el.style.animationDuration = dur + 's';
     this.$.world.appendChild(el); { const hw = el.offsetWidth / 2 + 8; if (x - hw < 0) el.style.left = hw + 'px'; else if (x + hw > this.W) el.style.left = (this.W - hw) + 'px'; } setTimeout(() => el.remove(), dur * 1000 + 50);
@@ -3399,6 +3406,7 @@ class Game {
   }
   release(a) {
     const B = a.held; if (!B) return;
+    if (a === this.user) this.wcUserThrew = true;
     a.held = null; B.holder = null; B.byUser = a === this.user; B.thrower = a; B.team = a.team; B.age = 0; B.hitSet = new Set(); B.pending = null; B.bounces = 0; B.claim = null;
     B.fromSide = a.side; B.crossed = false; B.live = false; B.deflected = false; B.forceHead = !!a.forceHead; a.forceHead = false;
     const hx = a.x + Math.sin(a.yaw) * 0.4, hz = a.z + Math.cos(a.yaw) * 0.4;
@@ -4011,14 +4019,14 @@ class Game {
     { const nx = this.root.querySelector('.fbg-next'), n0 = this.queue[0][0]; if (nx) { nx.hidden = !n0 || this.phase !== 'play'; if (n0) nx.innerHTML = `<b>NEXT IN</b> ${esc(n0.name)}${n0.num && n0.num !== '?' ? ' #' + n0.num : ''}${this.queue[0].length > 1 ? ` <i>+${this.queue[0].length - 1}</i>` : ''}`; } } this.$.q1.innerHTML = this.queue[1].length ? 'Outline: ' + q(1) : '';
   }
   tutorialTick() {
-    if (WC.on && (this.wcRushQuiet() || (this._wcBrushUntil || 0) > performance.now() || this.root.classList.contains('cd-on'))) return;   // one banner at a time
+    if (WC.on && (this.wcRushQuiet() || (this._wcBrushUntil || 0) > performance.now() || this.root.classList.contains('cd-on') || this.root.querySelector('.fbg-wc-teach.on'))) return;   // one banner at a time, never over a tip card
     // first rally teaches one exchange: catch the incoming throw, then throw back, then the dash power window
     const u = this.user; if (this.phase !== 'play' || !u || u.role !== 'in') return;
     const touch = this.root.classList.contains('has-touch'), seen = (k) => { try { return sessionStorage.getItem(k) === '1'; } catch (e) { return false; } }, mark = (k) => { try { sessionStorage.setItem(k, '1'); } catch (e) { } };
     if (!this.tutCatch && !seen('fbg-tut-catch') && !u.held && this._kInc) { this.tutCatch = true; mark('fbg-tut-catch'); this.popBrush('CATCH IT', touch ? 'tap CATCH right before it hits you' : 'press K or right click right before it hits you', '', 0.62, 1.8); }
     if (this.tutCatch && !this.tutThrow && !seen('fbg-tut-throw') && u.held && u.held.cleared && this.stats.catches > 0) { this.tutThrow = true; mark('fbg-tut-throw'); this.popBrush('NOW THROW IT BACK', touch ? 'tap THROW: they are out of position' : 'press J or left click: they are out of position', '', 0.62, 1.8); return; }
     if (this.tutDone || !u.held || !u.held.cleared) return;
-    if (seen('fbg-tut-dash')) { this.tutDone = true; return; }
+    if (seen('fbg-tut-dash') || (WC.on && this.wcUserThrew)) { this.tutDone = true; return; }   // World Champions: only before the first throw
     this.tutDone = true; mark('fbg-tut-dash');
     this.popBrush('DASH, THEN THROW', touch ? 'hold DASH, throw on steps 4 to 7' : 'hold U, throw on steps 4 to 7', '', 0.62, 2.4);
   }
@@ -4342,6 +4350,7 @@ class Game {
   }
   popBrush(text, sub, cls = '', y = 0.36, dur = 1.5) {
     if (WC.on && this.wcBrushGate(text, sub, cls, y, dur)) return;
+    if (WC.on && (this.phase === 'play' || this.phase === 'lineup')) { y = Math.min(y, 0.2); cls += ' wc-sm'; }   // World Champions: banners ride above the court, smaller
     if (this._brush && this._brush.isConnected) { const o = this._brush; o.classList.add('out'); setTimeout(() => o.remove(), 170); }
     const el = document.createElement('div'); el.className = 'fbg-brush ' + cls; this._brush = el;
     el.innerHTML = `<b>${esc(text)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`;
@@ -5304,10 +5313,13 @@ Object.assign(Game.prototype, {
   },
   wcTeach(key, head, line) {
     // v2 (critique L1): one line, the first time a rule fires this session, in its own lane above the controls (never stacked on a callout)
-    this.wcTaught = this.wcTaught || {}; if (!WC.on || this.wcTaught[key] || this.simAll) return; this.wcTaught[key] = 1;
+    this.wcTaught = this.wcTaught || {}; if (!WC.on || this.wcTaught[key] || this.simAll) return;
+    const busy = (this._wcBrushUntil || 0) > performance.now() || !!this.root.querySelector('.fbg-wc-teach.on');
+    if (busy) { this.wcTeachQ = (this.wcTeachQ || []).filter(q => q[0] !== key).concat([[key, head, line]]); clearTimeout(this.wcTeachQT); this.wcTeachQT = setTimeout(() => { const q = (this.wcTeachQ || []).shift(); if (q && WC.on && this.phase === 'play') this.wcTeach(q[0], q[1], q[2]); else this.wcTeachQ = []; }, 450); return; }
+    this.wcTaught[key] = 1;
     let el = this.root.querySelector('.fbg-wc-teach'); if (!el) { el = document.createElement('div'); el.className = 'fbg-wc-teach'; el.setAttribute('aria-live', 'polite'); this.$.stage.appendChild(el); }
     el.innerHTML = `<b>${esc(head)}</b><span>${esc(line)}</span>`; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
-    clearTimeout(this.wcTeachT); this.wcTeachT = setTimeout(() => el.classList.remove('on'), 4600); this.say(head + '. ' + line); this.qaLog('teach', { key });
+    clearTimeout(this.wcTeachT); this.wcTeachT = setTimeout(() => { el.classList.remove('on'); const q = (this.wcTeachQ || []).shift(); if (q && WC.on && this.phase === 'play') setTimeout(() => this.wcTeach(q[0], q[1], q[2]), 400); }, 3000);   // tips fade after 3 s, the next waits its turn this.say(head + '. ' + line); this.qaLog('teach', { key });
   },
   wcChrome(on) {
     // HUD name and crest, the coach card, the crowd's signs and the marquee follow the mode

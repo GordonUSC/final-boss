@@ -945,6 +945,12 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 .fbg-wc-teach b{font:700 20px/1 var(--fbg-disp); letter-spacing:.05em; color:var(--fbg-pg)}
 .fbg-wc-teach.on{opacity:1; transform:translate(-50%,0)}
 .fbg-root.is-mobile .fbg-wc-teach{bottom:auto; top:21%; font-size:13px}
+/* live-shot review: event pops small and above the court; the tip card compact */
+.fbg-root.wc-on .fbg-brush.wc-sm b{font-size:clamp(30px,5.2vw,60px) !important}
+.fbg-root.wc-on .fbg-brush.wc-sm span{font-size:clamp(11px,1.5vw,17px) !important; padding:3px 12px 2px}
+.fbg-root.wc-on .fbg-pop.wc-mini{font-size:20px !important; -webkit-text-stroke-width:1.5px; text-shadow:2px 2px 0 rgba(10,4,0,.8)}
+.fbg-root.wc-on.is-mobile .fbg-wc-teach{top:15%; max-width:min(420px,62%); padding:5px 10px; font-size:11px}
+.fbg-root.wc-on.is-mobile .fbg-wc-teach b{font-size:15px}
 .fbg-rules.one{grid-template-columns:1fr !important; max-width:520px; margin-left:auto; margin-right:auto}
 .fbg-wc-catchline{display:flex; justify-content:center; align-items:baseline; gap:6px 10px; flex-wrap:wrap; margin:4px 0 10px; font:700 14px/1 var(--fbg-ui); color:var(--fbg-cream); letter-spacing:.04em; text-transform:uppercase}
 .fbg-wc-catchline b{font:700 44px/0.9 var(--fbg-disp); color:var(--fbg-pg); text-shadow:3px 3px 0 #0A3161}
