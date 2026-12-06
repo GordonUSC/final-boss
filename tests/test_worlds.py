@@ -52,7 +52,7 @@ with sync_playwright() as p:
     # 6. play as Hungary in Men's Cloth (real Pool B: LUX, SUI, CZE, USA, GER, HUN; Dodgeball Hub)
     REAL_B = {'lux', 'sui', 'cze', 'usa', 'ger'}
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True)
-    ctx.add_init_script("try{if(!sessionStorage.getItem('nat-t')){localStorage.clear();sessionStorage.setItem('nat-t','1');}sessionStorage.setItem('fbg-tall','1');sessionStorage.setItem('fbg-tut-catch','1');}catch(e){}")
+    ctx.add_init_script("try{if(!sessionStorage.getItem('nat-t')){localStorage.clear();localStorage.setItem('fbg-ftue','done');sessionStorage.setItem('nat-t','1');}sessionStorage.setItem('fbg-tall','1');sessionStorage.setItem('fbg-tut-catch','1');}catch(e){}")
     pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     pg.goto(B + 'worlds/'); pg.wait_for_function('window.FBGame && FBGame._game && FBGame._game()', timeout=60000); pg.wait_for_timeout(800)

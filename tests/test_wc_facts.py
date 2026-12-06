@@ -19,7 +19,7 @@ B = f'http://127.0.0.1:{srv.server_port}/'
 fails = []
 def check(ok, what):
     if not ok: fails.append(what)
-INIT = "try{localStorage.removeItem('fbg-worlds-v1');sessionStorage.setItem('fbg-tall','1');sessionStorage.setItem('fbg-tut-catch','1');}catch(e){}"
+INIT = "try{localStorage.removeItem('fbg-worlds-v1');localStorage.setItem('fbg-ftue','done');sessionStorage.setItem('fbg-tall','1');sessionStorage.setItem('fbg-tut-catch','1');}catch(e){}"
 def boot(b, w, h, rm=False):
     ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, reduced_motion='reduce' if rm else 'no-preference')
     ctx.add_init_script(INIT); pg = ctx.new_page(); errs = []
