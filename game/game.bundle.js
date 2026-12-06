@@ -57,8 +57,11 @@ const ROSTER = [
   { key: 'REED', num: '6', skin: '#e9b997', hair: '#5a3a22', style: 'short', build: 0.98 },
   { key: 'KRAMER', num: '36', skin: '#eec3a0', hair: '#6b4a2a', style: 'short', build: 1.03 },
   { key: 'KETCHUM', num: '83', skin: '#d6a07a', hair: '#24170f', style: 'short', build: 1.02 },
+  { key: 'BENEDETTO', num: '67', skin: '#a8714c', hair: '#4a2c1a', style: 'bun', build: 1.08 },   // David Benedetto (Gordon 12/5; #67 per ~/work/final-boss-jerseys, confirmed by David 11/3)
 ];
-const SHOTS_BY = { FIORE: ['hook', 'hop'], YOU: ['comet', 'hop'], HAWKINS: ['comet', 'hop'], 'BELLAMY III': ['hook', 'hop'], REED: ['comet', 'moon'], KRAMER: ['comet', 'hop'], KETCHUM: ['hook', 'moon'] };
+// Sin City is 8 on 8: with 9 on the roster, one sits each match (the bench). The player you control always plays; see setupGame.
+const ON_COURT = 8;
+const SHOTS_BY = { FIORE: ['hook', 'hop'], YOU: ['comet', 'hop'], HAWKINS: ['comet', 'hop'], 'BELLAMY III': ['hook', 'hop'], REED: ['comet', 'moon'], KRAMER: ['comet', 'hop'], KETCHUM: ['hook', 'moon'], BENEDETTO: ['comet', 'hop'] };
 const BOSS_TEAM = {
   name: 'THE GLITCHES', short: 'GLITCHES',
   colors: ['#17131f', '#a6f23a', '#a6f23a', '#ff3fa1'],
@@ -720,6 +723,7 @@ const APPEAR = {
   REED: { g: 'f', hs: 'long', hc: '#7a4a24', skin: '#e9b997', ht: 0.96, bw: 0.9, eye: '#4a6a3a' },
   KRAMER: { g: 'm', hs: 'spiky', hc: '#8a5a2a', skin: '#eec3a0', ht: 1.02, bw: 1.06, eye: '#3d5a7a' },
   KETCHUM: { g: 'm', hs: 'cap', hc: '#2a1a10', skin: '#d6a07a', ht: 1.01, bw: 1.02, eye: '#3a2412' },
+  BENEDETTO: { g: 'm', hs: 'bun', hc: '#4a2c1a', skin: '#a8714c', ht: 1.04, bw: 1.08, eye: '#3a2412' },   // a neutral look, no likeness; a silhouette no teammate has (bun)
   NERF: { g: 'm', hs: 'mohawk', hc: '#a6f23a', skin: '#b98a6a', ht: 1.0, bw: 1.02 },
   LAG: { g: 'm', hs: 'locs', hc: '#1a1210', skin: '#5e3b26', ht: 1.06, bw: 1.12 },
   PATCH: { g: 'f', hs: 'pony', hc: '#5fd3e0', skin: '#e8b996', ht: 0.95, bw: 0.9 },
@@ -2287,10 +2291,19 @@ class Game {
     this.gameNo++; this.p2 = false; this.mom = 0; this.coach = [{}, {}]; this.ctlTeam = -1; this.ctlT = 0; this.lastCtlSec = -1; this.gameEndT = 0; this.rushT = 999; this.falseStart = false;
     this.$.boss.classList.remove('on'); this.$.ctl.hidden = true;
     this.queue = [[], []]; this.outSequence = 0; this.tide = { low: 0, high: 0 };
+    // 8 on 8 (Sin City): more than 8 on the home roster -> the bench sits; the controlled player always plays; the coed rule holds (2+ non-male)
+    const bench = new Set();
+    if (!WC.on && this.teams[0].length > ON_COURT) {
+      const ctl = this.teams[0].find(a => a.key === this.controlKey), nm = (a) => ((a.look && a.look.g) || 'm') !== 'm';
+      const pref = (a) => a === this.teams[0][this.teams[0].length - 1] ? 0 : (a.key === 'YOU' ? 1 : 2);   // the newest roster entry sits first, then the open YOU slot
+      const cand = this.teams[0].filter(a => a !== ctl).reverse().sort((x, y) => pref(x) - pref(y));
+      for (const a of cand) { if (this.teams[0].length - bench.size <= ON_COURT) break; const left = this.teams[0].filter(x => !bench.has(x) && x !== a); if (left.filter(nm).length >= 2) bench.add(a); }
+    }
+    for (const a of bench) { a.reset(); a.active = false; a.role = 'bench'; a.root.visible = false; a.shadow.visible = false; if (a.ring) a.ring.visible = false; if (a.tag) a.tag.hidden = true; }
     for (const t of [0, 1]) {
-      const ps = this.teams[t];
+      const ps = this.teams[t].filter(a => !bench.has(a));
       ps.forEach((a, i) => {
-        a.reset(); a.active = true; a.root.visible = true; a.shadow.visible = true; a.role = 'in';
+        a.reset(); a.active = true; a.root.visible = true; a.shadow.visible = true; a.role = 'in'; if (a.tag) a.tag.hidden = false;
         a.x = a.side * (HX - 0.45); a.z = -HZ + 0.6 + i * ((2 * HZ - 1.2) / (ps.length - 1));
         a.ai.home = [a.side * (3.8 + (i % 3) * 1.7), Math.max(-(HZ - 0.6), Math.min(HZ - 0.6, a.z * 0.95))];
         a.yaw = a.team === 0 ? 100 * DEG : -100 * DEG;
@@ -4027,7 +4040,7 @@ class Game {
   addScore(n) { this.combo++; const m = Math.min(4, 1 + Math.floor((this.combo - 1) / 2) * 0.5); this.score += Math.round(n * m); this.stats.bestCombo = Math.max(this.stats.bestCombo, m); if (this.combo >= 3 && this.combo % 2 === 1) this.popCenter(`COMBO x${m}`, 'small cyan', 0.3); }
   breakCombo() { this.combo = 0; }
   renderLive() {
-    const dots = (t) => this.teams[t].map(a => `<i class="${a.role === 'in' || a.role === 'returning' ? '' : 'off'}${a === this.user ? ' me' : ''}" title="${esc(a.name)}"></i>`).join('');
+    const dots = (t) => this.teams[t].filter(a => a.role !== 'bench').map(a => `<i class="${a.role === 'in' || a.role === 'returning' ? '' : 'off'}${a === this.user ? ' me' : ''}" title="${esc(a.name)}"></i>`).join('');
     this.$.l0.innerHTML = dots(0); this.$.l1.innerHTML = dots(1);
     this.$.l0.classList.toggle('danger', this.liveCount(0) <= 2 && this.phase === 'play'); this.$.l1.classList.toggle('danger', this.liveCount(1) <= 2 && this.phase === 'play');
     // main 10/27: a bare "NEXT #0" read like a placeholder; the next player in the outline is named, the rest keep their numbers
