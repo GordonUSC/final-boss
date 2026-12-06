@@ -341,7 +341,14 @@ const WC_ROLES = [
 const WC_COED = [[0, 1, 2], [1, 5, 3], [0, 5, 4], [0, 1, 3]];
 const WC_SKIN = ['#f3d2b8', '#e9b997', '#e3ad88', '#d6a07a', '#c68a62', '#b07a52', '#8a5a3c', '#6a4029', '#5a3826', '#43291b'];
 const WC_HAIR = ['#141010', '#1b1210', '#2a1a10', '#3b2418', '#5a3a22', '#7a4a24', '#a8742f', '#d9b06a', '#8c8c8c', '#b5442a'];
-const WC_HS = ['pony', 'short', 'crop', 'curly', 'fade', 'spiky', 'long', 'locs', 'afro', 'bun', 'cap', 'mohawk'];
+const WC_HS = ['pony', 'short', 'crop', 'curly', 'fade', 'spiky', 'long', 'locs', 'afro', 'bun', 'cap', 'mohawk'];   // legacy (unweighted) list
+// Gordon 12/6: hair weighted by the g field so a women's team and a men's team read apart at phone size. Overlap on purpose, no strict rule.
+const WC_HS_W = {
+  f: [['pony', 6], ['highbun', 3], ['braids', 3], ['curly', 3], ['long', 2.5], ['bun', 2], ['afro', 1.2], ['locs', 1], ['pixie', 1], ['crop', 0.4], ['cap', 0.3]],
+  m: [['crop', 4], ['fade', 4], ['short', 1], ['spiky', 1.2], ['curly', 1.5], ['afro', 1], ['locs', 1], ['mohawk', 0.5], ['long', 0.6], ['bun', 0.6]],
+};
+function wcPickHS(g, u) { const L = WC_HS_W[g === 'f' ? 'f' : 'm'], tot = L.reduce((t, x) => t + x[1], 0); let r = u * tot; for (const [hs, w] of L) { if ((r -= w) < 0) return hs; } return L[0][0]; }
+const FEM_SHOW = new Set(['pony', 'highbun', 'braids', 'curly', 'long', 'bun', 'afro', 'locs']);   // women's styles that show without a headband
 function wcTeam(id, div) {
   // a nation in the engine's weekend-team shape: 5 players plus a captain (6 on court, WDBF), a flag-color kit, a crest of color bands
   const N = WC_NAT[id], D = WC_DIVS[div], H = (k) => hash01(id + ':' + div + ':' + k);
@@ -349,7 +356,7 @@ function wcTeam(id, div) {
   const nums = []; for (let k = 0; nums.length < 6 && k < 200; k++) { const n = String(1 + Math.floor(H('n' + k) * 33)); if (!nums.includes(n)) nums.push(n); }
   const ppl = WC_ROLES.map((R, i) => {
     const g = D.mixed ? (coed.includes(i) ? 'f' : 'm') : (D.gender || 'f');
-    const look = { g, hs: WC_HS[Math.floor(H('hs' + i) * WC_HS.length)], hc: WC_HAIR[Math.floor(H('hc' + i) * WC_HAIR.length)], skin: WC_SKIN[Math.floor(H('sk' + i) * WC_SKIN.length)],
+    const look = { g, hs: wcPickHS(g, H('hs' + i)), band: g === 'f' ? H('bd' + i) < 0.18 : H('bd' + i) < 0.7, hc: WC_HAIR[Math.floor(H('hc' + i) * WC_HAIR.length)], skin: WC_SKIN[Math.floor(H('sk' + i) * WC_SKIN.length)],
       ht: +(0.93 + H('ht' + i) * 0.14).toFixed(2), bw: +((g === 'f' ? 0.88 : 0.96) + H('bw' + i) * 0.26).toFixed(2), eye: '#3a2412' };
     return { key: N.code + ' ' + nums[i], num: nums[i], skin: look.skin, build: look.bw, shots: [['hook', 'hop'], ['comet', 'moon'], ['hook', 'moon'], ['comet', 'hop'], ['hook', 'hop'], ['comet', 'moon']][i], look, role: R.role };
   });
@@ -927,8 +934,8 @@ const HG = {};
 function hifiGeos() {
   if (HG.ok) return HG;
   const lathe = (pts, seg = 22) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
-  HG.torsoM = lathe([[0.001, -0.03], [0.255, -0.02], [0.265, 0.1], [0.285, 0.24], [0.33, 0.4], [0.36, 0.52], [0.335, 0.6], [0.22, 0.67], [0.1, 0.705], [0.001, 0.71]]);
-  HG.torsoF = lathe([[0.001, -0.03], [0.27, -0.02], [0.25, 0.12], [0.255, 0.26], [0.3, 0.4], [0.32, 0.5], [0.3, 0.6], [0.2, 0.665], [0.09, 0.7], [0.001, 0.705]]);
+  HG.torsoM = lathe([[0.001, -0.03], [0.262, -0.02], [0.272, 0.1], [0.292, 0.24], [0.338, 0.4], [0.368, 0.52], [0.345, 0.6], [0.23, 0.67], [0.11, 0.705], [0.001, 0.71]]);   // men's cut: straight from the hem, broad through the chest
+  HG.torsoF = lathe([[0.001, -0.03], [0.285, -0.02], [0.262, 0.08], [0.228, 0.22], [0.258, 0.36], [0.298, 0.47], [0.29, 0.58], [0.19, 0.66], [0.085, 0.695], [0.001, 0.70]]);   // women's cut: fitted at the waist, a little fuller at the hip and chest
   HG.shorts = lathe([[0.001, 0.12], [0.27, 0.12], [0.3, 0.0], [0.315, -0.12], [0.001, -0.12]], 20);
   HG.sph = new THREE.SphereGeometry(1, 20, 14);
   HG.sphLo = new THREE.SphereGeometry(1, 12, 9);
@@ -1004,7 +1011,7 @@ class Athlete {
     this.shots = def.shots || SHOTS_BY[def.key] || ['comet', 'moon'];
     const G = hifiGeos();
     this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body);
-    const bw = L.bw, fem = L.g === 'f', sh = fem ? 0.9 : 1;
+    const bw = L.bw, fem = L.g === 'f', sh = fem ? 0.86 : 1.05;   // Gordon 12/6: the gender balance reads at phone size (shoulders, waist and hip, neck, kit cut); body type still varies with bw
     // canvases
     this.jerseyTex = canvasTex(512, JERSEY_H, () => { });
     this.faceTex = canvasTex(FACE_W, FACE_H, () => { });
@@ -1017,14 +1024,14 @@ class Athlete {
     this.geos = [];
     // hips and shorts
     this.hips = new THREE.Group(); this.hips.position.y = 0.96; this.body.add(this.hips);
-    let L1 = []; P(L1, G.shorts, { scl: [bw * (fem ? 1.04 : 1), 1, 0.82], key: 'shorts' }); P(L1, G.cyl, { pos: [0, 0.115, 0], scl: [0.272 * bw, 0.03, 0.225], key: 'trim' });
+    let L1 = []; P(L1, G.shorts, { scl: [bw * (fem ? 1.1 : 0.98), 1, fem ? 0.86 : 0.82], key: 'shorts' }); P(L1, G.cyl, { pos: [0, 0.115, 0], scl: [0.272 * bw, 0.03, 0.225], key: 'trim' });
     mk(L1, this.mats.limb, this.hips);
     // torso, neck, shoulder caps (jersey uses the canvas, everything else samples its white strip)
     this.torso = new THREE.Group(); this.torso.position.y = 0.06; this.hips.add(this.torso);
     const jv = (u, v) => [u, 16 / JERSEY_H + v * 256 / JERSEY_H];
     L1 = []; P(L1, fem ? G.torsoF : G.torsoM, { scl: [bw * sh, 1, 0.72], key: 'white', uv: 'own', uvMap: jv });
-    P(L1, G.cyl, { pos: [0, 0.68, 0.0], scl: [0.1, 0.16, 0.1], key: 'skin' });
-    for (const s of [-1, 1]) P(L1, G.sph, { pos: [s * 0.31 * bw * sh, 0.55, 0], scl: [0.15, 0.12, 0.14], key: 'sleeve' });
+    P(L1, G.cyl, { pos: [0, fem ? 0.69 : 0.675, 0.0], scl: fem ? [0.082, 0.18, 0.082] : [0.118, 0.15, 0.118], key: 'skin' });
+    for (const s of [-1, 1]) P(L1, G.sph, { pos: [s * 0.31 * bw * sh, 0.55, 0], scl: fem ? [0.13, 0.1, 0.13] : [0.16, 0.13, 0.15], key: 'sleeve' });
     mk(L1, this.mats.torso, this.torso);
     // head with face canvas, hair, ears, nose, band or glasses
     this.headG = new THREE.Group(); this.headG.position.y = 0.72; this.torso.add(this.headG);
@@ -1033,10 +1040,10 @@ class Athlete {
     P(L1, G.sphLo, { pos: [0, 0.175, 0.272], scl: [0.03, 0.034, 0.03], key: 'skinD' });
     this.hairParts(L1, L.hs, fem);
     if (team === 1 && game.opp.visor !== false) { P(L1, G.box, { pos: [0, 0.245, 0.235], scl: [0.46, 0.085, 0.07], key: 'glass' }); for (const s of [-1, 1]) P(L1, G.box, { pos: [s * 0.075, 0.245, 0.272], scl: [0.12, 0.06, 0.012], key: 'lens' }); }
-    else if (L.hs !== 'cap') P(L1, G.cyl, { pos: [0, 0.385, -0.02], rot: [-0.18, 0, 0], scl: [0.262, 0.05, 0.27], key: 'band' });
+    else if (L.hs !== 'cap' && L.hs !== 'short' && (L.band != null ? L.band : !(fem && FEM_SHOW.has(L.hs)))) P(L1, G.cyl, { pos: [0, 0.385, -0.02], rot: [-0.18, 0, 0], scl: [0.262, 0.05, 0.27], key: 'band' });
     if (this.boss && game.opp.crown !== false) P(L1, G.crown, { pos: [0, 0.52, 0], scl: [0.2, 0.17, 0.2], key: 'gold' });
     mk(L1, this.mats.head, this.headG, FACE_WHITE_UV);
-    if (L.hs === 'pony') { const pl = []; P(pl, G.cap1, { pos: [0, -0.13, 0], scl: [0.07, 0.15, 0.06], key: 'hair' }); P(pl, G.cyl, { pos: [0, 0.0, 0], scl: [0.045, 0.04, 0.045], key: 'band' }); const pg = new THREE.Group(); pg.position.set(0, 0.36, -0.26); this.headG.add(pg); mk(pl, this.mats.limb, pg); this.pony = pg; }
+    if (L.hs === 'pony') { const pl = []; P(pl, G.cap1, { pos: [0, -0.17, 0], scl: [0.08, 0.2, 0.07], key: 'hair' }); P(pl, G.cyl, { pos: [0, 0.0, 0], scl: [0.045, 0.04, 0.045], key: 'band' }); const pg = new THREE.Group(); pg.position.set(0, 0.36, -0.26); this.headG.add(pg); mk(pl, this.mats.limb, pg); this.pony = pg; }
     if (this.boss) {
       const cmat = new THREE.MeshStandardMaterial({ color: game.opp.crown === false ? shade(game.opp.sig || '#7b2ad6', -0.1) : '#7b2ad6', roughness: 0.5, side: THREE.DoubleSide, emissive: game.opp.crown === false ? shade(game.opp.dark || '#2a0a4a', -0.4) : '#2a0a4a' });
       const cg = new THREE.PlaneGeometry(0.7, 1.0, 4, 8); const p = cg.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); const k = 1 + (0.5 - y) * 0.6; p.setX(i, p.getX(i) * k); p.setZ(i, -Math.pow(p.getX(i) * 1.3, 2) * 0.3 - (0.5 - y) * 0.08); } cg.translate(0, -0.5, 0); cg.computeVertexNormals();
@@ -1046,8 +1053,9 @@ class Athlete {
     this.arm = [];
     for (const s of [-1, 1]) {
       const shg = new THREE.Group(); shg.position.set(s * 0.36 * bw * sh, 0.53, 0); this.torso.add(shg);
-      L1 = []; P(L1, G.cylT, { pos: [0, -0.05, 0], scl: [0.122, 0.15, 0.118], key: 'sleeve' }); P(L1, G.cyl, { pos: [0, -0.125, 0], scl: [0.11, 0.022, 0.106], key: 'trim' });
-      const am = (fem ? 0.9 : 1.08) * Math.sqrt(bw); P(L1, G.cap1, { pos: [0, -0.18, 0], scl: [0.09 * am, 0.12, 0.09 * am], key: 'skin' }); P(L1, G.sph, { pos: [0, -0.17, 0.03], scl: [0.085 * am, 0.105, 0.085 * am], key: 'skin' });
+      L1 = []; if (fem) { P(L1, G.cylT, { pos: [0, -0.03, 0], scl: [0.112, 0.1, 0.108], key: 'sleeve' }); P(L1, G.cyl, { pos: [0, -0.08, 0], scl: [0.1, 0.02, 0.097], key: 'trim' }); }   // fitted cap sleeve
+      else { P(L1, G.cylT, { pos: [0, -0.065, 0], scl: [0.132, 0.18, 0.126], key: 'sleeve' }); P(L1, G.cyl, { pos: [0, -0.155, 0], scl: [0.118, 0.022, 0.113], key: 'trim' }); }   // straight, fuller sleeve
+      const am = (fem ? 0.86 : 1.12) * Math.sqrt(bw); P(L1, G.cap1, { pos: [0, -0.18, 0], scl: [0.09 * am, 0.12, 0.09 * am], key: 'skin' }); P(L1, G.sph, { pos: [0, -0.17, 0.03], scl: [0.085 * am, 0.105, 0.085 * am], key: 'skin' });
       mk(L1, this.mats.limb, shg);
       const el = new THREE.Group(); el.position.y = -0.31; shg.add(el);
       const fm = (fem ? 0.92 : 1.06) * Math.sqrt(bw); L1 = []; P(L1, G.cap1, { pos: [0, -0.12, 0], scl: [0.076 * fm, 0.1, 0.076 * fm], key: 'skin' }); P(L1, G.sph, { pos: [0, -0.06, 0.01], scl: [0.084 * fm, 0.095, 0.082 * fm], key: 'skin' });
@@ -1061,8 +1069,9 @@ class Athlete {
     // legs
     this.leg = [];
     for (const s of [-1, 1]) {
-      const hp = new THREE.Group(); hp.position.set(s * 0.135 * bw, -0.06, 0); this.hips.add(hp);
-      L1 = []; P(L1, G.cylT, { pos: [0, -0.08, 0], scl: [0.15 * (fem ? 1.04 : 1), 0.24, 0.145], key: 'shorts' }); P(L1, G.cyl, { pos: [0, -0.2, 0], scl: [0.132, 0.022, 0.128], key: 'trim' });
+      const hp = new THREE.Group(); hp.position.set(s * (fem ? 0.148 : 0.13) * bw, -0.06, 0); this.hips.add(hp);
+      L1 = []; if (fem) { P(L1, G.cylT, { pos: [0, -0.04, 0], scl: [0.148, 0.16, 0.14], key: 'shorts' }); P(L1, G.cyl, { pos: [0, -0.12, 0], scl: [0.128, 0.02, 0.124], key: 'trim' }); }   // fitted, shorter cut
+      else { P(L1, G.cylT, { pos: [0, -0.1, 0], scl: [0.162, 0.29, 0.156], key: 'shorts' }); P(L1, G.cyl, { pos: [0, -0.245, 0], scl: [0.142, 0.022, 0.138], key: 'trim' }); }   // straight, longer, looser cut
       P(L1, G.cap1, { pos: [0, -0.31, 0], scl: [0.11, 0.13, 0.112], key: 'skin' });
       mk(L1, this.mats.limb, hp);
       const kn = new THREE.Group(); kn.position.y = -0.46; hp.add(kn);
@@ -1091,9 +1100,11 @@ class Athlete {
       case 'afro': P(L1, G.sph, { pos: [0, y0 + 0.09, -0.05], scl: [0.37, 0.33, 0.35], key: 'hair' }); break;
       case 'rainbow': for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; P(L1, G.sph, { pos: [Math.cos(a) * 0.2, y0 + 0.13 + Math.sin(a * 2) * 0.04, Math.sin(a) * 0.2 - 0.04], scl: [0.17, 0.16, 0.17], key: 'rb' + (i % 6) }); } P(L1, G.sph, { pos: [0, y0 + 0.24, -0.04], scl: [0.22, 0.17, 0.22], key: 'rb' + 2 }); break;   // the staff's rainbow wig
       case 'pony': cap(0.5, 0.285); break;
+      case 'braids': cap(0.52, 0.286); for (const s of [-1, 1]) { P(L1, G.cap1, { pos: [s * 0.16, y0 - 0.2, -0.13], rot: [0.12, 0, s * 0.12], scl: [0.048, 0.17, 0.048], key: 'hair' }); P(L1, G.sphLo, { pos: [s * 0.175, y0 - 0.42, -0.1], scl: [0.04, 0.03, 0.04], key: 'band' }); } break;   // two braids over the shoulders
+      case 'highbun': cap(0.5, 0.284, -0.34); P(L1, G.sph, { pos: [0, y0 + 0.3, -0.06], scl: [0.13, 0.12, 0.13], key: 'hair' }); P(L1, G.cyl, { pos: [0, y0 + 0.215, -0.05], scl: [0.07, 0.025, 0.07], key: 'band' }); break;
       case 'pixie': cap(0.42, 0.28, -0.32); P(L1, G.cap(0.24), { pos: [0.07, y0 + 0.13, 0.13], rot: [-1.05, 0, -0.45], scl: [0.17, 0.09, 0.13], key: 'hair' }); P(L1, G.sphLo, { pos: [-0.2, y0 - 0.02, 0.02], scl: [0.06, 0.09, 0.08], key: 'hair' }); break;   // short crop with a side-swept fringe and a tapered sideburn (no teammate has it)
       case 'bun': cap(0.5, 0.284); P(L1, G.sph, { pos: [0, y0 + 0.23, -0.16], scl: [0.11, 0.1, 0.11], key: 'hair' }); break;
-      case 'long': cap(0.52, 0.288); P(L1, G.cap1, { pos: [0, y0 - 0.12, -0.13], rot: [0.2, 0, 0], scl: [0.24, 0.14, 0.1], key: 'hair' }); break;
+      case 'long': cap(0.52, 0.288); P(L1, G.cap1, { pos: [0, y0 - 0.17, -0.15], rot: [0.15, 0, 0], scl: [0.235, 0.2, 0.1], key: 'hair' }); break;
       case 'spiky': cap(0.44, 0.282); for (let i = 0; i < 7; i++) { const a = (i / 6 - 0.5) * 2.2; P(L1, G.cone, { pos: [Math.sin(a) * 0.16, y0 + 0.24 - Math.abs(a) * 0.04, Math.cos(a) * 0.04 - 0.05], rot: [-0.3, 0, -a * 0.5], scl: [0.06, 0.16, 0.06], key: 'hair' }); } break;
       case 'mohawk': cap(0.3, 0.274, -0.2); for (let i = 0; i < 6; i++) P(L1, G.cone, { pos: [0, y0 + 0.27 - Math.abs(i - 2.5) * 0.02, 0.15 - i * 0.07], rot: [-0.4 + i * 0.14, 0, 0], scl: [0.045, 0.16, 0.07], key: 'hair' }); break;
       case 'locs': cap(0.46, 0.286); for (let i = 0; i < 9; i++) { const a = Math.PI * (0.15 + 0.7 * i / 8) + Math.PI; P(L1, G.cap1, { pos: [Math.cos(a) * 0.24, y0 - 0.08, Math.sin(a) * 0.24 * 0.9 - 0.02], scl: [0.035, 0.12, 0.035], key: 'hair' }); } break;
@@ -2620,6 +2631,15 @@ class Game {
     this.setupGame();
     this.updateHUD(true);
   }
+  // Gordon 12/6: the YOU marker must read as the controlled athlete. Lined up at the end of the back line, the controlled player stood
+  // beside the corner staff official, and the tag read as the official's. The controlled athlete takes a middle slot (who you control is unchanged).
+  lineSlots(ps, t) {
+    if (t !== 0) return ps;
+    const ctl = ps.find(a => a.key === this.controlKey) || ps.find(a => a === this.user);
+    if (!ctl || ps.length < 3) return ps;
+    const rest = ps.filter(a => a !== ctl), mid = Math.floor((ps.length - 1) / 2);
+    return rest.slice(0, mid).concat([ctl], rest.slice(mid));
+  }
   setupGame() {
     this.gameNo++; this.p2 = false; this.mom = 0; this.coach = [{}, {}]; this.ctlTeam = -1; this.ctlT = 0; this.lastCtlSec = -1; this.gameEndT = 0; this.rushT = 999;
     this.$.boss.classList.remove('on'); this.$.ctl.hidden = true;
@@ -2634,7 +2654,7 @@ class Game {
     }
     for (const a of bench) { a.reset(); a.active = false; a.role = 'bench'; a.root.visible = false; a.shadow.visible = false; if (a.ring) a.ring.visible = false; if (a.tag) a.tag.hidden = true; }
     for (const t of [0, 1]) {
-      const ps = this.teams[t].filter(a => !bench.has(a));
+      const ps = this.lineSlots(this.teams[t].filter(a => !bench.has(a)), t);
       ps.forEach((a, i) => {
         a.reset(); a.active = true; a.root.visible = true; a.shadow.visible = true; a.role = 'in'; if (a.tag) a.tag.hidden = false;
         a.x = a.side * (HX - 0.45); a.z = -HZ + 0.6 + i * ((2 * HZ - 1.2) / (ps.length - 1));
@@ -4634,7 +4654,7 @@ class Game {
   updateTags() {
     const show = this.phase !== 'title';
     for (const a of this.all) {
-      const you = show && a === this.user && a.role === 'in';
+      const you = show && a === this.user && a.role === 'in' && a.key !== 'STAFF' && !a.staffName;
       let note = '';
       if (show && a.role === 'in' && a.oob > 0) note = 'BACK IN ' + Math.max(0, Math.ceil(RULES.oob - a.oob / 60));
       else if (show && a.role === 'returning') note = 'IN ' + Math.max(0, Math.ceil(RULES.back - a.backF / 60));
@@ -6248,7 +6268,7 @@ Object.assign(Game.prototype, {
     else this.balls.forEach((b, i) => drop(b, i % 2, i >> 1, Math.ceil(this.balls.length / 2)));   // half expiry: three balls per side
     for (const b of this.balls) if (b.state === 'flight') drop(b, b.x < 0 ? 0 : 1, 0, 1);
     for (const tm of [0, 1]) {
-      const ps = this.inPlayers(tm);
+      const ps = this.lineSlots(this.inPlayers(tm), tm);
       ps.forEach((a, i) => { a.x = a.side * (HX - 0.45); a.z = -HZ + 0.6 + i * ((2 * HZ - 1.2) / Math.max(1, ps.length - 1)); a.vx = a.vz = a.vh = 0; a.h = 0; a.oob = 0; a.ai.plan = null; a.ai.react = null; a.ai.claimBall = null; a.pendingOut = null; if (!a.locked() || a.state === 'stagger') a.set('idle'); a.yaw = a.team === 0 ? 100 * DEG : -100 * DEG; });
     }
     this.ctlTeam = -1; this.ctlT = 0; this.wcPlayN = null; this.$.ctl.hidden = true; this.ctlCountdown(0);
