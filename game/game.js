@@ -878,7 +878,7 @@ function saveSnd(v) { try { localStorage.setItem('fbg-sound', v ? 'on' : 'off');
 
 // ---------------------------------------------------------------- audio
 // World Champions swaps the lines that name FINAL BOSS or THE GLITCHES (transcribed 12/5) for its own ElevenLabs calls, or silence
-const WC_VO = { vo_win: 'wc_win', vo_lose: 'vo_handup', vo_point_fb: 'wc_point', vo_point_gl: null, vo_lead: null, vo_tide: null, vo_opptide: null, vo_boss: null, vo_phase2: null, vo_go: 'wc_rush', vo_headshot: null };
+const WC_VO = { vo_win: 'wc_win', vo_lose: 'vo_handup', vo_point_fb: 'wc_point', vo_point_gl: null, vo_lead: null, vo_tide: null, vo_opptide: null, vo_boss: null, vo_phase2: null, vo_go: 'wc_rush', vo_headshot: null, vo_mo3: null, vo_mo4: null };   // vo_mo3/4 name FINAL BOSS and THE GLITCHES
 class Sfx {
   constructor() { this.on = false; this.ctx = null; }
   enable(v) { this.on = v; if (!v && this.mus) { try { this.mus.s.stop(); } catch (e) { } this.mus = null; this.musName = null; } if (v && !this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.master = this.ctx.createGain(); this.master.gain.value = 0.55; this.master.connect(this.ctx.destination); this.noiseBuf = this.makeNoise(); } catch (e) { this.on = false; } } if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); }
@@ -972,7 +972,7 @@ class Sfx {
   roar(l = 1) { if (!this.smp('crowd_roar', 0.45 + 0.5 * l)) this._roar(l); }
   groan(l = 1) { if (!this.smp('crowd_groan', 0.35 + 0.55 * l)) this._groan(l); }
   ooh() { if (!this.smp('crowd_ooh', 0.75)) this._ooh(); }
-  chant() { if (!this.smp(this.buf && this.buf.crowd_fb_chant && Math.random() < 0.5 ? 'crowd_fb_chant' : 'crowd_chant', 0.8)) this._chant(); }
+  chant() { if (!this.smp(!WC.on && this.buf && this.buf.crowd_fb_chant && Math.random() < 0.5 ? 'crowd_fb_chant' : 'crowd_chant', 0.8)) this._chant(); }   // the crowd chants FINAL BOSS only for FINAL BOSS
   whistle() { this.smp('whistle', 0.35, 1 + Math.random() * 0.05); }
   squeak() { const t = this.ctx ? this.ctx.currentTime : 0; if (t - (this.lastSq || 0) < 0.25) return; this.lastSq = t; this.smp('squeak', 0.4, 0.9 + Math.random() * 0.25); }
   bounce(k) { const t = this.ctx ? this.ctx.currentTime : 0; if (t - (this.lastBn || 0) < 0.05) return; this.lastBn = t; if (!this.any('k_bounce', 0.25 + 0.5 * k, 1.15)) this.smp('bounce', 0.3 + 0.5 * k); }
@@ -2171,7 +2171,7 @@ class Game {
     if (this.briefT > 20 && (this.briefGo || this.edge.enter || this.edge.throw)) this.briefGo = true;
     this.edge = {};
     // first game waits for READY (20 s safety); between games the card flashes for 6 s, READY skips it
-    const lim = this.lastCtl < 0 ? (this.simAll ? 1200 : Infinity) : 360;   // dot 10/26: game 1's rules wait for READY; later games keep the timed flash
+    const lim = this.lastCtl < 0 ? (this.simAll ? 1200 : Infinity) : (WC.on ? 200 : 360);   // v2 (critique L2): World Champions sets turn over faster   // dot 10/26: game 1's rules wait for READY; later games keep the timed flash
     if (lim === 360) { const bar = this.$.vs.querySelector('.fbg-btime'); if (bar) bar.style.transform = `scaleX(${Math.max(0, 1 - this.briefT / lim).toFixed(3)})`; }
     if (this.briefGo || this.briefT > lim) { this.$.vs.classList.remove('live'); this.afterBrief(); }
   }
@@ -2224,6 +2224,13 @@ class Game {
   lineupTick() {
     this.lineT++;
     const ui = this.userIntent();
+    if (WC.on && this.wcResume) {
+      for (const a of this.all) if (a.active) { a.tgt = this.poseSquat(a, 0.45); a.tgt.sq = 1; this.blend(a, 0.25); this.place(a); }
+      for (const b of this.balls) this.placeBallMesh(b);
+      if (this.lineT === 45) { this.popCenter('LINE UP', 'big', 0.45, 0.6); this.sfx.whistle(); }
+      if (this.lineT >= 100) { this.phase = 'play'; this.rushT = RULES.rushF; this.wcResume = null; this.popBrush('PLAY!', 'ALL BALLS LIVE', '', 0.3, 1.0); this.sfx.whistle(); this.sfx.crowd(false); }
+      this.edge = {}; return;
+    }
     if (!this.falseStart && this.lineT > 8 && (Math.abs(ui.mx) + Math.abs(ui.mz) > 0.3 || ui.dash)) {
       this.falseStart = true;
       for (const b of this.balls) if (b.state === 'rest' && b.rushTeam === 0) b.rushTeam = 1;
@@ -2233,7 +2240,7 @@ class Game {
     for (const b of this.balls) this.placeBallMesh(b);
     if (this.lineT === 45) { this.popCenter('SET', 'big', 0.45, 0.75); this.sfx.vo('vo_set', 2); }
     if (this.lanes && this.lanesOn) for (const m of this.lanes) m.material.opacity = 0.34 + 0.1 * Math.sin(this.lineT * 0.15);
-    if (this.lineT === 90) { this.phase = 'play'; this.rushT = 0; this.ninaRushStart(); this.cheer('*go'); if (WC.on) this.popBrush('OPENING RUSH!', WC.fmt === 'foam' ? '3 BALLS EACH, ON YOUR RIGHT' : '2 ON YOUR LEFT + THE CENTER BALL', '', 0.3, 1.3); else this.popBrush('RUSH!', (this.rpsWinner === 0 ? 'FINAL BOSS' : '' + this.opp.short + '') + ' rush 3 balls', '', 0.3, 1.3); this.sfx.crowd(true); this.sfx.vo('vo_go', 3); this.sfx.whistle(); }
+    if (this.lineT === 90) { this.phase = 'play'; this.rushT = 0; this.ninaRushStart(); this.cheer('*go'); if (WC.on) { this.popBrush('OPENING RUSH!', this.noBlock ? 'NO-BLOCKING FROM THE START' : (WC.fmt === 'foam' ? '3 BALLS EACH, ON YOUR RIGHT' : '2 ON YOUR LEFT + THE CENTER BALL'), this.noBlock ? 'red' : '', 0.3, 1.3); if (this.noBlock) { this.root.classList.add('wc-nb'); this.wcTeach('noblock', 'NO-BLOCKING', 'The half ended inside 5 seconds, so this set starts with blocking off. Dodge it or catch it.'); } } else this.popBrush('RUSH!', (this.rpsWinner === 0 ? 'FINAL BOSS' : '' + this.opp.short + '') + ' rush 3 balls', '', 0.3, 1.3); this.sfx.crowd(true); this.sfx.vo('vo_go', 3); this.sfx.whistle(); }
   }
   pause(auto) {
     if (this.phase === 'handshake') { if (!auto) this.finishHandshake(); return; }
@@ -2557,8 +2564,8 @@ class Game {
     for (const a of this.all) if (a.active) { this.control(a, NOI); this.physics(a); this.animate(a); }
     for (const b of this.balls) this.updateBall(b);
     this.edge = {};
+    if (WC.on && this.gameEndT === 110) return this.wcAfterSet();   // v2 (critique L2)
     if (this.gameEndT === 150) {
-      if (WC.on) return this.wcAfterSet();
       const lead = Math.abs(this.points[0] - this.points[1]);
       if (this.ot || this.sudden) return this.endMatch({ win: this.lastGameWinner === 0, msg: this.lastGameWinner === 0 ? 'Overtime goes to ' + HOMEN() + '.' : 'Overtime goes to ' + this.opp.name + '.' });
       if (lead >= RULES.mercy) return this.endMatch({ win: this.points[0] > this.points[1], msg: `Mercy rule at ${this.points[0]} to ${this.points[1]}.` });
@@ -3505,6 +3512,7 @@ class Game {
       this.layoutQueue(f.team);
     } else if (save) { /* the sequence below says it */ } else if (f.team === 0) this.popBrush(clean ? 'CATCH!' : 'BOBBLE!', thrower ? `${thrower.name} OUT` : '', ''); else this.pop(f, 'CATCH!', 'lime');
     if (cev && back) { cev.kind = 'catchBack'; cev.back = back.name; }
+    if (WC.on && back && f.team === 0) this.wcTeach('catch', 'CATCH = BACK IN', 'Your catch put their thrower out and brought ' + back.name + ' back. Catches win games.');
     if (save) { const cl = f.team === 0 ? 'gold' : 'lime'; this.calloutSeq([{ t: 'SAVE!', sub: (saved.length ? saved.map(v => v.name).join(' AND ') + (saved.length > 1 ? ' STAY IN' : ' STAYS IN') : 'CAUGHT OFF THE DEFLECTION'), cls: cl, dur: 1.05 }, { t: (thrower ? thrower.name : 'THROWER') + ' OUT', sub: 'CAUGHT OFF THE DEFLECTION', cls: 'red', dur: 1.0 }].concat(back ? [{ t: 'BACK IN', sub: WC.on ? back.name : `${back.name} ${back.num}`, cls: cl, dur: 1.1 }] : [])); this.qaLog('saveSeq', { steps: back ? 3 : 2 }); }
     this.checkTide();
     this.renderLive();
@@ -5093,6 +5101,13 @@ Object.assign(Game.prototype, {
     this.applyLook(this.wcPrevLook || DEFAULT_LOOK); this.applyMode(this.wcPrevMode || 'fb');
     this.wcChrome(false);
   },
+  wcTeach(key, head, line) {
+    // v2 (critique L1): one line, the first time a rule fires this session, in its own lane above the controls (never stacked on a callout)
+    this.wcTaught = this.wcTaught || {}; if (!WC.on || this.wcTaught[key] || this.simAll) return; this.wcTaught[key] = 1;
+    let el = this.root.querySelector('.fbg-wc-teach'); if (!el) { el = document.createElement('div'); el.className = 'fbg-wc-teach'; el.setAttribute('aria-live', 'polite'); this.$.stage.appendChild(el); }
+    el.innerHTML = `<b>${esc(head)}</b><span>${esc(line)}</span>`; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    clearTimeout(this.wcTeachT); this.wcTeachT = setTimeout(() => el.classList.remove('on'), 4600); this.say(head + '. ' + line); this.qaLog('teach', { key });
+  },
   wcChrome(on) {
     // HUD name and crest, the coach card, the crowd's signs and the marquee follow the mode
     const tn = this.root.querySelector('.fbg-team.l .fbg-tname');
@@ -5152,18 +5167,23 @@ Object.assign(Game.prototype, {
   },
   wcNext(T) {
     T = T || this.wcT; if (!T || T.done) return null; const D = WC_DIVS[T.div];
-    if (T.stage === 'pool') { const i = T.usa.filter(r => r.stage === 'pool').length; return { stage: 'pool', opp: D.pool[1 + i], label: `${D.poolName}: GAME ${i + 1} OF ${D.pool.length - 1}`, short: 'POOL', i, off: -0.09 + 0.02 * i }; }
+    if (T.stage === 'pool') { const i = T.usa.filter(r => r.stage === 'pool').length; return { stage: 'pool', opp: D.pool[1 + i], label: `${D.poolName}: GAME ${i + 1} OF ${D.pool.length - 1}`, short: 'POOL', i, off: -0.2 + 0.025 * i }; }   // v2 (critique G3): ramp from the Sin City opening-round level
     const K = T.ko;
-    if (K.step === 0) return { stage: 'qf', opp: K.qf, label: 'QUARTERFINAL', short: 'QUARTERFINAL', off: -0.02, ko: true };
-    if (K.step === 1) return { stage: 'sf', opp: K.sf, label: 'SEMIFINAL', short: 'SEMIFINAL', off: 0, ko: true };
-    if (K.step === 'bronze') return { stage: 'bronze', opp: K.bronze, label: 'BRONZE MEDAL MATCH', short: 'BRONZE', off: 0, ko: true };
-    return { stage: 'gold', opp: D.gold, label: 'GOLD MEDAL MATCH', short: 'GOLD', off: 0.02, ko: true };
+    if (K.step === 0) return { stage: 'qf', opp: K.qf, label: 'QUARTERFINAL', short: 'QUARTERFINAL', off: -0.12, ko: true };
+    if (K.step === 1) return { stage: 'sf', opp: K.sf, label: 'SEMIFINAL', short: 'SEMIFINAL', off: -0.08, ko: true };
+    if (K.step === 'bronze') return { stage: 'bronze', opp: K.bronze, label: 'BRONZE MEDAL MATCH', short: 'BRONZE', off: -0.08, ko: true };
+    return { stage: 'gold', opp: D.gold, label: 'GOLD MEDAL MATCH', short: 'GOLD', off: -0.04, ko: true };
   },
   wcRecord(result) {
     const T = this.wcT, n = this.wcMatch; if (!T || !n || n.recorded) return; n.recorded = true;
     const res = result.draw ? 'D' : (result.win ? 'W' : 'L');
-    T.usa.push({ stage: n.stage, opp: n.opp, res, pts: this.points.slice(), label: n.short });
+    this.wcLog(n, res, this.points.slice(), { c: this.stats.catches, b: this.stats.backIn });
+  },
+  wcLog(n, res, pts, extra) {
+    const T = this.wcT;
+    T.usa.push(Object.assign({ stage: n.stage, opp: n.opp, res, pts, label: n.short }, extra || {}));
     const D = WC_DIVS[T.div], nm = (id) => WC_NAT[id].name;
+    if (n.recorded !== undefined) n.recorded = true;
     if (n.stage === 'pool') {
       if (T.usa.filter(r => r.stage === 'pool').length >= D.pool.length - 1) {
         const st = this.wcStand(T), place = st.findIndex(r => r.id === 'usa') + 1;
@@ -5195,7 +5215,7 @@ Object.assign(Game.prototype, {
       if (n) { const id = n.opp, t = wcTeam(id, T.div);
         next = `<section class="fbg-wk-next fbg-wc-next${n.stage === 'gold' ? ' gold' : ''}"><div class="fbg-wk-crest"><span class="fbg-wk-svg">${t.crest}</span></div><div class="fbg-wk-nt"><small>${esc(D.name)} · ${esc(n.label)}</small><h3>${esc(WC_NAT[id].name)}</h3><p>${esc(wcLine(id, T.div, n.stage === 'pool'))}</p><p class="fbg-wk-scout"><b>Rules</b> ${rulesOf(D.fmt).join(', ')}.</p></div></section>`;
       } else if (T.done) {
-        next = `<section class="fbg-wk-next done fbg-wc-done${T.done.medal ? ' ' + T.done.medal : ''}"><div class="fbg-wk-crest">${T.done.medal ? wcMedalSVG(T.done.medal) : `<span class="fbg-wk-svg">${wcTeam('usa', T.div).crest}</span>`}</div><div class="fbg-wk-nt"><small>${esc(D.name)} · ${T.done.medal ? T.done.medal.toUpperCase() + ' MEDAL' : 'BANGKOK 2026'}</small><h3>${T.done.medal === 'gold' ? 'TEAM USA <em>WORLD CHAMPIONS</em>' : 'TEAM USA: ' + ord(T.done.place).toUpperCase()}</h3><p>${esc(T.done.why)}</p><p class="fbg-wk-scout">${T.usa.filter(r => r.res === 'W').length} wins, ${T.usa.filter(r => r.res === 'D').length} draws, ${T.usa.filter(r => r.res === 'L').length} losses. Good luck in Bangkok, Team USA.</p></div></section>`;
+        next = `<section class="fbg-wk-next done fbg-wc-done${T.done.medal ? ' ' + T.done.medal : ''}"><div class="fbg-wk-crest">${T.done.medal ? wcMedalSVG(T.done.medal) : `<span class="fbg-wk-svg">${wcTeam('usa', T.div).crest}</span>`}</div><div class="fbg-wk-nt"><small>${esc(D.name)} · ${T.done.medal ? T.done.medal.toUpperCase() + ' MEDAL' : 'BANGKOK 2026'}</small><h3>${T.done.medal === 'gold' ? 'TEAM USA <em>WORLD CHAMPIONS</em>' : 'TEAM USA: ' + ord(T.done.place).toUpperCase()}</h3><p>${esc(T.done.why)}</p><p class="fbg-wk-scout">${(() => { const c = (k) => T.usa.filter(r => r.res === k).length, pl = (n, a, b) => n + ' ' + (n === 1 ? a : b); return [pl(c('W'), 'win', 'wins'), pl(c('D'), 'draw', 'draws'), pl(c('L'), 'loss', 'losses'), pl(T.usa.reduce((a, r) => a + (r.c || 0), 0), 'catch', 'catches')].join(', '); })()}. Good luck in Bangkok, Team USA.</p></div></section>`;
       }
       const name = (id) => WC_NAT[id].short;
       const pool = `<div class="fbg-wk-pool mine"><h4>${esc(D.poolName)}</h4><ol>${st.map((r, i) => `<li class="${r.id === 'usa' ? 'fb' : ''}${i < 2 ? ' adv' : ''}"><span class="fbg-wk-cr">${wcTeam(r.id, T.div).crest}</span><b>${esc(name(r.id))}</b><i>${r.W}-${r.D}-${r.L}</i></li>`).join('')}</ol></div>`;
@@ -5203,8 +5223,8 @@ Object.assign(Game.prototype, {
       const row = (stage, label, id) => { const r = played(stage), cur = n && n.stage === stage; return `<li class="${r ? (r.res === 'W' ? 'won' : 'lost') : (cur ? 'next' : 'up')}"><small>${label}</small><span class="fbg-wk-cr">${id && T.stage === 'ko' ? wcTeam(id, T.div).crest : ''}</span><b>${T.stage === 'ko' || r ? esc(name(id)) : 'TBD'}</b><em>${r ? (r.res === 'W' ? 'WON' : 'LOST') : (cur ? 'NEXT' : '')}</em></li>`; };
       const path = `<ol class="fbg-wk-path">${row('qf', 'QUARTERFINAL', K.qf)}${row('sf', 'SEMIFINAL', K.sf)}${K.step === 'bronze' || played('bronze') ? row('bronze', 'BRONZE MEDAL', K.bronze) : ''}${row('gold', 'GOLD MEDAL', D.gold)}</ol>`;
       body = `${next}
-        <div class="fbg-row fbg-wk-row">${n ? `<button class="fbg-btn fbg-wk-go fbg-wc-go" type="button">${n.stage === 'gold' ? 'PLAY FOR GOLD' : 'PLAY ' + esc(WC_NAT[n.opp].short)}</button>` : `<button class="fbg-btn fbg-wc-again" type="button">RUN IT BACK</button>`}<button class="fbg-btn ghost fbg-wc-pick" type="button">Change division</button><button class="fbg-btn ghost fbg-wc-back" type="button">Back</button></div>
-        <div class="fbg-wk-days"><section class="fbg-wk-sat"><h3>${esc(D.name)}: POOL</h3><div class="fbg-wk-pools">${pool}</div><p class="fbg-wk-note">Team USA's real 2026 pool. Top 2 reach the knockouts.</p></section>
+        <div class="fbg-row fbg-wk-row">${n ? `<button class="fbg-btn fbg-wk-go fbg-wc-go" type="button">${n.stage === 'gold' ? 'PLAY FOR GOLD' : 'PLAY ' + esc(WC_NAT[n.opp].short)}</button>` : `<button class="fbg-btn fbg-wc-again" type="button">RUN IT BACK</button>`}${n && n.stage === 'pool' ? '<button class="fbg-btn ghost fbg-wc-sim" type="button">Sim this one</button>' : ''}<button class="fbg-btn ghost fbg-wc-pick" type="button">Change division</button><button class="fbg-btn ghost fbg-wc-back" type="button">Back</button></div>
+        <div class="fbg-wk-days"><section class="fbg-wk-sat"><h3>${esc(D.name)}: POOL</h3><div class="fbg-wk-pools">${pool}</div><p class="fbg-wk-note">Team USA's real 2026 pool. Top 2 reach the knockouts. A pool match can be played (about ${D.fmt === 'cloth' ? 3 : 5} minutes) or simmed by the odds; knockouts are always played.</p>${T.usa.length ? `<p class="fbg-wc-catches"><b>${T.usa.reduce((a, r) => a + (r.c || 0), 0)}</b> catches · <b>${T.usa.reduce((a, r) => a + (r.b || 0), 0)}</b> teammates back in, this tournament</p>` : ''}</section>
         <section class="fbg-wk-sun"><h3>KNOCKOUTS</h3>${path}<p class="fbg-wk-note">Knockout opponents are a game draw from nations in the 2026 field; the real bracket is decided in Bangkok. Lose a semifinal and you play for bronze.</p></section></div>`;
     }
     this.$.card.classList.remove('is-picker'); this.$.ov.classList.remove('picker'); this.$.card.classList.add('is-wk');
@@ -5214,11 +5234,21 @@ Object.assign(Game.prototype, {
     const q = (s) => this.$.card.querySelector(s);
     this.$.card.querySelectorAll('.fbg-wc-div').forEach(b => b.addEventListener('click', () => { this.sfx.ui('select'); const div = b.dataset.div; this.wcEnter(div); this.wcT = this.wcNew(div); wcSave(this.wcT); this.wcShowBoard(); }));
     if (q('.fbg-wc-go')) q('.fbg-wc-go').addEventListener('click', () => this.wcStartMatch());
+    if (q('.fbg-wc-sim')) q('.fbg-wc-sim').addEventListener('click', () => this.wcSimMatch());
     if (q('.fbg-wc-again')) q('.fbg-wc-again').addEventListener('click', () => { this.wcT = this.wcNew(T.div); wcSave(this.wcT); this.wcShowBoard(); });
     if (q('.fbg-wc-pick')) q('.fbg-wc-pick').addEventListener('click', () => this.wcShowBoard(true));
     this.$.card.querySelectorAll('.fbg-wc-back').forEach(b => b.addEventListener('click', () => { this.wkView = false; this.$.card.classList.remove('is-wk'); this.showTitle(); }));
     this.$.ov.hidden = false;
     const go = q('.fbg-wc-go') || q('.fbg-wc-again') || q('.fbg-wc-div'); try { go.focus({ preventScroll: true }); } catch (e) { }
+  },
+  wcSimMatch() {
+    // v2 (critique L2): a pool match can be played or simmed by the odds (knockouts are always played). Simmed matches add no catches.
+    const T = this.wcT, n = this.wcNext(T); if (!n || n.stage !== 'pool') return;
+    const D = WC_DIVS[T.div], cloth = D.fmt === 'cloth', pu = 1 / (1 + Math.exp(-(0.6 - (wcPower(n.opp, T.div) + n.off)) * 9)), r = Math.random();
+    const res = Math.abs(pu - 0.5) < 0.2 && r < 0.12 ? 'D' : (Math.random() < pu ? 'W' : 'L');
+    const a = cloth ? 6 + 2 * ((Math.random() * 3) | 0) : 5 + ((Math.random() * 4) | 0), b = res === 'D' ? a : (cloth ? 2 * ((Math.random() * (a / 2)) | 0) : (Math.random() * a) | 0);
+    this.wcLog(n, res, res === 'L' ? [b, a] : [a, b], { sim: true, c: 0, b: 0 });
+    this.sfx.ui('select'); this.wcShowBoard();
   },
   wcStartMatch() {
     const T = this.wcT, n = this.wcNext(T); if (!n) return this.wcShowBoard();
@@ -5242,7 +5272,7 @@ Object.assign(Game.prototype, {
     const setDrives = S.final || S.tb || S.matchOver;
     if (!S.final && !S.tb && !S.matchOver) {
       const before = this.clock; this.clock -= DT; if (!setDrives) this.bigCountdown(before, this.clock);
-      if (this.clock <= 0) { this.clock = 0; this.wcMatchExpired(); }
+      if (this.clock <= 0) { this.clock = 0; this.wcMatchExpired(); if (this.phase !== 'play') return true; }
     }
     if (!this.sudden && !S.nbSet) {
       const before = this.setClock; this.setClock -= DT; if (setDrives) this.bigCountdown(before, this.setClock);
@@ -5252,7 +5282,7 @@ Object.assign(Game.prototype, {
   },
   wcMatchExpired() {
     const S = this.wcS; S.matchOver = true;
-    if (WC.fmt === 'foam') { this.popBrush('TIME!', 'THE SET PLAYS ON TO A WINNER', 'red', 0.3, 1.4); this.sfx.buzz(); this.wcNoBlock(); }   // 7.6.5
+    if (WC.fmt === 'foam') { this.popBrush('TIME!', '3 BALLS EACH, NO-BLOCKING', 'red', 0.3, 1.6); this.sfx.buzz(); this.wcRestart('half'); this.wcNoBlock(); }   // 7.6.5: the set plays on to a winner
     else { this.popBrush('TIME!', 'THIS SET PLAYS OUT', 'red', 0.3, 1.4); this.sfx.buzz(); }
   },
   wcSetExpired() {
@@ -5269,6 +5299,7 @@ Object.assign(Game.prototype, {
     if (this.noBlock) return; this.noBlock = true;
     this.popBrush('NO-BLOCKING!', 'A BALL IN YOUR HANDS WILL NOT SAVE YOU', 'red', 0.3, 1.6); this.sfx.vo('wc_noblock', 4); this.sfx.whistle();
     this.root.classList.add('wc-nb'); this.qaLog('noblock', {});
+    this.wcTeach('noblock', 'NO-BLOCKING', 'A ball in your hands no longer protects you. Dodge it or catch it.');
   },
   wcSetDraw() {
     if (this.phase !== 'play') return;
@@ -5327,6 +5358,7 @@ Object.assign(Game.prototype, {
       if (left !== this.lastCtlSec) {
         this.lastCtlSec = left; this.$.ctl.hidden = false; this.$.ctl.className = 'fbg-ctl t' + t; this.$.ctl.innerHTML = `${esc(name(t))} BURDEN <b>${left}</b>`;
         if (left <= R.burdenCall && left > 0) this.wcCount(left, t);   // 15.3.3: the last 5 seconds are counted out loud
+        if (left === 7) this.wcTeach('burden', 'BURDEN', (t === 0 ? 'You have' : this.opp.short + ' has') + ' more balls (or more players): throw within 10 s or the balls in your hands go over.');
       }
       if (this.ctlT >= R.burden) this.wcBurdenViolation(t);
       return;
@@ -5336,6 +5368,7 @@ Object.assign(Game.prototype, {
       const n = Math.max(1, Math.min(held[t] - 1, this.liveCount(t)));
       this.wcPlayN = { team: t, n, throws: 0 }; this.lastCtlSec = -1;
       this.popBrush('PLAY ' + n + (n > 1 ? ' BALLS' : ' BALL'), name(t) + ' HAS 5 SECONDS', t === 0 ? 'gold' : 'lime', 0.3, 1.3); this.sfx.whistle(); this.qaLog('playn', { team: t, n });
+      this.wcTeach('playn', 'PLAY ' + n, 'Holding most of the balls for 5 s: now ' + n + ' must be thrown within 5 s, or players are called out.');
     }
     const P = this.wcPlayN, left = Math.max(0, Math.ceil((P ? R.advantage + R.playN : R.advantage) - this.ctlT));
     if (left !== this.lastCtlSec) {
@@ -5348,23 +5381,33 @@ Object.assign(Game.prototype, {
   },
   wcCount(n, t) { if (n <= 3) return this.ctlCountdown(n, t); this.ctlCountdown(0); const el = this.$.cd; if (!el) return; this.root.classList.add('cd-on'); el.className = 'fbg-cd t' + t + (t === 0 ? ' mine' : ' theirs'); el.hidden = false; this.$.cdN.textContent = String(n); this.$.cdT.textContent = t === 0 ? 'THROW IT!' : 'THEY MUST THROW'; void el.offsetWidth; el.classList.add('go'); this.sfx.tick(); this.qaLog('cd', { n, team: t }); },
   wcBurdenViolation(t) {
-    // Foam 15.4: play stops and the team with Burden forfeits every ball in its control to the other team
-    this.popCenter('BURDEN: VIOLATION', 'big red', 0.36); this.ref('Balls in ' + (t === 0 ? 'USA' : this.opp.short) + ' hands go over'); this.sfx.buzz();
-    const other = 1 - t; let k = 0;
-    for (const b of this.balls) this.settleBall(b);
-    for (const b of this.balls) {
-      if (!(b.holder && b.holder.team === t)) continue;
-      b.holder.held = null; b.holder = null;
-      b.state = 'loose'; b.live = false; b.cleared = true; b.thrower = null; b.team = -1; b.x = (other === 0 ? -1 : 1) * (4 + (k % 3)); b.z = -3 + k * 1.5; b.h = 1.2; b.vh = 2; b.vx = b.vz = 0; k++;
-    }
+    // Foam 15.4: play stops, the team with Burden forfeits every ball in its control, everyone lines up on the back line, restart with no Opening Rush
+    this.popCenter('BURDEN: VIOLATION', 'big red', 0.36); this.sfx.buzz(); this.sfx.ooh(); if (!this.rm) this.shakeScreen(3, 8);
+    const k = this.balls.filter(b => b.holder && b.holder.team === t).length;
     this.qaLog('violation', { team: t, balls: k });
-    this.ctlTeam = -1; this.ctlT = 0; this.$.ctl.hidden = true; this.ctlCountdown(0);
+    this.wcRestart('burden', t);
+    this.ref(k ? k + (k > 1 ? ' balls go' : ' ball goes') + ' to ' + (t === 0 ? this.opp.short : 'USA') + '. Back line, no rush.' : 'Back line, no rush.');
+    this.wcTeach('violation', 'BURDEN VIOLATION', 'Play stops, the balls in their hands go over, and both teams restart from the back line.');
+  },
+  wcRestart(kind, t) {
+    // the back-line restart: every live player on the back line, balls placed per the rule, start signal, all balls live, no Opening Rush (Foam 15.4.3 to 15.4.4, 7.6.5.1)
+    for (const b of this.balls) this.settleBall(b);
+    const drop = (b, team, i, n) => { if (b.holder) { b.holder.held = null; b.holder = null; } Object.assign(b, { state: 'loose', live: false, cleared: true, thrower: null, team: -1, rushTeam: -1, x: (team === 0 ? -1 : 1) * (HX - 1.7), z: (i - (n - 1) / 2) * 1.6, h: 0.22, vx: 0, vz: 0, vh: 0, pop: null, land: null, pending: null }); };
+    if (kind === 'burden') this.balls.filter(b => b.holder && b.holder.team === t).forEach((b, i, A) => drop(b, 1 - t, i, A.length));
+    else this.balls.forEach((b, i) => drop(b, i % 2, i >> 1, Math.ceil(this.balls.length / 2)));   // half expiry: three balls per side
+    for (const b of this.balls) if (b.state === 'flight') drop(b, b.x < 0 ? 0 : 1, 0, 1);
+    for (const tm of [0, 1]) {
+      const ps = this.inPlayers(tm);
+      ps.forEach((a, i) => { a.x = a.side * (HX - 0.45); a.z = -HZ + 0.6 + i * ((2 * HZ - 1.2) / Math.max(1, ps.length - 1)); a.vx = a.vz = a.vh = 0; a.h = 0; a.oob = 0; a.ai.plan = null; a.ai.react = null; a.ai.claimBall = null; a.pendingOut = null; if (!a.locked() || a.state === 'stagger') a.set('idle'); a.yaw = a.team === 0 ? 100 * DEG : -100 * DEG; });
+    }
+    this.ctlTeam = -1; this.ctlT = 0; this.wcPlayN = null; this.$.ctl.hidden = true; this.ctlCountdown(0);
+    this.phase = 'lineup'; this.lineT = 30; this.wcResume = kind; this.falseStart = false;
   },
   wcPlayNOut(t) {
     // Cloth 18.7: players who failed to make an attempt are called out, holders first, no more than the attempts missed
     const P = this.wcPlayN, miss = Math.max(0, P.n - P.throws);
     const pool = this.inPlayers(t).filter(a => !(a.wcThrew > 0 && this.frame - a.wcThrew < 600)).sort((a, b) => (b.held ? 1 : 0) - (a.held ? 1 : 0)).slice(0, miss);
-    this.popCenter('PLAY ' + P.n + ': ' + pool.length + ' OUT', 'big red', 0.36); this.sfx.buzz(); this.qaLog('playnOut', { team: t, out: pool.length });
+    this.popCenter('PLAY ' + P.n + ': ' + pool.length + ' OUT', 'big red', 0.36); this.sfx.buzz(); if (pool.length) { this.sfx.groan(0.7); if (!this.rm) this.shakeScreen(3, 8); } this.qaLog('playnOut', { team: t, out: pool.length });
     for (const a of pool) this.eliminate(a, 'playn');
     this.ctlTeam = -1; this.ctlT = 0; this.wcPlayN = null; this.$.ctl.hidden = true; this.ctlCountdown(0);
   },
@@ -5390,11 +5433,12 @@ Object.assign(Game.prototype, {
       : S.final ? 'Final set: 90 seconds and the match clock stops. Most points after it wins.'
       : this.noBlock ? 'This set starts in No-Blocking: the half ended inside 5 seconds.'
       : (S.setNo === 1 ? (foam ? 'WDBF Foam 2026. Six on court. A won set is 1 point; most points when time runs out wins.' : 'WDBF Cloth 2026. Six on court. A won set is 2 points, a drawn set 1 each.') : `Score: USA ${this.points[0]}, ${this.opp.short} ${this.points[1]}.`);
+    const compact = S.setNo > 1 && !S.tb && !S.final, shown = compact ? [rules[(S.setNo - 2) % rules.length]] : rules;   // v2 (critique L1): set 2 on, one rule at a time
     const ctl = touch ? 'Left pad moves (flick to dash). <b>THROW</b>, <b>CATCH</b> (hold to duck), <b>JUMP</b>, <b>PASS</b>.' : '<span class="fbg-kbd">WASD</span> move, double-tap to dash. <span class="fbg-kbd">J</span> throw, <span class="fbg-kbd">K</span> catch or block (hold to duck), <span class="fbg-kbd">L</span> jump, <span class="fbg-kbd">Shift</span> pass, <span class="fbg-kbd">Q</span> switch.';
     this.$.vs.innerHTML = `<div class="fbg-rps fbg-brief fbg-wc-brief" role="dialog" aria-label="${title} rules"><h3>${title} <small>${esc(WC_DIVS[WC.div].name)}</small></h3>
       <p class="fbg-bwho">${esc(spot)}</p>
-      <ul class="fbg-rules">${rules.map(r => `<li>${ruleIcon(r[0])}<b>${r[1]}</b><span>${r[2]}</span></li>`).join('')}</ul>
-      <p class="fbg-bctl">${ctl}</p>
+      <ul class="fbg-rules${compact ? ' one' : ''}">${shown.map(r => `<li>${ruleIcon(r[0])}<b>${r[1]}</b><span>${r[2]}</span></li>`).join('')}</ul>
+      ${compact ? '' : `<p class="fbg-bctl">${ctl}</p>`}
       <button type="button" class="fbg-btn fbg-bgo">READY <small>${touch ? 'tap' : 'Enter'}</small></button><i class="fbg-btime"></i></div>`;
     this.$.vs.hidden = false; this.$.vs.classList.add('live');
     const go = this.$.vs.querySelector('.fbg-bgo'); go.addEventListener('click', () => { this.briefGo = true; });
@@ -5426,8 +5470,9 @@ Object.assign(Game.prototype, {
     const nextLine = T && T.done ? T.done.why : (n ? `Next: ${n.label.toLowerCase().replace(/^\w/, c => c.toUpperCase())} against ${WC_NAT[n.opp].name}.` : '');
     if (r.win && !(T && T.done)) setTimeout(() => { if (this.phase === 'result') this.sfx.vo('wc_win', 3); }, 900);
     this.$.card.innerHTML = `<h2>${head}</h2><p>${esc(r.msg)}</p>${nextLine ? `<p class="fbg-wk-res">${esc(nextLine)}</p>` : ''}
+      <div class="fbg-wc-catchline"><b>${s.catches}</b><span>${s.catches === 1 ? 'catch' : 'catches'}</span><b>${s.backIn}</b><span>${s.backIn === 1 ? 'teammate' : 'teammates'} back in</span></div>
       <div class="fbg-resgrid"><div class="fbg-res"><div><b>${this.points[0]} to ${this.points[1]}</b><span>${WC.fmt === 'cloth' ? 'Points' : 'Sets'}</span></div><div><b>${s.kos}</b><span>Outs you made</span></div>
-      <div><b>${s.catches}</b><span>Catches</span></div><div><b>${s.backIn}</b><span>Teammates back in</span></div><div><b>${s.saves || 0}</b><span>Saves</span></div><div><b>${this.score.toLocaleString()}</b><span>Score</span></div></div></div>
+      <div><b>${s.saves || 0}</b><span>Saves</span></div><div><b>${this.score.toLocaleString()}</b><span>Score</span></div></div></div>
       <p style="color:var(--fbg-ash)">${esc(D.name)}, WDBF 2026 rules. Honor system, always.</p>
       <div class="fbg-row"><button class="fbg-btn fbg-go" type="button">${T && T.done ? 'SEE THE TOURNAMENT' : 'CONTINUE'}</button>${this.full ? '<button class="fbg-btn ghost" type="button" data-d="full">Back to the page</button>' : ''}</div>`;
     this.$.card.querySelector('.fbg-go').addEventListener('click', () => { this.wcMatch = null; this.wcShowBoard(); });
@@ -5445,7 +5490,8 @@ Object.assign(Game.prototype, {
       <div class="fbg-wc-mwrap">${wcMedalSVG(medal)}</div>
       <h2>${title}</h2><p class="fbg-wc-sub">TEAM USA · ${esc(D.name)} · BANGKOK 2026</p>
       <div class="fbg-wc-podium">${pod(silverNat, 's', 0.62)}${pod(goldNat, 'g', 1)}${pod(bronzeNat, 'b', 0.45)}</div>
-      <p class="fbg-wc-note">${esc(T.done.why)} Good luck in Bangkok, Team USA, December 7 to 12. From FINAL BOSS, with love.</p>
+      <p class="fbg-wc-catchline"><b>${T.usa.reduce((a, r) => a + (r.c || 0), 0)}</b><span>catches</span><b>${T.usa.reduce((a, r) => a + (r.b || 0), 0)}</b><span>teammates back in</span></p>
+      <p class="fbg-wc-note">${esc(T.done.why)} Catches win games. Good luck in Bangkok, Team USA, December 7 to 12. From FINAL BOSS, with love.</p>
       <div class="fbg-row"><button class="fbg-btn fbg-go" type="button">SEE THE TOURNAMENT</button></div></div>`;
     this.$.ov.hidden = false; this.$.card.classList.add('is-cer');
     this.sfx.music(null);

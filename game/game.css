@@ -922,3 +922,37 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 .fbg-root.wc-on .fbg-vsp.r{background:linear-gradient(240deg,var(--fbg-oppdk),#120818 85%)}
 .fbg-root.wc-on .fbg-vsp.r.gold{background:linear-gradient(240deg,#7a5208,var(--fbg-oppdk) 45%,#120818 90%)}
 .fbg-wc-brief h3 small{text-shadow:none; transform:none; display:inline-block}
+/* v2: the teach lane (critique L1), catches first (critique G1), the ceremony fits a landscape phone (critique G3) */
+.fbg-wc-teach{position:absolute; left:50%; bottom:22%; transform:translate(-50%,12px); max-width:min(560px,86%); display:grid; gap:2px; padding:8px 14px; background:rgba(10,49,97,.94); box-shadow:inset 4px 0 0 #B31942, 0 6px 18px rgba(0,0,0,.45); color:#fff; font:600 14px/1.3 var(--fbg-ui); opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; z-index:6; text-align:left}
+.fbg-wc-teach b{font:700 20px/1 var(--fbg-disp); letter-spacing:.05em; color:var(--fbg-pg)}
+.fbg-wc-teach.on{opacity:1; transform:translate(-50%,0)}
+.fbg-root.is-mobile .fbg-wc-teach{bottom:auto; top:21%; font-size:13px}
+.fbg-rules.one{grid-template-columns:1fr !important; max-width:520px; margin-left:auto; margin-right:auto}
+.fbg-wc-catchline{display:flex; justify-content:center; align-items:baseline; gap:6px 10px; flex-wrap:wrap; margin:4px 0 10px; font:700 14px/1 var(--fbg-ui); color:var(--fbg-cream); letter-spacing:.04em; text-transform:uppercase}
+.fbg-wc-catchline b{font:700 44px/0.9 var(--fbg-disp); color:var(--fbg-pg); text-shadow:3px 3px 0 #0A3161}
+.fbg-wc-catchline span + b{margin-left:10px}
+.fbg-wc-cer .fbg-wc-catchline{position:relative; margin:2px 0 4px; animation:fbg-wc-fade .4s 2.3s both}
+.fbg-wc-catches{margin:8px 0 0; font:600 13px/1.3 var(--fbg-ui); color:var(--fbg-cream)} .fbg-wc-catches b{color:var(--fbg-pg); font-size:16px}
+.fbg-card.is-cer{overflow:auto}
+@media (max-height: 520px) and (orientation: landscape){
+  .fbg-card.is-cer{max-width:760px; padding:8px 12px 10px}
+  .fbg-wc-cer{display:grid; grid-template-columns:150px 1fr; grid-template-areas:'medal head' 'medal sub' 'pod pod' 'catch catch' 'note note' 'row row'; column-gap:14px; align-items:center; text-align:left; padding:4px 6px}
+  .fbg-wc-mwrap{grid-area:medal; height:120px} .fbg-wc-mwrap svg{width:84px; height:120px}
+  .fbg-wc-cer h2{grid-area:head; font-size:44px; margin:0} .fbg-wc-sub{grid-area:sub; margin:0}
+  .fbg-wc-podium{grid-area:pod; height:76px; margin:2px auto 2px; width:100%} .fbg-wc-pod i{height:calc(var(--h) * 40px)} .fbg-wc-pod .fbg-wk-cr svg{width:22px; height:22px}
+  .fbg-wc-cer .fbg-wc-catchline{grid-area:catch; justify-content:center; margin:0} .fbg-wc-cer .fbg-wc-catchline b{font-size:30px}
+  .fbg-wc-note{grid-area:note; text-align:center; font-size:12px; margin:2px auto 4px} .fbg-wc-cer .fbg-row{grid-area:row}
+  .fbg-wc-rays{top:60px; left:75px}
+}
+@media (max-height: 520px) and (orientation: landscape){
+  .fbg-card.is-cer{padding:6px 10px 8px}
+  .fbg-wc-cer{grid-template-columns:110px 1fr; row-gap:2px}
+  .fbg-wc-mwrap{height:96px} .fbg-wc-mwrap svg{width:68px; height:96px}
+  .fbg-wc-cer h2{font-size:36px}
+  .fbg-wc-podium{height:62px} .fbg-wc-pod i{height:calc(var(--h) * 30px)} .fbg-wc-pod{font-size:12px}
+  .fbg-wc-cer .fbg-wc-catchline b{font-size:24px} .fbg-wc-cer .fbg-wc-catchline{font-size:12px}
+  .fbg-wc-note{font-size:11.5px; line-height:1.25; max-width:70ch}
+  .fbg-wc-cer .fbg-row{margin-top:2px}
+}
+.fbg-root.is-mobile.is-wide .fbg-wc-done .fbg-wk-crest svg.fbg-wc-medal, .fbg-root.is-narrow .fbg-wc-done .fbg-wk-crest svg.fbg-wc-medal{width:68px; height:96px}
+.fbg-wc-cer{overflow:hidden}
