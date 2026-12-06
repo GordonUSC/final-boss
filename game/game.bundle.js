@@ -2544,6 +2544,15 @@ class Game {
     this.setupGame();
     this.updateHUD(true);
   }
+  // Gordon 12/6: the YOU marker must read as the controlled athlete. Lined up at the end of the back line, the controlled player stood
+  // beside the corner staff official, and the tag read as the official's. The controlled athlete takes a middle slot (who you control is unchanged).
+  lineSlots(ps, t) {
+    if (t !== 0) return ps;
+    const ctl = ps.find(a => a.key === this.controlKey) || ps.find(a => a === this.user);
+    if (!ctl || ps.length < 3) return ps;
+    const rest = ps.filter(a => a !== ctl), mid = Math.floor((ps.length - 1) / 2);
+    return rest.slice(0, mid).concat([ctl], rest.slice(mid));
+  }
   setupGame() {
     this.gameNo++; this.p2 = false; this.mom = 0; this.coach = [{}, {}]; this.ctlTeam = -1; this.ctlT = 0; this.lastCtlSec = -1; this.gameEndT = 0; this.rushT = 999; this.falseStart = false;
     this.$.boss.classList.remove('on'); this.$.ctl.hidden = true;
@@ -2558,7 +2567,7 @@ class Game {
     }
     for (const a of bench) { a.reset(); a.active = false; a.role = 'bench'; a.root.visible = false; a.shadow.visible = false; if (a.ring) a.ring.visible = false; if (a.tag) a.tag.hidden = true; }
     for (const t of [0, 1]) {
-      const ps = this.teams[t].filter(a => !bench.has(a));
+      const ps = this.lineSlots(this.teams[t].filter(a => !bench.has(a)), t);
       ps.forEach((a, i) => {
         a.reset(); a.active = true; a.root.visible = true; a.shadow.visible = true; a.role = 'in'; if (a.tag) a.tag.hidden = false;
         a.x = a.side * (HX - 0.45); a.z = -HZ + 0.6 + i * ((2 * HZ - 1.2) / (ps.length - 1));
@@ -4542,7 +4551,7 @@ class Game {
   updateTags() {
     const show = this.phase !== 'title';
     for (const a of this.all) {
-      const you = show && a === this.user && a.role === 'in';
+      const you = show && a === this.user && a.role === 'in' && a.key !== 'STAFF' && !a.staffName;
       let note = '';
       if (show && a.role === 'in' && a.oob > 0) note = 'BACK IN ' + Math.max(0, Math.ceil(RULES.oob - a.oob / 60));
       else if (show && a.role === 'returning') note = 'IN ' + Math.max(0, Math.ceil(RULES.back - a.backF / 60));
@@ -6146,7 +6155,7 @@ Object.assign(Game.prototype, {
     else this.balls.forEach((b, i) => drop(b, i % 2, i >> 1, Math.ceil(this.balls.length / 2)));   // half expiry: three balls per side
     for (const b of this.balls) if (b.state === 'flight') drop(b, b.x < 0 ? 0 : 1, 0, 1);
     for (const tm of [0, 1]) {
-      const ps = this.inPlayers(tm);
+      const ps = this.lineSlots(this.inPlayers(tm), tm);
       ps.forEach((a, i) => { a.x = a.side * (HX - 0.45); a.z = -HZ + 0.6 + i * ((2 * HZ - 1.2) / Math.max(1, ps.length - 1)); a.vx = a.vz = a.vh = 0; a.h = 0; a.oob = 0; a.ai.plan = null; a.ai.react = null; a.ai.claimBall = null; a.pendingOut = null; if (!a.locked() || a.state === 'stagger') a.set('idle'); a.yaw = a.team === 0 ? 100 * DEG : -100 * DEG; });
     }
     this.ctlTeam = -1; this.ctlT = 0; this.wcPlayN = null; this.$.ctl.hidden = true; this.ctlCountdown(0);
