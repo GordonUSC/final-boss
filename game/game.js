@@ -5251,11 +5251,14 @@ Object.assign(Game.prototype, {
   wcShowBoard(pick) {
     this.phase = 'title'; this.picking = false; this.wkView = true;
     if (this.opts.worlds) this.root.classList.add('wc-home');   // worlds/ page: no match HUD (the Sin City FINAL BOSS vs THE GLITCHES) behind the board
+    // World Champions art (assets-v2, loaded only here, never in Sin City): the empty Bangkok arena behind the board on the worlds/ page
+    this.root.style.setProperty('--wc-arena', `url('${this.base}assets/art/wc/arena-empty.jpg')`);
     if (!this.wcT) this.wcT = wcLoad();
     const T = pick ? null : this.wcT;
     if (T && (!WC.on || WC.div !== T.div)) this.wcEnter(T.div);
     this.sfx.music('music_weekend');
-    const art = this.base + 'assets/art/keyart-' + (this.native ? '1920' : '960') + '.jpg';
+    // World Champions key art: the 16:9 take on landscape, the 9:16 take on portrait (assets-v2; generic cartoon players, no text, no marks)
+    const art = this.base + 'assets/art/wc/keyart-' + ((window.innerHeight || 0) > (window.innerWidth || 0) ? '9x16' : '16x9') + '.jpg';
     const chip = (t) => `<i class="fbg-wc-chip">${t}</i>`;
     const rulesOf = (D) => (D.fmt === 'foam' ? ['6 balls', '3 m activation', '10 s Burden', 'set = 1 pt', 'No-Blocking at 3:00'] : ['5 balls', '5.5 m attack line', 'Advantage 5 + 5 s', 'set = 2 pts', '90 s final set']).concat(D.backIn ? ['17 m court'] : []);
     let body = '';
