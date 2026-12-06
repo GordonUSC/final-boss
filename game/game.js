@@ -23,17 +23,21 @@ let HZ = HZ_FULL;
 const WC_COURT_W = 9;
 // World Champions AI pacing (TUNE LOOP 2026-12-05, footage/tune/ITERATIONS.md): hold, build up, then fire a volley; one deep line plus a stepper
 const WC_AI = {
-  holdMin: { foam: 480, cloth: 720 }, holdRand: 300,   // frames a team holds before it fires (Foam 8 to 13 s, Cloth 12 to 17 s; Cloth's Advantage call forces it sooner)
+  holdMin: { foam: 450, cloth: 720 }, holdRand: 300,   // frames a team holds before it fires (Foam 7.5 to 12.5 s, Cloth 12 to 17 s; Cloth's Advantage call forces it sooner)
   firstMin: 30, firstRand: 360,           // the first attack of a set: 0.5 to 6.5 s after the rush, so the first out is never scripted
   playNRand: 170,                         // Cloth: the n called balls go in the first 3 s of the 5 s Play-N window, not on the whistle, unless the Burden or Advantage clock forces it
   loadedMin: { foam: 180, cloth: 1e9 },   // Foam, holding a majority of the balls: fire after 3 s (Cloth's Advantage call does this job)
   burdenWin: [0.8, 4.0],                  // Foam (Gordon 12/6): a team holding toward Burden releases at a random moment 4.0 to 0.8 s before it expires, new each possession
   burdenLast: 0.5,                        // Foam: if that attack has not gone by 0.5 s left, any AI holder throws at once (the Burden never expires on the AI)
-  volleyP: { foam: 0.17, cloth: 0.6 },    // chance an attack is a volley of every holder (else the stepper throws alone)
+  volleyP: { foam: 0.08, cloth: 0.55 },    // chance an attack is a volley of every holder (else the stepper throws alone)
   counterP: 0.2,                          // a loaded team answers the other side's attack within about 1 s
   foamSpeed: 1.12,                        // Foam AI throws come in 12% faster (Foam is the dodge-first, faster format)
   catchMul: 0.3,                          // World Champions catch chance (catches stay the signature, but earned)
-  depth: 7.0, depthRand: 0.9,             // the deep line: 7.0 to 7.9 m from the center line
+  depth: 7.5, depthRand: 1.0,             // non-holders wait deep: 7.5 to 8.5 m (TARGETING.md 5.3: median 8.1 m)
+  holdDepth: [4.5, 3.0],                  // holders live about 2 m in front of them: 4.5 to 7.5 m (median 6.0)
+  push: { foam: 1.5, cloth: 0.5 },        // a group push walks up to release 1.5 m (Foam) or 0.5 m (Cloth) from the center line (5.4)
+  pushSpeed: 1.6,                         // m/s on the walk-up (measured 1.44 average, 2.1 to 3.3 peak)
+  retrieve: 0.6,                          // a free ball is walked to, not sprinted (1.8 m/s peak; 5.6)
   step: { foam: 4.6, cloth: 5.2 },        // the stepper's spot while the team holds
   rushStep: 7.0,                          // players who do not rush crouch-step up to 7 m
   width: [0, 0, 6.7, 4.4, 6.1, 7.0, 7.4], // line width (m, of 9) by players alive: narrower as players go out, a wide split at 2
@@ -469,6 +473,19 @@ const WC_ROLES = [
   { role: 'BLOCKER', s: { comp: 0.86, aware: 0.8 } },
   { role: 'CLOSER', s: { acc: 0.88, comp: 0.82 } },
 ];
+// Team mixes (Gordon 12/6): each nation's game side is one seeded mix of roles plus a small rating tilt, so sides play differently.
+// These are game characterizations only: no text anywhere says a real national team plays this way. Slot 0 is always the CAPTAIN;
+// slots 1 and 5 are always throwing roles, so the Mixed rule below (2+ non-male players in throwing roles) still holds.
+const WC_MIXES = [
+  { id: 'balanced', roles: ['POWER ARM', 'CATCHER', 'RUSHER', 'BLOCKER', 'CLOSER'], tilt: {}, rush: 3, hold: 1, catch: 1, volley: 1, focus: 0.5 },
+  { id: 'blitz', roles: ['POWER ARM', 'RUSHER', 'RUSHER', 'POWER ARM', 'CLOSER'], tilt: { foot: 0.03, power: 0.03, catch: -0.04 }, rush: 4, hold: 0.6, catch: 0.6, volley: 1.4, focus: 0.8 },
+  { id: 'wall', roles: ['POWER ARM', 'CATCHER', 'CATCHER', 'BLOCKER', 'CLOSER'], tilt: { catch: 0.04, comp: 0.02, power: -0.04 }, rush: 2, hold: 1.4, catch: 1.45, volley: 0.7, focus: 0.3 },
+  { id: 'arms', roles: ['POWER ARM', 'POWER ARM', 'RUSHER', 'CATCHER', 'CLOSER'], tilt: { power: 0.04, acc: 0.02, aware: -0.04 }, rush: 3, hold: 0.8, catch: 0.8, volley: 1.3, focus: 0.9 },
+  { id: 'hands', roles: ['CLOSER', 'CATCHER', 'CATCHER', 'RUSHER', 'POWER ARM'], tilt: { catch: 0.03, aware: 0.03, foot: -0.04 }, rush: 2, hold: 1.45, catch: 1.6, volley: 0.6, focus: 0.2 },
+  { id: 'speed', roles: ['POWER ARM', 'RUSHER', 'RUSHER', 'RUSHER', 'CLOSER'], tilt: { foot: 0.05, acc: -0.03, comp: -0.02 }, rush: 4, hold: 0.75, catch: 0.7, volley: 1.2, focus: 0.6 },
+];
+function wcRole(a) { return WC.on && a && a.def ? a.def.role || null : null; }
+function wcMix(id) { return id === 'usa' ? WC_MIXES[0] : WC_MIXES[Math.floor(hash01(id + ':mix') * WC_MIXES.length) % WC_MIXES.length]; }
 // coed (feedback_dodgeball_is_coed; USA Dodgeball Worlds FAQ: Mixed is a 3/3 male/female-identifying split on court): every Mixed team is 3 and 3, at least 2 of the non-male players in power roles (captain, power arm, closer). The game has no injury subs, so the 3/3 holds every set.
 const WC_COED = [[0, 1, 2], [1, 5, 3], [0, 5, 4], [0, 1, 3]];
 const WC_SKIN = ['#f3d2b8', '#e9b997', '#e3ad88', '#d6a07a', '#c68a62', '#b07a52', '#8a5a3c', '#6a4029', '#5a3826', '#43291b'];
@@ -486,7 +503,8 @@ function wcTeam(id, div) {
   const N = WC_NAT[id], D = WC_DIVS[div], H = (k) => hash01(id + ':' + div + ':' + k);
   const coed = WC_COED[Math.floor(H('coed') * WC_COED.length) % WC_COED.length];
   const nums = []; for (let k = 0; nums.length < 6 && k < 200; k++) { const n = String(1 + Math.floor(H('n' + k) * 33)); if (!nums.includes(n)) nums.push(n); }
-  const ppl = WC_ROLES.map((R, i) => {
+  const mix = wcMix(id), slots = ['CAPTAIN'].concat(mix.roles);
+  const ppl = slots.map((role, i) => { const R = WC_ROLES.find(r => r.role === role);
     const g = D.mixed ? (coed.includes(i) ? 'f' : 'm') : (D.gender || 'f');
     const look = { g, hs: wcPickHS(g, H('hs' + i)), band: g === 'f' ? H('bd' + i) < 0.07 : H('bd' + i) < 0.7, vol: g === 'f' ? 1.4 : 1, gx: 1,   // wc31: women's hair volume up, headbands rare; gx strengthens the shoulder-to-hip cut (World Champions only; Sin City looks stay as they are) hc: WC_HAIR[Math.floor(H('hc' + i) * WC_HAIR.length)], skin: WC_SKIN[Math.floor(H('sk' + i) * WC_SKIN.length)],
       ht: +(0.93 + H('ht' + i) * 0.14).toFixed(2), bw: +((g === 'f' ? 0.88 : 0.96) + H('bw' + i) * 0.26).toFixed(2), eye: '#3a2412' };
@@ -497,7 +515,7 @@ function wcTeam(id, div) {
   return { id, nat: true, name: N.name, short: N.short, code: N.code, colors: N.colors, sig: N.sig, dark: N.dark, shape: 'ball', crest,
     emblem: '<circle cx="24" cy="25" r="13" fill="#fff"/>', who: '', scout: '', weak: { stat: 'none', text: '' }, ab: [], signs: ['GO ' + N.short + '!', N.code, 'CATCH = BACK IN'], taunt: '',
     w: { patience: 0.35 + H('pa') * 0.4, push: 0.35 + H('pu') * 0.4, fake: 0.2 + H('fk') * 0.4, flank: 0.3 + H('fl') * 0.4, calls: 0.3 + H('ca') * 0.4, lastBall: 0.8, multi: 0.2 + H('mu') * 0.4, catchFirst: 0.3 + H('cf') * 0.5, aimLow: 0.4 + H('al') * 0.3 },
-    boss: Object.assign({}, ppl[0], { stage: 'CAPTAIN ' + ppl[0].num }), players: ppl.slice(1) };
+    boss: Object.assign({}, ppl[0], { stage: 'CAPTAIN ' + ppl[0].num }), players: ppl.slice(1), mix: mix.id, tilt: mix.tilt };
 }
 // the home side: the player's nation (Team USA by default), numbers only, roles from the rules; coed in Mixed, one gender in Men's or Women's
 function wcHomeDefs(div, nat) { const t = wcTeam(nat || 'usa', div); return [t.boss].concat(t.players).map(p => Object.assign({}, p, { label: p.key })); }
@@ -3345,6 +3363,8 @@ class Game {
   // ------------------------------------------------ AI
   assignClaims() {
     const live = [this.liveCount(0), this.liveCount(1)];
+    const rushLim = WC.on && this.rushT < 100 ? [this.wcMixOf(0).rush, this.wcMixOf(1).rush] : null, rc = [0, 0];   // World Champions: a 2-rusher mix sends 2, the third ball waits
+    if (rushLim) for (const b of this.balls) if (b.state === 'rest' && b.claim) rc[b.claim.team]++;
     for (const b of this.balls) {
       let team = -1;
       if (b.state === 'rest' && this.rushT < RULES.rushF) { team = b.rushTeam; if (team === -2) { let bd2 = 1e9; for (const a of this.all) if (a.active && a.role === 'in' && !a.held) { const d = Math.hypot(a.x - b.x, a.z - b.z) - 2.4 * ((a.rt || FB_BASE).foot - 0.6); if (d < bd2) { bd2 = d; team = a.team; } } if (team === -2) team = -1; } }
@@ -3355,10 +3375,11 @@ class Game {
       const two = b.state === 'loose' && this.twoOK(team);   // TWO BALLS: a holder may go get a second only while the side has more balls than live players
       const ok = (a) => a && a.team === team && a.role === 'in' && (!a.held || (two && !a.held2)) && (a !== this.user || this.simAll) && !a.locked() && a.oob === 0 || (a && a.oob > 0 && a.ai.claimBall === b);
       if (ok(c) && c.ai.claimBall === b) continue;
+      if (rushLim && b.state === 'rest') { if (rc[team] >= Math.min(3, rushLim[team])) { if (c && c.ai.claimBall === b) c.ai.claimBall = null; b.claim = null; continue; } rc[team]++; }
       let best = null, bd = 1e9;
       for (const a of this.teams[team]) {
         if (!ok(a) || (a.ai.claimBall && a.ai.claimBall !== b && a.ai.claimBall.claim === a)) continue;
-        const d = Math.hypot(a.x - b.x, a.z - b.z) + (a.held ? TWO.claimPen : 0) - (b.state === 'rest' && this.rushT < RULES.rushF ? 2.4 * ((a.rt || FB_BASE).foot - 0.6) : 0); if (d < bd) { bd = d; best = a; }   // TAC2 speed split: quick feet run the rush
+        const d = Math.hypot(a.x - b.x, a.z - b.z) + (a.held ? TWO.claimPen : 0) - (b.state === 'rest' && this.rushT < RULES.rushF ? 2.4 * ((a.rt || FB_BASE).foot - 0.6) + (wcRole(a) === 'RUSHER' ? 3 : 0) : 0); if (d < bd) { bd = d; best = a; }   // TAC2 speed split: quick feet run the rush
       }
       if (c && c.ai.claimBall === b) c.ai.claimBall = null;
       b.claim = best; if (best) best.ai.claimBall = b;
@@ -3398,9 +3419,10 @@ class Game {
     if (this.reactIntent(a, it)) return it;
     if (a.held && !a.held2 && ai.claimBall && !(ai.plan && (ai.plan.k === 'sync' || ai.plan.k === 'throw' || ai.plan.k === 'pass')) && a.oob === 0 && a.held.cleared) { const b = ai.claimBall; return this.seek(a, it, b.x, b.z, false); }   // TWO BALLS: walk over for the off-hand ball
     if (a.held) return this.aiWithBall(a, it);
-    if (ai.claimBall) { const b = ai.claimBall; const tx = b.state === 'rest' ? b.x + a.side * 0.35 : b.x; return this.seek(a, it, tx, b.z, true); }
+    if (ai.claimBall) { const b = ai.claimBall; const tx = b.state === 'rest' ? b.x + a.side * 0.35 : b.x; if (WC.on && b.state !== 'rest') { this.seek(a, it, tx, b.z, false); it.mx *= WC_AI.retrieve; it.mz *= WC_AI.retrieve; return it; } return this.seek(a, it, tx, b.z, true); }   // one player walks to a free ball (5.6)
+    { const pm = this.postMove(a, it); if (pm) return pm; }
     if (this.phase === 'play' && this.rushT < RULES.rushF && !a.held && a.oob === 0) {
-      if (WC.on) { this.seek(a, it, a.side * Math.min(HX - 0.45, WC_AI.rushStep), a.z, false); it.mx *= 0.45; it.mz *= 0.45; return it; }
+      if (WC.on) { const rl = wcRole(a); if (rl === 'RUSHER' || (rl === 'POWER ARM' && this.wcMixOf(a.team).rush >= 4)) return this.seek(a, it, a.side * 4.5, a.z, true); this.seek(a, it, a.side * Math.min(HX - 0.45, WC_AI.rushStep), a.z, false); it.mx *= 0.45; it.mz *= 0.45; return it; }   // RUSHERs (and a 4-rush mix's POWER ARM) go up; the rest crouch-step
       return this.seek(a, it, a.side * (HX - 0.45), a.z, false);
     }
     if (a.oob > 0) return this.seek(a, it, a.side * (HX - 0.8), Math.max(-3.5, Math.min(3.5, a.z)), false);
@@ -3411,6 +3433,7 @@ class Game {
     let tx = ai.wander[0], tz = ai.wander[1];
     if (WC.on && ai.wcHome) { if (ai.t % 100 === 1) ai.wdz = (Math.random() - 0.5) * 0.8; tx = ai.wcHome[0]; tz = Math.max(-(HZ - 0.6), Math.min(HZ - 0.6, ai.wcHome[1] + (ai.wdz || 0))); }   // drift sideways only
     if (foeHeld >= 3) tx = a.side * Math.max(Math.abs(tx), 6.2);
+    if (!WC.on) tx = a.side * Math.max(Math.abs(tx), 6.8);   // Sin City: non-holders wait deep too (TARGETING.md 5.3, 5.5)
     const d = Math.hypot(tx - a.x, tz - a.z);
     if (d > 0.4) { it.mx = (tx - a.x) / d * 0.6; it.mz = (tz - a.z) / d * 0.6; }
     return it;
@@ -3611,7 +3634,7 @@ class Game {
       const S = P.s;
       if (!S.target || S.target.role !== 'in' || this.frame > S.at + 30) { ai.plan = null; a.syncTarget = null; return it; }
       if (this.frame >= S.at) { a.syncTarget = S.target; a.tac2Vid = S.vid || 0; it.throw = true; ai.plan = null; return it; }
-      const tx = a.side * (WC.on ? 3.6 : ATK + 0.9); if (Math.abs(tx - a.x) > 0.4) it.mx = Math.sign(tx - a.x) * 0.7; return it;
+      const tx = a.side * (WC.on ? (S.rd != null ? S.rd : 3.6) : ATK + 0.9); if (Math.abs(tx - a.x) > 0.3) it.mx = Math.sign(tx - a.x) * (WC.on && S.sp ? S.sp : 0.7); return it;   // World Champions: the push walks up at the measured pace
     }
     if (ai.t < ai.delay) { const tx = a.side * 4.2; if (Math.abs(tx - a.x) > 0.6) it.mx = Math.sign(tx - a.x) * 0.5; return it; }
     if (P.k === 'pass') { const m = P.to && P.to.role === 'in' && P.to !== a && !P.to.held ? [P.to] : this.inPlayers(a.team).filter(x => x !== a && !x.held && Math.abs(x.x) > ATK); if (m.length) { a.passTarget = m[(Math.random() * m.length) | 0]; it.pass = true; } else it.throw = true; ai.plan = null; return it; }
@@ -3669,12 +3692,12 @@ class Game {
       const last = this.liveCount(a.team) === 1;
       const delay = delay0;
       let kind;
-      if (a.held) kind = last ? 'dodge' : (this.abBlockKind(a) || Math.random() < 0.8 + 0.18 * r.comp ? 'block' : 'dodge');     // block and hold; the last one standing dodges, then punishes
+      if (a.held) kind = last ? 'dodge' : (wcRole(a) === 'BLOCKER' || this.abBlockKind(a) || Math.random() < 0.8 + 0.18 * r.comp ? 'block' : 'dodge');     // block and hold; the last one standing dodges, then punishes
       else {
         // no-sting balls are very catchable: catch first at chest height, then duck high balls, else sidestep
         const chest = hImp > 0.6 * sc && hImp < 1.5 * sc;
         let pc = (chest ? 0.4 + 0.55 * r.catch : 0.12 + 0.3 * r.catch) * (1 + this.abil('catchWindow', a.team)); if (trick) pc *= 0.55; if (heavy) pc *= 0.7; if (last) pc *= 0.7;
-        pc *= this.abCatchMul(a, hImp, sc); if (B.hard) pc *= 0.6; pc *= this.tac2CatchMul(B); if (WC.on && (th !== this.user || this.simAll)) pc *= WC_AI.catchMul;   // AI vs AI only: the player's throws still meet elite hands
+        pc *= this.abCatchMul(a, hImp, sc); if (B.hard) pc *= 0.6; pc *= this.tac2CatchMul(B); if (WC.on && (th !== this.user || this.simAll)) pc *= WC_AI.catchMul * (WC.fmt === 'cloth' ? 0.75 : 1) * this.wcMixOf(a.team).catch; if (wcRole(a) === 'CATCHER') pc *= 1.3; if (WC.on && B.inSync) pc *= 0.67;   // AI vs AI only: the player's throws still meet elite hands
         if (Math.random() < pc || this.abHighCatch(a, hImp, sc)) kind = 'catch';
         else kind = this.pickEvade(a, hImp, sc, impactF - (this.wf || 0) - delay);
       }
@@ -3971,6 +3994,23 @@ class Game {
     const tx = f ? w.x + (f.x - w.x) * 0.22 : w.x - w.side * 0.9, tz = f ? w.z + (f.z - w.z) * 0.22 : w.z;
     this.awStat('tac_coverStep'); return this.seek(a, it, Math.max(Math.min(tx, a.side > 0 ? HX - 0.3 : -0.3), a.side > 0 ? 0.3 : -(HX - 0.3)), Math.max(-(HZ - 0.4), Math.min(HZ - 0.4, tz)), false);
   }
+  tgtScore(m, f) {
+    // near lane first, then the player who just threw, is backpedaling, bent over or on the floor, the same target again within 4 s, and the front line
+    const fv = f.facingVec(), away = fv[0] * (m.x - f.x) + fv[1] * (m.z - f.z) < 0, mem = this.tgtMem && this.tgtMem[m.team];
+    return -0.6 * Math.abs(f.z - m.z) + (away ? 2 : 0) + (f.state === 'catchready' ? -2.5 : 0) + (f.held ? -1 : 0)
+      + (this.frame - (f.relF == null ? -1e4 : f.relF) < 90 ? 2.5 : 0) + (f.vx * f.side > 1 ? 2 : 0) + (f.state === 'squat' ? 1.5 : 0) + (f.state === 'dive' || f.state === 'getup' || f.state === 'down' ? 2 : 0)
+      + (mem && mem.f === f && this.frame - mem.t < 240 ? 1.5 : 0) + (Math.abs(f.x) < 3 ? 2.5 : 0) + Math.random() * 1.5;
+  }
+  tgtRemember(m, f) { (this.tgtMem || (this.tgtMem = [{}, {}]))[m.team] = { f, t: this.frame }; }
+  postMove(a, it) {
+    // after a throw from the front: hold at the line about 1 s (the punish window), then backpedal facing forward 3 to 4 m in 2 s
+    const P = a.ai.post; if (!P) return null;
+    if (this.frame > P.end || this.phase !== 'play') { a.ai.post = null; return null; }
+    if (this.frame < P.hold) return it;
+    const tx = a.side * P.d; if (Math.abs(tx - a.x) < 0.3) { a.ai.post = null; return null; }
+    it.mx = Math.sign(tx - a.x) * 0.55; return it;
+  }
+  wcMixOf(team) { const id = team === 0 ? wcMix((WC.nat) || 'usa').id : ((this.opp && this.opp.wk && this.opp.wk.mix) || 'balanced'); return WC_MIXES.find(x => x.id === id) || WC_MIXES[0]; }
   pickTarget(a, it) {
     const foes = this.inPlayers(1 - a.team).filter(f => f.oob === 0); if (!foes.length) return null;
     if (a === this.user) {
@@ -3983,9 +4023,11 @@ class Game {
       const fv = f.facingVec(); const tx = a.x - f.x, tz = a.z - f.z; const away = (fv[0] * tx + fv[1] * tz) < 0;
       // throw where they are not looking, at the busy, and at rushers who linger up front; avoid a set catcher
       const linger = Math.abs(f.x) < ATK + 0.6 ? 2 : 0, set = f.state === 'catchready' ? -2.5 : 0, busy = f.ai.claimBall ? 1.5 : 0;
-      const s = (away ? 3 : 0) + (f.locked() ? 2 : 0) + (f.held ? -1.5 : 0) + linger + set + busy - Math.hypot(tx, tz) * 0.25 + Math.random() * 2.5 + (f === this.user ? 0.6 : 0);
+      const mem = this.tgtMem && this.tgtMem[a.team], recent = this.frame - (f.relF == null ? -1e4 : f.relF) < 90;
+      const s = (away ? 3 : 0) + (f.locked() ? 2 : 0) + (f.held ? -1.5 : 0) + linger + set + busy - Math.abs(tz) * 0.6 - Math.abs(tx) * 0.1 + (recent ? 2.5 : 0) + (f.vx * f.side > 1 ? 2 : 0) + (mem && mem.f === f && this.frame - mem.t < 240 ? 1.5 : 0) + Math.random() * 2.5 + (f === this.user ? 0.6 : 0);
       if (s > bs) { bs = s; best = f; }
     }
+    if (best) this.tgtRemember(a, best);
     return best;
   }
   pickPass(a, it) {
@@ -4003,6 +4045,7 @@ class Game {
     if (a === this.user) this.wcUserThrew = true;
     // TWO BALLS: one ball per throw; the off-hand ball stays in hand (it moves to the throwing hand after the follow-through)
     a.twoSwap = !!a.held2; a.held = a.held2 || null; a.held2 = null; B.holder = null; B.byUser = a === this.user; B.thrower = a; B.team = a.team; B.age = 0; B.hitSet = new Set(); B.pending = null; B.bounces = 0; B.claim = null;
+    if (a.throwType !== 'pass') { a.relF = this.frame; if (this.aiPlays(a) && Math.abs(a.x) < 4.5) a.ai.post = { hold: this.frame + 60, end: this.frame + 180, d: Math.min(HX - 1, Math.abs(a.x) + 3.5) }; }   // TARGETING.md 5.4
     B.fromSide = a.side; B.crossed = false; B.live = false; B.deflected = false; B.forceHead = !!a.forceHead; a.forceHead = false;
     const hx = a.x + Math.sin(a.yaw) * 0.4, hz = a.z + Math.cos(a.yaw) * 0.4;
     B.x = hx; B.z = hz; B.h = a.h + 1.45 * a.scale; B.state = 'flight'; B.type = a.throwType; B.power = a.wantPower; B.pierce = 0; this.abRelease0(a, B); if (WC.on && B.type !== 'pass') this.wcOnThrow(a);
@@ -6411,7 +6454,7 @@ Object.assign(Game.prototype, {
     this.wcSheetClose(true); this.wkView = false; this.$.card.classList.remove('is-wk');
     if (this.$.ctl) { this.$.ctl.hidden = true; this.$.ctl.innerHTML = ''; } this.lastCtlSec = -1;   // never carry the last match's ADVANTAGE / Burden pill into the next one
     const t = wcTeam(n.opp, T.div), b = wcOppLevel(n.opp, T.div, T.nat) + n.off + (DIFF_OFF[this.opts.difficulty] || 0) * 0.5;
-    t.rt = {}; t.brt = {}; for (const k of ['aware', 'catch', 'acc', 'power', 'foot', 'comp']) { t.rt[k] = b; t.brt[k] = b + 0.1; }
+    t.rt = {}; t.brt = {}; for (const k of ['aware', 'catch', 'acc', 'power', 'foot', 'comp']) { const tl = (t.tilt && t.tilt[k]) || 0; t.rt[k] = b + tl; t.brt[k] = b + 0.1 + tl; }   // rank strength, tilted by the team mix
     t.id = n.opp + '-' + T.div + '-' + n.stage; t.nid = n.opp; t.rank = 0;
     // kits (JERSEYS.md s3, s5): Team USA home white in pools, the navy playoff kit in knockouts; any other nation plays in its home kit.
     // On a clash the opponent wears away; if that still clashes, the player's nation changes to its away kit instead.
@@ -6558,14 +6601,17 @@ Object.assign(Game.prototype, {
       order.forEach((m, i) => {
         const z = n === 1 ? Math.sin(this.frame * 0.006) * 2.2 : -W / 2 + i * W / (n - 1);
         if (m.ai.wcD == null) m.ai.wcD = A.depth + Math.random() * A.depthRand;
-        m.ai.wcZ = z; m.ai.wcHome = [m.side * Math.min(HX - 0.4, m.ai.wcD), Math.max(-(HZ - 0.5), Math.min(HZ - 0.5, z))];
+        const rl = wcRole(m), dd = m.ai.wcD + (rl === 'CATCHER' ? 0.5 : 0) + (rl === 'CLOSER' && n <= 2 ? 0.6 : 0);
+        m.ai.wcZ = z; m.ai.wcHome = [m.side * Math.min(HX - 0.4, dd), Math.max(-(HZ - 0.5), Math.min(HZ - 0.5, z))];
       });
     }
     if (this.rushT < RULES.rushF) return;
     const H = live.filter(m => m.held && m.held.cleared && m.oob === 0 && this.aiPlays(m) && !m.rushCarry);
     if (!H.length) { S.since = 0; S.stepper = null; return; }
-    if (!S.since) { S.since = this.frame; S.fireAt = this.frame + (S.first ? A.firstMin + Math.random() * A.firstRand : A.holdMin[WC.fmt] + Math.random() * A.holdRand); S.stepper = null; }
-    if (!S.stepper || !H.includes(S.stepper)) S.stepper = H.slice().sort((p, q) => Math.abs(p.x) - Math.abs(q.x))[0];
+    const MX = this.wcMixOf(t);
+    if (!S.since) { S.since = this.frame; S.fireAt = this.frame + (S.first ? A.firstMin + Math.random() * A.firstRand : (A.holdMin[WC.fmt] + Math.random() * A.holdRand) * MX.hold); S.stepper = null; }   // each mix holds at its own tempo
+    const lead = (m) => Math.abs(m.x) + ({ 'POWER ARM': -6, CATCHER: 6 }[wcRole(m)] || 0);   // the POWER ARM is the stepper and leads; a CATCHER rarely throws first
+    if (!S.stepper || !H.includes(S.stepper)) S.stepper = H.slice().sort((p, q) => lead(p) - lead(q))[0];
     for (const m of H) if (m.ai.plan && m.ai.plan.k === 'sync' && this.frame > m.ai.plan.s.at + 40) m.ai.plan = null;   // a stale call never blocks the next one (wc-stall)
     if (WC.fmt === 'foam') {   // one release moment per Burden possession (the count restarts on every throw)
       if (this.ctlTeam !== t) S.bLeft = null;
@@ -6581,25 +6627,33 @@ Object.assign(Game.prototype, {
     const forced = WC.fmt === 'foam' ? (this.ctlTeam === t && S.bLeft != null && this.ctlT >= R.burden - S.bLeft) : !!(this.wcPlayN && this.wcPlayN.team === t);
     if (forced && WC.fmt === 'cloth' && !S.playAt) S.playAt = this.frame + Math.random() * A.playNRand;
     let go = forced && (WC.fmt === 'foam' || this.frame >= S.playAt);
-    if (!go && this.liveCount(t) <= 2) go = this.frame > S.since + 30 && foes.some(f => Math.abs(f.x) < 5 && !f.locked());   // the last two hoard, deep: only a foe who steps in gets a ball
+    if (!go && this.liveCount(t) <= 2) go = this.frame > S.since + 30 && foes.some(f => Math.abs(f.x) < (H.some(m => wcRole(m) === 'CLOSER') ? 4 : 5) && !f.locked());   // a CLOSER waits for a foe inside 4 m   // the last two hoard, deep: only a foe who steps in gets a ball
     else if (!go) go = this.frame >= S.fireAt || (H.length >= TAC2_MAJ() && this.frame >= S.since + A.loadedMin[WC.fmt]);
     if (!go) return;
-    const all = [S.stepper].concat(H.filter(m => m !== S.stepper).sort((p, q) => Math.abs(p.x) - Math.abs(q.x)));
+    const all = [S.stepper].concat(H.filter(m => m !== S.stepper).sort((p, q) => lead(p) - lead(q)));
     let M = all;
     if (forced && WC.fmt === 'cloth') M = M.slice(0, Math.max(1, this.wcPlayN.n - this.wcPlayN.throws));   // Cloth: play exactly the n balls called
-    else if (Math.random() >= A.volleyP[WC.fmt]) M = M.slice(0, 1);   // one Foam attempt resets the Burden
-    const few = this.liveCount(t) <= 2, used = new Set(), at = this.frame + (few || (forced && WC.fmt === 'foam') ? 6 : 24 + ((Math.random() * 18) | 0));   // a Burden release goes on its chosen moment
+    else if (Math.random() >= Math.min(0.95, A.volleyP[WC.fmt] * MX.volley)) M = M.slice(0, 1);   // one Foam attempt resets the Burden
+    // a Burden release, the last two and Cloth's called balls are deep throws on the spot; anything else is a group push up to the release line (TARGETING.md 5.4)
+    const few = this.liveCount(t) <= 2, deep = few || (forced && WC.fmt === 'foam'), used = new Set();
+    const rd = A.push[WC.fmt], lead0 = Math.abs(S.stepper.x), walk = deep ? 0 : Math.max(0, lead0 - rd);
+    const T = deep ? 6 : Math.round(Math.min(forced ? 90 : 200, Math.max(40, walk / A.pushSpeed * 60))), at = this.frame + T;
+    const cap = live.some(m => wcRole(m) === 'CAPTAIN');   // the CAPTAIN calls the release: tight with the captain in, looser without
+    const focus = foes.length <= 2 || Math.random() < MX.focus, vid = M.length > 1 ? ++this.tac2State().vid : 0;   // one-target volleys by team style, always on the last two (T6)
+    let focusT = null;
     for (let i = 0; i < M.length; i++) { const m = M[i];
       let best = null, bs = -1e9;
-      for (const f of foes) {
-        if (used.has(f) && used.size < foes.length) continue;
-        const fv = f.facingVec(), away = fv[0] * (m.x - f.x) + fv[1] * (m.z - f.z) < 0;   // far diagonal first, then whoever is not looking, never a set catcher
-        const s = Math.abs(f.z - m.z) + (away ? 2 : 0) + (f.state === 'catchready' ? -2.5 : 0) + (f.held ? -1 : 0) + (f.locked() ? 1.5 : 0) + (Math.abs(f.x) < ATK + 1.5 ? 1.5 : 0) + Math.random() * 1.5;
-        if (s > bs) { bs = s; best = f; }
+      if (focus && focusT) best = focusT;
+      else for (const f of foes) {
+        if (!focus && used.has(f) && used.size < foes.length) continue;
+        const sc = foes.length <= 2 ? -Math.hypot(f.x - m.x, f.z - m.z) : this.tgtScore(m, f);
+        if (sc > bs) { bs = sc; best = f; }
       }
-      if (i === 0 && M.length === 1 && best === this.user && !this.simAll && all.length > 1) M = all;   // never a lone ball at the player: the whole volley goes, each ball at a different target, released within 0.2 s
-      used.add(best); m.rushCarry = false;
-      m.ai.plan = { k: 'sync', s: { at: at + (i ? 2 + ((Math.random() * 10) | 0) : 0), target: best, team: t } }; m.ai.t = 0;
+      if (i === 0) focusT = best;
+      if (i === 0 && M.length === 1 && best === this.user && !this.simAll && all.length > 1) M = all;   // never a lone ball at the player: the whole volley goes, released within 0.2 s
+      used.add(best); m.rushCarry = false; this.tgtRemember(m, best);
+      const d = Math.abs(m.x), sp = deep || d <= rd ? 0 : Math.min(0.9, (d - rd) / (T / 60) / 3.2);
+      m.ai.plan = { k: 'sync', s: { at: at + (i ? (cap ? (Math.random() * 6) | 0 : 2 + ((Math.random() * 12) | 0)) : 0), target: best, team: t, vid, rd: deep ? d : rd, sp } }; m.ai.t = 0;
     }
     this.awStat('wcAttack_' + M.length); S.since = 0; S.stepper = null; S.first = false; S.playAt = 0;
     // the other side, if loaded, answers the attack within about a second
@@ -6610,9 +6664,14 @@ Object.assign(Game.prototype, {
     const P = a.ai.plan;
     if (P && (P.k === 'sync' || P.k === 'pass' || P.k === 'throw')) return null;   // the attack (or a called pass) goes through the normal flow
     if (P) a.ai.plan = null;
+    { const pm = this.postMove(a, it); if (pm) return pm; }
     const S = this.wcV && this.wcV[a.team], h = a.ai.wcHome || [a.side * 7, a.z];
-    const tx = S && S.stepper === a ? a.side * WC_AI.step[WC.fmt] : h[0], tz = h[1], d = Math.hypot(tx - a.x, tz - a.z);
-    if (d > 0.35) { it.mx = (tx - a.x) / d * 0.6; it.mz = (tz - a.z) / d * 0.6; }
+    if (a.ai.wcHD == null) a.ai.wcHD = WC_AI.holdDepth[0] + Math.random() * WC_AI.holdDepth[1];
+    const hd = wcRole(a) === 'BLOCKER' ? 7.5 + (a.ai.wcHD - 4.5) / 3 : Math.min(Math.abs(h[0]), a.ai.wcHD);   // holders live about 2 m in front of the line; the BLOCKER holds deep (7.5 to 8.5 m) and blocks
+    let tx = S && S.stepper === a ? a.side * WC_AI.step[WC.fmt] : a.side * Math.min(HX - 0.4, hd), tz = h[1];
+    if (this.liveCount(a.team) <= 2) tx = h[0];   // the last two hoard at their deep, wide spots
+    const d = Math.hypot(tx - a.x, tz - a.z);
+    if (d > 0.35) { it.mx = (tx - a.x) / d * 0.45; it.mz = (tz - a.z) / d * 0.45; }   // holders drift at about 1.4 m/s
     if (!a.locked() && this.frame >= (a.ai.wcPump || 0)) {
       const first = !a.ai.wcPump; a.ai.wcPump = this.frame + 60 + ((Math.random() * 90) | 0);
       if (!first && S && S.since && this.frame < S.fireAt - 40 && Math.random() < 0.6) {
