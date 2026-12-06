@@ -1849,7 +1849,7 @@ class Game {
   <div class="fbg-cd" hidden aria-hidden="true"><div class="fbg-cd-disc"><b class="fbg-cd-n"></b></div><span class="fbg-cd-t"></span></div>
   <div class="fbg-meter"><b>DASH</b><div class="fbg-steps"></div><span class="fbg-mhint"></span></div>
   <div class="fbg-keys" aria-hidden="true"><span><i>WASD</i>Move</span><span class="k-throw"><i>J</i><i class="m">LMB</i>Throw</span><span class="k-catch"><i>K</i><i class="m">RMB</i>Catch</span><span class="k-dash"><i>U</i>Dash</span><span><i>L</i>Jump</span><span class="k-pass"><i>Shift</i><i>E</i>Pass</span><span><i>Q</i>Switch</span><span><i>Esc</i>Time out</span><span><i>M</i>Menu</span></div>
-  <div class="fbg-btns"><button class="fbg-btn ghost fbg-qual" type="button">Quality: Auto</button><button class="fbg-btn ghost fbg-menu" type="button" hidden>Menu <span class="fbg-kbd">M</span></button><button class="fbg-btn ghost fbg-sound" type="button" aria-pressed="false">Sound off</button><button class="fbg-btn ghost fbg-pause" type="button">Time out</button></div>
+  <div class="fbg-btns"><button class="fbg-btn ghost fbg-qual" type="button">Quality: Auto</button><button class="fbg-btn ghost fbg-menu" type="button" hidden>Menu <span class="fbg-kbd">M</span></button><button class="fbg-btn ghost fbg-sound" type="button" aria-pressed="${readSnd() !== 'off'}">${readSnd() !== 'off' ? 'Sound on' : 'Sound off'}</button><button class="fbg-btn ghost fbg-pause" type="button">Time out</button></div>
   <div class="fbg-vs" hidden></div>
   <div class="fbg-poster"><p>Boss Rush needs WebGL. This is a still from the game.</p></div>
   <div class="fbg-sr" aria-live="polite"></div>
@@ -1956,8 +1956,10 @@ class Game {
     const req = this.root.requestFullscreen || this.root.webkitRequestFullscreen;
     if (req) { try { const p = req.call(this.root, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
   }
+  // what the sound buttons show: on by default (fbg-sound2 unset) even before the first gesture unlocks audio; only a manual off reads off
+  sndOn() { return this.sfx.on || readSnd() !== 'off'; }
   toggleSound(v) {
-    const on = v != null ? v : !this.sfx.on; this.sfx.enable(on); saveSnd(on);
+    const on = v != null ? v : !this.sndOn(); this.sfx.enable(on); saveSnd(on);
     if (on) this.sfx.music(this.phase === 'title' || this.phase === 'result' ? 'music_menu' : 'music_match');
     this.$.sound.setAttribute('aria-pressed', String(on)); this.$.sound.textContent = on ? 'Sound on' : 'Sound off';
     const b = this.$.card.querySelector('.fbg-snd'); if (b) b.textContent = on ? 'Sound on' : 'Sound off';
@@ -2001,13 +2003,8 @@ class Game {
     this.applyTier(true);
     const aspect = W / H, v = this.view;
     v.wide = aspect >= 1.25;
-    v.fov = v.wide ? 27 : 40;
-    const halfW = v.wide ? 10.6 : 8.2;
-    v.d = halfW / (Math.tan(v.fov / 2 * DEG) * aspect);
-    // wide screens keep a 16:9 safe frame: on 21:9 or 32:9 the court depth sets the distance, so nothing is cropped top or bottom
-    if (v.wide && aspect > 16 / 9) v.d = Math.max(v.d, halfW / (Math.tan(v.fov / 2 * DEG) * (16 / 9)));
-    v.tz = v.wide ? -2.3 : -1.4;
-    v.d *= 1 + 0.7 * (HZ_FULL - 4.5) / 4.5; v.tz += v.wide ? 0.55 * (HZ_FULL - 4.5) : -2.2;   // re-frame for the wider court (COURT_W): pull back and center the extra width
+    v.fov = v.wide ? 21 : 30;   // wc52: a longer lens (was 27 wide, 40 tall) so the far side reads nearly as big as the near side
+    this._fitKey = null; this.fitGame(true);
     // desktop HUD type scale: the HUD was drawn for a ~600 px tall stage; in full window it grows with the screen (1080p about 1.45x, 1440p about 1.9x)
     const z = this.full ? Math.max(1, Math.min(2.4, H / 745)) : 1;
     this.root.style.setProperty('--fbg-z', z.toFixed(3));
@@ -2016,6 +2013,54 @@ class Game {
     this.placeBackdrop();
     if (this.layoutStands) this.layoutStands();
     this.checkRotate();
+  }
+  // the game camera's distance and aim (Gordon 12/6, "move the camera closer"): the closest lens that still holds both back lines, the near
+  // corners inside the screen edges and safe areas, the far side line below the top HUD, the far outline queue and a 5 m lob under the top
+  // edge, and (tall) the near line above the thumb row. The court sits centered in that room. Refit on resize, on a court change (World
+  // Champions' 9 m width) or when the HUD band changes; a refit in play eases in so the lens never jumps
+  fitGame(snap, live) {
+    const v = this.view, W = this.W, H = this.H; if (!W || !H || !this.$ || !this.$.stage) return;
+    const st = this.$.stage.getBoundingClientRect(), aspect = W / H, tall = !v.wide;
+    if (!this._safeEl) { const e = document.createElement('div'); e.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; this.root.appendChild(e); this._safeEl = e; }
+    const sa = getComputedStyle(this._safeEl), sl = parseFloat(sa.paddingLeft) || 0, sr = parseFloat(sa.paddingRight) || 0;
+    // the top HUD band (team panels and the clock), measured; a stage without it (title) assumes the in-play band
+    let hudB = 0; const hud = this.root.querySelector('.fbg-hud');
+    if (hud && !hud.closest('[hidden]') && getComputedStyle(hud).display !== 'none') { const r = hud.getBoundingClientRect(); if (r.height > 8 && r.bottom - st.top < H * 0.4) hudB = r.bottom - st.top; }
+    if (hudB < 8) hudB = H * (tall ? 0.14 : 0.24);
+    // the floor of the room: the stage bottom; in a tall frame the thumb row that rides above the control band (CALL, SWITCH, DASH) too
+    let botLim = H - 4;
+    if (tall) for (const e of this.root.querySelectorAll('.fbg-touch .fbg-tb')) { if (e.closest('[hidden]') || getComputedStyle(e).display === 'none') continue; const r = e.getBoundingClientRect(); if (r.height > 2 && r.top < st.bottom && r.bottom > st.top + H * 0.5) botLim = Math.min(botLim, r.top - st.top - 8); }
+    // CALL rides 8 px under the HUD at the left edge in landscape (the stands corner outside the court), never closer than 8 px to the pad
+    const cb = this.root.querySelector('.fbg-touch > .fbg-tb.callb'), tch = this.$.touch;
+    if (cb && tch) { if (this.mobile && v.wide) { const tr = tch.getBoundingClientRect(), sk = this.$.stick && this.$.stick.getBoundingClientRect(); let y = st.top + hudB + 8 - tr.top; if (sk && sk.height && !this.$.stick.classList.contains('free')) y = Math.min(y, sk.top - tr.top - 8 - (cb.offsetHeight || 44)); cb.style.top = Math.max(0, Math.round(y)) + 'px'; } else cb.style.top = ''; }
+    const key = [W, H, HZ, Math.round(hudB / 6), Math.round(botLim / 6), Math.round(sl), Math.round(sr), v.fov].join(':');
+    if (key !== this._fitKey) this._fitKey = key;
+    else if (!live) return;
+    const tf = Math.tan(v.fov / 2 * DEG), X = HX_FULL + 0.12, Zn = HZ + 0.12;   // the painted lines; players past them are framed one by one below
+    // players in play are framed too: feet (with 0.3 s of lead and a body's width, a body length when laid out) inside the sides and above
+    // the floor, heads under the top edge; a ball fetched from behind the back line eases the lens out and it settles back after
+    const F = [], Hd = [];
+    if (live) for (const a of this.all) {
+      if (!a.active || !a.root.visible || a.role === 'gone') continue;
+      const sc = a.scale || 1, lead = (q) => Math.max(-1.5, Math.min(1.5, (q || 0) * 0.3)), pd = (a.state === 'down' || a.state === 'hitstun' || (a.h || 0) > 0.3 ? 1.2 : 0.45) * sc;
+      const x0 = Math.max(-HX_FULL - 2.2, Math.min(a.x, a.x + lead(a.vx)) - pd), x1 = Math.min(HX_FULL + 2.2, Math.max(a.x, a.x + lead(a.vx)) + pd), zn = Math.min(HZ + 2, Math.max(a.z, a.z + lead(a.vz)) + 0.3), zf = Math.min(a.z, a.z + lead(a.vz));
+      if (Math.abs(x0) > HX_FULL || Math.abs(x1) > HX_FULL || zn > Zn) F.push(x0, zn, x1);
+      Hd.push(a.x, 2.3 * sc + (a.h || 0), zf);
+    }
+    const sy = (d, tz, x, y, z) => { const cy = SINP * d, cz = tz + COSP * d, ry = y - cy, rz = z - cz, w = -ry * SINP - rz * COSP, b = ry * COSP - rz * SINP; return (1 - b / (w * tf)) / 2 * H; };
+    const sx = (d, tz, x, y, z) => { const cy = SINP * d, cz = tz + COSP * d, ry = y - cy, rz = z - cz, w = -ry * SINP - rz * COSP; return (x / (w * tf * aspect) + 1) / 2 * W; };
+    const top = (d, tz) => { let m = Math.min(sy(d, tz, 0, 0, -HZ) - (hudB + 6), sy(d, tz, 0, 2.6, -(HZ + 1.9)) - 2, sy(d, tz, 0, 5, 0) - 2); for (let i = 0; i < Hd.length; i += 3) m = Math.min(m, sy(d, tz, Hd[i], Hd[i + 1], Hd[i + 2]) - 2); return m; };
+    const bot = (d, tz) => { let m = botLim - sy(d, tz, X, 0, Zn); for (let i = 0; i < F.length; i += 3) m = Math.min(m, botLim - sy(d, tz, 0, 0, F[i + 1])); return m; };
+    const aim = (d) => { let lo = -14, hi = 14; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (top(d, m) - bot(d, m) > 0) lo = m; else hi = m; } return (lo + hi) / 2; };
+    const side = (d, tz) => { if (sx(d, tz, -X, 0, Zn) < sl + 4 || sx(d, tz, X, 0, Zn) > W - sr - 4) return false; for (let i = 0; i < F.length; i += 3) if (sx(d, tz, F[i], 0, F[i + 1]) < sl + 4 || sx(d, tz, F[i + 2], 0, F[i + 1]) > W - sr - 4) return false; return true; };
+    const ok = (d) => { const tz = aim(d); return top(d, tz) >= 0 && bot(d, tz) >= 0 && side(d, tz); };
+    let lo = 6, hi = 90; if (!ok(hi)) lo = hi;
+    for (let i = 0; i < 36 && hi - lo > 0.01; i++) { const m = (lo + hi) / 2; if (ok(m)) hi = m; else lo = m; }
+    // out at once, back in slowly (a fit every 10 frames closes 12% of the gap), so the lens never bobs
+    const dN = !snap && v.dT != null && hi < v.dT ? v.dT + (hi - v.dT) * 0.12 : hi;
+    v.dT = dN; v.tzT = aim(dN);
+    if (snap || v.d == null) { v.d = v.dT; v.tz = v.tzT; }
+    this.pxPerUnit = H / (2 * v.dT * tf);
   }
   buildWorld() {
     const S = this.scene;
@@ -3308,7 +3353,7 @@ class Game {
     const timeout = !auto && !this.timeoutUsed, menu = auto === 'menu';
     if (timeout) { this.timeoutUsed = true; this.timeoutT = RULES.timeout * 60; this.clothSuspend(); }
     else this.timeoutT = 0;
-    this.$.card.innerHTML = `<h2>${timeout ? 'TIME <em>OUT</em>' : menu ? '<em>MENU</em>' : 'PAUSED'}</h2><p class="fbg-to">${timeout ? 'Your one 30 second time out. Play resumes on its own at 0' + (this.wcSusp ? ', with a reset from the back line.' : '.') : menu ? 'The clock is stopped. Your time out is saved for when you need it.' : (auto ? 'The game paused while it was off screen.' : 'Your time out is used, so this is a plain pause.')}</p>${this.camRowHTML()}${this.settingsHTML()}<div class="fbg-row"><button class="fbg-btn fbg-res-go" type="button">RESUME</button><button class="fbg-btn ghost fbg-restart" type="button">RESTART</button>${WC.on ? '<button class="fbg-btn ghost fbg-wc-exit" type="button">Exit to divisions</button>' : ''}<button class="fbg-btn ghost fbg-ftue-replay" type="button">Replay tutorial</button><button class="fbg-btn ghost fbg-snd" type="button">${this.sfx.on ? 'Sound on' : 'Sound off'}</button></div>${this.edChip()}`;
+    this.$.card.innerHTML = `<h2>${timeout ? 'TIME <em>OUT</em>' : menu ? '<em>MENU</em>' : 'PAUSED'}</h2><p class="fbg-to">${timeout ? 'Your one 30 second time out. Play resumes on its own at 0' + (this.wcSusp ? ', with a reset from the back line.' : '.') : menu ? 'The clock is stopped. Your time out is saved for when you need it.' : (auto ? 'The game paused while it was off screen.' : 'Your time out is used, so this is a plain pause.')}</p>${this.camRowHTML()}${this.settingsHTML()}<div class="fbg-row"><button class="fbg-btn fbg-res-go" type="button">RESUME</button><button class="fbg-btn ghost fbg-restart" type="button">RESTART</button>${WC.on ? '<button class="fbg-btn ghost fbg-wc-exit" type="button">Exit to divisions</button>' : ''}<button class="fbg-btn ghost fbg-ftue-replay" type="button">Replay tutorial</button><button class="fbg-btn ghost fbg-snd" type="button">${this.sndOn() ? 'Sound on' : 'Sound off'}</button></div>${this.edChip()}`;
     this.syncMenu(); this.bindEdChip('pause');
     this.$.card.querySelectorAll('[data-cam]').forEach(b => b.addEventListener('click', () => this.camSet(b.dataset.cam)));
     this.$.card.querySelector('.fbg-res-go').addEventListener('click', () => this.resume());
@@ -3441,7 +3486,7 @@ class Game {
       </details>
       <ol class="fbg-how">${how}</ol>
       <div class="fbg-lineup"><h3>PICK YOUR PLAYER</h3><div class="fbg-pool"></div></div>
-      ${this.settingsHTML()}<div class="fbg-row"><button class="fbg-btn fbg-go fbg-wkb" type="button">${(() => { const w = wkLoad(); return w && !w.done && w.fb.length && w.me === SC.team ? 'CONTINUE WEEKEND' : 'SIN CITY WEEKEND'; })()}</button><button class="fbg-btn fbg-wcb" type="button">${(() => { const t = wcLoad(); return t && !t.done && t.me.length ? 'CONTINUE WORLDS' : 'WORLD CHAMPIONS'; })()}</button><button class="fbg-btn ghost fbg-quick" type="button">Quick match</button><button class="fbg-btn ghost fbg-staffb" type="button">Thank you, Staff</button><button class="fbg-btn ghost fbg-snd" type="button">${this.sfx.on ? 'Sound on' : 'Sound off'}</button></div>
+      ${this.settingsHTML()}<div class="fbg-row"><button class="fbg-btn fbg-go fbg-wkb" type="button">${(() => { const w = wkLoad(); return w && !w.done && w.fb.length && w.me === SC.team ? 'CONTINUE WEEKEND' : 'SIN CITY WEEKEND'; })()}</button><button class="fbg-btn fbg-wcb" type="button">${(() => { const t = wcLoad(); return t && !t.done && t.me.length ? 'CONTINUE WORLDS' : 'WORLD CHAMPIONS'; })()}</button><button class="fbg-btn ghost fbg-quick" type="button">Quick match</button><button class="fbg-btn ghost fbg-staffb" type="button">Thank you, Staff</button><button class="fbg-btn ghost fbg-snd" type="button">${this.sndOn() ? 'Sound on' : 'Sound off'}</button></div>
       <p class="fbg-wkp">World Champions: play as any nation at the Bangkok 2026 World Championships (Team USA by default), against real nations and the WDBF 2026 Foam and Cloth rules. Sin City Weekend: Saturday pools, then Sunday double elimination against 16 fabulous teams. Quick match: one match against a team drawn at random from all ${QUICK_POOL().length}.</p>`;
     this.renderPicker(); this.syncMenu(); this.bindEdChip('title');
     { const cb = this.$.card.querySelector('.fbg-sc-asb'); if (cb) cb.addEventListener('click', () => { this.sfx.ui('select'); this.scTeamSheet(); }); }
@@ -5182,7 +5227,8 @@ class Game {
     // the top band: each HUD piece that sits in the top half cuts from the top (banners and pops live there); a piece lower down is an obstacle
     const low = [];
     for (const e of [...q('.fbg-hud'), ...q('.fbg-coach')]) { const r = rect(e); if (!r) continue; if (r.y0 < H * 0.3) U.y0 = Math.max(U.y0, r.y1); else low.push(r); }
-    for (const r of [box(q('.fbg-stick')), box(q('.fbg-tb')), box([...q('.fbg-meter'), ...q('.fbg-mhint')]), ...low]) {
+    const tbs = q('.fbg-tb'), half = st.left + W / 2, tbL = tbs.filter(e => { const b = e.getBoundingClientRect(); return b.width && b.right <= half; }), tbR = tbs.filter(e => !tbL.includes(e));   // per side: a left-hand CALL never merges with the right cluster into one full-width box
+    for (const r of [box(q('.fbg-stick')), box(tbR), ...tbL.map(e => rect(e)), box([...q('.fbg-meter'), ...q('.fbg-mhint')]), ...low]) {
       if (!r || r.x1 <= U.x0 || r.x0 >= U.x1 || r.y1 <= U.y0 || r.y0 >= U.y1) continue;
       const opts = [{ x0: r.x1 }, { x1: r.x0 }, { y1: r.y0 }, { y0: r.y1 }].map(o => Object.assign({}, U, o)).filter(o => o.x1 - o.x0 > W * 0.3 && o.y1 - o.y0 > H * 0.3);
       if (!opts.length) continue;
@@ -5260,7 +5306,7 @@ class Game {
     if (!this.renderer) return;
     const v = this.view;
     let tx = 0;
-    if (!v.wide) {
+    if (!v.wide && v.dT == null) {
       const u = this.user; let focus = u ? u.x * 0.55 : 0;
       const fl = this.balls.filter(b => b.state === 'flight' && b.live); if (fl.length) focus = focus * 0.6 + fl[0].x * 0.4;
       tx = Math.max(-4.6, Math.min(4.6, focus));
@@ -5268,6 +5314,8 @@ class Game {
     // render-time step: shake and punch decay in seconds, so they last the same on 60, 120 and 144 Hz screens
     const nowMs = performance.now(), rf = Math.min(3, Math.max(0, (nowMs - (this._rt || nowMs)) / (1000 / 60))); this._rt = nowMs;
     v.cx += (tx - v.cx) * (1 - Math.pow(0.92, rf));
+    if (this.frame % 10 === 0 && this._fitF !== this.frame) { this._fitF = this.frame; this.fitGame(false, this.phase === 'play'); }
+    if (v.dT != null) { const k = 1 - Math.pow(v.dT > v.d ? 0.8 : 0.9, rf); v.d += (v.dT - v.d) * k; v.tz += (v.tzT - v.tz) * k; }
     let sx = 0, sy = 0, roll = 0;
     if (this.shakeF > 0) {
       // smooth, decaying trauma (k squared) from layered sines instead of per-frame white noise

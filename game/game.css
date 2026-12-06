@@ -1372,3 +1372,10 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 @media (orientation: landscape){ .fbg-root.is-mobile .fbg-ftue-cheer{top:40%} }
 /* the dash-power meter is an advanced move: hidden in the first match */
 .fbg-root.ftue-on .fbg-meter{display:none !important}
+/* wc52 room (Gordon 12/6, "move the call and the left joystick to make more room for the court"): in landscape the pad rests 8 px off its
+   corner (safe areas kept), smaller and see-through; CALL moves to the top-left corner under the HUD, SWITCH hugs the right edge; 8 px of air
+   between every control and at least 44 px to hit. The court framing (fitGame) uses the room this frees */
+.fbg-root.is-mobile.is-wide .fbg-stick{left:calc(58px + var(--sl)); bottom:calc(58px + var(--sb)); width:100px; height:100px; margin:0 0 -50px -50px; border-width:2px; border-color:rgba(246,231,200,.34); background:rgba(14,11,22,.14)}
+.fbg-root.is-mobile.is-wide .fbg-knob{width:44px; height:44px; margin:-22px 0 0 -22px; opacity:.85}
+.fbg-root.is-mobile.is-wide.has-touch .fbg-touch > .fbg-tb.callb{left:calc(8px + var(--sl)); right:auto; top:calc(25% + var(--st)); bottom:auto; width:52px; height:44px; background:rgba(14,11,22,.5)}   /* top-left, 8 px under the HUD (fitGame sets the exact top): the stands corner the court never reaches */
+.fbg-root.is-mobile.is-wide.has-touch .fbg-touch > .fbg-tb.sw{right:calc(8px + var(--sr)); bottom:calc(180px + var(--sb)); width:52px; height:44px; background:rgba(14,11,22,.5)}
