@@ -1199,9 +1199,10 @@ class Sfx {
   mood(m, e, live) {
     // crowd beds: a steady murmur that swells with excitement, plus a cheering loop that rises with a happy crowd
     if (!this.ctx) return;
-    const want = this.on && live && this.buf && this.buf.crowd_bed && this.buf.crowd_hype;
+    const want = this.on && live && this.buf && this.buf.crowd_bed && this.buf.crowd_hype, bedN = WC.on && this.buf && this.buf.wc_crowd_bed ? 'wc_crowd_bed' : 'crowd_bed';   // World Champions: the Bangkok arena bed
+    if (this.beds && this.bedN !== bedN) { const t = this.ctx.currentTime; for (const b of this.beds) { b.g.gain.setTargetAtTime(0, t, 0.3); b.s.stop(t + 1.5); } this.beds = null; }
     if (want && !this.beds) {
-      const C = this.ctx; this.beds = ['crowd_bed', 'crowd_hype'].map(n => { const s = C.createBufferSource(), g = C.createGain(); s.buffer = this.buf[n]; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(this.bedBus); s.start(); return { s, g }; });
+      const C = this.ctx; this.bedN = bedN; this.beds = [bedN, 'crowd_hype'].map(n => { const s = C.createBufferSource(), g = C.createGain(); s.buffer = this.buf[n]; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(this.bedBus); s.start(); return { s, g }; });
     }
     if (!want && this.beds) { const t = this.ctx.currentTime; for (const b of this.beds) { b.g.gain.setTargetAtTime(0, t, 0.2); b.s.stop(t + 1.2); } this.beds = null; }
     if (!this.beds) return;
@@ -1546,17 +1547,17 @@ class Game {
     // backdrop plate (Blender), tilted to face the camera like rising stands, with a cheap crowd bounce
     this.bdTex = { fb: loader.load(assetURL(this.base, 'backdrop-fb.jpg')), vc: loader.load(assetURL(this.base, 'backdrop-vc.jpg')) };
     for (const k in this.bdTex) { this.bdTex[k].colorSpace = THREE.SRGBColorSpace; this.bdTex[k].anisotropy = 4; }
-    this.crowdT = { value: 0 }; this.crowdAmp = { value: 1 }; this.crowdMood = { value: 0 }; this.crowdExc = { value: 0 };
+    this.crowdT = { value: 0 }; this.wcUWC = { value: 0 }; this.crowdAmp = { value: 1 }; this.crowdMood = { value: 0 }; this.crowdExc = { value: 0 };
     this.bdMat = new THREE.MeshBasicMaterial({ map: this.bdTex.fb, color: '#d8ccd0' });
     this.bdMat.onBeforeCompile = (s) => {
-      s.uniforms.uT = this.crowdT; s.uniforms.uAmp = this.crowdAmp; s.uniforms.uMood = this.crowdMood; s.uniforms.uExc = this.crowdExc;
-      s.fragmentShader = 'uniform float uT; uniform float uAmp; uniform float uMood; uniform float uExc;\n' + s.fragmentShader.replace('#include <map_fragment>',
+      s.uniforms.uT = this.crowdT; s.uniforms.uWC = this.wcUWC; s.uniforms.uAmp = this.crowdAmp; s.uniforms.uMood = this.crowdMood; s.uniforms.uExc = this.crowdExc;
+      s.fragmentShader = 'uniform float uT; uniform float uWC; uniform float uAmp; uniform float uMood; uniform float uExc;\n' + s.fragmentShader.replace('#include <map_fragment>',
         `vec2 cuv = vMapUv; float fy = 1.0 - cuv.y; float band = step(0.11, fy) * step(fy, 0.68) * (1.0 - step(0.365, cuv.x) * step(cuv.x, 0.635) * step(fy, 0.37));   // rec gym plate: running-track crowd and bleachers bounce, the Strip window stays still
          float col = floor(cuv.x * 220.0); float h = fract(sin(col * 12.9898) * 43758.5453);
          float up = max(uMood, 0.0), dn = max(-uMood, 0.0);
          cuv.y += band * uAmp * (0.006 + 0.022 * uExc * up) * (1.0 - 0.8 * dn) * max(0.0, sin(uT * (6.0 + h * 5.0 + 6.0 * uExc * up) + h * 30.0));
          vec4 sampledDiffuseColor = texture2D(map, cuv); diffuseColor *= sampledDiffuseColor;
-         diffuseColor.rgb *= 1.0 + 0.2 * up - 0.38 * dn;
+         diffuseColor.rgb *= 1.0 + (0.2 * up - 0.38 * dn) * (1.0 - uWC);
          float fl = fract(sin(dot(floor(vMapUv * vec2(260.0, 70.0)) + floor(uT * 9.0), vec2(12.9898, 78.233))) * 43758.5453);
          diffuseColor.rgb += band * uAmp * step(1.0 - 0.016 * uExc * up, fl) * vec3(1.3);`);
     };
@@ -1707,6 +1708,7 @@ class Game {
     this.glowMat.opacity = vc ? 0.4 : 0.16;
     if (this.kit) { this.paintCourt(); this.paintRibbon(); }
     if (this.drawBanner) this.drawBanner();
+    if (this.wcDress) this.wcDress(WC.on);   // World Champions: the Bangkok stands (CROWD-SPEC); Sin City restores itself above
   }
   bindInput() {
     const map = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', j: 'throw', J: 'throw', ' ': 'throw', u: 'sprint', U: 'sprint', k: 'catch', K: 'catch', l: 'jump', L: 'jump', Shift: 'pass', e: 'pass', E: 'pass', q: 'switch', Q: 'switch', c: 'call', C: 'call', Escape: 'pause', p: 'pause', P: 'pause', Enter: 'enter', '1': 'rock', '2': 'paper', '3': 'scissors', f: 'fs', F: 'fs', m: 'menu', M: 'menu' };
@@ -2079,6 +2081,7 @@ class Game {
   }
   drawSigns() {
     if (!this.signs || !this.kit) return;
+    if (WC.on && this.wcC && this.wcC.on) return this.wcDrawSigns();
     const K = this.signInk();
     const MK = (s) => `${s}px 'Permanent Marker', 'Marker Felt', 'Comic Sans MS', cursive`;
     for (const sg of this.signs) {
@@ -2107,6 +2110,7 @@ class Game {
   drawBanner() {
     if (!this.bannerTex) return;
     const vc = this.mode === 'vc';
+    if (WC.on && this.wcC && this.wcC.on) { this.bannerMat.map = this.wcC.tex.banner; this.bannerMat.blending = THREE.NormalBlending; this.bannerMat.needsUpdate = true; this.layoutStands(); return; }   // World Champions: สวัสดี SAWASDEE · WELCOME, WORLD! replaces the bulb marquee
     if (!vc) {
       [0, 1].forEach(phase => this.bannerTex[phase].userData.redraw((c, w, h) => {
         c.clearRect(0, 0, w, h);
@@ -2143,21 +2147,23 @@ class Game {
     if (!this.standsG || !this.bd) return;
     const v = this.view, vc = this.mode === 'vc', p = new THREE.Vector3();
     // stands group is offset by parallax in render(); children use plate coordinates
-    if (!vc) { const bw = 8.6; this.banner.scale.set(bw, bw * 192 / 1024, 1); this.standPoint(0, 0.6, p, 0.3); this.banner.position.copy(p); }
+    const wcs = WC.on && this.wcC && this.wcC.on;
+    if (wcs) { const bw = 6.2; this.banner.scale.set(bw, bw / 8, 1); this.standPoint(0, 0.595, p, 0.8); this.banner.position.copy(p); }
+    else if (!vc) { const bw = 8.6; this.banner.scale.set(bw, bw * 192 / 1024, 1); this.standPoint(0, 0.6, p, 0.3); this.banner.position.copy(p); }
     else { const bw = 8.4; this.banner.scale.set(bw, bw * 300 / 1024, 1); this.standPoint(0, 0.6, p, 0.3); this.banner.position.copy(p); }
     this.banner.rotation.x = -PITCH;
     // 15 signs across the front of the stands: player signs mixed with the allusion signs and two for the visiting team
     const order = [0, 10, 1, 13, 2, 3, 11, 8, 4, 14, 5, 12, 6, 7, 9], spots = order.map((_, k) => [-0.44 + k * 0.88 / 14, k % 2 ? 0.86 : 0.8]);
     const phoneSet = [3, 10, 0, 13, 7, 11, 6];
     const narrowSpots = [[-0.27, 0.84], [-0.18, 0.87], [-0.09, 0.84], [0.0, 0.87], [0.09, 0.84], [0.18, 0.87], [0.27, 0.84]];
-    const sc = v.wide ? 0.95 : 1.15;
+    const sc = (v.wide ? 0.95 : 1.15) * (wcs ? 0.62 : 1);
     const show = v.wide ? this.signs.map((_, i) => i) : phoneSet;
     this.layoutProps();
     this.signs.forEach((sg, i) => {
       const k = show.indexOf(i); sg.g.visible = k >= 0; if (k < 0) return;
       if (sg.def.who === '*p2' && OPPC.id !== 'glitches') { sg.g.visible = false; return; }
       const sp = v.wide ? spots[order.indexOf(i)] : narrowSpots[k];
-      this.standPoint(sp[0], sp[1], p, 0.15); sg.bx = p.x; sg.by = p.y;
+      this.standPoint(sp[0], wcs ? sp[1] + 0.02 : sp[1], p, wcs ? 0.8 : 0.15); sg.bx = p.x; sg.by = p.y;
       sg.m.scale.set(1.78 * sc, 1.5 * sc, 1);
       sg.g.position.copy(p);
     });
@@ -2167,6 +2173,7 @@ class Game {
     const K = { catch: [0.6, 0.6], oppcatch: [-0.5, 0.4], plus: [0.3, 0.35], bigplus: [0.65, 0.75], minus: [-0.25, 0.2], bigminus: [-0.5, 0.4],
       clutch: [1, 1], tide: [1, 1], bigmoment: [1, 1], oppbig: [-0.9, 0.7], opptide: [-0.85, 0.6], lead: [0.95, 0.95], opplead: [-0.75, 0.5], gamewin: [0.9, 0.9], gamelose: [-0.7, 0.4], matchwin: [1, 1], matchlose: [-1, 0.3] }[kind];
     if (!K) return;
+    if (WC.on && this.wcCrowdReact) this.wcCrowdReact(kind);
     this.mood = Math.max(-1, Math.min(1, (this.mood || 0) * 0.35 + K[0])); this.exc = Math.max(this.exc || 0, K[1]);
     const S = this.sfx, big = Math.abs(K[0]) >= 0.85;
     if (K[0] > 0) { S.roar(K[1]); if (big) { S.chant(); if (this.signs) for (const sg of this.signs) sg.wig = 1; } if (kind === 'bigplus') S.ooh(); }
@@ -2216,7 +2223,7 @@ class Game {
     if (this.phase === 'play' && !this.paused) this.mom = (this.mom || 0) * 0.9965;   // about 3 s half life
     if (this.$.mom0) { const m = this.mom || 0, k = Math.round(m * 100); if (k !== this._momK) { this._momK = k; this.$.mom0.style.transform = `scaleX(${Math.max(0, m).toFixed(3)})`; this.$.mom1.style.transform = `scaleX(${Math.max(0, -m).toFixed(3)})`; this.root.classList.toggle('mom0', m > 0.4); this.root.classList.toggle('mom1', m < -0.4); RIM_U.strength.value = 0.85 + (m > 0.4 ? 0.5 * m : 0); RIM_T1.strength.value = 0.95 + (m < -0.4 ? -0.5 * m : 0); } }
     const m = this.mood, e = this.exc;
-    this.crowdMood.value = m; this.crowdExc.value = e; this.crowdAmp.value = (this.rm || this.tier === 'low') ? 0 : 1;
+    this.crowdMood.value = m; this.crowdExc.value = e; this.crowdAmp.value = (this.rm || this.tier === 'low' || WC.on) ? 0 : 1;   // World Champions: the fans are instanced, the plate stays still
     if (!this.$.crowd) { this.sfx.mood(m, e, this.phase !== 'title' && this.phase !== 'result' && !this.paused); return; }
     const word = m > 0.6 ? 'CROWD ROARING' : m > 0.25 ? 'CROWD CHEERING' : m < -0.5 ? 'CROWD STUNNED' : m < -0.2 ? 'CROWD GROANING' : 'CROWD WATCHING';
     if (word !== this.crowdWord) { this.crowdWord = word; this.$.crowdL.textContent = word; this.$.crowd.classList.toggle('up', m > 0.25); this.$.crowd.classList.toggle('down', m < -0.2); }
@@ -2228,13 +2235,15 @@ class Game {
     if (!this.standsG) return;
     const v = this.view;
     const t = this.frame / 60, rm = this.rm;
-    if (this.mode !== 'vc') { if (!rm && this.frame % 14 === 0) { this.bannerPh = 1 - (this.bannerPh || 0); this.bannerMat.map = this.bannerTex[this.bannerPh]; } }
+    if (this.wcC && this.wcC.on) this.updateWcCrowd();
+    if (WC.on) { this.bannerMat.opacity = 1; }   // World Champions: a steady welcome banner, no bulbs, no neon flicker
+    else if (this.mode !== 'vc') { if (!rm && this.frame % 14 === 0) { this.bannerPh = 1 - (this.bannerPh || 0); this.bannerMat.map = this.bannerTex[this.bannerPh]; } }
     else this.bannerMat.opacity = rm ? 1 : (Math.sin(t * 37) > 0.985 ? 0.55 : 1);
     // arena life: the rig's light shafts drift slowly and brighten with the crowd; the haze breathes with excitement
     if (this.shafts && !rm) {
       const ex = this.crowdExc ? this.crowdExc.value : 0, up = this.crowdMood ? Math.max(0, this.crowdMood.value) : 0;
       this.shafts.forEach((m, i) => { m.rotation.z = m.userData.r0 + Math.sin(t * 0.35 + i * 1.9) * 0.045; m.material.opacity = 0.085 + 0.05 * ex * (0.5 + up) + 0.015 * Math.sin(t * 0.8 + i); });
-      this.haze.material.opacity = 0.11 + 0.06 * ex;
+      this.haze.material.opacity = WC.on ? 0.06 + 0.04 * ex : 0.11 + 0.06 * ex;
     }
     this.updateProps();
     for (const sg of this.signs) {
@@ -4430,6 +4439,7 @@ class Game {
   paintRibbon() {
     const kit = this.kit, vc = this.mode === 'vc';
     this.ribbonTex.userData.redraw((c, w, h) => {
+      if (WC.on) return this.wcPaintRibbon(c, w, h);
       const L = w * 0.42, Rr = w * 0.58;
       const g1 = c.createLinearGradient(0, 0, L, 0); g1.addColorStop(0, shade(vc ? '#ff3fa1' : kit.trim, -0.35)); g1.addColorStop(1, vc ? '#ff3fa1' : kit.trim);
       c.fillStyle = g1; c.fillRect(0, 0, L, h);
@@ -5049,6 +5059,7 @@ Object.assign(Game.prototype, {
   },
   updateProps() {
     if (!this.bbSprite || !this.bd) return;
+    if (WC.on) { this.bbSprite.visible = false; return; }   // World Champions: no FINAL BOSS mascot ball in Bangkok
     // the inflatable boss ball crowd-surfs over the stands between games and rests on the rail during play
     const p = new THREE.Vector3(), live = this.phase === 'play';
     this.bbT += live ? 0.0006 : 0.0025; const fx = -0.42 + ((this.bbT % 1) * 0.84), hop = this.rm ? 0 : Math.abs(Math.sin(this.frame * (live ? 0.03 : 0.09))) * (live ? 0.02 : 0.07);
@@ -5907,6 +5918,405 @@ Object.assign(Game.prototype, {
       };
       this.qaLog('cer3d', { medal }); raf = requestAnimationFrame(loop);
     }).catch(() => stop());   // the SVG medal and the CSS steps stay
+  },
+});
+
+// ---------------------------------------------------------------- WORLD CHAMPIONS CROWD (CROWD-SPEC v1, Gordon 12/5): Bangkok, not Las Vegas.
+// "The world showing up for each other": the two teams on court get the loudest sections behind their benches, every nation in the field is
+// sprinkled through the stands in its colors, Thai hosts are in every section. One instanced draw for the fans, one for their handheld signs,
+// all motion in the vertex shader. World Champions only: Sin City keeps every Vegas element (wcDress(false) hides all of this).
+const WCC = {
+  dir: 'assets/art/wc/crowd/',
+  // seat rows on wc-stands-plate (fy, fan height as a share of the plate height); upper tier 3 rows, lower tier 5 rows; nobody in the window band
+  rows: [[0.455, 0.085], [0.49, 0.09], [0.525, 0.095], [0.675, 0.1], [0.72, 0.105], [0.765, 0.11], [0.81, 0.115], [0.855, 0.12]],
+  aisUp: [-0.37, -0.22, -0.12, 0.0, 0.12, 0.22, 0.366], aisLo: [-0.347, -0.248, -0.131, 0.0, 0.131, 0.237, 0.35],
+  skin: ['#3B2219', '#5A3825', '#7A4B2E', '#9C6644', '#B9825A', '#D4A07A', '#E8BE98', '#F3D3B8'],
+  hair: ['#1B1210', '#2E1E16', '#4A3020', '#7A5232', '#C9A266', '#B5532B', '#CFCFCF', '#ECECEC', '#1C5A5E'],
+  // handheld flags, stripes and simple shapes only (CROWD-SPEC 3.1): never emblems, eagles, suns, stars, leaves, dragons or crests; Saudi Arabia plain green.
+  // mode: 0 vertical thirds, 1 horizontal thirds, 2 horizontal 1:2:1, 3 five bands 1:1:2:1:1, 4 two bands, 5 plain, 6 disc, 7 cross, 8 Nordic cross,
+  // 9 saltire, 10 stripes with a plain canton, 11 plain canton, 12 hoist triangle. AUS, NZL and RSA wave hearts and signs instead.
+  flags: { usa: [10, '#B31942', '#FFFFFF', '#0A3161'], can: [0, '#D80621', '#FFFFFF', '#D80621'], aut: [1, '#ED2939', '#FFFFFF', '#ED2939'], mex: [0, '#006847', '#FFFFFF', '#CE1126'],
+    civ: [0, '#F77F00', '#FFFFFF', '#009E60'], eng: [7, '#FFFFFF', '#CE1124'], ger: [1, '#141414', '#DD0000', '#FFCE00'], wal: [4, '#FFFFFF', '#00AD36'], arg: [1, '#74ACDF', '#FFFFFF', '#74ACDF'],
+    sco: [9, '#005EB8', '#FFFFFF'], tpe: [11, '#E30A17', '#0B3D91'], irl: [0, '#169B62', '#FFFFFF', '#FF883E'], jpn: [6, '#FFFFFF', '#BC002D'], tha: [3, '#A51931', '#F4F5F8', '#2D2A4A'],
+    fra: [0, '#0055A4', '#FFFFFF', '#EF4135'], ned: [1, '#AE1C28', '#FFFFFF', '#21468B'], swe: [8, '#006AA7', '#FECC00'], esp: [2, '#AA151B', '#F1BF00'], ita: [0, '#009246', '#FFFFFF', '#CE2B37'],
+    hun: [1, '#CE2939', '#FFFFFF', '#477050'], cze: [12, '#FFFFFF', '#D7141A', '#11457E'], sui: [7, '#DA291C', '#FFFFFF'], ven: [1, '#FFCC00', '#00247D', '#CF142B'], ksa: [5, '#006C35'],
+    lux: [1, '#EF3340', '#FFFFFF', '#00A1DE'] },
+  // crowd-signs-atlas cells [col, row]: verified cheers only (CROWD-SPEC 4.1, each checked against its source there)
+  cheers: { usa: [[0, 0], [1, 0]], can: [[2, 0], [3, 0]], mex: [[4, 0]], arg: [[5, 0]], esp: [[6, 0]], ven: [[7, 0]], fra: [[0, 1]], civ: [[1, 1]], lux: [[2, 1]], sui: [[3, 1]], ger: [[4, 1]],
+    aut: [[5, 1]], hun: [[6, 1]], ita: [[7, 1]], ned: [[0, 2]], swe: [[1, 2]], cze: [[2, 2]], jpn: [[3, 2]], tpe: [[4, 2]], tha: [[5, 2], [6, 2], [7, 3]], ksa: [[7, 2]], nzl: [[0, 3]], wal: [[1, 3]],
+    sco: [[2, 3]], irl: [[3, 3]], eng: [[4, 3]], aus: [[5, 3]], rsa: [[6, 3]] },
+  uni: [[0, 4], [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [4, 5], [5, 5], [6, 5], [7, 5]],
+  host: [[0, 5], [1, 5], [2, 5], [3, 5]],
+  vol: ['#0F5C5E', '#D8B35A'],
+};
+function wcFlagPaint(c, id, w, h) {
+  // the WCC.flags shapes on a canvas (hoist at x = 0), matching the fan shader's flagC; kit-color bands for a nation with none
+  const F = id && WCC.flags[id], k = id ? WC_NAT[id].colors : ['#0F5C5E', '#D8B35A', '#0F5C5E'];
+  const f = (col, x, y, ww, hh) => { c.fillStyle = col; c.fillRect(x * w, y * h, ww * w + 0.5, hh * h + 0.5); };
+  if (!F) { f(k[0], 0, 0, 1, 1 / 3); f(k[1], 0, 1 / 3, 1, 1 / 3); f(k[2], 0, 2 / 3, 1, 1 / 3); return; }
+  const [m, a, b, d] = F;
+  if (m === 0) { f(a, 0, 0, 1 / 3, 1); f(b, 1 / 3, 0, 1 / 3, 1); f(d, 2 / 3, 0, 1 / 3, 1); }
+  else if (m === 1) { f(a, 0, 0, 1, 1 / 3); f(b, 0, 1 / 3, 1, 1 / 3); f(d, 0, 2 / 3, 1, 1 / 3); }
+  else if (m === 2) { f(a, 0, 0, 1, 1); f(b, 0, 0.25, 1, 0.5); }
+  else if (m === 3) { f(a, 0, 0, 1, 1); f(b, 0, 1 / 6, 1, 2 / 3); f(d, 0, 1 / 3, 1, 1 / 3); }
+  else if (m === 4) { f(a, 0, 0, 1, 0.5); f(b, 0, 0.5, 1, 0.5); }
+  else if (m === 5) f(a, 0, 0, 1, 1);
+  else if (m === 6) { f(a, 0, 0, 1, 1); c.fillStyle = b; c.beginPath(); c.arc(w / 2, h / 2, h * 0.3, 0, 7); c.fill(); }
+  else if (m === 7) { f(a, 0, 0, 1, 1); f(b, 0.4, 0, 0.2, 1); f(b, 0, 0.36, 1, 0.28); }
+  else if (m === 8) { f(a, 0, 0, 1, 1); f(b, 0.28, 0, 0.16, 1); f(b, 0, 0.38, 1, 0.24); }
+  else if (m === 9) { f(a, 0, 0, 1, 1); c.strokeStyle = b; c.lineWidth = h * 0.2; c.beginPath(); c.moveTo(0, 0); c.lineTo(w, h); c.moveTo(w, 0); c.lineTo(0, h); c.stroke(); }
+  else if (m === 10) { for (let i = 0; i < 7; i++) f(i % 2 ? b : a, 0, i / 7, 1, 1 / 7); f(d, 0, 0, 0.4, 4 / 7); }
+  else if (m === 11) { f(a, 0, 0, 1, 1); f(b, 0, 0, 0.5, 0.5); }
+  else { f(a, 0, 0, 1, 0.5); f(b, 0, 0.5, 1, 0.5); c.fillStyle = d; c.beginPath(); c.moveTo(0, 0); c.lineTo(w * 0.45, h / 2); c.lineTo(0, h); c.fill(); }
+}
+function wcRand(s) { let a = 0; for (let i = 0; i < s.length; i++) a = (Math.imul(a ^ s.charCodeAt(i), 2654435761) + i) | 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const WCC_MOVE = `
+uniform float uT, uRm, uExc, uWaveX, uStomp, uWai, uGold, uGo;
+uniform vec4 uErupt; uniform vec2 uOhh, uStand;
+float jmp(float a) { return a < 0.18 ? sin(a / 0.18 * 1.5708) : (a < 0.5 ? cos((a - 0.18) / 0.32 * 1.5708) : 0.0); }
+float eob(float x) { float c1 = 1.70158; float c3 = c1 + 1.0; return 1.0 + c3 * pow(x - 1.0, 3.0) + c1 * pow(x - 1.0, 2.0); }
+// pose (atlas column), lift (in fan heights), sway (radians). role: 0 fan, 1 clapper, 2 flag, 3 host volunteer, 4 holds a sign
+vec3 crowdMove(float sec, float seed, float fx, float role) {
+  float t = uT, ph = seed * 6.2831, pose = 0.0, lift = 0.0;
+  bool flag = role > 1.5 && role < 2.5, vol = role > 2.5 && role < 3.5, hold = role > 3.5;
+  float sa = t - uStand.y; bool stand = sa >= 0.0 && sa < 2.0 && (abs(sec - uStand.x) < 0.5 || sec > 1.5);
+  float hz = (uExc > 0.5 || stand) ? 3.5 : 1.8, flagP = 5.0 + mod(floor(t * hz * 2.0 + seed * 7.0), 2.0), clap = mod(floor(t / 0.35 + seed * 5.0), 2.0);
+  if (role > 0.5 && role < 1.5) pose = clap;
+  else if (flag) pose = flagP;
+  else if (vol) pose = uWai > 0.5 ? 7.0 : clap;
+  else if (hold) pose = 3.0;
+  else if (fract(seed * 13.7 + floor(t * 0.3 + seed * 9.0) * 0.618) < 0.07) pose = 2.0;
+  float bob = 0.018 * sin(t * (1.6 + 0.8 * seed) + ph) + uStomp * 0.04 * abs(sin(t * 12.566));
+  float rot = 0.035 * sin(t * 0.9 + ph);
+  if (stand) { if (!flag && !hold) pose = seed > 0.5 ? 3.0 : 2.0; lift += 0.08 * abs(sin(sa * 8.0 + ph)); }
+  float k = uWaveX - fx;
+  if (k > -0.004 && k < 0.226) { float up = k < 0.08 ? eob(clamp(k / 0.08, 0.0, 1.0)) : 1.0 - smoothstep(0.0, 1.0, (k - 0.08) / 0.146); lift += 0.22 * up; if (k < 0.15 && !hold) pose = 3.0; }
+  float oa = t - uOhh.y;
+  if (oa >= 0.0 && oa < 1.2 && abs(sec - uOhh.x) < 0.5) { if (!hold) pose = 4.0; lift -= 0.06 * smoothstep(0.0, 0.2, oa) * (1.0 - smoothstep(0.9, 1.2, oa)); }
+  float ea = t - uErupt.z - abs(fx - uErupt.x) * 0.5;
+  if (ea >= 0.0 && ea < 1.3 && (abs(sec - uErupt.y) < 0.5 || abs(fx - uErupt.x) < 0.18)) { if (ea < 0.9 && !hold) pose = flag ? 5.0 : (seed > 0.4 ? 3.0 : 2.0); lift += 0.3 * jmp(ea); }
+  float ga = t - uGo;
+  if (ga >= 0.0 && ga < 0.6) { if (!hold && !flag) pose = vol ? 2.0 : 3.0; lift += 0.25 * jmp(ga); }
+  float da = t - uGold - seed * 0.4;
+  if (uGold >= 0.0 && da >= 0.0) { if (!hold) pose = flag ? flagP : ((vol && da < 1.2) ? 7.0 : (seed > 0.3 ? 3.0 : 2.0)); lift += (da < 6.0 ? 0.2 : 0.1) * abs(sin(da * 6.0 + ph)); }
+  if (uRm > 0.5) { lift = 0.0; bob = 0.0; rot = 0.0; }
+  return vec3(pose, lift + bob, rot);
+}`;
+const WCC_FAN_VS = WCC_MOVE + `
+attribute vec4 aSeat; attribute vec4 aCell; attribute vec4 aMisc;
+attribute vec3 aKit1; attribute vec3 aKit2; attribute vec3 aSkin; attribute vec3 aHair; attribute vec3 aF1; attribute vec3 aF2; attribute vec3 aF3;
+uniform vec3 uUp; uniform vec4 uFlagR[32];
+varying vec2 vUv; varying vec2 vLoc; varying vec4 vFR; varying float vFM; varying float vFlip;
+varying vec3 vK1; varying vec3 vK2; varying vec3 vSk; varying vec3 vHr; varying vec3 vF1; varying vec3 vF2; varying vec3 vF3;
+void main() {
+  vec3 m = crowdMove(aMisc.x, aMisc.y, aMisc.w, aCell.w);
+  float pose = m.x, h = aSeat.w, fl = aCell.z;
+  vec2 p = vec2(position.x * h * 0.5, (position.y + 0.5) * h);
+  float c = cos(m.z), s = sin(m.z); p = vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+  vec3 wp = aSeat.xyz + vec3(p.x, 0.0, 0.0) + uUp * (p.y + m.y * h);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(wp, 1.0);
+  float lu = fl > 0.5 ? 1.0 - uv.x : uv.x;
+  vUv = vec2((pose + aCell.y + lu) / 16.0, (7.0 - aCell.x + uv.y) / 8.0);
+  vLoc = vec2(lu, uv.y); vFlip = fl; vFM = aMisc.z;
+  int bi = int(aCell.x + aCell.y + 0.5) * 2 + int(step(5.5, pose));
+  vFR = (pose > 4.5 && pose < 6.5) ? uFlagR[bi] : vec4(0.0);
+  vK1 = aKit1; vK2 = aKit2; vSk = aSkin; vHr = aHair; vF1 = aF1; vF2 = aF2; vF3 = aF3;
+}`;
+const WCC_FAN_FS = `
+uniform sampler2D tA; uniform sampler2D tM; uniform vec3 uLight;
+varying vec2 vUv; varying vec2 vLoc; varying vec4 vFR; varying float vFM; varying float vFlip;
+varying vec3 vK1; varying vec3 vK2; varying vec3 vSk; varying vec3 vHr; varying vec3 vF1; varying vec3 vF2; varying vec3 vF3;
+vec3 flagC(float u, float v) {
+  float md = floor(vFM + 0.5);
+  if (md < 0.5) return u < 0.3333 ? vF1 : (u < 0.6667 ? vF2 : vF3);
+  if (md < 1.5) return v < 0.3333 ? vF1 : (v < 0.6667 ? vF2 : vF3);
+  if (md < 2.5) return (v < 0.25 || v > 0.75) ? vF1 : vF2;
+  if (md < 3.5) return (v < 0.1667 || v > 0.8333) ? vF1 : ((v < 0.3333 || v > 0.6667) ? vF2 : vF3);
+  if (md < 4.5) return v < 0.5 ? vF1 : vF2;
+  if (md < 5.5) return vF1;
+  if (md < 6.5) return length(vec2((u - 0.5) * 1.5, v - 0.5)) < 0.3 ? vF2 : vF1;
+  if (md < 7.5) return (abs(u - 0.5) < 0.1 || abs(v - 0.5) < 0.14) ? vF2 : vF1;
+  if (md < 8.5) return (abs(u - 0.36) < 0.08 || abs(v - 0.5) < 0.12) ? vF2 : vF1;
+  if (md < 9.5) return (abs((u - 0.5) * 1.5 - (v - 0.5)) < 0.13 || abs((u - 0.5) * 1.5 + (v - 0.5)) < 0.13) ? vF2 : vF1;
+  if (md < 10.5) return (u < 0.4 && v < 0.54) ? vF3 : (mod(floor(v * 7.0), 2.0) < 0.5 ? vF1 : vF2);
+  if (md < 11.5) return (u < 0.5 && v < 0.5) ? vF2 : vF1;
+  return u < 0.45 * (1.0 - abs(v - 0.5) * 2.0) ? vF3 : (v < 0.5 ? vF1 : vF2);
+}
+void main() {
+  vec4 a = texture2D(tA, vUv); if (a.a < 0.35) discard;
+  vec3 m = texture2D(tM, vUv).rgb, fc = vF1;
+  if (vFR.z > 0.0) { vec2 f = clamp((vLoc - vFR.xy) / max(vFR.zw - vFR.xy, vec2(0.001)), 0.0, 1.0); fc = flagC(vFlip > 0.5 ? 1.0 - f.x : f.x, 1.0 - f.y); }
+  float rest = clamp(1.0 - a.g - a.b - m.r - m.g - m.b, 0.0, 1.0);
+  vec3 base = a.g * vK1 + a.b * vK2 + m.r * vSk + m.g * vHr + m.b * fc + rest * 0.54;
+  vec3 col = clamp(base * (0.25 + 0.95 * a.r) * uLight, 0.0, 1.0);
+  gl_FragColor = vec4(pow(col, vec3(2.2)), 1.0);
+  #include <colorspace_fragment>
+}`;
+const WCC_SIGN_VS = WCC_MOVE + `
+attribute vec4 aSeat; attribute vec4 aMisc; attribute vec2 aSign;
+uniform vec3 uUp; uniform vec3 uNrm;
+varying vec2 vUv;
+void main() {
+  vec3 m = crowdMove(aMisc.x, aMisc.y, aMisc.w, 4.0);
+  float h = aSeat.w, sw = h * 0.9;
+  vec2 p = vec2(position.x * sw, (position.y + 0.5) * sw * 0.5);
+  float r = m.z * 0.7, c = cos(r), s = sin(r); p = vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+  vec3 wp = aSeat.xyz + vec3(p.x, 0.0, 0.0) + uUp * (p.y + h * 0.8 + m.y * h) + uNrm * 0.03;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(wp, 1.0);
+  vUv = vec2((aSign.x + uv.x) / 8.0, (15.0 - aSign.y + uv.y) / 16.0);
+}`;
+const WCC_SIGN_FS = `
+uniform sampler2D tS; uniform vec3 uLight; varying vec2 vUv;
+void main() { vec4 a = texture2D(tS, vUv); if (a.a < 0.45) discard; gl_FragColor = vec4(pow(clamp(a.rgb * uLight, 0.0, 1.0), vec3(2.2)), 1.0);
+  #include <colorspace_fragment>
+}`;
+const WCC_CONF_VS = `
+uniform float uT, uGold, uRm; attribute vec4 aR; attribute vec3 aC; varying vec3 vC;
+void main() {
+  float age = uT - uGold - aR.x * 1.5;
+  if (uGold < 0.0 || age < 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vC = aC; return; }
+  float life = 3.0 + 2.0 * aR.y, tt = mod(age, life), k = tt / life, fl = uRm > 0.5 ? 0.0 : 1.0;
+  vec3 c = vec3((aR.z - 0.5) * 30.0 + fl * 0.5 * sin(tt * 2.5 + aR.w * 20.0), 10.0 - k * 11.0, -7.5 + aR.w * 11.0);
+  float sp = tt * (4.0 + 6.0 * aR.y) * fl + aR.z * 10.0, r = aR.w * 6.28 + tt * fl;
+  vec2 q = position.xy * vec2(0.17 * (0.35 + 0.65 * abs(cos(sp))), 0.11);
+  q = mat2(cos(r), sin(r), -sin(r), cos(r)) * q;
+  vec4 mv = modelViewMatrix * vec4(c, 1.0); mv.xy += q; gl_Position = projectionMatrix * mv;
+  vC = aC * (0.72 + 0.28 * abs(cos(sp)));
+}`;
+const WCC_CONF_FS = `varying vec3 vC; void main() { gl_FragColor = vec4(pow(vC, vec3(2.2)), 1.0);
+  #include <colorspace_fragment>
+}`;
+
+Object.assign(Sfx.prototype, {
+  // World Champions crowd: the drum-roll stomp into the Opening Rush (the roll ends on GO), and the wave's roar panned left to right
+  wcDrum(offset) { return this.smpAt('wc_drumroll', 0.8, Math.max(0, offset || 0), 4 - Math.max(0, offset || 0)); },
+  wcWave() {
+    if (!this.on || !this.ctx) return; this.ensure(); const b = this.buf && this.buf.wc_wave; if (!b) return;
+    const C = this.ctx, s = C.createBufferSource(), g = C.createGain(), now = C.currentTime; s.buffer = b; g.gain.value = 0.75; s.connect(g);
+    if (C.createStereoPanner) { const p = C.createStereoPanner(); p.pan.setValueAtTime(-0.8, now); p.pan.linearRampToValueAtTime(0.8, now + 2.4); g.connect(p); p.connect(this.sfxBus); } else g.connect(this.sfxBus);
+    s.start(now);
+  },
+});
+
+Object.assign(Game.prototype, {
+  wcOppId() { const w = this.opp && this.opp.wk; return w && w.nid && WC_NAT[w.nid] ? w.nid : null; },
+  wcDress(on) {
+    // called at the end of applyMode: World Champions dresses the arena for Bangkok; leaving puts Sin City back exactly as it was
+    if (!this.standsG || !this.bdMat || !this.bd) return;
+    const C = this.wcC;
+    if (!on) {
+      if (C) { C.on = false; for (const o of [C.mesh, C.signMesh, C.garland, C.conf]) if (o) o.visible = false; C.u.uGold.value = -1; if (this.rafters) this.rafters.forEach((m, i) => { m.material.map = C.raftMap0; m.material.needsUpdate = true; }); }
+      if (this.bbSprite) this.bbSprite.visible = true; this.wcUWC.value = 0;
+      return;
+    }
+    const W = C || this.wcCrowdInit();
+    W.on = true; this.wcUWC.value = 1;
+    this.bdMat.map = W.tex.plate; this.bdMat.color.set('#d9d4cc'); this.bdMat.needsUpdate = true;
+    // light (CROWD-SPEC 2): warm white key, gold fill, a soft teal bounce from the ribbon boards; no pink, no purple, no neon
+    this.hemi.color.set('#FFF1DC'); this.hemi.groundColor.set('#1E3A3A'); this.hemi.intensity = 1.45;
+    this.rimL.color.set('#FFD28A'); this.rimL.intensity = 0.8; this.rimR.color.set('#7FD6CF'); this.rimR.intensity = 0.8;
+    this.shafts.forEach(s => s.material.color.set('#FFE6B8')); this.haze.material.color.set('#FFE2B0');
+    if (this.bbSprite) this.bbSprite.visible = false;
+    const oid = this.wcOppId();
+    if (!W.seeded || W.oppId !== oid || W.div !== WC.div) this.wcCrowdSeed(oid);
+    if (this.rafters) this.rafters.forEach((m, i) => { m.material.map = W.raftTex[i]; m.material.needsUpdate = true; });
+    for (const o of [W.mesh, W.signMesh, W.garland]) o.visible = true;
+    W.conf.visible = W.u.uGold.value >= 0;
+    this.drawBanner();
+  },
+  wcCrowdInit() {
+    const L = new THREE.TextureLoader(), d = this.base + WCC.dir, lin = (n, cb) => { const t = L.load(d + n, cb); t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; };
+    const C = this.wcC = { on: false, seeded: false, tex: {}, u: null };
+    const plate = L.load(d + 'wc-stands-plate.webp'); plate.colorSpace = THREE.SRGBColorSpace; plate.anisotropy = 4; C.tex.plate = plate;
+    C.tex.fans = lin('crowd-fans-atlas.webp'); C.tex.mask = lin('crowd-fans-mask2.webp');
+    C.tex.signs = lin('crowd-signs-atlas.webp', () => { if (WC.on && !this.dead) this.drawSigns(); });
+    C.tex.banner = L.load(d + 'wc-sawasdee-banner.webp'); C.tex.banner.colorSpace = THREE.SRGBColorSpace; C.tex.banner.anisotropy = 4;
+    const gt = L.load(d + 'wc-garland.webp'); gt.colorSpace = THREE.SRGBColorSpace; gt.wrapS = THREE.RepeatWrapping; gt.repeat.x = 14; C.tex.garland = gt;
+    for (const n of ['wc_crowd_bed', 'wc_drumroll', 'wc_wave']) this.sfx.loadOne(n, this.sfx.base + n + '.mp3');
+    // flag rects per body and flag pose (crowd-fans-layout.json flag_rects_uv, cell UV, origin bottom-left)
+    const FR = { '5,0': [.4219, .8203, .8047, .9727], '6,0': [.5703, .8008, .9219, .957], '13,0': [.4297, .8281, .7969, .9727], '14,0': [.5703, .8086, .9141, .9609], '5,1': [.4766, .8164, .8672, .9727], '6,1': [.625, .7969, .9844, .957],
+      '13,1': [.4766, .8125, .8828, .9727], '14,1': [.625, .793, 1, .957], '5,2': [.3906, .8203, .7812, .9727], '6,2': [.5391, .8008, .8984, .9609], '13,2': [.4219, .832, .7812, .9727], '14,2': [.5625, .8086, .8984, .9609],
+      '5,3': [.3359, .8086, .7578, .9727], '6,3': [.4766, .7891, .8672, .9609], '13,3': [.3125, .7969, .7578, .9727], '14,3': [.4609, .7773, .8672, .9609], '5,4': [.4297, .8164, .8203, .9727], '6,4': [.5703, .7969, .9375, .9609],
+      '13,4': [.4453, .8125, .8516, .9727], '14,4': [.5938, .7891, .9766, .957], '5,5': [.4766, .8242, .8516, .9727], '6,5': [.6172, .8047, .9688, .9609], '13,5': [.4219, .8203, .8125, .9727], '14,5': [.5625, .7969, .9297, .9609],
+      '5,6': [.3672, .8086, .7812, .9727], '6,6': [.5156, .7852, .8984, .9609], '13,6': [.4766, .8242, .8516, .9727], '14,6': [.6172, .8047, .9688, .9609], '5,7': [.4141, .8164, .8125, .9727], '6,7': [.5625, .793, .9297, .9609],
+      '13,7': [.3672, .8047, .7891, .9727], '14,7': [.5156, .7852, .9141, .9609] };
+    const flagR = []; for (let b = 0; b < 16; b++) for (const pz of [5, 6]) { const r = FR[(pz + 8 * (b >> 3)) + ',' + (b & 7)]; flagR.push(new THREE.Vector4(r[0], r[1], r[2], r[3])); }
+    const V = (v) => ({ value: v });
+    C.u = { uT: V(0), uRm: V(0), uExc: V(0), uWaveX: V(-9), uStomp: V(0), uWai: V(0), uGold: V(-1), uGo: V(-100), uErupt: V(new THREE.Vector4(0, 9, -100, 0)), uOhh: V(new THREE.Vector2(9, -100)),
+      uStand: V(new THREE.Vector2(9, -100)), uUp: V(this.bd.u.clone()), uNrm: V(new THREE.Vector3(0, SINP, COSP)), uFlagR: V(flagR), tA: V(C.tex.fans), tM: V(C.tex.mask), tS: V(C.tex.signs),
+      uLight: V(new THREE.Vector3(1.0, 0.95, 0.86).multiplyScalar(0.9)) };
+    // seats: fixed positions (jittered so the rows never read as a grid), stair aisles left empty, instance order shuffled so a budget halving drops seats evenly
+    const rs = wcRand('wc-seats'), BW = this.bd.BW, BH = this.bd.BH, seats = [], p = new THREE.Vector3();
+    WCC.rows.forEach(([fy, hf], ri) => {
+      const h = hf * BH, step = h * 0.5 * 0.62 / BW, ais = ri < 3 ? WCC.aisUp : WCC.aisLo;
+      for (let fx = -0.5 + step * (ri % 2 ? 0.5 : 0.25); fx < 0.5; fx += step) {
+        const x = fx + (rs() - 0.5) * 0.6 * step; if (Math.abs(x) > 0.497 || ais.some(a => Math.abs(x - a) < 0.014)) continue;
+        this.standPoint(x, fy, p, 0.12 + 0.07 * ri); seats.push({ fx: x, ri, h, x: p.x, y: p.y, z: p.z, front: ri === 2 || ri === 7 });
+      }
+    });
+    for (let i = seats.length - 1; i > 0; i--) { const j = (rs() * (i + 1)) | 0; [seats[i], seats[j]] = [seats[j], seats[i]]; }
+    C.seats = seats.slice(0, 1500); const N = C.seats.length;
+    const base = new THREE.PlaneGeometry(1, 1), inst = (n, attrs) => { const g = new THREE.InstancedBufferGeometry(); g.index = base.index; g.setAttribute('position', base.attributes.position); g.setAttribute('uv', base.attributes.uv); for (const [k, s] of attrs) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(n * s), s)); g.instanceCount = n; return g; };
+    C.geo = inst(N, [['aSeat', 4], ['aCell', 4], ['aMisc', 4], ['aKit1', 3], ['aKit2', 3], ['aSkin', 3], ['aHair', 3], ['aF1', 3], ['aF2', 3], ['aF3', 3]]);
+    C.mesh = new THREE.Mesh(C.geo, new THREE.ShaderMaterial({ uniforms: C.u, vertexShader: WCC_FAN_VS, fragmentShader: WCC_FAN_FS }));
+    C.mesh.frustumCulled = false; C.mesh.renderOrder = 2; C.mesh.visible = false; this.standsG.add(C.mesh);
+    C.signGeo = inst(Math.ceil(N / 7), [['aSeat', 4], ['aMisc', 4], ['aSign', 2]]);
+    C.signMesh = new THREE.Mesh(C.signGeo, new THREE.ShaderMaterial({ uniforms: C.u, vertexShader: WCC_SIGN_VS, fragmentShader: WCC_SIGN_FS }));
+    C.signMesh.frustumCulled = false; C.signMesh.renderOrder = 2; C.signMesh.visible = false; this.standsG.add(C.signMesh);
+    // marigold and jasmine along the lower tier's front rail (a welcome touch on rails only, never on people)
+    C.garland = new THREE.Mesh(GEO.plane, new THREE.MeshBasicMaterial({ map: gt, transparent: true, depthWrite: false, color: '#e2dcd2' }));
+    C.garland.rotation.x = -PITCH; C.garland.renderOrder = 3; C.garland.visible = false; this.standsG.add(C.garland);
+    { const n = 14, w = BW, hh = w / n / 4; this.standPoint(0, 0.877, p, 0.72); C.garland.position.copy(p).addScaledVector(this.bd.u, -hh / 2); C.garland.scale.set(w, hh, 1); }
+    // confetti for the gold medal in every nation's colors (600, phones 250, reduced motion 40 with no flutter)
+    const nc = this.mobile ? 250 : 600; C.confGeo = inst(nc, [['aR', 4], ['aC', 3]]);
+    { const rc = wcRand('wc-confetti'), cols = []; for (const k in WC_NAT) for (const c of WC_NAT[k].colors.slice(0, 3)) if (c.toUpperCase() !== '#FFFFFF') cols.push(c); cols.push('#D8B35A', '#D8B35A', '#FFFFFF');
+      const R = C.confGeo.attributes.aR.array, Cc = C.confGeo.attributes.aC.array, col = new THREE.Color();
+      for (let i = 0; i < nc; i++) { R.set([rc(), rc(), rc(), rc()], i * 4); col.set(cols[(rc() * cols.length) | 0]); Cc.set([col.r, col.g, col.b], i * 3); } }
+    C.confN = nc;
+    C.conf = new THREE.Mesh(C.confGeo, new THREE.ShaderMaterial({ uniforms: { uT: C.u.uT, uGold: C.u.uGold, uRm: C.u.uRm }, vertexShader: WCC_CONF_VS, fragmentShader: WCC_CONF_FS, side: THREE.DoubleSide }));
+    C.conf.frustumCulled = false; C.conf.renderOrder = 5; C.conf.visible = false; this.scene.add(C.conf);
+    // the rafter banners: plain vertical banners in each finalist nation's colors (stripes only), Team USA left, the opponent right
+    if (this.rafters) { C.raftMap0 = this.rafters[0].material.map; C.raftTex = [0, 1].map(() => canvasTex(128, 384, () => { }, this.texQ)); }
+    return C;
+  },
+  wcCrowdSeed(oid) {
+    // sections by nation (CROWD-SPEC 3): USA behind the home bench (screen left), the opponent behind theirs (right), every other nation sprinkled
+    // through the middle in blocks of 3 to 8; Thai hosts about 12% of every section; skin, hair and bodies drawn the same way in every section
+    const C = this.wcC; C.seeded = true; C.oppId = oid; C.div = WC.div;
+    const r = wcRand('wc-crowd:' + (oid || 'none') + ':' + (WC.div || '')), keys = Object.keys(WC_NAT), pick = (a) => a[(r() * a.length) | 0];
+    const others = keys.filter(k => k !== 'usa' && k !== oid), away = oid || 'world', col = new THREE.Color();
+    for (let i = others.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [others[i], others[j]] = [others[j], others[i]]; }
+    // sprinkle blocks along each row, left to right
+    const nat = new Array(C.seats.length), byRow = {};
+    C.seats.forEach((s, i) => { (byRow[s.ri] = byRow[s.ri] || []).push(i); });
+    let oi = (r() * others.length) | 0;
+    for (const ri in byRow) {
+      const idx = byRow[ri].sort((a, b) => C.seats[a].fx - C.seats[b].fx); let left = 0, cur = 'world';
+      for (const i of idx) {
+        const s = C.seats[i], q = r();
+        if (s.fx < -0.2) nat[i] = q < 0.78 ? 'usa' : pick(others);
+        else if (s.fx > 0.2) nat[i] = q < 0.72 ? away : pick(others);
+        else { if (left <= 0) { left = 3 + ((r() * 6) | 0); cur = r() < 0.2 ? 'world' : others[oi++ % others.length]; } left--; nat[i] = cur; }
+      }
+    }
+    const sec = (fx) => fx < -0.2 ? 0 : (fx > 0.2 ? 1 : 2);
+    const flagCard = (id) => { const i = keys.indexOf(id); return [i % 8, 6 + ((i / 8) | 0)]; };
+    const pools = {}, cnt = {}, poolOf = (k) => {
+      if (!pools[k]) {
+        let a;
+        if (k === 'host') a = WCC.host.concat(WCC.cheers.tha, [[3, 4], [7, 4]]);
+        else if (k === 'world') a = WCC.uni.slice();
+        else { const i = keys.indexOf(k); a = (WCC.cheers[k] || []).concat([flagCard(k)], i < 16 ? [[i % 8, 10 + ((i / 8) | 0)]] : [], WCC.uni.filter(() => r() < 0.5)); }
+        for (let i = a.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; }
+        pools[k] = a; cnt[k] = 0;
+      }
+      return pools[k][cnt[k]++ % pools[k].length];
+    };
+    const A = C.geo.attributes, signs = [];
+    const set3 = (attr, i, hex) => { col.set(hex); attr.array[i * 3] = col.r; attr.array[i * 3 + 1] = col.g; attr.array[i * 3 + 2] = col.b; };
+    C.seats.forEach((s, i) => {
+      let who = nat[i]; const hq = r(), host = hq < 0.12 ? (r() < 0.4 ? 'vol' : 'tha') : null; if (host === 'tha') who = 'tha';
+      if (who === 'tha' && oid === 'tha' && s.fx > 0.2 && !host && r() < 0.3) { /* the Thailand away end: hosts and fans together */ }
+      let k1, k2;
+      if (host === 'vol') { k1 = WCC.vol[0]; k2 = WCC.vol[1]; }
+      else if (who === 'world') { const g = r() < 0.5; k1 = g ? '#1E8C8A' : '#D8B35A'; k2 = g ? '#D8B35A' : '#0F5C5E'; }
+      else { const c = WC_NAT[who].colors; k1 = c[0]; k2 = c[2].toUpperCase() !== '#FFFFFF' ? c[2] : c[1]; }
+      const F = host === 'vol' || who === 'world' ? null : WCC.flags[who];
+      let body = (r() * 16) | 0; if (body === 8 && !s.front) body = 9; if (s.front && r() < 0.05) body = 8;
+      const q = r(); let role = 0;
+      if (host === 'vol') role = q < 0.12 ? 4 : 3;
+      else if (q < 1 / 11) role = 4;
+      else if (q < 1 / 11 + 0.1 && F) role = 2;
+      else if (q < 1 / 11 + 0.35) role = 1;
+      const flip = role === 2 || role === 4 ? 0 : (r() < 0.5 ? 1 : 0);
+      A.aSeat.array.set([s.x, s.y, s.z, s.h], i * 4);
+      A.aCell.array.set([body & 7, body >= 8 ? 8 : 0, flip, role], i * 4);
+      A.aMisc.array.set([sec(s.fx), r(), F ? F[0] : 5, s.fx], i * 4);
+      set3(A.aKit1, i, k1); set3(A.aKit2, i, k2); set3(A.aSkin, i, pick(WCC.skin)); set3(A.aHair, i, WCC.hair[Math.min(8, (r() * 8.35) | 0)]);
+      const fc = F || [5, k1]; set3(A.aF1, i, fc[1]); set3(A.aF2, i, fc[2] || fc[1]); set3(A.aF3, i, fc[3] || fc[1]);
+      if (role === 4) signs.push([i, poolOf(host ? 'host' : who)]);
+    });
+    for (const k in A) A[k].needsUpdate = true;
+    signs.sort((a, b) => a[0] - b[0]); C.signHolder = signs.map(s => s[0]);
+    const S = C.signGeo.attributes; signs.forEach(([i, cell], j) => { if (j * 4 >= S.aSeat.array.length) return; S.aSeat.array.set(A.aSeat.array.subarray(i * 4, i * 4 + 4), j * 4); S.aMisc.array.set(A.aMisc.array.subarray(i * 4, i * 4 + 4), j * 4); S.aSign.array.set(cell, j * 2); });
+    C.signN = Math.min(signs.length, S.aSign.array.length / 2); for (const k in S) S[k].needsUpdate = true;
+    C.geo.instanceCount = C.halved ? C.seats.length >> 1 : C.seats.length; this.wcSignCount();
+    // rafter banners in the two finalists' colors
+    if (C.raftTex) ['usa', oid].forEach((id, i) => C.raftTex[i].userData.redraw((c, w, h) => {
+      // a hanging flag (turned a quarter, as flags hang); nations without a stripes-only flag in WCC.flags hang their kit colors in bands
+      c.clearRect(0, 0, w, h); const shape = () => { c.beginPath(); c.moveTo(8, 18); c.lineTo(w - 8, 18); c.lineTo(w - 8, h - 50); c.lineTo(w / 2, h - 8); c.lineTo(8, h - 50); c.closePath(); };
+      c.save(); shape(); c.clip(); c.translate(w, 18); c.rotate(Math.PI / 2); wcFlagPaint(c, id, h - 18, w); c.restore();
+      c.lineWidth = 4; c.strokeStyle = '#D8B35A'; shape(); c.stroke(); c.fillStyle = '#D8B35A'; c.fillRect(0, 6, w, 12);
+    }));
+  },
+  wcSignCount() { const C = this.wcC; if (!C || !C.signHolder) return; const n = C.geo.instanceCount; let k = 0; while (k < C.signN && C.signHolder[k] < n) k++; C.signGeo.instanceCount = k; },
+  wcCrowdReact(kind) {
+    // the moments (CROWD-SPEC 5): a catch-back eruption in the catcher's section, an "ohhh" (hands on heads) for the section that lost a player,
+    // the section standing for a set win or a lead, and the wave around the arena on a USA set win. Nobody jeers, ever.
+    const C = this.wcC; if (!C || !C.on || !this.bd) return; const U = C.u, t = this.frame / 60;
+    if (kind === 'catch' || kind === 'clutch' || kind === 'oppcatch') {
+      const team = kind === 'oppcatch' ? 1 : 0, B = this.balls && this.balls.find(b => b.state === 'held' && b.holder && b.holder.team === team && b.squash > 0.5);
+      const fx = Math.max(-0.45, Math.min(0.45, (B ? B.holder.x : (team ? 6 : -6)) / this.bd.BW));
+      U.uErupt.value.set(fx, team, t, 0);
+      if (this.signs) for (const sg of this.signs) if (sg.g.visible && Math.abs(sg.bx / this.bd.BW - fx) < 0.18) sg.wig = 1;
+    } else if (kind === 'minus' || kind === 'bigminus') U.uOhh.value.set(0, t);
+    else if (kind === 'plus' || kind === 'bigplus') U.uOhh.value.set(1, t);
+    else if (kind === 'lead' || kind === 'tide' || kind === 'bigmoment') U.uStand.value.set(0, t);
+    else if (kind === 'opplead' || kind === 'opptide' || kind === 'oppbig') U.uStand.value.set(1, t);
+    else if (kind === 'gamewin') { U.uStand.value.set(0, t); this.wcCrowdWave(); }
+    else if (kind === 'gamelose') { U.uStand.value.set(1, t); if (Math.random() < 0.35) C.waveAt = t + 2 + Math.random() * 2; }
+  },
+  wcCrowdWave() {
+    const C = this.wcC; if (!C || !C.on || this.rm || this.phase === 'play') return; const t = this.frame / 60;
+    if (t - (C.lastWave || -99) < 20) return; C.lastWave = t; C.waveT0 = t; this.sfx.wcWave();
+  },
+  updateWcCrowd() {
+    const C = this.wcC; if (!C || !C.on) return;
+    const U = C.u, t = this.frame / 60; U.uT.value = t; U.uRm.value = this.rm ? 1 : 0; U.uExc.value = this.exc || 0;
+    // Opening Rush: a drum-roll stomp through the line-up (volunteers give the wai), then everyone jumps at GO
+    const lu = this.phase === 'lineup' && !this.wcResume, lt = this.lineT || 0;
+    if (lu) { if (!C.lu) { C.lu = true; this.sfx.wcDrum(2.2 - Math.max(0, (90 - lt) / 60)); } U.uStomp.value = Math.min(1, Math.max(0, (lt - 30) / 60)); U.uWai.value = lt < 60 ? 1 : 0; }
+    else { if (C.lu && this.phase === 'play') U.uGo.value = t; C.lu = false; U.uStomp.value = 0; U.uWai.value = 0; }
+    // the wave: a band 0.08 plate-widths wide runs left to right in 2.4 s (never during play)
+    if (C.waveAt && t >= C.waveAt) { C.waveAt = 0; this.wcCrowdWave(); }
+    if (C.waveT0 != null) { const x = -0.5 + (t - C.waveT0) / 2.4; if (x > 0.76 || this.phase === 'play') { C.waveT0 = null; U.uWaveX.value = -9; } else U.uWaveX.value = x; }
+    // gold medal: everyone up, confetti in every nation's colors, the hosts' wai, then the wave
+    const gold = this.phase === 'result' && this.$.card && this.$.card.classList.contains('is-cer') && !!this.$.card.querySelector('.fbg-wc-cer.gold');
+    if (gold && U.uGold.value < 0) { U.uGold.value = t; C.conf.visible = true; C.confGeo.instanceCount = this.rm ? 40 : C.confN; C.waveAt = t + 2.6; C.lastWave = -99; }
+    else if (!gold && U.uGold.value >= 0) { U.uGold.value = -1; C.conf.visible = false; }
+    // budget: if the frame runs over 18 ms for 3 s, halve the fans (the instance order is shuffled, so seats thin out evenly)
+    if (!C.halved) { C.slow = this.frameMs > 18 ? (C.slow || 0) + 1 : 0; if (C.slow > 180) { C.halved = true; C.geo.instanceCount = C.seats.length >> 1; this.wcSignCount(); this.qaLog && this.qaLog('wcCrowdHalved', { n: C.geo.instanceCount }); } }
+  },
+  wcPaintRibbon(c, w, h) {
+    // LED ribbon boards in event teal and gold: TEAM USA at the home end, the opponent in its own color at the away end, BANGKOK 2026 · สวัสดี center
+    c.fillStyle = '#0F5C5E'; c.fillRect(0, 0, w, h);
+    c.fillStyle = 'rgba(216,179,90,0.38)'; for (let x = 10; x < w; x += 72) for (const o of [0, 18]) { c.beginPath(); c.moveTo(x + o, 6); c.lineTo(x + o + 14, h / 2); c.lineTo(x + o, h - 6); c.lineTo(x + o + 8, h - 6); c.lineTo(x + o + 22, h / 2); c.lineTo(x + o + 8, 6); c.closePath(); c.fill(); }
+    c.fillStyle = '#D8B35A'; c.fillRect(0, 0, w, 4); c.fillRect(0, h - 4, w, 4);
+    c.textBaseline = 'middle'; c.textAlign = 'center';
+    const txt = (t, x, col, size) => { c.font = font(size); const tw = c.measureText(t).width, pad = 26; c.fillStyle = '#0F5C5E'; c.fillRect(x - tw / 2 - pad, 6, tw + pad * 2, h - 12); c.lineWidth = 5; c.strokeStyle = '#07302f'; c.strokeText(t, x, h / 2 + 3); c.fillStyle = col; c.fillText(t, x, h / 2 + 3); };
+    const L = w * 0.42, Rr = w * 0.58, oc = OPPC.sig && contrast(OPPC.sig, '#0F5C5E') >= 2.2 ? OPPC.sig : shade(OPPC.sig || '#ffffff', 0.5);
+    txt('TEAM USA', L * 0.5, '#fff7e8', 54); txt('BANGKOK 2026 · สวัสดี', w / 2, '#D8B35A', 40); txt('' + this.opp.name + '', Rr + (w - Rr) * 0.5, oc, 54);
+  },
+  wcDrawSigns() {
+    // the 15 big signs, redrawn from the sign atlas (CROWD-SPEC 4.3): home end USA cheers and universal signs, the middle the sprinkle, the away end
+    // the opponent's cheer and flag card. The opponent slots show the opponent's flag card and never fall back to THE GLITCHES' signs.
+    const C = this.wcC, img = C && C.tex.signs && C.tex.signs.image && C.tex.signs.image.width ? C.tex.signs.image : null, keys = Object.keys(WC_NAT), oid = this.wcOppId();
+    const card = (id) => { const i = keys.indexOf(id); return [i % 8, 6 + ((i / 8) | 0)]; };
+    const home = [[0, 0], [1, 0], card('usa'), [0, 4], [1, 4], [5, 4]], mid = [[0, 5], [3, 4], [7, 4], [2, 4]];
+    const away = oid ? (WCC.cheers[oid] || []).concat([card(oid), [6, 4], [4, 4], [1, 4]]) : [[7, 4], [6, 4], [3, 4], [4, 4], [2, 4]];
+    const order = [0, 10, 1, 13, 2, 3, 11, 8, 4, 14, 5, 12, 6, 7, 9];
+    this.signs.forEach((sg, i) => {
+      const k = order.indexOf(i), ow = SIGNS[i] && SIGNS[i].who;
+      const cell = (ow === '*p2' || ow === '*opp0' || ow === '*opp1') ? (oid ? card(oid) : [7, 4]) : (k < 6 ? home[k % home.length] : (k < 10 ? mid[(k - 6) % mid.length] : away[(k - 10) % away.length]));
+      sg.tex.userData.redraw((c, w, h) => {
+        c.clearRect(0, 0, w, h);
+        c.fillStyle = '#5a3a22'; c.fillRect(w / 2 - 6, 134, 12, 82); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(w / 2 + 2, 134, 4, 82);
+        c.save(); c.translate(w / 2, 74); c.rotate(((sg.ph * 13) % 7 - 3) * 0.006);
+        if (img) c.drawImage(img, cell[0] * 256, cell[1] * 128, 256, 128, -124, -62, 248, 124);
+        else { c.fillStyle = '#fbfaf6'; c.fillRect(-120, -58, 240, 116); c.fillStyle = '#0F5C5E'; c.fillRect(-120, -58, 240, 12); c.fillStyle = '#D8B35A'; c.fillRect(-120, 46, 240, 12); c.fillStyle = '#0F5C5E'; c.font = font(44); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(k < 6 ? 'GO USA!' : 'WELCOME, WORLD!', 0, 2, 220); }
+        c.restore();
+      });
+    });
   },
 });
 
