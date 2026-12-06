@@ -37,6 +37,17 @@ const WC_AI = {
   rushStep: 7.0,                          // players who do not rush crouch-step up to 7 m
   width: [0, 0, 6.7, 4.4, 6.1, 7.0, 7.4], // line width (m, of 9) by players alive: narrower as players go out, a wide split at 2
 };
+// TWO BALLS (Gordon 12/6: "if there are more balls than players on that side of the court a player may pick up more than one ball and throw them
+// 1 at a time or use both to block, when blocking is allowed"; WDBF Foam 19.1 "one (1) or more balls to block", Cloth 20.1 "one or more balls to block").
+// One ball per hand, two at most; the extra pickup only while the side's balls (held + loose on its half) outnumber its live players.
+const TWO = {
+  blockWin: 3,                    // frames added to the timed (catch-button) block window when both hands hold a ball (12 -> 15 at catchBobble 12)
+  blockP: 0.08,                   // added to the untimed block chance with two balls (human 0.60 -> 0.68; AI capped at 0.98)
+  followP: { foam: 0.45, cloth: 0.45, sin: 0.6 },   // AI: chance the second ball goes right back out at a different target after the recovery (else kept as a shield)
+  followGap: 4, followRand: 10,   // frames after the normal release + recovery before the follow-up throw
+  claimPen: 2.5,                  // m: an empty-handed teammate is always preferred for a loose ball over a holder taking a second
+};
+const TWO_SWAP = new Set(['release', 'prel', 'recover', 'prec']);   // the kept ball stays in the off hand through the throw's follow-through
 const OUTX = 10.25;                // back outfield lane x
 const SIDEZ = HZ_FULL + 0.85;           // side outfield lane z
 const GRAV = 22;
@@ -1116,7 +1127,7 @@ class Athlete {
   blankPose() { return { lean: 0.08, twist: 0, side: 0, head: 0, hipY: 0, sh: [0.15, 0.1, 0.15, 0.1], el: [-0.5, -0.5], hp: [0, 0], kn: [0.2, 0.2], spread: [0.08, 0.08], sq: 1, roll: 0, flip: 0 }; }
   reset() {
     this.x = 0; this.z = 0; this.h = 0; this.vx = 0; this.vz = 0; this.vh = 0;
-    this.role = 'in'; this.held = null; this.oob = 0; this.backF = 0; this.qx = 0; this.qz = 0; this.forceHead = false;
+    this.role = 'in'; this.held = null; this.held2 = null; this.oob = 0; this.backF = 0; this.qx = 0; this.qz = 0; this.forceHead = false;
     this.state = 'idle'; this.st = 0; this.ko = false;
     this.yaw = this.team === 0 ? 120 * DEG : -120 * DEG; this.runDir = 0; this.runF = 0; this.steps = 0; this.airF = 0; this.airSteps = 0; this.airPowerOK = false;
     this.catchF = -999; this.catchCool = 0; this.catchHeld = 0; this.shake = 0; this.shakeMax = 0; this.invuln = 0; this.tired = 0;
@@ -1963,6 +1974,7 @@ class Game {
       default: P = this.poseIdle(a);
     }
     if (gait) this.styleCourtGait(a, P, gait);
+    if ((a.held2 || (a.twoSwap && a.held)) && a.role === 'in') this.poseTwo(a, P, s);
     if (a.riseF > 0) a.riseF--;
     if (a.scoopF > 0) { a.scoopF--; if (s === 'idle' || s === 'walk' || s === 'run') { P = this.poseScoop(a); k = 0.5; } }
     a.setExpr(exprFor(a, this));
@@ -2023,6 +2035,12 @@ class Game {
     p.sh[2] = -0.9 * (1 - d) - 0.35 * d; p.el[1] = -1.5 * (1 - d) - 0.1 * d; p.head = -0.25 + 0.3 * d; return p;
   }
   poseIdle(a) { const p = this.bp(a); const t = (this.frame + a.num.length * 17) * 0.09; if (a.role !== 'in') { p.hipY = -0.02; p.kn = [0.25, 0.25]; p.hp = [-0.12, -0.12]; p.sh = [-0.5, 0.2, -0.5, 0.2]; p.el = [-1.0, -1.0]; return p; } p.hipY = Math.sin(t) * 0.02 - 0.13; p.kn = [0.95, 0.95]; p.hp = [-0.62, -0.62]; p.spread = [0.2, 0.2]; p.lean = 0.42 + Math.sin(t) * 0.025; p.sh = [-0.85, 0.38, -0.85, 0.38]; p.el = [-0.95, -0.95]; p.head = -0.25 + Math.sin(t * 0.5) * 0.05; return p; }
+  poseTwo(a, p, s) {
+    // TWO BALLS: the left arm carries the second ball at the chest (the mirror of poseHold's right arm) wherever the left arm would swing free;
+    // windup keeps its forward guide arm (the ball rides it), catchready, block and catch already bring both hands up
+    if (s === 'idle' || s === 'walk' || s === 'run' || s === 'pump' || s === 'recover' || s === 'prec' || s === 'land' || (s === 'block' && a.st >= 10)) { p.sh[0] = s === 'run' ? -0.7 : -0.9; p.sh[1] = 0.35; p.el[0] = s === 'run' ? -1.7 : -1.5; }
+    else if (s === 'release' || s === 'prel') { p.sh[0] = Math.min(p.sh[0], -0.4); p.el[0] = -1.4; }
+  }
   poseHold(a) { const p = this.poseIdle(a); p.sh[2] = -0.9; p.sh[3] = 0.35; p.el[1] = -1.5; p.twist = -0.15; return p; }
   poseWalk(a) { const p = this.bp(a); const ph = a.st * 0.32 + (a.num.length); const s = Math.sin(ph); p.hp = [s * 0.55 - 0.1, -s * 0.55 - 0.1]; p.kn = [Math.max(0, -Math.cos(ph)) * 0.8 + 0.15, Math.max(0, Math.cos(ph)) * 0.8 + 0.15]; p.sh = [-s * 0.5 - 0.1, 0.15, s * 0.5 - 0.1, 0.15]; p.el = [-0.7, -0.7]; p.hipY = Math.abs(Math.cos(ph)) * 0.04 - 0.02; p.lean = 0.14; if (a.hasBall) { p.sh[2] = -0.9; p.el[1] = -1.5; } return p; }
   poseRun(a) { const p = this.bp(a); const ph = (a.runF / TUNE.stepF) * Math.PI; const s = Math.sin(ph); p.hp = [s * 1.0 - 0.25, -s * 1.0 - 0.25]; p.kn = [Math.max(0, -Math.cos(ph)) * 1.5 + 0.3, Math.max(0, Math.cos(ph)) * 1.5 + 0.3]; p.sh = [-s * 1.1, 0.12, s * 1.1, 0.12]; p.el = [-1.5, -1.5]; p.hipY = Math.abs(Math.sin(ph)) * 0.08 - 0.05; p.lean = 0.42; p.sq = 1 + Math.abs(Math.cos(ph)) * 0.04; if (a.hasBall) { p.sh[2] = -0.7 + s * 0.3; p.el[1] = -1.7; } return p; }
@@ -2827,7 +2845,7 @@ class Game {
     this.paused = false; this.keys = {}; this.edge = {}; this.timeoutT = 0; this.hitstop = 0; this.slowS = 0;
     this.$.ov.hidden = true; this.$.vs.hidden = true; this.$.pause.textContent = 'View result';
     this.handshake = { stage: 'assemble', frame: 0, pairs: new Set(), lines: this.teams.map(t => t.filter(a => a.active)) };
-    for (const a of this.all) { a.held = null; a.h = 0; a.vx = a.vz = a.vh = 0; a.popScale = 1; a.shake = 0; a.role = 'ceremony'; a.oob = 0; a.stumbleT = 0; a.set('walk'); a.root.visible = a.active; }
+    for (const a of this.all) { a.held = null; a.held2 = null; a.h = 0; a.vx = a.vz = a.vh = 0; a.popScale = 1; a.shake = 0; a.role = 'ceremony'; a.oob = 0; a.stumbleT = 0; a.set('walk'); a.root.visible = a.active; }
     for (const b of this.balls) { this.resetBall(b); b.mesh.visible = b.shadow.visible = b.glow.visible = false; }
     if (this.lanes) this.showLanes(false);
     this.sfx.buzz(); this.crowdReact(result.win ? 'matchwin' : 'matchlose'); if (!WC.on) this.sfx.vo(result.win ? 'vo_win' : 'vo_lose', 4); else this.handshake.win = !!result.win;   // World Champions: the win line waits for the first slap
@@ -3153,12 +3171,13 @@ class Game {
       if (team < 0) { b.claim = null; continue; }
       if (Math.abs(b.x) > HX - 0.1 && live[team] <= 1) { b.claim = null; continue; }
       const c = b.claim;
-      const ok = (a) => a && a.team === team && a.role === 'in' && !a.held && a !== this.user && !a.locked() && a.oob === 0 || (a && a.oob > 0 && a.ai.claimBall === b);
+      const two = b.state === 'loose' && this.twoOK(team);   // TWO BALLS: a holder may go get a second only while the side has more balls than live players
+      const ok = (a) => a && a.team === team && a.role === 'in' && (!a.held || (two && !a.held2)) && a !== this.user && !a.locked() && a.oob === 0 || (a && a.oob > 0 && a.ai.claimBall === b);
       if (ok(c) && c.ai.claimBall === b) continue;
       let best = null, bd = 1e9;
       for (const a of this.teams[team]) {
         if (!ok(a) || (a.ai.claimBall && a.ai.claimBall !== b && a.ai.claimBall.claim === a)) continue;
-        const d = Math.hypot(a.x - b.x, a.z - b.z) - (b.state === 'rest' && this.rushT < RULES.rushF ? 2.4 * ((a.rt || FB_BASE).foot - 0.6) : 0); if (d < bd) { bd = d; best = a; }   // TAC2 speed split: quick feet run the rush
+        const d = Math.hypot(a.x - b.x, a.z - b.z) + (a.held ? TWO.claimPen : 0) - (b.state === 'rest' && this.rushT < RULES.rushF ? 2.4 * ((a.rt || FB_BASE).foot - 0.6) : 0); if (d < bd) { bd = d; best = a; }   // TAC2 speed split: quick feet run the rush
       }
       if (c && c.ai.claimBall === b) c.ai.claimBall = null;
       b.claim = best; if (best) best.ai.claimBall = b;
@@ -3196,6 +3215,7 @@ class Game {
     const ai = a.ai; ai.t++;
     if (ai.press >= 0 && (this.wf || 0) >= ai.press && a.catchCool === 0 && a.state !== 'air') { it.catch = true; ai.press = -1; if (ai.react && ai.react.kind === 'duck') it.catchHeld = true; }
     if (this.reactIntent(a, it)) return it;
+    if (a.held && !a.held2 && ai.claimBall && !(ai.plan && (ai.plan.k === 'sync' || ai.plan.k === 'throw' || ai.plan.k === 'pass')) && a.oob === 0 && a.held.cleared) { const b = ai.claimBall; return this.seek(a, it, b.x, b.z, false); }   // TWO BALLS: walk over for the off-hand ball
     if (a.held) return this.aiWithBall(a, it);
     if (ai.claimBall) { const b = ai.claimBall; const tx = b.state === 'rest' ? b.x + a.side * 0.35 : b.x; return this.seek(a, it, tx, b.z, true); }
     if (this.phase === 'play' && this.rushT < RULES.rushF && !a.held && a.oob === 0) {
@@ -3735,7 +3755,7 @@ class Game {
   tac2AiCalls(team) {
     // AI callers: COUNTER when the other side is loaded up; COVER for the last two on a side
     const T = this.tac2State(), tac = this.tactic && this.tactic[team]; if (!tac || this.rushT < RULES.rushF) return;
-    const foeHeld = this.balls.filter(b => b.holder && b.holder.team !== team).length, mine = this.inPlayers(team).filter(m => m.held && m.held.cleared).length;
+    const foeHeld = this.balls.filter(b => b.holder && b.holder.team !== team).length, mine = this.balls.filter(b => b.holder && b.holder.team === team && b.cleared).length;   // balls, not holders (two in hand count as two)
     const caller = this.inPlayers(team).find(m => this.aiPlays(m)); if (!caller) return;
     if (!WC.on && this.frame > T.counterUntil[team] && foeHeld >= 2 && mine >= 1 && Math.random() < 0.18 * tac.calls) this.tac2DoCall(team, 'counter', caller);
     else if (!T.cover && this.liveCount(team) === 2 && mine >= 1 && Math.random() < 0.12 * tac.calls) {
@@ -3798,7 +3818,8 @@ class Game {
   release(a) {
     const B = a.held; if (!B) return;
     if (a === this.user) this.wcUserThrew = true;
-    a.held = null; B.holder = null; B.byUser = a === this.user; B.thrower = a; B.team = a.team; B.age = 0; B.hitSet = new Set(); B.pending = null; B.bounces = 0; B.claim = null;
+    // TWO BALLS: one ball per throw; the off-hand ball stays in hand (it moves to the throwing hand after the follow-through)
+    a.twoSwap = !!a.held2; a.held = a.held2 || null; a.held2 = null; B.holder = null; B.byUser = a === this.user; B.thrower = a; B.team = a.team; B.age = 0; B.hitSet = new Set(); B.pending = null; B.bounces = 0; B.claim = null;
     B.fromSide = a.side; B.crossed = false; B.live = false; B.deflected = false; B.forceHead = !!a.forceHead; a.forceHead = false;
     const hx = a.x + Math.sin(a.yaw) * 0.4, hz = a.z + Math.cos(a.yaw) * 0.4;
     B.x = hx; B.z = hz; B.h = a.h + 1.45 * a.scale; B.state = 'flight'; B.type = a.throwType; B.power = a.wantPower; B.pierce = 0; this.abRelease0(a, B); if (WC.on && B.type !== 'pass') this.wcOnThrow(a);
@@ -3845,6 +3866,18 @@ class Game {
     this.abRelease1(a, B, t);
     if (a.ninaPlay) { B.nina = a.ninaPlay; this.awStat('ninaBall_' + a.ninaPlay); } a.xAim = null; a.noLook = false; a.ninaPlay = null; a.rushCarry = false; a.rushThrow = false;
     this.noticeThrow(B);
+    if (a.held && cpu) this.twoFollow(a, t);
+  }
+  twoFollow(a, first) {
+    // TWO BALLS, AI: the off-hand ball either goes right back out at a different target once the normal release and recovery are done,
+    // or stays in hand as a shield (blocks with both) and waits for the team's next call
+    const ai = a.ai; this.awStat('twoThrow1');
+    if (Math.random() >= TWO.followP[WC.on ? WC.fmt : 'sin']) { this.awStat('twoShield'); if (!WC.on) { ai.plan = { k: 'hold', until: ai.t + 60 }; } return; }
+    const foes = this.inPlayers(1 - a.team).filter(f => f.oob === 0 && f !== first); if (!foes.length) return;
+    let best = null, bs = -1e9;
+    for (const f of foes) { const fv = f.facingVec(), away = fv[0] * (a.x - f.x) + fv[1] * (a.z - f.z) < 0; const s = (away ? 2 : 0) + (f.state === 'catchready' ? -2.5 : 0) + (f.locked() ? 1.5 : 0) - Math.hypot(f.x - a.x, f.z - a.z) * 0.2 + Math.random() * 1.5; if (s > bs) { bs = s; best = f; } }
+    const pw = a.wantPower, wait = this.thrN(a, pw ? 'pRel' : 'rel') + this.thrN(a, pw ? 'pRec' : 'rec') + TWO.followGap + ((Math.random() * TWO.followRand) | 0);
+    ai.plan = { k: 'sync', s: { at: this.frame + wait, target: best, team: a.team } }; ai.t = 0; this.awStat('twoFollow');
   }
 
   // ------------------------------------------------ physics
@@ -3965,11 +3998,14 @@ class Game {
     if (B.h > 1.1) return;
     let best = null, bd = 0.78;
     const rush = this.rushT < RULES.rushF && this.phase === 'play';
+    const two = [null, null];
     for (const a of this.all) {
-      if (!a.active || a.role !== 'in' || a.held || a.locked() || (a.state === 'air' && a.h > 1.2)) continue;
+      if (!a.active || a.role !== 'in' || a.locked() || (a.state === 'air' && a.h > 1.2)) continue;
+      // TWO BALLS: a holder may take a second (loose, never a rush ball) only while the side has more balls than live players
+      if (a.held && (a.held2 || B.state === 'rest' || !(two[a.team] != null ? two[a.team] : (two[a.team] = this.twoOK(a.team))))) continue;
       if (B.state === 'rest') { if (!rush || (B.rushTeam !== a.team && B.rushTeam !== -2)) continue; }
       else if (Math.sign(B.x) !== a.side && Math.abs(B.x) > 0.3) continue;
-      const d = Math.hypot(a.x - B.x, a.z - B.z); if (d < bd) { bd = d; best = a; }
+      const d = Math.hypot(a.x - B.x, a.z - B.z) + (a.held ? 0.25 : 0); if (d < bd) { bd = d; best = a; }
     }
     if (best) { const wasRest = B.state === 'rest'; this.give(best, B); if (wasRest && WC.on) best.scoopF = MV.scoop; B.cleared = !wasRest; if (wasRest) this.ninaRushPick(best); if (wasRest && best === this.user) this.pop(best, 'CLEAR THE LINE', 'small cyan'); }
   }
@@ -3980,8 +4016,28 @@ class Game {
   }
   nearestFoe(B) { let best = null, bd = 1e9; for (const f of this.inPlayers(1 - B.team)) { const d = Math.hypot(f.x - B.x, f.z - B.z); if (d < bd && !B.hitSet.has(f)) { bd = d; best = f; } } return best; }
   give(a, B) {
-    B.state = 'held'; B.holder = a; a.held = B; B.team = a.team; B.vx = B.vz = B.vh = 0; B.live = false; B.claim = null; a.ai.plan = null; a.ai.claimBall = null;
+    // TWO BALLS: a second ball goes to the off hand and keeps the holder's plan (a called volley or follow-up still goes)
+    const second = !!(a.held && a.held !== B && !a.held2);
+    B.state = 'held'; B.holder = a; if (second) { a.held2 = B; this.awStat('twoPick'); } else a.held = B; B.team = a.team; B.vx = B.vz = B.vh = 0; B.live = false; B.claim = null; if (!second) a.ai.plan = null; a.ai.claimBall = null;
     for (const p of this.all) if (p.ai.press >= 0 && !(p.ai.react && p.ai.react.B.state === 'flight') && !this.balls.some(b => b.state === 'flight' && b.target === p)) p.ai.press = -1;
+  }
+  // TWO BALLS helpers. sideBalls: the team's balls in hand plus loose or resting on its half (the same tally as ball control, Burden and
+  // Advantage, without balls in flight); twoOK: the extra pickup is allowed only while that outnumbers the team's live players.
+  sideBalls(t) {
+    let n = 0;
+    for (const b of this.balls) {
+      if (b.state === 'held' && b.holder) { if (b.holder.team === t) n++; continue; }
+      if (b.state === 'flight' || Math.abs(b.x) < 0.3) continue;
+      if ((b.x < 0 ? 0 : 1) === t) n++;
+    }
+    return n;
+  }
+  twoOK(t) { return this.sideBalls(t) > this.liveCount(t); }
+  heldOf(a) { return a.held2 ? [a.held, a.held2] : (a.held ? [a.held] : []); }
+  unhold(B) {
+    // take a ball out of its holder's hands; the off-hand ball moves to the throwing hand
+    const a = B.holder; B.holder = null; if (!a) return;
+    if (a.held === B) { a.held = a.held2 || null; a.held2 = null; } else if (a.held2 === B) a.held2 = null;
   }
   ballHits() {
     // live balls against players, then ball against ball in the air (both go dead)
@@ -4041,7 +4097,7 @@ class Game {
     const facingOK = (fv[0] * -B.vx / bl + fv[1] * -B.vz / bl) > Math.cos(100 * DEG);
     if (facingOK && f.state === 'catchready') {
       const age = (this.wf || 0) - f.catchF;
-      if (age <= TUNE.catchBobble) return f.held ? (this.noBlock ? this.wcNoBlockHit(f, B) : this.block(f, B, true)) : this.doCatch(f, B, age <= TUNE.catchClean);
+      if (age <= TUNE.catchBobble + (f.held2 && !this.noBlock ? TWO.blockWin : 0)) return f.held ? (this.noBlock ? this.wcNoBlockHit(f, B) : this.block(f, B, true)) : this.doCatch(f, B, age <= TUNE.catchClean);   // TWO BALLS: both hands up, a slightly longer timed block
     }
     const R = f.ai && f.ai.react && f.ai.react.B === B ? f.ai.react : null;
     if (R && !R.aware && (f.state === 'catchready' || f.state === 'duck')) this.awStat('unawareReacted');
@@ -4050,7 +4106,7 @@ class Game {
     if (f.held && facingOK && !f.locked()) {
       this.awStat('blockTry');
       const comp = (f.rt || FB_BASE).comp;
-      if (Math.random() < this.abBlockP(f, this.aiPlays(f) ? 0.8 + 0.18 * comp : 0.6)) { this.awStat('blockOK'); return this.block(f, B, false); }
+      if (Math.random() < Math.min(0.98, this.abBlockP(f, this.aiPlays(f) ? 0.8 + 0.18 * comp : 0.6) + (f.held2 ? TWO.blockP : 0))) { this.awStat('blockOK'); return this.block(f, B, false); }   // TWO BALLS: a wider shield
       // the blocking ball is knocked loose: that counts as out
       this.ref('BLOCK DROPPED'); return this.applyHit(f, B);
     }
@@ -4062,7 +4118,7 @@ class Game {
     const loft = timed || this.ruleRandom() < 0.45; B.vh = loft ? 6.5 : 3; B.grav = GRAV;
     B.state = 'flight'; B.live = true; B.pending = null; B.deflected = true; B.defSide = f.side; B.type = 'normal'; B.power = false;
     B.target = this.nearestFoe(B); this.noticeThrow(B);
-    f.set('block'); this.hitstop = 4; this.spark(B.x, B.h, B.z, 1.2); this.pop(f, 'BLOCK!', f.team === 0 ? 'gold' : 'lime'); this.sfx.hit(false);
+    f.set('block'); this.hitstop = 4; this.spark(B.x, B.h, B.z, 1.2); this.pop(f, f.held2 ? 'DOUBLE BLOCK!' : 'BLOCK!', f.team === 0 ? 'gold' : 'lime'); this.sfx.hit(false); if (f.held2) this.awStat('twoBlock');
     if (f.team === 0) { this.stats.blocks++; this.addScore(60); }
   }
   doCatch(f, B, clean) {
@@ -4189,7 +4245,9 @@ class Game {
   }
   eliminate(a, why, dir) {
     if (a.role !== 'in') return;
-    if (a.held) { const b = a.held; a.held = null; b.holder = null; b.state = 'loose'; b.live = false; b.vh = 4; b.vx = (dir || -a.side) * 1.5; b.vz = (Math.random() - 0.5) * 2; b.cleared = true; }
+    if (WC.on && this.wcPlayN && this.wcPlayN.team === a.team && a.held) this.wcPlayN.throws += a.held2 ? 2 : 1;   // Cloth 18.9: a holder out before an attempt: every ball in their control counts as thrown
+    for (const b of this.heldOf(a)) { b.holder = null; b.state = 'loose'; b.live = false; b.vh = 4; b.vx = (dir || -a.side) * 1.5; b.vz = (Math.random() - 0.5) * 2 + (b === a.held2 ? 1.2 : 0); b.cleared = true; }
+    a.held = null; a.held2 = null;
     // the outline slot is reserved at elimination (FIFO), whatever each exit animation takes; a catch can return a player still leaving
     a.outOrder = ++this.outSequence; this.queue[a.team].push(a); this.layoutQueue(a.team);
     a.role = 'gone'; a.oob = 0; a.ai.press = -1; a.ai.claimBall = null; this.sfx.whistle();
@@ -4317,7 +4375,7 @@ class Game {
     for (const b of this.balls) this.settleBall(b);
     // Gordon 2026-10-26 + rulebook: on a violation the other team gets ALL the balls, wherever they are
     for (const b of this.balls) {
-      if (b.holder) { b.holder.held = null; b.holder = null; }
+      if (b.holder) this.unhold(b);
       b.state = 'loose'; b.live = false; b.cleared = true; b.thrower = null; b.team = -1; b.x = (other === 0 ? -1 : 1) * (4 + (k % 3)); b.z = -3 + k * 1.5; b.h = 1.2; b.vh = 2; b.vx = b.vz = 0; k++;
     }
     this.qaLog('violation', { team: t });
@@ -4382,7 +4440,8 @@ class Game {
     const m = B.mesh;
     if (B.state === 'held' && B.holder) {
       const a = B.holder; a.root.updateMatrixWorld(true);
-      const v = new THREE.Vector3(); a.arm[1].hand.getWorldPosition(v);
+      const v = this._hv || (this._hv = new THREE.Vector3()); if (a.twoSwap && !TWO_SWAP.has(a.state)) a.twoSwap = false;
+      a.arm[a.held2 === B || (a.twoSwap && a.held === B) ? 0 : 1].hand.getWorldPosition(v);   // TWO BALLS: the off-hand ball rides the left hand
       const fv = a.facingVec(); B.x = v.x + fv[0] * 0.1; B.z = v.z + fv[1] * 0.1; B.h = v.y + 0.04;
     }
     m.position.set(B.x, B.h, B.z);
@@ -4644,6 +4703,7 @@ class Game {
       const v = this.toScreen(a.x, a.h + 2.2 * a.scale + (a.boss ? 0.3 : 0), a.z);
       a.tag.style.transform = `translate(${v.x}px,${v.y}px) translate(-50%,-100%)`;
       if (a.tagYou.hidden === you) a.tagYou.hidden = !you;
+      const x2 = you && !!a.held2; if (a.tagX2 && a.tagX2.hidden === x2) a.tagX2.hidden = !x2;   // TWO BALLS: the badge on your marker while both hands hold a ball
       if (a.tagNote.textContent !== note) a.tagNote.textContent = note;
       a.tagNote.hidden = !note;
     }
@@ -4682,9 +4742,9 @@ class Game {
     const u = this.user; if (!u || this.phase !== 'play') return false;
     if (this.rushT < RULES.rushF) this.endRush();
     const cpu = this.inPlayers(1).filter(a => !a.held && !a.locked())[0]; if (!cpu && name !== 'countdown') return false;
-    const takeBall = (holder) => { const b = this.balls.find(x => x.state !== 'held' && x.state !== 'flight') || this.balls.find(x => x.state !== 'flight'); if (!b) return null; if (b.holder) { b.holder.held = null; b.holder = null; } this.give(holder, b); b.cleared = true; return b; };
+    const takeBall = (holder) => { const b = this.balls.find(x => x.state !== 'held' && x.state !== 'flight') || this.balls.find(x => x.state !== 'flight'); if (!b) return null; if (b.holder) this.unhold(b); this.give(holder, b); b.cleared = true; return b; };
     if (name === 'headshot' || name === 'catch') {
-      if (u.held) { const b = u.held; u.held = null; b.holder = null; b.state = 'loose'; b.vh = 2; }
+      for (const b of this.heldOf(u)) { this.unhold(b); b.state = 'loose'; b.vh = 2; }
       if (name === 'catch' && !this.queue[0].length) { const m = this.inPlayers(0).find(a => a !== u && !a.held); if (m) { m.role = 'outline'; m.set('idle'); this.queue[0].push(m); this.layoutQueue(0); m.x = m.qx; m.z = m.qz; this.renderLive(); } }
       u.x = -4.2; u.z = 0; u.vx = u.vz = 0; u.set('idle'); u.yaw = 100 * DEG;
       cpu.x = 4.6; cpu.z = 0; cpu.vx = cpu.vz = 0; cpu.set('idle'); cpu.ai.plan = { k: 'throw' }; cpu.ai.delay = 0; cpu.ai.t = 99;
@@ -5052,8 +5112,8 @@ Object.assign(Game.prototype, {
     const b = new Athlete(this, Object.assign({ isBoss: true }, this.opp.boss), 1); b.drawKit(k1); this.boss = b; b.stage = this.opp.boss.stage || this.opp.boss.key; this.teams[1].splice(3, 0, b);
   },
   athleteExtras(a) {
-    const t = document.createElement('div'); t.className = 'fbg-tag t' + a.team; t.innerHTML = `<div class="fbg-you" hidden>YOU</div><div class="fbg-note" hidden></div>`;
-    this.$.world.appendChild(t); a.tag = t; a.tagYou = t.querySelector('.fbg-you'); a.tagNote = t.querySelector('.fbg-note');
+    const t = document.createElement('div'); t.className = 'fbg-tag t' + a.team; t.innerHTML = `<div class="fbg-you" hidden>YOU<b class="fbg-x2" hidden>x2</b></div><div class="fbg-note" hidden></div>`;
+    this.$.world.appendChild(t); a.tag = t; a.tagYou = t.querySelector('.fbg-you'); a.tagNote = t.querySelector('.fbg-note'); a.tagX2 = t.querySelector('.fbg-x2');
     const ring = new THREE.Mesh(GEO.plane, new THREE.MeshBasicMaterial({ map: this.ringTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: '#ffc83d', opacity: 0.9 }));
     ring.rotation.x = -Math.PI / 2; ring.renderOrder = 2; ring.visible = false; this.scene.add(ring); a.ring = ring;
     this.footTexT = this.footTexT || [teamFootTex(0), teamFootTex(1)];
@@ -6232,7 +6292,7 @@ Object.assign(Game.prototype, {
   wcRestart(kind, t) {
     // the back-line restart: every live player on the back line, balls placed per the rule, start signal, all balls live, no Opening Rush (Foam 15.4.3 to 15.4.4, 7.6.5.1)
     for (const b of this.balls) this.settleBall(b);
-    const drop = (b, team, i, n) => { if (b.holder) { b.holder.held = null; b.holder = null; } Object.assign(b, { state: 'loose', live: false, cleared: true, thrower: null, team: -1, rushTeam: -1, x: (team === 0 ? -1 : 1) * (HX - 1.7), z: (i - (n - 1) / 2) * 1.6, h: 0.22, vx: 0, vz: 0, vh: 0, pop: null, land: null, pending: null }); };
+    const drop = (b, team, i, n) => { if (b.holder) this.unhold(b); Object.assign(b, { state: 'loose', live: false, cleared: true, thrower: null, team: -1, rushTeam: -1, x: (team === 0 ? -1 : 1) * (HX - 1.7), z: (i - (n - 1) / 2) * 1.6, h: 0.22, vx: 0, vz: 0, vh: 0, pop: null, land: null, pending: null }); };
     if (kind === 'burden') this.balls.filter(b => b.holder && b.holder.team === t).forEach((b, i, A) => drop(b, 1 - t, i, A.length));
     else this.balls.forEach((b, i) => drop(b, i % 2, i >> 1, Math.ceil(this.balls.length / 2)));   // half expiry: three balls per side
     for (const b of this.balls) if (b.state === 'flight') drop(b, b.x < 0 ? 0 : 1, 0, 1);
@@ -6246,7 +6306,9 @@ Object.assign(Game.prototype, {
   wcPlayNOut(t) {
     // Cloth 18.7: players who failed to make an attempt are called out, holders first, no more than the attempts missed
     const P = this.wcPlayN, miss = Math.max(0, P.n - P.throws);
-    const pool = this.inPlayers(t).filter(a => !(a.wcThrew > 0 && this.frame - a.wcThrew < 600)).sort((a, b) => (b.held ? 1 : 0) - (a.held ? 1 : 0)).slice(0, miss);
+    // TWO BALLS: a two-ball holder who made no attempt is one player out for both unthrown balls (18.7 (1)); 18.7 (2) outs cover only the rest
+    const pool = []; let left = miss;
+    for (const a of this.inPlayers(t).filter(a => !(a.wcThrew > 0 && this.frame - a.wcThrew < 600)).sort((a, b) => (b.held ? 1 : 0) - (a.held ? 1 : 0))) { if (left <= 0) break; pool.push(a); left -= a.held2 ? 2 : 1; }
     this.popCenter('PLAY ' + P.n + ': ' + pool.length + ' OUT', 'big red', 0.36); this.sfx.buzz(); if (pool.length) { this.sfx.groan(0.7); if (!this.rm) this.shakeScreen(3, 8); } this.qaLog('playnOut', { team: t, out: pool.length });
     for (const a of pool) this.eliminate(a, 'playn');
     this.ctlTeam = -1; this.ctlT = 0; this.wcPlayN = null; this.$.ctl.hidden = true; this.ctlCountdown(0);
