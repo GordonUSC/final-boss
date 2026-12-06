@@ -2027,6 +2027,8 @@ class Game {
       clearTimeout(this._wcBrushTO); this._wcBrushTO = setTimeout(() => this.wcBrushDrain(), this._wcBrushUntil - now + 40); return true;
     }
     this._wcBrushUntil = now + Math.min(dur, 1.6) * 1000 * 0.8;
+    // a tip card that is up steps aside for the banner and comes back for its remaining time after it (never two text cards at once)
+    const tip = this.root.querySelector('.fbg-wc-teach.on'); if (tip) { tip.classList.remove('on'); clearTimeout(this.wcTeachT); clearTimeout(this.wcTipBackT); this.wcTipBackT = setTimeout(() => { if (!WC.on || this.phase !== 'play') return; tip.classList.add('on'); this.wcTeachT = setTimeout(() => tip.classList.remove('on'), 2200); }, this._wcBrushUntil - now + 60); }
     if (this.$.world) this.$.world.querySelectorAll('.fbg-pop.big').forEach(el => el.remove());
     return false;
   }
