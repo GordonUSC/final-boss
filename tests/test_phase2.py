@@ -63,6 +63,13 @@ JS = r"""async () => {
   const R0 = JSON.stringify(FBGame._game().constructor && null); const rules = [];
   for (const id of ['shellebrities', 'house-of-catch', 'duchesses-of-dodge', null]) { FBGame.opponent(id); rules.push(g.opp.name + ':' + g.tactic.length); }
   out.opponents = rules;
+  // 7: lineup (Gordon 12/6): no false start; the stick never moves the player toward the center line before GO, sideways still moves
+  g.start(); for (let i = 0; i < 4000 && g.phase !== 'lineup'; i++) { if (g.phase === 'brief') g.briefGo = true; if (g.phase === 'rps' && g.rpsPick == null) g.rpsPick = 0; g.tick(); }
+  const lu = g.user, x0 = (lu.x * lu.side), rt0 = g.balls.map(b => b.rushTeam).join(), pops = []; const pc = g.popCenter.bind(g); g.popCenter = (t, ...r) => { pops.push(t); return pc(t, ...r); };
+  let minFwd = 9, maxLat = 0; const z0 = lu.z;
+  for (const k of ['up', 'down', 'left', 'right']) { g.keys = { [k]: true }; for (let i = 0; i < 14; i++) { if (i === 2) g.edge = { dash: 1, sprint: true }; g.tick(); minFwd = Math.min(minFwd, lu.x * lu.side); maxLat = Math.max(maxLat, Math.abs(lu.z - z0)); } }
+  g.keys = {}; g.popCenter = pc;
+  out.lineupPhase = g.phase; out.lineupNoForward = minFwd >= x0 - 1e-6; out.lineupLateral = maxLat > 0.3; out.lineupNoFalseStart = !pops.includes('FALSE START') && g.balls.map(b => b.rushTeam).join() === rt0;
   return out;
 }"""
 try:
@@ -74,7 +81,7 @@ try:
         pg.goto(f'http://127.0.0.1:{srv.server_port}/play/'); pg.wait_for_function('window.FBGame && FBGame._game() && FBGame.state()', timeout=60000)
         r = pg.evaluate(JS); b.close()
     print(json.dumps(r, indent=1))
-    checks = ['starUnderUser', 'starFollowsSwitch', 'starOnlyOne', 'pendingCleared', 'popSet', 'popCleared', 'cleanRally', 'saveOneSequence', 'sunday', 'comeback', 'rejoin', 'grandFinal', 'done', 'bracketReset', 'champion']
+    checks = ['lineupNoForward', 'lineupLateral', 'lineupNoFalseStart', 'starUnderUser', 'starFollowsSwitch', 'starOnlyOne', 'pendingCleared', 'popSet', 'popCleared', 'cleanRally', 'saveOneSequence', 'sunday', 'comeback', 'rejoin', 'grandFinal', 'done', 'bracketReset', 'champion']
     bad = [k for k in checks if not r.get(k)] + (['pendingHitAfterViolation'] if r['pendingHitAfterViolation'] else []) + (['liveBrushes'] if r['liveBrushes'] > 1 else []) + (['pageErrors'] if errs else [])
     print('PASS' if not bad else 'FAIL ' + ', '.join(bad), errs[:3]); sys.exit(1 if bad else 0)
 finally:
