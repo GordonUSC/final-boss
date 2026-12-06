@@ -181,6 +181,46 @@ const WC_NAT = {
 // (Canada; RESEARCH.md: WDBF's historical favorites in Foam are the US, Malaysia and Canada; Malaysia is not confirmed for 2026), and the copy says Team USA defends the title.
 // the real event's live standings (Dodgeball Hub runs Bangkok 2026 for WDBF; RESEARCH.md s9). A link only, credited; we never call its API.
 const WC_HUB = 'https://www.dodgeballhub.com/events/worlds-2026';
+// Team USA's 29 real pool matches in Bangkok (Dodgeball Hub schedule, copied from the public page 12/5 23:0x PT; usa-schedule-2026.json):
+// [start (PT), division, opponent, court, PT label, optional YouTube court stream]. Slots are 70 minutes. Results are not included.
+const WC_SCHED = [
+  ['2026-12-06T20:30-08:00', 'xc', 'hun', 9, 'Sun Dec 6, 8:30 PM PT'],
+  ['2026-12-06T21:40-08:00', 'xf', 'tpe', 4, 'Sun Dec 6, 9:40 PM PT'],
+  ['2026-12-06T21:40-08:00', 'wf', 'aut', 6, 'Sun Dec 6, 9:40 PM PT'],
+  ['2026-12-06T22:50-08:00', 'wcl', 'mex', 13, 'Sun Dec 6, 10:50 PM PT'],
+  ['2026-12-07T01:10-08:00', 'xc', 'cze', 8, 'Mon Dec 7, 1:10 AM PT'],
+  ['2026-12-07T02:20-08:00', 'xf', 'ven', 4, 'Mon Dec 7, 2:20 AM PT'],
+  ['2026-12-07T02:20-08:00', 'wcl', 'arg', 12, 'Mon Dec 7, 2:20 AM PT'],
+  ['2026-12-07T03:30-08:00', 'mf', 'civ', 7, 'Mon Dec 7, 3:30 AM PT'],
+  ['2026-12-07T04:40-08:00', 'wf', 'mex', 6, 'Mon Dec 7, 4:40 AM PT'],
+  ['2026-12-07T07:00-08:00', 'mf', 'mex', 6, 'Mon Dec 7, 7:00 AM PT'],
+  ['2026-12-07T20:30-08:00', 'wcl', 'ita', 11, 'Mon Dec 7, 8:30 PM PT'],
+  ['2026-12-07T22:50-08:00', 'mf', 'ger', 7, 'Mon Dec 7, 10:50 PM PT'],
+  ['2026-12-08T01:10-08:00', 'mc', 'ger', 12, 'Tue Dec 8, 1:10 AM PT'],
+  ['2026-12-08T02:20-08:00', 'xf', 'mex', 4, 'Tue Dec 8, 2:20 AM PT'],
+  ['2026-12-08T02:20-08:00', 'xc', 'ger', 8, 'Tue Dec 8, 2:20 AM PT'],
+  ['2026-12-08T04:40-08:00', 'wcl', 'rsa', 10, 'Tue Dec 8, 4:40 AM PT'],
+  ['2026-12-08T05:50-08:00', 'xf', 'ksa', 3, 'Tue Dec 8, 5:50 AM PT'],
+  ['2026-12-08T05:50-08:00', 'wf', 'tpe', 7, 'Tue Dec 8, 5:50 AM PT'],
+  ['2026-12-08T07:00-08:00', 'mc', 'can', 1, 'Tue Dec 8, 7:00 AM PT'],
+  ['2026-12-08T20:30-08:00', 'xf', 'aut', 2, 'Tue Dec 8, 8:30 PM PT'],
+  ['2026-12-08T20:30-08:00', 'xc', 'sui', 9, 'Tue Dec 8, 8:30 PM PT'],
+  ['2026-12-08T21:40-08:00', 'wf', 'arg', 6, 'Tue Dec 8, 9:40 PM PT'],
+  ['2026-12-08T21:40-08:00', 'wcl', 'esp', 11, 'Tue Dec 8, 9:40 PM PT'],
+  ['2026-12-08T22:50-08:00', 'xc', 'lux', 1, 'Tue Dec 8, 10:50 PM PT'],
+  ['2026-12-09T00:00-08:00', 'mf', 'wal', 5, 'Wed Dec 9, 12:00 AM PT'],
+  ['2026-12-09T00:00-08:00', 'mc', 'sco', 12, 'Wed Dec 9, 12:00 AM PT'],
+  ['2026-12-09T03:30-08:00', 'mf', 'eng', 1, 'Wed Dec 9, 3:30 AM PT'],
+  ['2026-12-09T05:50-08:00', 'wf', 'irl', 6, 'Wed Dec 9, 5:50 AM PT'],
+  ['2026-12-09T07:00-08:00', 'mc', 'arg', 13, 'Wed Dec 9, 7:00 AM PT']
+];
+function wcNow() { return (typeof window !== 'undefined' && window.FBG_NOW) ? +new Date(window.FBG_NOW) : Date.now(); }   // QA can set window.FBG_NOW
+function wcRealNext(div) {
+  // the match on now (inside its 70 min slot), else the next one; null after the last pool match
+  const now = wcNow(), L = WC_SCHED.filter(m => !div || m[1] === div).map(m => ({ t: +new Date(m[0]), div: m[1], opp: m[2], court: m[3], label: m[4], stream: m[5] || null }));
+  const live = L.find(m => now >= m.t && now < m.t + 70 * 60000); if (live) return Object.assign({ live: true }, live);
+  return L.find(m => m.t > now) || null;
+}
 // story: the division's storyline, nation-level only, each from US-ROSTERS.md s6 / RESEARCH.md (no athletes, no invented stats).
 // gender: 'm' or 'f' for a single-gender division (every player that gender); mixed: true is coed (WC_COED). Knockout opponents are a game draw from nations confirmed in the
 // 2026 field: the real Bangkok bracket is decided in Bangkok. The gold medal match is the 2024 champion of that division (Wikipedia, Graz 2024).
@@ -5450,7 +5490,10 @@ Object.assign(Game.prototype, {
     const rulesOf = (D) => (D.fmt === 'foam' ? ['6 balls', '3 m activation', '10 s Burden', 'set = 1 pt', 'No-Blocking at 3:00'] : ['5 balls', '5.5 m attack line', 'Advantage 5 + 5 s', 'set = 2 pts', '90 s final set']).concat(D.backIn ? ['17 m court'] : []);
     let body = '';
     if (!T) {
-      body = `<section class="fbg-wc-divs"><h3>PICK YOUR DIVISION</h3><div class="fbg-wc-dgrid">${Object.values(WC_DIVS).map(D => `<button type="button" class="fbg-wc-div" data-div="${D.id}"><b>${D.name}</b><span class="fbg-wc-crests">${D.pool.map(id => `<span class="fbg-wk-cr" title="${esc(WC_NAT[id].name)}">${wcTeam(id, D.id).crest}</span>`).join('')}</span><small>${D.pool.map(id => WC_NAT[id].short).join(' · ')}</small><span class="fbg-wc-chips">${rulesOf(D).map(chip).join('')}</span><em class="fbg-wc-story">${esc(D.story)}</em></button>`).join('')}</div>
+      // TODAY IN BANGKOK: Team USA's next real match (or the one on now), from the Hub schedule, by this device's clock
+      const nx = wcRealNext(), dn = (id) => WC_DIVS[id] ? WC_DIVS[id].name : id;
+      const today = `<section class="fbg-wc-today${nx && nx.live ? ' live' : ''}"><h3>TODAY IN BANGKOK</h3>${nx ? `<p><b>${nx.live ? 'ON NOW' : 'NEXT'}</b> ${esc(nx.label)} · Team USA ${esc(dn(nx.div))} vs ${esc(WC_NAT[nx.opp].name)} · Court ${nx.court}</p>` : `<p>Pool play is done. <a href="${WC_HUB}" target="_blank" rel="noopener">See live results</a></p>`}<small>Schedule: Dodgeball Hub. <a href="${WC_HUB}/schedule" target="_blank" rel="noopener">Full schedule</a></small></section>`;
+      body = `${today}<section class="fbg-wc-divs"><h3>PICK YOUR DIVISION</h3><div class="fbg-wc-dgrid">${Object.values(WC_DIVS).map(D => `<button type="button" class="fbg-wc-div" data-div="${D.id}"><b>${D.name}</b><span class="fbg-wc-crests">${D.pool.map(id => `<span class="fbg-wk-cr" title="${esc(WC_NAT[id].name)}">${wcTeam(id, D.id).crest}</span>`).join('')}</span><small>${D.pool.map(id => WC_NAT[id].short).join(' · ')}</small><span class="fbg-wc-chips">${rulesOf(D).map(chip).join('')}</span><em class="fbg-wc-story">${esc(D.story)}</em>${(() => { const m = wcRealNext(D.id); return m ? `<small class="fbg-wc-real">${m.live ? 'On now' : 'Real next'}: vs ${esc(WC_NAT[m.opp].short)}, ${esc(m.label)}, Court ${m.court}</small>` : ''; })()}</button>`).join('')}</div>
         <p class="fbg-wk-note">Team USA's real Bangkok pools. Teams play in their real divisions. Numbers only, no real athlete names.</p></section>`;
     } else {
       const D = WC_DIVS[T.div], n = this.wcNext(T), st = this.wcStand(T);
