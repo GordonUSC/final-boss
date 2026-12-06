@@ -3752,7 +3752,7 @@ class Game {
   ctlCountdown(n, team) {
     // Gordon 2026-10-26: a vocal and visual 3, 2, 1 when the ball control clock is down to 3 seconds
     const el = this.$.cd; if (!el) return;
-    if (!n) { if (!el.hidden) { el.hidden = true; el.classList.remove('go'); this.root.classList.remove('cd-on'); } return; }
+    if (!n) { if (this.wcSqueeze) { this.wcSqueeze = false; this.root.classList.remove('wc-squeeze', 'wc-sq0', 'wc-sq1'); } if (!el.hidden) { el.hidden = true; el.classList.remove('go'); this.root.classList.remove('cd-on'); } return; }
     this.root.classList.add('cd-on');
     const mine = team === 0; // the player is always on FINAL BOSS
     el.className = 'fbg-cd t' + team + (mine ? ' mine' : ' theirs'); el.hidden = false;
@@ -5413,7 +5413,12 @@ Object.assign(Game.prototype, {
     if (P && P.throws >= P.n) { this.ctlT = 0; this.wcPlayN = null; this.lastCtlSec = -1; this.ctlCountdown(0); return; }
     if (P && this.ctlT >= R.advantage + R.playN) this.wcPlayNOut(t);
   },
-  wcCount(n, t) { if (n <= 3) return this.ctlCountdown(n, t); this.ctlCountdown(0); const el = this.$.cd; if (!el) return; this.root.classList.add('cd-on'); el.className = 'fbg-cd t' + t + (t === 0 ? ' mine' : ' theirs'); el.hidden = false; this.$.cdN.textContent = String(n); this.$.cdT.textContent = t === 0 ? 'THROW IT!' : 'THEY MUST THROW'; void el.offsetWidth; el.classList.add('go'); this.sfx.tick(); this.qaLog('cd', { n, team: t }); },
+  wcCount(n, t) {
+    // Burden felt (DESIGN-ASSESSMENT #4, WDBF Foam 15.3.3, the last 5 s counted out loud): a heartbeat each count (existing step samples, pitched
+    // down; no new voice) and a thin pulsing vignette on the side of the team with Burden. The existing 3, 2, 1 voice and ticks stay as they are.
+    this.root.classList.remove('wc-sq0', 'wc-sq1'); this.root.classList.add('wc-squeeze', 'wc-sq' + t); this.wcSqueeze = true;
+    const hb = 0.55 + 0.05 * (5 - n); this.sfx.smp('k_step0', 0.95, hb); this.sfx.smp('k_step1', 0.7, hb * 0.9, 0.17);
+    if (n <= 3) return this.ctlCountdown(n, t); this.ctlCountdown(0); const el = this.$.cd; if (!el) return; this.root.classList.add('cd-on'); el.className = 'fbg-cd t' + t + (t === 0 ? ' mine' : ' theirs'); el.hidden = false; this.$.cdN.textContent = String(n); this.$.cdT.textContent = t === 0 ? 'THROW IT!' : 'THEY MUST THROW'; void el.offsetWidth; el.classList.add('go'); this.sfx.tick(); this.qaLog('cd', { n, team: t }); },
   wcBurdenViolation(t) {
     // Foam 15.4: play stops, the team with Burden forfeits every ball in its control, everyone lines up on the back line, restart with no Opening Rush
     this.popCenter('BURDEN: VIOLATION', 'big red', 0.36); this.sfx.buzz(); this.sfx.ooh(); if (!this.rm) this.shakeScreen(3, 8);
