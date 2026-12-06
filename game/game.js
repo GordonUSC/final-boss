@@ -1175,7 +1175,7 @@ function softBlob(c, x, y, rx, ry, rot, col, a) {
 const FX = {
   3: {
     neutral: { open: 1, sq: 0.08, bi: 2.6, bo: -1.4, eyes: 'open', mouth: 'smirk' },
-    focus: { open: 0.62, sq: 0.3, bi: 5.6, bo: -2.2, eyes: 'open', mouth: 'grit' },
+    focus: { open: 0.62, sq: 0.3, bi: 4.6, bo: -1.8, eyes: 'open', mouth: 'grit' },
     happy: { open: 0.78, sq: 0.5, bi: 0.4, bo: -2.6, eyes: 'open', mouth: 'grin' },
     ouch: { open: 0, sq: 0, bi: -3.2, bo: 1.6, eyes: 'squeeze', mouth: 'grimace' },
     ko: { open: 0, sq: 0, bi: -2.2, bo: 0.6, eyes: 'closed', mouth: 'slack' },
@@ -1190,7 +1190,7 @@ const FX = {
     shout: { open: 1.05, sq: 0, bi: 5.2, bo: -2.4, eyes: 'open', mouth: 'shout' },
   },
 };
-const FACE_K = 1.62, FACE_O = [FACE_W * 0.25, 124];   // face space: origin between the eyes and the mouth, 1 unit = 1.62 texture px
+const FACE_K = 2.0, FACE_O = [FACE_W * 0.25, 124];   // face space: origin between the eyes and the mouth, 1 unit = 1.62 texture px
 function drawFace(c, a, expr) {
   const W = FACE_W, H = FACE_H, A = a.look, st = a.fst || faceStyle();
   c.fillStyle = A.skin; c.fillRect(0, 0, W, H);
@@ -1201,7 +1201,7 @@ function drawFace(c, a, expr) {
 }
 // shared pieces ----------------------------------------------------------
 function faceInk(A) { return lum(A.skin) < 0.08 ? '#120a08' : '#1c120e'; }
-function browCol(A) { const h = A.hc || '#2a1a10'; return lum(h) > 0.25 ? shade(h, -0.45) : lum(h) > 0.08 ? shade(h, -0.3) : shade(h, -0.1); }
+function browCol(A) { const h = A.hc || '#2a1a10', b = lum(h) > 0.25 ? hexMix(h, '#3a2416', 0.55) : lum(h) > 0.08 ? shade(h, -0.35) : shade(h, -0.15); return lum(A.skin) < 0.1 ? hexMix(b, '#0a0605', 0.6) : b; }
 function lipCols(A) {
   const y = lum(A.skin), base = hexMix(A.skin, y < 0.14 ? '#5a2422' : '#b4524a', y < 0.14 ? 0.3 : 0.34);
   return { up: shade(base, A.g === 'f' ? -0.16 : -0.2), lo: shade(base, A.g === 'f' ? 0.02 : -0.06), line: shade(A.skin, -0.62) };
@@ -1263,21 +1263,22 @@ function paintEye(c, A, x, y, s, P, E) {
 }
 function paintBrow(c, A, x, y, s, B, E) {
   // a tapered filled brow: heavy head at the inner end, tail at the outer end
-  const ix = x - s * B.w * 0.55, ox = x + s * B.w, iy = y + E.bi, oy = y + B.out + E.bo, my = (iy + oy) / 2 - B.arch;
+  const ix = x - s * B.w * 0.95, ox = x + s * B.w * 1.12, iy = y + E.bi, oy = y + B.out + E.bo, my = (iy + oy) / 2 - B.arch;
   c.fillStyle = browCol(A); c.beginPath();
   c.moveTo(ix, iy - B.t * 0.55);
-  c.quadraticCurveTo((ix + ox) / 2, my - B.t * 0.5, ox, oy - B.t * 0.12);
+  c.quadraticCurveTo((ix + ox) / 2, my - B.t * 0.5, ox, oy - B.t * 0.22);
+  c.quadraticCurveTo(ox + s * 0.8, oy + B.t * 0.05, ox - s * 0.6, oy + B.t * 0.2);
   c.quadraticCurveTo((ix + ox) / 2 + s * 1, my + B.t * 0.42, ix, iy + B.t * 0.5);
   c.closePath(); c.fill();
 }
 function paintBeardSpecs(c, A, ey, dx) {
-  if (A.beard) { c.fillStyle = A.beard; c.beginPath(); c.moveTo(-44, 2); c.quadraticCurveTo(-48, 68, 0, 76); c.quadraticCurveTo(48, 68, 44, 2); c.quadraticCurveTo(30, 22, 0, 22); c.quadraticCurveTo(-30, 22, -44, 2); c.fill(); c.beginPath(); c.ellipse(0, 23.5, 15, 4.2, 0, 0, 7); c.fill(); }
-  if (A.specs) { c.strokeStyle = A.specs; c.lineWidth = 2.2; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * dx, ey, 12.5, 0, 7); c.stroke(); } c.beginPath(); c.moveTo(-dx + 12.5, ey - 2); c.lineTo(dx - 12.5, ey - 2); c.stroke(); }
+  if (A.beard) { c.fillStyle = A.beard; c.beginPath(); c.moveTo(-36, 2); c.quadraticCurveTo(-39, 55, 0, 61); c.quadraticCurveTo(39, 55, 36, 2); c.quadraticCurveTo(24, 15, 0, 14); c.quadraticCurveTo(-24, 15, -36, 2); c.fill(); c.beginPath(); c.ellipse(0, 15.5, 12, 3.4, 0, 0, 7); c.fill(); }
+  if (A.specs) { c.strokeStyle = A.specs; c.lineWidth = 2.2; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * dx, ey, 11.5, 0, 7); c.stroke(); } c.beginPath(); c.moveTo(-dx + 11.5, ey - 2); c.lineTo(dx - 11.5, ey - 2); c.stroke(); }
 }
 function freckles(c, A, key) {
   if (lum(A.skin) < 0.45 || hash01('frk:' + key) > 0.35) return;
   c.fillStyle = rgba(shade(A.skin, -0.3), 0.55);
-  for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, u = hash01(key + 'f' + i), v = hash01(key + 'g' + i); c.beginPath(); c.arc(s * (6 + u * 24), 4 + v * 11 - u * 3, 0.55 + 0.35 * hash01(key + 'h' + i), 0, 7); c.fill(); }
+  for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, u = hash01(key + 'f' + i), v = hash01(key + 'g' + i); c.beginPath(); c.arc(s * (5 + u * 20), 2 + v * 9 - u * 3, 0.55 + 0.35 * hash01(key + 'h' + i), 0, 7); c.fill(); }
 }
 // mouths: (x, y) is the mouth center
 function mouthPath(c, w, yT, cT, yB, cB, dl = 0, dr = 0) { c.beginPath(); c.moveTo(-w, yT + dl); c.quadraticCurveTo(0, cT, w, yT + dr); c.quadraticCurveTo(0, cB, -w, yT + dl); c.closePath(); }
@@ -1294,26 +1295,26 @@ function openMouth(c, A, L, w, yT, cT, cB, opts) {
 }
 // style 3: sports-anime-inspired 3D -----------------------------------------
 function paintFace3(c, A, E, a) {
-  const fem = A.g === 'f', dx = 21, ey = -3, L = lipCols(A), ink = faceInk(A);
+  const fem = A.g === 'f', dx = 19.5, ey = -1.5, L = lipCols(A), ink = faceInk(A);
   // crisp graphic shading: a cel shadow under the nose, cheek warmth, a hard plane under the cheekbone (men) or soft blush (women)
-  softBlob(c, -27, 15, 10, 6, 0, '#e0605a', fem ? 0.2 : 0.1); softBlob(c, 27, 15, 10, 6, 0, '#e0605a', fem ? 0.2 : 0.1);
+  softBlob(c, -23, 10, 8, 5, 0, '#e0605a', fem ? 0.2 : 0.1); softBlob(c, 23, 10, 8, 5, 0, '#e0605a', fem ? 0.2 : 0.1);
   freckles(c, A, a.key);
-  c.fillStyle = rgba(shade(A.skin, -0.45), 0.42); c.beginPath(); c.moveTo(-4.2, 15.4); c.quadraticCurveTo(0, 18.6, 4.2, 15.4); c.quadraticCurveTo(0, 16.6, -4.2, 15.4); c.fill();
-  for (const s of [-1, 1]) { c.fillStyle = rgba(shade(A.skin, -0.4), 0.16); c.beginPath(); c.moveTo(s * 44, 10); c.quadraticCurveTo(s * 33, 20, s * 22, 36); c.quadraticCurveTo(s * 36, 24, s * 47, 20); c.fill(); }
+  c.fillStyle = rgba(shade(A.skin, -0.45), 0.42); c.beginPath(); c.moveTo(-3.8, 11); c.quadraticCurveTo(0, 14, 3.8, 11); c.quadraticCurveTo(0, 12.2, -3.8, 11); c.fill();
+  for (const s of [-1, 1]) { c.fillStyle = rgba(shade(A.skin, -0.4), 0.16); c.beginPath(); c.moveTo(s * 38, 6); c.quadraticCurveTo(s * 29, 15, s * 19, 27); c.quadraticCurveTo(s * 31, 18, s * 40, 15); c.fill(); }
   // eyes: sharp almonds, bold upper lash line, outer corner lifted
-  const P = { st: 3, w: 9.6, hu: 4.4, hl: 3.6, tilt: 2.6, ir: 5.3, iy: 0.6, lash: fem ? 2.7 : 2.4, flick: true, crease: false };
+  const P = { st: 3, w: 9.8, hu: 6.8, hl: 4.8, tilt: 2.4, ir: 6.3, iy: 0.5, lash: fem ? 2.6 : 2.3, flick: true, crease: false };
   for (const s of [-1, 1]) paintEye(c, A, s * dx, ey, s, P, E);
   // brows: thick, strongly angled down toward the nose
-  const B = { w: 11, t: fem ? 3.6 : 4.6, out: -2.4, arch: fem ? 1.6 : 0.8 };
-  for (const s of [-1, 1]) paintBrow(c, A, s * dx + s * 0.5, ey - 10.5, s, B, E);
+  const B = { w: 10.5, t: fem ? 4.0 : 5.0, out: -2.2, arch: fem ? 1.8 : 1.0 };
+  for (const s of [-1, 1]) paintBrow(c, A, s * dx + s * 0.5, ey - 12.8, s, B, E);
   paintBeardSpecs(c, A, ey, dx);
   // mouth
-  const my = 29; c.save(); c.translate(0, my); c.lineCap = 'round';
+  const my = 20; c.save(); c.translate(0, my); c.lineCap = 'round';
   switch (E.mouth) {
     case 'smirk':
       c.strokeStyle = L.line; c.lineWidth = 1.9; c.beginPath(); c.moveTo(-10, -0.6); c.quadraticCurveTo(-1, 2.2, 9, -1.4); c.quadraticCurveTo(10.6, -2.4, 11.6, -3.6); c.stroke();
       c.strokeStyle = rgba(L.line, 0.35); c.lineWidth = 1.3; c.beginPath(); c.moveTo(-4.5, 5.2); c.quadraticCurveTo(0, 6.4, 4.5, 5.2); c.stroke(); break;
-    case 'grin': openMouth(c, A, L, 13, -1.5, -3.4, 12, { top: 5.2, bot: 1.6, dl: 0.6, dr: -1.4 }); break;
+    case 'grin': openMouth(c, A, L, 12.5, -1.5, -3.4, 12, { top: 4, bot: 2.2, dl: 0.6, dr: -1.4, lw: 1.7 }); break;
     case 'grit': openMouth(c, A, L, 11.5, 0, -1.4, 6.6, { top: 4, bot: 3.6, grit: true }); break;
     case 'grimace': openMouth(c, A, L, 11, 2, -1.2, 7.6, { top: 3.8, bot: 3.6, grit: true, dl: 1.4, dr: 2.6 }); break;
     case 'slack': openMouth(c, A, L, 4.4, 0.8, -1, 6, {}); break;
@@ -1323,36 +1324,37 @@ function paintFace3(c, A, E, a) {
 }
 // style 5: stylized athletic realism ------------------------------------------
 function paintFace5(c, A, E, a) {
-  const fem = A.g === 'f', dx = 20, ey = -2.4, L = lipCols(A), sk = A.skin, dk = shade(sk, -0.5), lt = shade(sk, 0.35);
+  const fem = A.g === 'f', dx = 19, ey = -1.5, L = lipCols(A), sk = A.skin, deep = lum(sk) < 0.1, dk = shade(sk, -0.5), lt = shade(sk, deep ? 0.5 : 0.35);
+  const sv = (a) => a * (deep ? 0.6 : 1), sl = (a) => a * (deep ? 1.7 : 1);   // deep skin: lift the light planes, ease the shadow planes, so the face never goes muddy
   // painted planes: cheekbone light and the hollow under it, jaw and chin, under-chin, a lit forehead, a cool shadow at the temples
-  softBlob(c, 0, -26, 30, 12, 0, lt, 0.14);
+  softBlob(c, 0, -24, 26, 10, 0, lt, sl(0.14));
   for (const s of [-1, 1]) {
-    softBlob(c, s * 27, 7, 12, 6.5, s * -0.35, lt, 0.2);
-    softBlob(c, s * 31, 21, 13, 5.2, s * -0.75, dk, fem ? 0.16 : 0.22);
-    softBlob(c, s * 45, 36, 9, 22, s * 0.25, dk, fem ? 0.16 : 0.24);
-    softBlob(c, s * 40, -8, 7, 12, 0, dk, 0.1);
+    softBlob(c, s * 24, 5, 10, 5.5, s * -0.35, lt, sl(0.22));
+    softBlob(c, s * 27, 15, 11, 4.4, s * -0.75, dk, sv(fem ? 0.2 : 0.28));
+    softBlob(c, s * 37, 27, 8, 19, s * 0.25, dk, sv(fem ? 0.2 : 0.3));
+    softBlob(c, s * 35, -6, 6, 10, 0, dk, sv(0.1));
   }
-  softBlob(c, 0, 47, 10, 5, 0, lt, 0.12); softBlob(c, 0, 60, 30, 8, 0, dk, 0.24);
-  softBlob(c, -27, 15, 9, 5, 0, '#d8645c', fem ? 0.12 : 0.06); softBlob(c, 27, 15, 9, 5, 0, '#d8645c', fem ? 0.12 : 0.06);
+  softBlob(c, 0, 35, 8, 4, 0, lt, sl(0.14)); softBlob(c, 0, 46, 26, 7, 0, dk, sv(0.26));
+  softBlob(c, -23, 10, 8, 4.5, 0, '#d8645c', fem ? 0.12 : 0.06); softBlob(c, 23, 10, 8, 4.5, 0, '#d8645c', fem ? 0.12 : 0.06);
   freckles(c, A, a.key);
   // sculpted nose: bridge side shade, alar wings, the shadow under the tip
-  softBlob(c, -3.8, 5, 2.2, 9, 0, dk, 0.2);
-  softBlob(c, 0, 16.4, 6.2, 2.1, 0, dk, 0.45);
+  softBlob(c, -3.4, 2, 2, 7.5, 0, dk, 0.2);
+  softBlob(c, 0, 12, 5.6, 1.9, 0, dk, 0.45);
   c.strokeStyle = rgba(dk, 0.7); c.lineWidth = 1.1; c.lineCap = 'round';
-  for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 5.4, 12.2); c.quadraticCurveTo(s * 6.4, 15.6, s * 2.8, 16.2); c.stroke(); }
+  for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 4.8, 8.4); c.quadraticCurveTo(s * 5.8, 11.4, s * 2.6, 11.9); c.stroke(); }
   // smile lines (deeper when smiling), a little more on men
   c.strokeStyle = rgba(dk, (fem ? 0.14 : 0.22) + (E.mouth === 'smile' || E.mouth === 'shout' ? 0.14 : 0));
-  c.lineWidth = 1.2; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 7.5, 15); c.quadraticCurveTo(s * 13.5, 21, s * 13.6, 30); c.stroke(); }
+  c.lineWidth = 1.1; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 6.6, 10.5); c.quadraticCurveTo(s * 12, 15, s * 12.4, 22); c.stroke(); }
   // eyes: closer-to-real almonds, smaller irises, a lid crease
-  const P = { st: 5, w: 8.4, hu: 3.6, hl: 3.0, tilt: 1.1, ir: 4.3, iy: 0.4, lash: fem ? 2.2 : 1.6, flick: false, crease: true };
-  softBlob(c, -dx, ey - 5, 11, 4, 0, dk, 0.1); softBlob(c, dx, ey - 5, 11, 4, 0, dk, 0.1);   // the brow-ridge shadow, light so it never muddies at play size
+  const P = { st: 5, w: 9.0, hu: 5.8, hl: 4.2, tilt: 1.0, ir: 5.4, iy: 0.4, lash: fem ? 2.1 : 1.7, flick: false, crease: true };
+  softBlob(c, -dx, ey - 5, 10, 3.6, 0, dk, 0.1); softBlob(c, dx, ey - 5, 10, 3.6, 0, dk, 0.1);   // the brow-ridge shadow, light so it never muddies at play size
   for (const s of [-1, 1]) paintEye(c, A, s * dx, ey, s, P, E);
   // brows: heavy and low, nearly straight with a short tail
-  const B = { w: 11.5, t: fem ? 3.3 : 4.6, out: -0.6, arch: fem ? 1.6 : 0.6 };
-  for (const s of [-1, 1]) paintBrow(c, A, s * dx + s * 0.3, ey - 9, s, B, E);
+  const B = { w: 10.5, t: fem ? 3.6 : 4.8, out: -0.6, arch: fem ? 1.8 : 0.7 };
+  for (const s of [-1, 1]) paintBrow(c, A, s * dx + s * 0.3, ey - 11.2, s, B, E);
   paintBeardSpecs(c, A, ey, dx);
   // mouth with sculpted lips
-  const my = 29; c.save(); c.translate(0, my); c.lineCap = 'round'; c.lineJoin = 'round';
+  const my = 20; c.save(); c.translate(0, my); c.lineCap = 'round'; c.lineJoin = 'round';
   const lips = (w, line, up, lo) => {
     // upper lip with a cupid's bow, fuller lower lip with a highlight, a dark mouth line that sets the expression
     c.fillStyle = L.up; c.beginPath(); c.moveTo(-w, line(-w)); c.quadraticCurveTo(-w * 0.55, -up, -w * 0.15, -up + 0.2); c.quadraticCurveTo(0, -up + 1, w * 0.15, -up + 0.2); c.quadraticCurveTo(w * 0.55, -up, w, line(w));
@@ -1363,8 +1365,8 @@ function paintFace5(c, A, E, a) {
     softBlob(c, 0, lo + 5.5, w * 0.5, 1.8, 0, dk, 0.3);   // the crease above the chin
   };
   switch (E.mouth) {
-    case 'calm': lips(fem ? 10 : 10.5, (x) => 0.6 - 0.5 * (x / 10) * (x / 10) * 0 - Math.max(0, Math.abs(x) - 6) * 0.42, fem ? 3.2 : 2.6, fem ? 4.6 : 4); break;
-    case 'set': lips(10, (x) => 0.2 + Math.max(0, Math.abs(x) - 7) * 0.25, fem ? 2.6 : 2.2, fem ? 3.6 : 3.2); break;
+    case 'calm': lips(fem ? 11 : 11.5, (x) => 0.6 - Math.max(0, Math.abs(x) - 6.5) * 0.45, fem ? 3.6 : 3, fem ? 5.2 : 4.4); break;
+    case 'set': lips(11, (x) => 0.2 + Math.max(0, Math.abs(x) - 7.5) * 0.28, fem ? 3 : 2.5, fem ? 4.2 : 3.6); break;
     case 'smile':
       openMouth(c, A, L, 12.5, -1, -2.6, 10.5, { top: 4.6, bot: 1.2, lw: 1.2, dl: -0.6, dr: -0.6 });
       c.fillStyle = L.lo; c.beginPath(); c.moveTo(-10, 3.5); c.quadraticCurveTo(0, 14.6, 10, 3.5); c.quadraticCurveTo(0, 11, -10, 3.5); c.fill();
@@ -1415,7 +1417,7 @@ class Athlete {
     this.headG = new THREE.Group(); this.headG.position.y = 0.72; this.torso.add(this.headG);
     L1 = []; P(L1, G.head, { pos: [0, 0.22, 0], scl: [1, 1.06, 1], key: 'white', uv: 'own' });
     for (const s of [-1, 1]) P(L1, G.sphLo, { pos: [s * 0.265, 0.2, -0.01], scl: [0.028, 0.06, 0.045], key: 'skin' });
-    P(L1, G.sphLo, { pos: [0, 0.175, 0.272], scl: [0.03, 0.034, 0.03], key: 'skinD' });
+    P(L1, G.sphLo, { pos: [0, 0.182, 0.266], scl: [0.026, 0.04, 0.024], key: 'skin' });   // wc-faces: a sculpted nose, not a ball
     this.hairParts(L1, L.hs, fem, L.vol || 1);
     if (team === 1 && game.opp.visor !== false) { P(L1, G.box, { pos: [0, 0.245, 0.235], scl: [0.46, 0.085, 0.07], key: 'glass' }); for (const s of [-1, 1]) P(L1, G.box, { pos: [s * 0.075, 0.245, 0.272], scl: [0.12, 0.06, 0.012], key: 'lens' }); }
     else if (L.hs !== 'cap' && L.hs !== 'short' && (L.band != null ? L.band : !(fem && FEM_SHOW.has(L.hs)))) P(L1, G.cyl, { pos: [0, 0.385, -0.02], rot: [-0.18, 0, 0], scl: [0.262, 0.05, 0.27], key: 'band' });
@@ -1470,7 +1472,8 @@ class Athlete {
   }
   hairParts(L1, hs, fem, V = 1) {
     const G = hifiGeos(), y0 = 0.22, e = V - 1;   // V > 1: bigger silhouette pieces (World Champions women), readable from behind at phone size
-    const cap = (t, r, rx = -0.28, dz = -0.015) => P(L1, G.cap(t), { pos: [0, y0, dz], rot: [rx, 0, 0], scl: [r, r * 1.04, r * 1.04], key: 'hair' });
+    const lift = fem && this.look && this.look.gx ? 0.2 : 0;   // wc-faces: World Champions women's hairline up off the brows (the brows carry the expression)
+    const cap = (t, r, rx = -0.28, dz = -0.015) => P(L1, G.cap(t), { pos: [0, y0, dz], rot: [rx - lift, 0, 0], scl: [r, r * 1.04, r * 1.04], key: 'hair' });
     switch (hs) {
       case 'crop': cap(0.4, 0.276); break;
       case 'fade': cap(0.36, 0.278); P(L1, G.cap(0.2), { pos: [0, y0 + 0.08, 0], scl: [0.25, 0.14, 0.25], key: 'hair' }); break;

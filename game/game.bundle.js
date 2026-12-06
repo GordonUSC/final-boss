@@ -531,8 +531,9 @@ function wcTeam(id, div) {
   const mix = wcMix(id), slots = ['CAPTAIN'].concat(mix.roles);
   const ppl = slots.map((role, i) => { const R = WC_ROLES.find(r => r.role === role);
     const g = D.mixed ? (coed.includes(i) ? 'f' : 'm') : (D.gender || 'f');
-    const look = { g, hs: wcPickHS(g, H('hs' + i)), band: g === 'f' ? H('bd' + i) < 0.07 : H('bd' + i) < 0.7, vol: g === 'f' ? 1.4 : 1, gx: 1,   // wc31: women's hair volume up, headbands rare; gx strengthens the shoulder-to-hip cut (World Champions only; Sin City looks stay as they are) hc: WC_HAIR[Math.floor(H('hc' + i) * WC_HAIR.length)], skin: WC_SKIN[Math.floor(H('sk' + i) * WC_SKIN.length)],
-      ht: +(0.93 + H('ht' + i) * 0.14).toFixed(2), bw: +((g === 'f' ? 0.88 : 0.96) + H('bw' + i) * 0.26).toFixed(2), eye: '#3a2412' };
+    const look = { g, hs: wcPickHS(g, H('hs' + i)), band: g === 'f' ? H('bd' + i) < 0.07 : H('bd' + i) < 0.7, vol: g === 'f' ? 1.4 : 1, gx: 1,   // wc31: women's hair volume up, headbands rare; gx strengthens the shoulder-to-hip cut (World Champions only; Sin City looks stay as they are)
+      hc: WC_HAIR[Math.floor(H('hc' + i) * WC_HAIR.length)], skin: WC_SKIN[Math.floor(H('sk' + i) * WC_SKIN.length)],   // wc-faces: these two had slipped into the comment above, so every World Champions player rendered one skin tone
+      ht: +(0.93 + H('ht' + i) * 0.14).toFixed(2), bw: +((g === 'f' ? 0.88 : 0.96) + H('bw' + i) * 0.26).toFixed(2) };   // eye color: eyeFor() at build, seeded by the player key
     return { key: N.code + ' ' + nums[i], num: nums[i], skin: look.skin, build: look.bw, shots: [['hook', 'hop'], ['comet', 'moon'], ['hook', 'moon'], ['comet', 'hop'], ['hook', 'hop'], ['comet', 'moon']][i], look, role: R.role };
   });
   const band = N.colors.slice(0, 3);
@@ -1158,52 +1159,235 @@ function hifiGeos() {
   HG.ok = true; return HG;
 }
 // face drawing: expression keys neutral, focus, happy, ouch, ko, shout
+// Two painters (Gordon 12/6, face-styles/face-3.jpg and face-5.jpg): style 3 "sports-anime-inspired 3D" for the World Champions Cloth
+// divisions (sharp almond eyes, bold upper lash line, determined angled brows, competitive grins), style 5 "stylized athletic realism"
+// for Foam, Sin City and FINAL BOSS (closer-to-real almond eyes, heavy low brows, sculpted nose and lips, painted cheekbone and jaw planes).
+// Expression is carried by eye shape, brows and mouth; iris color is close-up detail with a crisp catchlight dot.
+function faceStyle() { return WC.on && WC.fmt === 'cloth' ? 3 : 5; }
+// eye color: a realistic mix seeded by the player's key, mostly brown and dark brown, light eyes more often on lighter skin, never one color per team or nation
+const EYE_COL = { dbrown: '#2e1b10', brown: '#5b351a', hazel: '#77683a', amber: '#a2681f', green: '#4c7a44', blue: '#4f7fae', gray: '#7f8c96' };
+const EYE_W = {
+  deep: [['dbrown', 60], ['brown', 31], ['amber', 4], ['hazel', 3.5], ['green', 0.6], ['gray', 0.5], ['blue', 0.4]],
+  mid: [['dbrown', 38], ['brown', 35], ['hazel', 11], ['amber', 7], ['green', 4.5], ['blue', 3], ['gray', 1.5]],
+  light: [['dbrown', 14], ['brown', 27], ['hazel', 16], ['amber', 5], ['green', 13], ['blue', 18], ['gray', 7]],
+};
+function eyeFor(key, L) {
+  const y = lum(L.skin || '#d6a07a'), band = y < 0.14 ? 'deep' : y < 0.45 ? 'mid' : 'light';
+  const W8 = EYE_W[band].map(([k, w]) => [k, w * (L.hc && /^#[89a-f][0-9a-f][3-6]/i.test(L.hc) && /green|hazel|blue/.test(k) ? 1.6 : 1)]);   // copper and red hair lean a little lighter
+  const tot = W8.reduce((t, x) => t + x[1], 0); let r = hash01('eye:' + key) * tot;
+  for (const [k, w] of W8) { if ((r -= w) < 0) return EYE_COL[k]; } return EYE_COL.brown;
+}
+function hexMix(a, b, t) { const x = hex2rgb(a), y = hex2rgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+function rgba(h, a) { const [r, g, b] = hex2rgb(h); return `rgba(${r},${g},${b},${a})`; }
+function softBlob(c, x, y, rx, ry, rot, col, a) {
+  c.save(); c.translate(x, y); c.rotate(rot); c.scale(rx, ry);
+  const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, rgba(col, a)); g.addColorStop(0.55, rgba(col, a * 0.55)); g.addColorStop(1, rgba(col, 0));
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, 7); c.fill(); c.restore();
+}
+// the expression table: eye opening, lower-lid lift (squint), brow inner/outer offsets (+ is lower), eye mode, mouth shape
+const FX = {
+  3: {
+    neutral: { open: 1, sq: 0.08, bi: 2.6, bo: -1.4, eyes: 'open', mouth: 'smirk' },
+    focus: { open: 0.62, sq: 0.3, bi: 4.6, bo: -1.8, eyes: 'open', mouth: 'grit' },
+    happy: { open: 0.78, sq: 0.5, bi: 0.4, bo: -2.6, eyes: 'open', mouth: 'grin' },
+    ouch: { open: 0, sq: 0, bi: -3.2, bo: 1.6, eyes: 'squeeze', mouth: 'grimace' },
+    ko: { open: 0, sq: 0, bi: -2.2, bo: 0.6, eyes: 'closed', mouth: 'slack' },
+    shout: { open: 1.12, sq: 0, bi: 6.4, bo: -3, eyes: 'open', mouth: 'shout' },
+  },
+  5: {
+    neutral: { open: 0.9, sq: 0.12, bi: 1.2, bo: -0.6, eyes: 'open', mouth: 'calm' },
+    focus: { open: 0.66, sq: 0.28, bi: 4.4, bo: -1.4, eyes: 'open', mouth: 'set' },
+    happy: { open: 0.74, sq: 0.45, bi: -0.2, bo: -1.6, eyes: 'open', mouth: 'smile' },
+    ouch: { open: 0, sq: 0, bi: -2.6, bo: 1.2, eyes: 'squeeze', mouth: 'grimace' },
+    ko: { open: 0, sq: 0, bi: -1.6, bo: 0.4, eyes: 'closed', mouth: 'slack' },
+    shout: { open: 1.05, sq: 0, bi: 5.2, bo: -2.4, eyes: 'open', mouth: 'shout' },
+  },
+};
+const FACE_K = 2.0, FACE_O = [FACE_W * 0.25, 124];   // face space: origin between the eyes and the mouth, 1 unit = 1.62 texture px
 function drawFace(c, a, expr) {
-  const W = FACE_W, H = FACE_H, A = a.look;
+  const W = FACE_W, H = FACE_H, A = a.look, st = a.fst || faceStyle();
   c.fillStyle = A.skin; c.fillRect(0, 0, W, H);
   c.fillStyle = '#ffffff'; c.fillRect(0, 0, 6, 6);
-  const cx = W * 0.25, ey = 120, dx = 22;
-  c.save(); c.translate(cx, 124); c.scale(1.62, 1.62); c.translate(-cx, -124);
-  const dark = shade(A.skin, -0.55), lip = shade(A.skin, -0.32);
-  // cheeks
-  c.fillStyle = 'rgba(255,90,90,.16)'; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(cx + s * 30, 150, 11, 7, 0, 0, 7); c.fill(); }
-  const eye = (x, s) => {
-    if (expr === 'ko') { c.strokeStyle = dark; c.lineWidth = 3.5; c.beginPath(); c.moveTo(x - 7, ey - 7); c.lineTo(x + 7, ey + 7); c.moveTo(x + 7, ey - 7); c.lineTo(x - 7, ey + 7); c.stroke(); return; }
-    if (expr === 'ouch') { c.strokeStyle = dark; c.lineWidth = 4; c.beginPath(); c.moveTo(x - 8 * s, ey - 6); c.lineTo(x + 6 * s, ey); c.lineTo(x - 8 * s, ey + 6); c.stroke(); return; }
-    if (expr === 'happy') { c.strokeStyle = dark; c.lineWidth = 4; c.beginPath(); c.arc(x, ey + 4, 8, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); return; }
-    const ry = expr === 'focus' ? 6.5 : 9.5;
-    c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(x, ey, 8.5, ry, 0, 0, 7); c.fill();
-    c.fillStyle = A.eye || '#3a2412'; c.beginPath(); c.arc(x + 1.5 * s * 0 + (expr === 'shout' ? 0 : 1), ey + 1, 5.6, 0, 7); c.fill();
-    c.fillStyle = '#120808'; c.beginPath(); c.arc(x + 1, ey + 1, 2.8, 0, 7); c.fill();
-    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x - 1.5, ey - 2.5, 1.8, 0, 7); c.fill();
-    c.strokeStyle = dark; c.lineWidth = A.g === 'f' ? 3.4 : 2.4; c.beginPath(); c.ellipse(x, ey, 9, ry + 0.5, 0, Math.PI * 1.05, Math.PI * 1.95); c.stroke();
-    if (A.g === 'f') { c.beginPath(); c.moveTo(x + 8 * s, ey - 4); c.lineTo(x + 12 * s, ey - 8); c.stroke(); }
-    if (expr === 'focus') { c.fillStyle = A.skin; c.fillRect(x - 10, ey - 12, 20, 6); }
-  };
-  eye(cx - dx, -1); eye(cx + dx, 1);
-  // brows
-  const bTilt = { neutral: 0, focus: 0.38, happy: -0.2, ouch: 0.15, ko: -0.25, shout: 0.3 }[expr] || 0;
-  c.strokeStyle = shade(A.hc || '#2a1a10', -0.2); c.lineWidth = A.g === 'f' ? 3.5 : 5; c.lineCap = 'round';
-  for (const s of [-1, 1]) { const bx = cx + s * dx; const by = (expr === 'happy' ? 98 : 102); c.beginPath(); c.moveTo(bx - 9 * s, by - bTilt * -8 * 0 + (s < 0 ? 0 : 0) + bTilt * 6); c.lineTo(bx + 10 * s, by - bTilt * 6); c.stroke(); }
-  // nose shade
-  c.strokeStyle = shade(A.skin, -0.25); c.lineWidth = 2.5; c.beginPath(); c.arc(cx, 140, 5, 0.2, Math.PI - 0.2); c.stroke();
-  // beard (Commissioner Jake Mason) and glasses, drawn before the mouth so the smile stays on top
-  if (A.beard) { c.fillStyle = A.beard; c.beginPath(); c.moveTo(cx - 44, 126); c.quadraticCurveTo(cx - 48, 192, cx, 200); c.quadraticCurveTo(cx + 48, 192, cx + 44, 126); c.quadraticCurveTo(cx + 30, 150, cx, 151); c.quadraticCurveTo(cx - 30, 150, cx - 44, 126); c.fill(); c.beginPath(); c.ellipse(cx, 152, 18, 5.5, 0, 0, 7); c.fill(); }
-  if (A.specs) { c.strokeStyle = A.specs; c.lineWidth = 3.2; for (const s of [-1, 1]) { c.beginPath(); c.arc(cx + s * dx, ey, 14, 0, 7); c.stroke(); } c.beginPath(); c.moveTo(cx - dx + 14, ey - 2); c.lineTo(cx + dx - 14, ey - 2); c.stroke(); }
+  c.save(); c.translate(FACE_O[0], FACE_O[1]); c.scale(FACE_K, FACE_K);
+  (st === 3 ? paintFace3 : paintFace5)(c, A, FX[st][expr] || FX[st].neutral, a);
+  c.restore();
+}
+// shared pieces ----------------------------------------------------------
+function faceInk(A) { return lum(A.skin) < 0.08 ? '#120a08' : '#1c120e'; }
+function browCol(A) { const h = A.hc || '#2a1a10', b = lum(h) > 0.25 ? hexMix(h, '#3a2416', 0.55) : lum(h) > 0.08 ? shade(h, -0.35) : shade(h, -0.15); return lum(A.skin) < 0.1 ? hexMix(b, '#0a0605', 0.6) : b; }
+function lipCols(A) {
+  const y = lum(A.skin), base = hexMix(A.skin, y < 0.14 ? '#5a2422' : '#b4524a', y < 0.14 ? 0.3 : 0.34);
+  return { up: shade(base, A.g === 'f' ? -0.16 : -0.2), lo: shade(base, A.g === 'f' ? 0.02 : -0.06), line: shade(A.skin, -0.62) };
+}
+function almond(c, x, y, s, w, hu, hl, tilt) {
+  // s +1: the viewer's right eye; the inner corner points to the nose. tilt > 0 lifts the outer corner.
+  const ix = x - s * w, ox = x + s * w, iy = y + tilt * 0.5, oy = y - tilt * 0.5;
+  c.beginPath(); c.moveTo(ix, iy);
+  c.bezierCurveTo(ix + s * w * 0.42, y - hu * 1.3, ox - s * w * 0.4, y - hu * 1.25, ox, oy);
+  c.bezierCurveTo(ox - s * w * 0.38, y + hl * 1.25, ix + s * w * 0.42, y + hl * 1.3, ix, iy);
+  c.closePath();
+  return { ix, iy, ox, oy };
+}
+function upperLid(c, x, y, s, w, hu, tilt) {
+  const ix = x - s * w, ox = x + s * w, iy = y + tilt * 0.5, oy = y - tilt * 0.5;
+  c.beginPath(); c.moveTo(ix, iy); c.bezierCurveTo(ix + s * w * 0.42, y - hu * 1.3, ox - s * w * 0.4, y - hu * 1.25, ox, oy);
+}
+function iris(c, x, y, r, col, st) {
+  const g = c.createRadialGradient(x, y + r * 0.15, r * 0.1, x, y, r);
+  g.addColorStop(0, shade(col, 0.28)); g.addColorStop(0.55, col); g.addColorStop(1, shade(col, -0.45));
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  c.strokeStyle = shade(col, -0.65); c.lineWidth = r * 0.16; c.beginPath(); c.arc(x, y, r * 0.93, 0, 7); c.stroke();   // limbal ring
+  c.fillStyle = '#0b0606'; c.beginPath(); c.arc(x, y + r * 0.04, r * (st === 3 ? 0.42 : 0.38), 0, 7); c.fill();
+  if (st === 3) { c.fillStyle = rgba(shade(col, 0.55), 0.55); c.beginPath(); c.arc(x, y, r * 0.78, 0.15 * Math.PI, 0.85 * Math.PI); c.arc(x, y, r * 0.5, 0.85 * Math.PI, 0.15 * Math.PI, true); c.fill(); }   // anime under-glow
+  c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x - r * 0.36, y - r * 0.4, r * 0.3, 0, 7); c.fill();   // the crisp catchlight dot
+  c.beginPath(); c.arc(x + r * 0.38, y + r * 0.34, r * 0.12, 0, 7); c.fill();
+}
+function paintEye(c, A, x, y, s, P, E) {
+  // P: style geometry; E: expression
+  const ink = faceInk(A), fem = A.g === 'f';
+  if (E.eyes === 'closed') {
+    c.strokeStyle = ink; c.lineCap = 'round'; c.lineWidth = P.lash * 0.75;
+    c.beginPath(); c.moveTo(x - s * P.w, y + 0.5); c.quadraticCurveTo(x, y + 3.6, x + s * P.w, y - 0.6); c.stroke();
+    if (fem) { c.lineWidth = P.lash * 0.45; c.beginPath(); c.moveTo(x + s * P.w, y - 0.6); c.lineTo(x + s * (P.w + 2.2), y - 1.6); c.stroke(); }
+    return;
+  }
+  if (E.eyes === 'squeeze') {
+    c.strokeStyle = ink; c.lineCap = 'round'; c.lineWidth = P.lash * 0.8;
+    c.beginPath(); c.moveTo(x - s * P.w, y + 1.2); c.quadraticCurveTo(x - s * 1, y - 2.2, x + s * P.w, y + 0.2); c.stroke();
+    c.lineWidth = P.lash * 0.35; c.strokeStyle = rgba(ink, 0.55);
+    c.beginPath(); c.moveTo(x + s * (P.w - 1), y + 3); c.quadraticCurveTo(x + s * 2, y + 4.4, x - s * 3, y + 3.6); c.stroke();   // the pressed lower lid
+    return;
+  }
+  const hu = P.hu * E.open, hl = P.hl * (1 - E.sq);
+  c.save(); almond(c, x, y, s, P.w, hu, hl, P.tilt); c.clip();
+  c.fillStyle = lum(A.skin) < 0.1 ? '#ece4da' : '#f5efe8'; c.fillRect(x - P.w - 2, y - 12, P.w * 2 + 4, 24);
+  iris(c, x + s * 0.3, y + P.iy, P.ir, A.eye || '#3a2412', P.st);
+  c.fillStyle = 'rgba(40,20,14,.28)'; c.beginPath(); c.ellipse(x, y - hu * 1.05, P.w * 1.2, 2.6, 0, 0, 7); c.fill();   // upper-lid shadow on the eyeball
+  c.restore();
+  // upper lash line: bold, thickest at the outer third
+  c.strokeStyle = ink; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.lineWidth = P.lash; upperLid(c, x, y, s, P.w, hu, P.tilt); c.stroke();
+  const oy = y - P.tilt * 0.5, ox = x + s * P.w;
+  if (P.flick || fem) { c.lineWidth = P.lash * (fem ? 0.8 : 0.6); c.beginPath(); c.moveTo(ox - s * 1.2, oy - 0.3); c.lineTo(ox + s * (fem ? 2.8 : 1.6), oy - (fem ? 2.2 : 1)); c.stroke(); }
+  // lower lid: a short thin line at the outer half; a lifted squint curves it up
+  c.lineWidth = P.lash * 0.34; c.strokeStyle = rgba(ink, P.st === 3 ? 0.85 : 0.5);
+  c.beginPath(); c.moveTo(x + s * P.w * 0.95, oy + 0.4); c.quadraticCurveTo(x + s * P.w * 0.2, y + hl * 1.05 + 0.3, x - s * P.w * 0.3, y + hl * 0.9); c.stroke();
+  if (P.crease) { c.lineWidth = 0.9; c.strokeStyle = rgba(shade(A.skin, -0.5), 0.55); c.beginPath(); c.moveTo(x - s * P.w * 0.55, y - hu * 1.1 - 2.4); c.quadraticCurveTo(x, y - hu * 1.35 - 3, x + s * P.w * 0.8, y - hu * 0.7 - 2.6); c.stroke(); }
+}
+function paintBrow(c, A, x, y, s, B, E) {
+  // a tapered filled brow: heavy head at the inner end, tail at the outer end
+  const ix = x - s * B.w * 0.95, ox = x + s * B.w * 1.12, iy = y + E.bi, oy = y + B.out + E.bo, my = (iy + oy) / 2 - B.arch;
+  c.fillStyle = browCol(A); c.beginPath();
+  c.moveTo(ix, iy - B.t * 0.55);
+  c.quadraticCurveTo((ix + ox) / 2, my - B.t * 0.5, ox, oy - B.t * 0.22);
+  c.quadraticCurveTo(ox + s * 0.8, oy + B.t * 0.05, ox - s * 0.6, oy + B.t * 0.2);
+  c.quadraticCurveTo((ix + ox) / 2 + s * 1, my + B.t * 0.42, ix, iy + B.t * 0.5);
+  c.closePath(); c.fill();
+}
+function paintBeardSpecs(c, A, ey, dx) {
+  if (A.beard) { c.fillStyle = A.beard; c.beginPath(); c.moveTo(-36, 2); c.quadraticCurveTo(-39, 55, 0, 61); c.quadraticCurveTo(39, 55, 36, 2); c.quadraticCurveTo(24, 15, 0, 14); c.quadraticCurveTo(-24, 15, -36, 2); c.fill(); c.beginPath(); c.ellipse(0, 15.5, 12, 3.4, 0, 0, 7); c.fill(); }
+  if (A.specs) { c.strokeStyle = A.specs; c.lineWidth = 2.2; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * dx, ey, 11.5, 0, 7); c.stroke(); } c.beginPath(); c.moveTo(-dx + 11.5, ey - 2); c.lineTo(dx - 11.5, ey - 2); c.stroke(); }
+}
+function freckles(c, A, key) {
+  if (lum(A.skin) < 0.45 || hash01('frk:' + key) > 0.35) return;
+  c.fillStyle = rgba(shade(A.skin, -0.3), 0.55);
+  for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, u = hash01(key + 'f' + i), v = hash01(key + 'g' + i); c.beginPath(); c.arc(s * (5 + u * 20), 2 + v * 9 - u * 3, 0.55 + 0.35 * hash01(key + 'h' + i), 0, 7); c.fill(); }
+}
+// mouths: (x, y) is the mouth center
+function mouthPath(c, w, yT, cT, yB, cB, dl = 0, dr = 0) { c.beginPath(); c.moveTo(-w, yT + dl); c.quadraticCurveTo(0, cT, w, yT + dr); c.quadraticCurveTo(0, cB, -w, yT + dl); c.closePath(); }
+function openMouth(c, A, L, w, yT, cT, cB, opts) {
+  const dl = opts.dl || 0, dr = opts.dr || 0;
+  c.save(); mouthPath(c, w, yT, cT, yT, cB, dl, dr); c.fillStyle = '#3a1517'; c.fill(); c.clip();
+  if (opts.tongue) { c.fillStyle = '#b4535a'; c.beginPath(); c.ellipse(0, cB - 2, w * 0.55, 4, 0, 0, 7); c.fill(); }
+  c.fillStyle = '#f4eee6';
+  if (opts.top) { c.beginPath(); c.moveTo(-w, yT - 6); c.lineTo(w, yT - 6); c.lineTo(w, yT + opts.top); c.quadraticCurveTo(0, cT + opts.top + 1.2, -w, yT + opts.top); c.fill(); }
+  if (opts.bot) { c.beginPath(); c.moveTo(-w, cB + 6); c.lineTo(w, cB + 6); c.lineTo(w, cB - opts.bot - 3); c.quadraticCurveTo(0, cB - opts.bot, -w, cB - opts.bot - 3); c.fill(); }
+  if (opts.grit) { c.strokeStyle = 'rgba(70,30,30,.75)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(-w, (yT + cB) / 2 - 1 + (dl + dr) / 4); c.quadraticCurveTo(0, (cT + cB) / 2 + 0.5, w, (yT + cB) / 2 - 1 + (dl + dr) / 4); c.stroke(); for (const t of [-0.45, 0, 0.45]) { c.beginPath(); c.moveTo(t * w, cT); c.lineTo(t * w, cB); c.stroke(); } }
+  c.restore();
+  c.strokeStyle = L.line; c.lineWidth = opts.lw || 1.5; c.lineJoin = 'round'; mouthPath(c, w, yT, cT, yT, cB, dl, dr); c.stroke();
+}
+// style 3: sports-anime-inspired 3D -----------------------------------------
+function paintFace3(c, A, E, a) {
+  const fem = A.g === 'f', dx = 19.5, ey = -1.5, L = lipCols(A), ink = faceInk(A);
+  // crisp graphic shading: a cel shadow under the nose, cheek warmth, a hard plane under the cheekbone (men) or soft blush (women)
+  softBlob(c, -23, 10, 8, 5, 0, '#e0605a', fem ? 0.2 : 0.1); softBlob(c, 23, 10, 8, 5, 0, '#e0605a', fem ? 0.2 : 0.1);
+  freckles(c, A, a.key);
+  c.fillStyle = rgba(shade(A.skin, -0.45), 0.42); c.beginPath(); c.moveTo(-3.8, 11); c.quadraticCurveTo(0, 14, 3.8, 11); c.quadraticCurveTo(0, 12.2, -3.8, 11); c.fill();
+  for (const s of [-1, 1]) { c.fillStyle = rgba(shade(A.skin, -0.4), 0.16); c.beginPath(); c.moveTo(s * 38, 6); c.quadraticCurveTo(s * 29, 15, s * 19, 27); c.quadraticCurveTo(s * 31, 18, s * 40, 15); c.fill(); }
+  // eyes: sharp almonds, bold upper lash line, outer corner lifted
+  const P = { st: 3, w: 9.8, hu: 6.8, hl: 4.8, tilt: 2.4, ir: 6.3, iy: 0.5, lash: fem ? 2.6 : 2.3, flick: true, crease: false };
+  for (const s of [-1, 1]) paintEye(c, A, s * dx, ey, s, P, E);
+  // brows: thick, strongly angled down toward the nose
+  const B = { w: 10.5, t: fem ? 4.0 : 5.0, out: -2.2, arch: fem ? 1.8 : 1.0 };
+  for (const s of [-1, 1]) paintBrow(c, A, s * dx + s * 0.5, ey - 12.8, s, B, E);
+  paintBeardSpecs(c, A, ey, dx);
   // mouth
-  const my = 162; c.lineWidth = 3.5; c.strokeStyle = dark;
-  if (expr === 'happy' || expr === 'shout') {
-    const w = expr === 'happy' ? 17 : 12;
-    c.fillStyle = '#5a1418'; c.beginPath(); c.moveTo(cx - w, my - 3); c.quadraticCurveTo(cx, my + (expr === 'happy' ? 20 : 22), cx + w, my - 3); c.closePath(); c.fill();
-    c.fillStyle = '#ffffff'; c.fillRect(cx - w + 4, my - 3, (w - 4) * 2, 5);
-    if (expr === 'happy') { c.fillStyle = '#e0606a'; c.beginPath(); c.ellipse(cx, my + 9, 7, 3.5, 0, 0, 7); c.fill(); }
-  } else if (expr === 'focus') {
-    c.fillStyle = '#ffffff'; c.fillRect(cx - 12, my - 4, 24, 8); c.strokeRect(cx - 12, my - 4, 24, 8); c.beginPath(); c.moveTo(cx - 12, my); c.lineTo(cx + 12, my); c.stroke();
-  } else if (expr === 'ouch') {
-    c.fillStyle = '#5a1418'; c.beginPath(); c.ellipse(cx, my + 2, 7, 9, 0, 0, 7); c.fill();
-  } else if (expr === 'ko') {
-    c.beginPath(); for (let i = 0; i <= 6; i++) c.lineTo(cx - 13 + i * 4.3, my + (i % 2 ? -3 : 3)); c.stroke();
-  } else { c.strokeStyle = lip; c.lineWidth = 4; c.beginPath(); c.arc(cx, my - 10, 13, 0.35 * Math.PI, 0.65 * Math.PI); c.stroke(); }
+  const my = 20; c.save(); c.translate(0, my); c.lineCap = 'round';
+  switch (E.mouth) {
+    case 'smirk':
+      c.strokeStyle = L.line; c.lineWidth = 1.9; c.beginPath(); c.moveTo(-10, -0.6); c.quadraticCurveTo(-1, 2.2, 9, -1.4); c.quadraticCurveTo(10.6, -2.4, 11.6, -3.6); c.stroke();
+      c.strokeStyle = rgba(L.line, 0.35); c.lineWidth = 1.3; c.beginPath(); c.moveTo(-4.5, 5.2); c.quadraticCurveTo(0, 6.4, 4.5, 5.2); c.stroke(); break;
+    case 'grin': openMouth(c, A, L, 12.5, -1.5, -3.4, 12, { top: 4, bot: 2.2, dl: 0.6, dr: -1.4, lw: 1.7 }); break;
+    case 'grit': openMouth(c, A, L, 11.5, 0, -1.4, 6.6, { top: 4, bot: 3.6, grit: true }); break;
+    case 'grimace': openMouth(c, A, L, 11, 2, -1.2, 7.6, { top: 3.8, bot: 3.6, grit: true, dl: 1.4, dr: 2.6 }); break;
+    case 'slack': openMouth(c, A, L, 4.4, 0.8, -1, 6, {}); break;
+    case 'shout': openMouth(c, A, L, 10.5, -2.2, -6, 15.5, { top: 3.2, tongue: true }); break;
+  }
+  c.restore();
+}
+// style 5: stylized athletic realism ------------------------------------------
+function paintFace5(c, A, E, a) {
+  const fem = A.g === 'f', dx = 19, ey = -1.5, L = lipCols(A), sk = A.skin, deep = lum(sk) < 0.1, dk = shade(sk, -0.5), lt = shade(sk, deep ? 0.5 : 0.35);
+  const sv = (a) => a * (deep ? 0.6 : 1), sl = (a) => a * (deep ? 1.7 : 1);   // deep skin: lift the light planes, ease the shadow planes, so the face never goes muddy
+  // painted planes: cheekbone light and the hollow under it, jaw and chin, under-chin, a lit forehead, a cool shadow at the temples
+  softBlob(c, 0, -24, 26, 10, 0, lt, sl(0.14));
+  for (const s of [-1, 1]) {
+    softBlob(c, s * 24, 5, 10, 5.5, s * -0.35, lt, sl(0.22));
+    softBlob(c, s * 27, 15, 11, 4.4, s * -0.75, dk, sv(fem ? 0.2 : 0.28));
+    softBlob(c, s * 37, 27, 8, 19, s * 0.25, dk, sv(fem ? 0.2 : 0.3));
+    softBlob(c, s * 35, -6, 6, 10, 0, dk, sv(0.1));
+  }
+  softBlob(c, 0, 35, 8, 4, 0, lt, sl(0.14)); softBlob(c, 0, 46, 26, 7, 0, dk, sv(0.26));
+  softBlob(c, -23, 10, 8, 4.5, 0, '#d8645c', fem ? 0.12 : 0.06); softBlob(c, 23, 10, 8, 4.5, 0, '#d8645c', fem ? 0.12 : 0.06);
+  freckles(c, A, a.key);
+  // sculpted nose: bridge side shade, alar wings, the shadow under the tip
+  softBlob(c, -3.4, 2, 2, 7.5, 0, dk, 0.2);
+  softBlob(c, 0, 12, 5.6, 1.9, 0, dk, 0.45);
+  c.strokeStyle = rgba(dk, 0.7); c.lineWidth = 1.1; c.lineCap = 'round';
+  for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 4.8, 8.4); c.quadraticCurveTo(s * 5.8, 11.4, s * 2.6, 11.9); c.stroke(); }
+  // smile lines (deeper when smiling), a little more on men
+  c.strokeStyle = rgba(dk, (fem ? 0.14 : 0.22) + (E.mouth === 'smile' || E.mouth === 'shout' ? 0.14 : 0));
+  c.lineWidth = 1.1; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 6.6, 10.5); c.quadraticCurveTo(s * 12, 15, s * 12.4, 22); c.stroke(); }
+  // eyes: closer-to-real almonds, smaller irises, a lid crease
+  const P = { st: 5, w: 9.0, hu: 5.8, hl: 4.2, tilt: 1.0, ir: 5.4, iy: 0.4, lash: fem ? 2.1 : 1.7, flick: false, crease: true };
+  softBlob(c, -dx, ey - 5, 10, 3.6, 0, dk, 0.1); softBlob(c, dx, ey - 5, 10, 3.6, 0, dk, 0.1);   // the brow-ridge shadow, light so it never muddies at play size
+  for (const s of [-1, 1]) paintEye(c, A, s * dx, ey, s, P, E);
+  // brows: heavy and low, nearly straight with a short tail
+  const B = { w: 10.5, t: fem ? 3.6 : 4.8, out: -0.6, arch: fem ? 1.8 : 0.7 };
+  for (const s of [-1, 1]) paintBrow(c, A, s * dx + s * 0.3, ey - 11.2, s, B, E);
+  paintBeardSpecs(c, A, ey, dx);
+  // mouth with sculpted lips
+  const my = 20; c.save(); c.translate(0, my); c.lineCap = 'round'; c.lineJoin = 'round';
+  const lips = (w, line, up, lo) => {
+    // upper lip with a cupid's bow, fuller lower lip with a highlight, a dark mouth line that sets the expression
+    c.fillStyle = L.up; c.beginPath(); c.moveTo(-w, line(-w)); c.quadraticCurveTo(-w * 0.55, -up, -w * 0.15, -up + 0.2); c.quadraticCurveTo(0, -up + 1, w * 0.15, -up + 0.2); c.quadraticCurveTo(w * 0.55, -up, w, line(w));
+    for (let i = 8; i >= -8; i--) c.lineTo(i / 8 * w, line(i / 8 * w)); c.fill();
+    c.fillStyle = L.lo; c.beginPath(); c.moveTo(-w * 0.86, line(-w * 0.86) + 0.3); for (let i = -7; i <= 7; i++) c.lineTo(i / 8 * w, line(i / 8 * w) + 0.3); c.lineTo(w * 0.86, line(w * 0.86) + 0.3); c.quadraticCurveTo(0, lo * 2 + 0.6, -w * 0.86, line(-w * 0.86) + 0.3); c.fill();
+    softBlob(c, 0, lo * 0.75, w * 0.4, 1.2, 0, '#ffffff', 0.22);
+    c.strokeStyle = L.line; c.lineWidth = 1.3; c.beginPath(); for (let i = -8; i <= 8; i++) { const x = i / 8 * w; i === -8 ? c.moveTo(x, line(x)) : c.lineTo(x, line(x)); } c.stroke();
+    softBlob(c, 0, lo + 5.5, w * 0.5, 1.8, 0, dk, 0.3);   // the crease above the chin
+  };
+  switch (E.mouth) {
+    case 'calm': lips(fem ? 11 : 11.5, (x) => 0.6 - Math.max(0, Math.abs(x) - 6.5) * 0.45, fem ? 3.6 : 3, fem ? 5.2 : 4.4); break;
+    case 'set': lips(11, (x) => 0.2 + Math.max(0, Math.abs(x) - 7.5) * 0.28, fem ? 3 : 2.5, fem ? 4.2 : 3.6); break;
+    case 'smile':
+      openMouth(c, A, L, 12.5, -1, -2.6, 10.5, { top: 4.6, bot: 1.2, lw: 1.2, dl: -0.6, dr: -0.6 });
+      c.fillStyle = L.lo; c.beginPath(); c.moveTo(-10, 3.5); c.quadraticCurveTo(0, 14.6, 10, 3.5); c.quadraticCurveTo(0, 11, -10, 3.5); c.fill();
+      softBlob(c, 0, 17, 6, 1.8, 0, dk, 0.28); break;
+    case 'grimace': openMouth(c, A, L, 10.5, 1.8, -0.8, 7, { top: 3.4, bot: 3.2, grit: true, dl: 1.2, dr: 2.2, lw: 1.2 }); break;
+    case 'slack': openMouth(c, A, L, 4.8, 0.6, -1.2, 5.6, { lw: 1.1 }); c.fillStyle = L.lo; c.beginPath(); c.ellipse(0, 6.4, 4.4, 1.3, 0, 0, 7); c.fill(); break;
+    case 'shout': openMouth(c, A, L, 10, -2, -5.2, 14.5, { top: 3, tongue: true, lw: 1.3 }); break;
+  }
   c.restore();
 }
 class Athlete {
@@ -1213,6 +1397,7 @@ class Athlete {
     const L = Object.assign({ g: 'm', hs: 'cap', hc: '#2a1a10', skin: def.skin || '#d9a07a', ht: 1, bw: 1 }, APPEAR[def.key] || {});
     if (def.look) Object.assign(L, def.look);   // weekend teams carry their own look (teams.json)
     if (def.skin && (!APPEAR[def.key] || def.open)) L.skin = def.skin;
+    if (!L.eye) L.eye = eyeFor(def.key || def.label || 'x', L);   // FINAL BOSS and APPEAR looks keep their defined eyes
     this.look = L;
     this.scale = CHAR * L.ht * (this.boss ? 1.22 : 1);
     this.gs = CHAR_GS * L.ht * (this.boss ? 1.22 : 1);   // gameplay footprint (hit radius, player ring), unchanged by the true-scale body
@@ -1222,7 +1407,7 @@ class Athlete {
     const bw = L.bw, fem = L.g === 'f', gx = L.gx || 0, sh = fem ? 0.86 - 0.06 * gx : 1.05 + 0.05 * gx;   // Gordon 12/6: the gender balance reads at phone size (shoulders, waist and hip, neck, kit cut); body type still varies with bw
     // canvases
     this.jerseyTex = canvasTex(512, JERSEY_H, () => { });
-    this.faceTex = canvasTex(FACE_W, FACE_H, () => { });
+    this.faceTex = canvasTex(FACE_W, FACE_H, () => { }, game.mobile ? 1 : 2);   // desktop: 1024 x 512 so faces stay crisp at 1440p; phones keep 512 x 256
     this.mats = {
       torso: rimify(new THREE.MeshStandardMaterial({ map: this.jerseyTex, vertexColors: true, roughness: 0.74, metalness: 0, normalMap: fabricNormal(), normalScale: new THREE.Vector2(0.3, 0.3) }), team === 1 ? RIM_T1 : RIM_U),
       head: rimify(new THREE.MeshStandardMaterial({ map: this.faceTex, vertexColors: true, roughness: 0.62, metalness: 0 }), team === 1 ? RIM_T1 : RIM_U),
@@ -1245,7 +1430,7 @@ class Athlete {
     this.headG = new THREE.Group(); this.headG.position.y = 0.72; this.torso.add(this.headG);
     L1 = []; P(L1, G.head, { pos: [0, 0.22, 0], scl: [1, 1.06, 1], key: 'white', uv: 'own' });
     for (const s of [-1, 1]) P(L1, G.sphLo, { pos: [s * 0.265, 0.2, -0.01], scl: [0.028, 0.06, 0.045], key: 'skin' });
-    P(L1, G.sphLo, { pos: [0, 0.175, 0.272], scl: [0.03, 0.034, 0.03], key: 'skinD' });
+    P(L1, G.sphLo, { pos: [0, 0.182, 0.266], scl: [0.026, 0.04, 0.024], key: 'skin' });   // wc-faces: a sculpted nose, not a ball
     this.hairParts(L1, L.hs, fem, L.vol || 1);
     if (team === 1 && game.opp.visor !== false) { P(L1, G.box, { pos: [0, 0.245, 0.235], scl: [0.46, 0.085, 0.07], key: 'glass' }); for (const s of [-1, 1]) P(L1, G.box, { pos: [s * 0.075, 0.245, 0.272], scl: [0.12, 0.06, 0.012], key: 'lens' }); }
     else if (L.hs !== 'cap' && L.hs !== 'short' && (L.band != null ? L.band : !(fem && FEM_SHOW.has(L.hs)))) P(L1, G.cyl, { pos: [0, 0.385, -0.02], rot: [-0.18, 0, 0], scl: [0.262, 0.05, 0.27], key: 'band' });
@@ -1300,7 +1485,8 @@ class Athlete {
   }
   hairParts(L1, hs, fem, V = 1) {
     const G = hifiGeos(), y0 = 0.22, e = V - 1;   // V > 1: bigger silhouette pieces (World Champions women), readable from behind at phone size
-    const cap = (t, r, rx = -0.28, dz = -0.015) => P(L1, G.cap(t), { pos: [0, y0, dz], rot: [rx, 0, 0], scl: [r, r * 1.04, r * 1.04], key: 'hair' });
+    const lift = fem && this.look && this.look.gx ? 0.2 : 0;   // wc-faces: World Champions women's hairline up off the brows (the brows carry the expression)
+    const cap = (t, r, rx = -0.28, dz = -0.015) => P(L1, G.cap(t), { pos: [0, y0, dz], rot: [rx - lift, 0, 0], scl: [r, r * 1.04, r * 1.04], key: 'hair' });
     switch (hs) {
       case 'crop': cap(0.4, 0.276); break;
       case 'fade': cap(0.36, 0.278); P(L1, G.cap(0.2), { pos: [0, y0 + 0.08, 0], scl: [0.25, 0.14, 0.25], key: 'hair' }); break;
@@ -1321,7 +1507,7 @@ class Athlete {
         P(L1, G.box, { pos: [0, y0 + 0.1, 0.27], rot: [0.25, 0, 0], scl: [0.3, 0.025, 0.2], key: 'band' });
     }
   }
-  setExpr(e) { if (e === this.expr) return; this.expr = e; this.faceTex.userData.redraw((c) => drawFace(c, this, e)); }
+  setExpr(e) { const fs = faceStyle(); if (e === this.expr && fs === this.fst) return; this.expr = e; this.fst = fs; this.faceTex.userData.redraw((c) => drawFace(c, this, e)); }
   palette(kit) {
     const L = this.look;
     const base = { skin: L.skin, skinD: shade(L.skin, -0.12), hair: L.hc, white: '#ffffff', gold: '#ffc83d', rb0: '#e8333a', rb1: '#ff8a1f', rb2: '#ffd23a', rb3: '#2fb84a', rb4: '#2f7de8', rb5: '#8a3fd8' };
