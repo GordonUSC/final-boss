@@ -3839,12 +3839,12 @@ class Game {
     B.hitSet.add(f);
     // bug fix (MOVES.md): a plain out froze longer (hsKO 12) than a power out (8). Now plain 5, power 8, and the game-winning out 12 plus slow-mo
     const lastOut = this.inPlayers(f.team).length <= 1;
-    this.hitstop = this.rm ? 4 : (lastOut ? TUNE.hsKO : power ? TUNE.hsPower : TUNE.hsNormal);
+    this.hitstop = this.rm ? (lastOut ? 8 : power ? 5 : 3) : (lastOut ? TUNE.hsKO : power ? TUNE.hsPower : TUNE.hsNormal);   // reduced motion keeps a shorter, still scaled stop (3/5/8)
     if (lastOut) this.slowS = TUNE.koSlowS;
     f.shake = this.hitstop + 6; f.shakeMax = f.shake;
     if (!this.rm) { if (power) this.shakeScreen(7, 16); else this.shakeScreen(4, 10); }
     this.spark(B.x, B.h, B.z, power ? 2.6 : 1.8); this.impact(B.x, B.h, B.z, power, B.thrower ? B.thrower.team : 1 - f.team);
-    if (!this.rm && power) this.flash(0.22, true);
+    if (power) f.flashF = 4;   // flash-safety rule: the power-hit flash is on the hit player's sprite, never the full screen
     this.sfx.hit(power); if (power || B.heavy) this.sfx.bigHit();
     if (this.aiPlays(f)) { const tr = this.dodgeTier(f); this.awStat('hitTaken_' + tr); const R = f.ai.react; if (R && R.B === B && R.aware && R.kind !== 'catch' && R.kind !== 'block') this.awStat('evHit_' + tr); }
     if (B.thrower && this.aiPlays(B.thrower)) { this.awStat('hit_' + B.thrower.arch); if (B.sync) this.awStat('syncHits'); else this.awStat('singleHits'); if (B.fakeShot) this.awStat('fakeShotHits'); }
