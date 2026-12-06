@@ -157,7 +157,7 @@ const WC_RULES = {
 // nations in the 2026 field (US-ROSTERS.md section 8). Kit colors are each flag's colors, drawn as illustrated kits (no flags, no crests of any federation).
 const WC_NAT = {
   usa: { name: 'UNITED STATES', short: 'USA', code: 'USA', colors: ['#0A3161', '#FFFFFF', '#B31942', '#FFFFFF'], sig: '#ff4a6a', dark: '#0A3161' },
-  can: { name: 'CANADA', short: 'CANADA', code: 'CAN', colors: ['#D80621', '#FFFFFF', '#FFFFFF', '#7a0010'], sig: '#ff5363', dark: '#5a0010' },
+  can: { name: 'CANADA', short: 'CANADA', code: 'CAN', colors: ['#D80621', '#FFFFFF', '#FFFFFF', '#7a0010'], sig: '#F1E9D2', dark: '#161616' },   // HUD in Canada's real 2026 black and cream (JERSEYS.md s1), not red
   aut: { name: 'AUSTRIA', short: 'AUSTRIA', code: 'AUT', colors: ['#ED2939', '#FFFFFF', '#FFFFFF', '#7a0a14'], sig: '#ff6270', dark: '#5a0a12' },
   mex: { name: 'MEXICO', short: 'MEXICO', code: 'MEX', colors: ['#006847', '#FFFFFF', '#CE1126', '#003d29'], sig: '#35d487', dark: '#00341f' },
   civ: { name: 'CÔTE D\'IVOIRE', short: 'CÔTE D\'IVOIRE', code: 'CIV', colors: ['#F77F00', '#FFFFFF', '#009E60', '#7a3e00'], sig: '#ff9d33', dark: '#5a2e00' },
@@ -294,6 +294,52 @@ function wcStage(canvas) {
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(2, 5, 6); scene.add(key, new THREE.AmbientLight(0xffffff, 0.25));
   return { r, scene, envTex, dispose() { scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); envTex.dispose(); r.dispose(); } };
 }
+// World Champions kits (~/work/worlds-dodgeball-20261205/JERSEYS.md s2). USA (IMG_5565 via main) and Canada (VC Dodgeball 2026 Dark/Light) are SOURCED;
+// every other nation is DERIVED from its flag and long-standing sporting colors (a design choice, not a fact). Numbers only, no logos, no stars.
+// Fields: base | sleeve | trim | accent | num | outline | shorts | pattern | away base | away num | away shorts
+const WC_KITS = {
+  usa: '#FFFFFF|#7A1F2B|#0A2240|#B31942|#0A2240|#FFFFFF|#7A1F2B|plain|#0A2240|#FFFFFF|#0A2240',
+  can: '#161616|#161616|#F1E9D2|#B3202A|#F1E9D2|#161616|#161616|band|#F1E9D2|#161616|#F1E9D2',
+  aut: '#E4002B|#E4002B|#FFFFFF|#FFFFFF|#FFFFFF|#8A0018|#FFFFFF|hoop|#FFFFFF|#E4002B|#E4002B',
+  mex: '#006847|#006847|#FFFFFF|#CE1126|#FFFFFF|#003D29|#FFFFFF|sash|#FFFFFF|#006847|#006847',
+  civ: '#F77F00|#F77F00|#009E60|#FFFFFF|#FFFFFF|#7A3E00|#FFFFFF|chevron|#FFFFFF|#F77F00|#009E60',
+  eng: '#FFFFFF|#FFFFFF|#0B1F4B|#CE1124|#0B1F4B|#FFFFFF|#0B1F4B|plain|#CE1124|#FFFFFF|#CE1124',
+  ger: '#FFFFFF|#FFFFFF|#141414|#DD0000|#141414|#FFFFFF|#141414|band|#141414|#FFCE00|#141414',
+  wal: '#C8102E|#C8102E|#FFFFFF|#00AD36|#FFFFFF|#6A0018|#FFFFFF|plain|#FFFFFF|#C8102E|#00AD36',
+  arg: '#FFFFFF|#75AADB|#75AADB|#F6B40E|#0A2240|#FFFFFF|#0A2240|stripes|#0A2240|#75AADB|#0A2240',
+  sco: '#0B1F4B|#0B1F4B|#FFFFFF|#005EB8|#FFFFFF|#050E26|#FFFFFF|sash|#FFFFFF|#0B1F4B|#0B1F4B',
+  tpe: '#0B3D91|#0B3D91|#FFFFFF|#E30A17|#FFFFFF|#06204D|#FFFFFF|plain|#FFFFFF|#0B3D91|#0B3D91',
+  irl: '#169B62|#169B62|#FFFFFF|#FF883E|#FFFFFF|#0A4A2E|#FFFFFF|plain|#FFFFFF|#169B62|#169B62',
+  aus: '#00843D|#FFCD00|#FFCD00|#FFFFFF|#FFCD00|#00401E|#00843D|plain|#FFCD00|#00843D|#00843D',
+  nzl: '#111111|#111111|#FFFFFF|#8A8A8A|#FFFFFF|#000000|#111111|plain|#FFFFFF|#111111|#111111',
+  jpn: '#1B3F8B|#1B3F8B|#FFFFFF|#BC002D|#FFFFFF|#0D2050|#FFFFFF|plain|#FFFFFF|#1B3F8B|#1B3F8B',
+  tha: '#1E3A8A|#1E3A8A|#A51931|#FFFFFF|#FFFFFF|#0F1D45|#1E3A8A|band|#FFFFFF|#A51931|#1E3A8A',
+  fra: '#002395|#002395|#FFFFFF|#ED2939|#FFFFFF|#001150|#FFFFFF|plain|#FFFFFF|#002395|#002395',
+  ned: '#FF7F00|#FF7F00|#21468B|#FFFFFF|#21468B|#FFFFFF|#21468B|plain|#21468B|#FF7F00|#21468B',
+  swe: '#FECC00|#FECC00|#006AA7|#FFFFFF|#006AA7|#FFFFFF|#006AA7|plain|#006AA7|#FECC00|#006AA7',
+  esp: '#C60B1E|#C60B1E|#F1BF00|#F1BF00|#F1BF00|#5A0A0E|#0A2240|plain|#F1BF00|#C60B1E|#C60B1E',
+  ita: '#0066B3|#0066B3|#FFFFFF|#009246|#FFFFFF|#003A66|#FFFFFF|band|#FFFFFF|#0066B3|#0066B3',
+  hun: '#CE2939|#CE2939|#FFFFFF|#477050|#FFFFFF|#5A0F18|#FFFFFF|hoop|#FFFFFF|#CE2939|#477050',
+  cze: '#D7141A|#D7141A|#FFFFFF|#11457E|#FFFFFF|#6A0A0D|#11457E|chevron|#FFFFFF|#11457E|#11457E',
+  sui: '#DA291C|#DA291C|#FFFFFF|#FFFFFF|#FFFFFF|#6A0E08|#FFFFFF|plain|#FFFFFF|#DA291C|#DA291C',
+  ven: '#7A1F2B|#7A1F2B|#FFCC00|#00247D|#FFFFFF|#3A0A12|#7A1F2B|plain|#FFFFFF|#7A1F2B|#7A1F2B',
+  ksa: '#FFFFFF|#FFFFFF|#006C35|#006C35|#006C35|#FFFFFF|#006C35|plain|#006C35|#FFFFFF|#006C35',
+  rsa: '#007749|#FFB81C|#FFB81C|#FFFFFF|#FFB81C|#003D26|#007749|plain|#FFB81C|#007749|#007749',
+  lux: '#00A1DE|#00A1DE|#EF3340|#FFFFFF|#FFFFFF|#00445F|#FFFFFF|plain|#FFFFFF|#EF3340|#00A1DE',
+};
+// pattern color: the band/hoop/stripes/sash/chevron paint (JERSEYS.md s2 notes): Germany and Italy and Thailand get a thin flag band, the rest use trim
+const WC_PAT = { ger: ['#141414', '#DD0000', '#FFCE00'], ita: ['#009246', '#FFFFFF', '#CE2B37'], tha: ['#A51931', '#FFFFFF', '#A51931'], hun: ['#FFFFFF', '#477050'], mex: ['#CE1126', '#FFFFFF'], sco: ['#FFFFFF'], cze: ['#11457E'], civ: ['#009E60'], arg: ['#75AADB'], can: ['#F1E9D2', '#B3202A'], aut: ['#FFFFFF'] };
+function wcKit(id, which) {
+  // which: 'home' (default), 'away', or 'playoff' (Team USA's navy knockout kit, his Primary / Playoff system)
+  const r = (WC_KITS[id] || WC_KITS.usa).split('|'), N = WC_NAT[id] || WC_NAT.usa;
+  let k;
+  if (which === 'away' || which === 'playoff') { const b = r[7] ? r[8] : r[0], n = r[9], sh = r[10]; k = { base: b, sleeve: b, trim: n, accent: id === 'usa' ? '#B31942' : n, num: n, outline: lum(b) > 0.5 ? shade(n, -0.35) : '#120818', shorts: sh, pattern: 'plain' }; }
+  else k = { base: r[0], sleeve: r[1], trim: r[2], accent: r[3], num: r[4], outline: r[5], shorts: r[6], pattern: r[7] };
+  k.extra = k.trim; k.all = [k.base, k.trim, k.accent, k.num];
+  k.wc = { id, code: N.code, flag: N.colors.slice(0, 3), pc: (which === 'away' || which === 'playoff') ? [k.num] : (WC_PAT[id] || [k.trim]), bkk: id === 'usa', which: which || 'home' };
+  return k;
+}
+function wcClash(a, b) { return contrast(a.base, b.base) < 1.6; }   // JERSEYS.md s3: the opponent changes on a clash (WDBF has no clash rule; the game's choice)
 // medal art: a gold, silver or bronze disc on a ribbon in the home kit colors (drawn here, no marks)
 function wcMedalSVG(kind) {
   const c = { gold: ['#ffe27a', '#f2b23a', '#a86a10'], silver: ['#f4f6fa', '#c3c9d4', '#7d8594'], bronze: ['#f0b27a', '#c47a3a', '#7a4418'] }[kind] || ['#fff', '#ccc', '#888'];
@@ -442,12 +488,13 @@ function drawJersey(ctx, w, h, kit, name, num, boss) {
   // collar and hem
   ctx.fillStyle = kit.trim; ctx.fillRect(0, 0, w, 14); ctx.fillRect(0, h - 16, w, 16);
   ctx.fillStyle = kit.accent; ctx.fillRect(0, 14, w, 4); ctx.fillRect(0, h - 20, w, 4);
+  if (kit.wc) wcPattern(ctx, w, h, kit);
   }
   // back: nameplate (arched, auto-fit) and big number, centered at u = 0.5
   const cx = w * 0.5;
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   ctx.lineJoin = 'round';
-  const nm = name.toUpperCase();
+  const nm = kit.wc ? '' : name.toUpperCase();   // World Champions: numbers only (WDBF 2026 Foam 2.3.2 / Cloth 6.2 ask for a number, not a name)
   let fs = 46; ctx.font = font(fs);
   const maxW = w * 0.34;
   let tw = ctx.measureText(nm).width;
@@ -479,9 +526,33 @@ function drawJersey(ctx, w, h, kit, name, num, boss) {
   for (const fx of [0, w]) {
     ctx.lineWidth = 7; ctx.strokeStyle = kit.outline; ctx.strokeText(num, fx, h - 46);
     ctx.fillStyle = kit.num; ctx.fillText(num, fx, h - 46);
-    crown(ctx, fx, 64, 22, kit.accent, kit.outline);
+    if (!kit.wc) crown(ctx, fx, 64, 22, kit.accent, kit.outline);   // the crown is FINAL BOSS's mark
+  }
+  if (kit.wc) {
+    // over the heart: the 3-letter code, small; Team USA adds a tiny "BKK 26" under it (Gordon's hidden touch). No stars.
+    ctx.textAlign = 'center';
+    for (const fx of [36, w + 36]) {
+      ctx.font = font(30); ctx.lineWidth = 4; ctx.strokeStyle = kit.outline; ctx.strokeText(kit.wc.code, fx, 72); ctx.fillStyle = kit.num; ctx.fillText(kit.wc.code, fx, 72);
+      if (kit.wc.bkk) { ctx.font = font(15); ctx.fillStyle = kit.trim === kit.base ? kit.num : kit.trim; ctx.fillText('BKK 26', fx, 88); }
+    }
   }
   if (boss) { ctx.fillStyle = '#ff3fa1'; ctx.globalAlpha = 0.85; for (let i = 0; i < 9; i++) ctx.fillRect(Math.random() * w, Math.random() * h, 18 + Math.random() * 40, 4); ctx.globalAlpha = 1; }
+}
+function wcPattern(ctx, w, h, kit) {
+  // JERSEYS.md s4: band, hoop, stripes, sash, chevron on the same 512 x 256 canvas (front at u = 0 and 1, back at u = 0.5). tartanCuff (M) is skipped.
+  const P = kit.wc.pc, c0 = P[0], seg = (y, hh) => { const n = P.length, s = hh / n; P.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, y + i * s, w, s + 0.5); }); };
+  ctx.save();
+  switch (kit.pattern) {
+    case 'band': seg(h * 0.30, h * 0.20); break;
+    case 'hoop': seg(h * 0.42, 12); break;
+    case 'stripes': ctx.fillStyle = c0; for (let k = 0; k < 14; k++) ctx.fillRect(k * w / 14 + w / 56, 18, w / 28, h - 38); break;
+    case 'sash': for (const o of [0, -w]) { ctx.beginPath(); ctx.moveTo(o + w * 0.82, 18); ctx.lineTo(o + w * 0.90, 18); ctx.lineTo(o + w * 1.16, h - 20); ctx.lineTo(o + w * 1.08, h - 20); ctx.closePath(); ctx.fillStyle = c0; ctx.fill(); if (P[1]) { ctx.strokeStyle = P[1]; ctx.lineWidth = 3; ctx.stroke(); } } break;
+    case 'chevron': ctx.strokeStyle = c0; ctx.lineWidth = 14; ctx.lineJoin = 'miter'; for (const fx of [0, w]) { ctx.beginPath(); ctx.moveTo(fx - 70, 16); ctx.lineTo(fx, 86); ctx.lineTo(fx + 70, 16); ctx.stroke(); } break;
+    default: break;
+  }
+  // the hidden flag stripe inside the collar (Gordon's jersey taste): a 3 px band of the nation's flag colors along the neckline
+  const F = kit.wc.flag, sw = 18; for (let x = 0, i = 0; x < w; x += sw, i++) { ctx.fillStyle = F[i % F.length]; ctx.fillRect(x, 0, sw, 3); }
+  ctx.restore();
 }
 function crown(ctx, x, y, s, fill, stroke) {
   ctx.save(); ctx.translate(x, y); ctx.beginPath();
@@ -1516,7 +1587,7 @@ class Game {
     // the page sends looks without the special flag, so Lights Out is also known by its id
     const special = this.look.special || (this.look.id === LIGHTS_OUT.id ? LIGHTS_OUT.special : null);
     this.loPlayoff = special === 'lightsout' ? this.isSunday() : null;
-    this.kit = special === 'lightsout' ? lightsOutKit(this.look.colors, this.loPlayoff) : kitFrom(this.look.colors);
+    this.kit = this.look.kit ? this.look.kit : (special === 'lightsout' ? lightsOutKit(this.look.colors, this.loPlayoff) : kitFrom(this.look.colors));
     const kit = this.kit;
     for (const p of this.teams[0]) p.drawKit(kit);
     const r = this.root.style;
@@ -4445,7 +4516,8 @@ Object.assign(Sfx.prototype, {
 Object.assign(Game.prototype, {
   // ------------------------------------------------ opponents: build, swap, look
   makeOppTeam() {
-    const k1 = kitFrom(this.opp.colors); this.kit1 = k1; this.teams[1] = [];
+    // World Champions: the nation's kit (home, or away on a clash)
+    const k1 = (this.opp.wk && this.opp.wk.wcKit) || kitFrom(this.opp.colors); this.kit1 = k1; this.teams[1] = [];
     for (const def of this.opp.players) { const a = new Athlete(this, def, 1); a.drawKit(k1); a.def = def; this.teams[1].push(a); }
     const b = new Athlete(this, Object.assign({ isBoss: true }, this.opp.boss), 1); b.drawKit(k1); this.boss = b; b.stage = this.opp.boss.stage || this.opp.boss.key; this.teams[1].splice(3, 0, b);
   },
@@ -5216,7 +5288,7 @@ Object.assign(Game.prototype, {
     this.wkMatch = null; this.quickOppId = null;
     this.wcSetHome(wcHomeDefs(div));
     this.rebuildBalls();
-    this.applyLook({ id: 'wc-usa', name: 'TEAM USA', mode: 'fb', colors: WC_NAT.usa.colors });
+    this.applyLook({ id: 'wc-usa', name: 'TEAM USA', mode: 'fb', colors: WC_NAT.usa.colors, kit: wcKit('usa') });
     this.applyMode('fb');
     this.wcChrome(true);
     for (const n of ['wc_champ', 'wc_win', 'wc_point', 'wc_rush', 'wc_noblock', 'wc_final', 'vo_handup', 'crowd_handup', 'crowd_catch_build',
@@ -5398,6 +5470,10 @@ Object.assign(Game.prototype, {
     const t = wcTeam(n.opp, T.div), b = wcPower(n.opp, T.div) + n.off + (DIFF_OFF[this.opts.difficulty] || 0) * 0.5;
     t.rt = {}; t.brt = {}; for (const k of ['aware', 'catch', 'acc', 'power', 'foot', 'comp']) { t.rt[k] = b; t.brt[k] = b + 0.1; }
     t.id = n.opp + '-' + T.div + '-' + n.stage; t.nid = n.opp; t.rank = 0;
+    // kits (JERSEYS.md s3, s5): Team USA home white in pools, the navy playoff kit in knockouts; the opponent wears away on a clash
+    const usaKit = wcKit('usa', n.ko ? 'playoff' : 'home'); if (!this.kit || !this.kit.wc || this.kit.wc.which !== usaKit.wc.which) this.applyLook(Object.assign({}, this.look, { kit: usaKit }));
+    const home = wcKit(n.opp); t.wcKit = wcClash(home, usaKit) ? wcKit(n.opp, 'away') : home;
+    this.qaLog('kit', { usa: usaKit.wc.which, opp: n.opp, oppKit: t.wcKit.wc.which, contrast: +contrast(home.base, usaKit.base).toFixed(2) });
     this.wcMatch = n; this.setOpponent(t);
     this.start();
   },
