@@ -39,8 +39,8 @@ const WC_AI = {
   burdenLast: 0.5,                        // Foam: if that attack has not gone by 0.5 s left, any AI holder throws at once (the Burden never expires on the AI)
   volleyP: { foam: 0.45, cloth: 0.55 },    // chance an attack is a volley of every holder (else the stepper throws alone); Foam: 2 to 3 balls 0.25 to 0.5 s apart (Euros 2025: 55% of attacks)
   counterP: { foam: 0.35, cloth: 0.2 },   // a loaded team answers the other side's attack within about 1 s (Foam counters are a main mechanic)
-  foamSpeed: 1.0,                         // Foam AI throw speed between AI players
-  foamSpeedYou: 1.15,                     // Foam AI throws at the player come in 15% faster (playability: the bot check sat at 0.64 to 0.71 without it)
+  foamSpeed: 0.95,                        // Foam AI throw speed between AI players (a touch slower keeps sets at 60 s+ with the big throwers walking up)
+  foamSpeedYou: 1.2,                      // Foam AI throws at the player come in 20% faster (playability: the bot check sat at 0.64 to 0.71 without it)
   catchMul: 0.3,                          // World Champions catch chance (catches stay the signature, but earned)
   depth: 7.5, depthRand: 1.0,             // non-holders wait deep: 7.5 to 8.5 m (TARGETING.md 5.3: median 8.1 m)
   holdDepth: [4.5, 3.0],                  // holders live about 2 m in front of them: 4.5 to 7.5 m (median 6.0)
@@ -2353,6 +2353,7 @@ class Game {
       }
       if (B) { a.gzB = B; a.gzWhy = 'pickup'; return; }
     }
+    if (a.ai && a.ai.bigT && a.ai.bigT.held && this.frame - (a.ai.bigTF || 0) < 45) { a.gzB = a.ai.bigT.held; a.gzWhy = 'threat'; return; }   // a big thrower watches the threat
     let H = null, hs = 1e9;
     for (const o of this.all) {
       if (!o.active || o.team === a.team || o.role !== 'in' || !o.held) continue;
@@ -3692,12 +3693,28 @@ class Game {
       if (foeHeld === 0 || ai.t > 300 || pressure > RULES.control * 0.5) { it.throw = true; ai.plan = null; return it; }
       it.mz = Math.sin(ai.t * 0.07) * 0.8; const tx = a.side * 4.6; if (Math.abs(tx - a.x) > 0.5) it.mx = Math.sign(tx - a.x) * 0.5; return it;
     }
+    if (P.k === 'decoy') {
+      // step up with the throwers, pump-fake on their release (the ball stays), then a staggered follow-up or a backpedal as cover
+      const D = P.d;
+      if (this.frame >= D.at && !D.done) {
+        D.done = true; if (!a.locked()) a.set('pump'); this.awStat('decoyFake');
+        const foes = this.inPlayers(1 - a.team).filter(f => f.oob === 0); const f = foes[(Math.random() * foes.length) | 0];
+        if (f) { a.yaw = Math.atan2(f.x - a.x, f.z - a.z); if (this.aiPlays(f) && !f.locked() && !(f.ai.react && f.ai.react.aware && !f.ai.react.fake) && this.viewOf(f, a.x, a.z) === 1 && Math.random() < 0.5 * (f.rt || FB_BASE).aware) { f.ai.react = { fake: true, B: { state: 'flight' }, aware: true, kind: 'dodge', at: (this.wf || 0) + 1, impactF: (this.wf || 0) + 16 }; this.awStat('decoyBaited'); this.pop(f, '!', 'tiny ' + (f.team === 0 ? 'gold sh0' : 'lime sh1')); } }
+        if (D.follow && f) { ai.plan = { k: 'throw' }; a.syncTarget = foes.find(x => x !== D.not) || f; a.throwTarget = a.syncTarget; ai.t = 0; ai.delay = 14 + ((Math.random() * 16) | 0); this.awStat('decoyFollow'); return it; }
+        ai.plan = null; a.ai.post = { hold: this.frame + 20, end: this.frame + 120, d: Math.min(HX - 1, Math.abs(a.x) + 2.5) }; return it;
+      }
+      if (this.frame > D.at + 30) { ai.plan = null; return it; }
+      const tx = a.side * Math.max(1.5, D.d0 - 1.2); if (Math.abs(tx - a.x) > 0.3) it.mx = Math.sign(tx - a.x) * 0.6; return it;
+    }
     if (P.k === 'sync') {
       const S = P.s;
       if (!S.target || S.target.role !== 'in' || this.frame > S.at + 30) { ai.plan = null; a.syncTarget = null; return it; }
+      { const G = a.ai.big; if (this.frame >= S.at && G && G.close && G.ball === a.held && !G.th && a.x * a.side > this.aiLimit(a) + 0.8 && this.frame < (S.at0 || (S.at0 = S.at)) + 75) S.at = this.frame + 1; }   // an unthreatened big thrower takes up to 1.25 s more to get close
       if (this.frame >= S.at) { a.syncTarget = S.target; a.tac2Vid = S.vid || 0; it.throw = true; ai.plan = null; return it; }
+      if (this.bigWalk(a, it, 4.5)) return it;   // Gordon 12/6: an unthreatened big thrower walks up as close as legal, a threatened one backs off
       const tx = a.side * (WC.on ? (S.rd != null ? S.rd : 3.6) : ATK + 0.9); if (Math.abs(tx - a.x) > 0.3) it.mx = Math.sign(tx - a.x) * (WC.on && S.sp ? S.sp : 0.7); return it;   // World Champions: the push walks up at the measured pace
     }
+    if (P.k === 'throw' && ai.t < ai.delay + 90 && this.bigWalk(a, it, 4.2) && (a.ai.big.th ? ai.t < ai.delay : a.x * a.side > this.aiLimit(a) + 0.8)) return it;   // a big thrower takes the time to walk up (or backs off when threatened)
     if (ai.t < ai.delay) { const tx = a.side * 4.2; if (Math.abs(tx - a.x) > 0.6) it.mx = Math.sign(tx - a.x) * 0.5; return it; }
     if (P.k === 'pass') { const m = P.to && P.to.role === 'in' && P.to !== a && !P.to.held ? [P.to] : this.inPlayers(a.team).filter(x => x !== a && !x.held && Math.abs(x.x) > ATK); if (m.length) { a.passTarget = m[(Math.random() * m.length) | 0]; it.pass = true; } else it.throw = true; ai.plan = null; return it; }
     if (P.k === 'throw') { it.throw = true; ai.plan = null; return it; }
@@ -3959,6 +3976,7 @@ class Game {
       const comp = (m.rt || FB_BASE).comp, late = Math.random() < 0.3 * (1 - comp) ? 9 + ((Math.random() * 12) | 0) : ((Math.random() * 3) | 0);
       m.ai.plan = { k: 'sync', s: { at: go + late, target, team, vid } }; m.ai.t = 0;
     }
+    { const tac = this.tactic && this.tactic[team], fb = team === 1 && (this.opp.abilities || []).some(x => x.kind === 'fakeBait'); this.aiDecoys(team, members, go, Math.min(0.45, 0.25 + (tac ? 0.12 * (tac.fake || 0) : 0) + (fb ? 0.1 : 0))); }   // decoy pump-fakes in sync
     this.awStat('sync'); this.awStat('tac_count'); this.qaLog('count', { team, n: members.length });
     return true;
   }
@@ -4077,6 +4095,43 @@ class Game {
     const f = foes.sort((p, q) => Math.hypot(p.x - w.x, p.z - w.z) - Math.hypot(q.x - w.x, q.z - w.z))[0];
     const tx = f ? w.x + (f.x - w.x) * 0.22 : w.x - w.side * 0.9, tz = f ? w.z + (f.z - w.z) * 0.22 : w.z;
     this.awStat('tac_coverStep'); return this.seek(a, it, Math.max(Math.min(tx, a.side > 0 ? HX - 0.3 : -0.3), a.side > 0 ? 0.3 : -(HX - 0.3)), Math.max(-(HZ - 0.4), Math.min(HZ - 0.4, tz)), false);
+  }
+  // Gordon 12/6: "often, if no one on the opposite team is pumpfaking at them or more than halfway to the front line, then big throwers should try to
+  // throw from as close as possible; if they are threatened they may back off and try to throw from safety." AI only, both modes; RULES untouched.
+  aiDecoys(team, members, at, p) {
+    // Gordon 12/6: "other players with the ball may sometimes move up and pretend to throw in sync with the actual throwers"
+    const M = new Set(members), first = members[0] && members[0].ai.plan && members[0].ai.plan.s ? members[0].ai.plan.s.target : null;
+    for (const m of this.inPlayers(team)) {
+      if (M.has(m) || !m.held || !m.held.cleared || m.oob > 0 || !this.aiPlays(m) || m.locked() || (m.ai.plan && m.ai.plan.k !== 'hold' && m.ai.plan.k !== 'coach')) continue;
+      if (Math.random() >= p) continue;
+      m.ai.plan = { k: 'decoy', d: { at: at + 6 + ((Math.random() * 6) | 0), d0: Math.abs(m.x), follow: Math.random() < 0.35, not: first } }; m.ai.t = 0; this.awStat('decoy');
+    }
+  }
+  aiBig(a) { return !!a && (WC.on ? wcRole(a) === 'POWER ARM' : a.arch === 'power arm') || !!(a && a.rt && a.rt.power >= 0.84); }
+  aiThreat(a) {
+    // a threat: an opponent pump-faking or winding up at this player, or any opponent holding a ball past the midpoint of their own half
+    for (const o of this.teams[1 - a.team]) {
+      if (!o.active || o.role !== 'in') continue;
+      if ((o.state === 'pump' || o.state === 'windup' || o.state === 'pwind') && (!o.throwTarget || o.throwTarget === a)) return o;
+      if (o.held && Math.abs(o.x) < HX / 2) return o;
+    }
+    return null;
+  }
+  aiLimit(a) { return WC.on && WC.fmt === 'cloth' ? -1.2 : 0.6; }   // the closest legal release: just behind the center line (Foam, Sin City); in the Cloth neutral zone, short of the far zone line
+  bigWalk(a, it, safe) {
+    if (!this.aiPlays(a) || !a.held || !this.aiBig(a)) return false;
+    const B = a.ai.big || (a.ai.big = {});
+    if (B.ball !== a.held) { B.ball = a.held; B.close = Math.random() < 0.65; B.chk = 0; B.th = null; B.hes = 0; }   // "often": about 2 of 3 throws
+    if (!B.close) return false;
+    if (this.frame >= B.chk) {   // re-read the threat every 0.2 to 0.3 s
+      B.chk = this.frame + 12 + ((Math.random() * 6) | 0); const th = this.aiThreat(a);
+      if (!!th !== !!B.th) B.hes = this.frame + 8 + ((Math.random() * 7) | 0);   // a beat of judgment when the read changes
+      B.th = th; if (th) { a.ai.bigT = th; a.ai.bigTF = this.frame; }
+    }
+    if (this.frame < B.hes) return true;
+    const tx = a.side * (B.th ? Math.max(Math.abs(a.x) + 0.6, safe) : this.aiLimit(a));
+    if (Math.abs(tx - a.x) > 0.25) it.mx = Math.sign(tx - a.x) * (B.th ? 0.6 : 0.7);
+    return true;
   }
   tgtScore(m, f) {
     // near lane first, then the player who just threw, is backpedaling, bent over or on the floor, the same target again within 4 s, and the front line
@@ -6819,6 +6874,7 @@ Object.assign(Game.prototype, {
       const off = cl ? i * A.clothGap[0] + (i ? Math.random() * A.clothGap[1] * i : 0) : (foam ? i * (15 + ((Math.random() * 15) | 0)) : (i ? (cap ? (Math.random() * 6) | 0 : 2 + ((Math.random() * 12) | 0)) : 0));   // Cloth: about 0.5 s between throwers; Foam volleys: 0.25 to 0.5 s between balls
       m.ai.plan = { k: 'sync', s: { at: at + off, target: best, team: t, vid, rd: deep ? d : rdi, sp } }; m.ai.t = 0;
     }
+    this.aiDecoys(t, M, at, (MX.focus > 0.7 || MX.volley > 1.2) ? 0.4 : 0.3);   // Gordon 12/6: other holders step up and pump-fake in sync with the real throwers
     this.awStat('wcAttack_' + M.length); S.since = 0; S.stepper = null; S.first = false; S.playAt = 0;
     // the other side, if loaded, answers the attack within about a second
     const O = V[1 - t]; if (O.since && this.frame - O.since > 40 && Math.random() < A.counterP[WC.fmt]) O.fireAt = Math.min(O.fireAt, this.frame + 40 + Math.random() * 30);
@@ -6826,7 +6882,7 @@ Object.assign(Game.prototype, {
   wcHold(a, it) {
     // a World Champions holder waits for the team's call: deep in the line (the stepper a little forward), pump-faking now and then
     const P = a.ai.plan;
-    if (P && (P.k === 'sync' || P.k === 'pass' || P.k === 'throw')) return null;   // the attack (or a called pass) goes through the normal flow
+    if (P && (P.k === 'sync' || P.k === 'pass' || P.k === 'throw' || P.k === 'decoy')) return null;   // the attack (or a called pass) goes through the normal flow
     if (P) a.ai.plan = null;
     { const pm = this.postMove(a, it); if (pm) return pm; }
     const S = this.wcV && this.wcV[a.team], h = a.ai.wcHome || [a.side * 7, a.z];
