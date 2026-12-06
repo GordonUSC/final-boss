@@ -34,7 +34,7 @@ with sync_playwright() as p:
         snap('picker'); pg.tap(f'.fbg-wc-div[data-div="{div}"]'); pg.wait_for_timeout(300); snap('board ' + div)
         st = pg.evaluate("() => [...document.querySelectorAll('.fbg-wk-pool.mine li i')].map(e => e.textContent)")
         check(st and all(x == '0-0-0' for x in st), f'{div} standings not 0-0-0 before play: {st}')
-        check('simulated' in pg.evaluate("() => document.querySelector('.fbg-wk-pool.mine h4').innerText"), f'{div} standings not labeled simulated')
+        check('simulated' in pg.evaluate("() => document.querySelector('.fbg-wk-pool.mine h4').innerText").lower(), f'{div} standings not labeled simulated')
         pg.tap('.fbg-wc-go'); pg.wait_for_timeout(200)
         gs = pg.evaluate("""() => { const g = FBGame._game(); for (let i = 0; i < 3000 && g.phase !== 'play'; i++) { if (g.phase === 'brief') g.briefGo = true; g.tick(); } for (let i = 0; i < 120; i++) g.tick(); return [0, 1].map(t => g.teams[t].map(a => a.look.g).join('')); }""")
         for s in gs: check((s == want * 6) if want else (sorted(s) == sorted('fffmmm')), f'{div} genders {gs}')
