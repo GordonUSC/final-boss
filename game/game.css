@@ -1353,7 +1353,7 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 .fbg-ftue b{font:700 30px/1 var(--fbg-disp); letter-spacing:.05em; color:var(--fbg-gold)}
 .fbg-ftue.on{opacity:1; transform:translate(-50%,0)}
 .fbg-root.is-mobile.is-wide .fbg-ftue{top:40%}
-@media (orientation: landscape){ .fbg-root.is-mobile .fbg-ftue{top:44%} }
+@media (orientation: landscape){ .fbg-root.is-mobile .fbg-ftue, .fbg-root.is-mobile.is-wide .fbg-ftue{top:auto; bottom:10px; padding:6px 14px; font-size:13px; max-width:min(420px,46%)} .fbg-root.is-mobile .fbg-ftue b{font-size:24px} }
 .fbg-root.ftue-throw .fbg-tb.throw, .fbg-root.ftue-catch .fbg-tb.catch{outline:4px solid #fff; outline-offset:4px; animation:fbg-ftue-ring 1s ease-in-out infinite}
 .fbg-root.ftue-move .fbg-stick{outline:4px dashed #fff; outline-offset:6px; border-radius:50%; animation:fbg-ftue-ring 1s ease-in-out infinite}
 @keyframes fbg-ftue-ring{0%,100%{outline-offset:4px}50%{outline-offset:12px}}
@@ -1363,12 +1363,12 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 .fbg-ftue-res{background:rgba(255,200,61,.14); box-shadow:inset 4px 0 0 var(--fbg-gold); padding:8px 12px; color:#fff}
 .fbg-ftue-rot{color:var(--fbg-ash); font-size:13px}
 /* wc-ftue cheers: their own lane between the HUD and the prompt; reduced motion fades only */
-.fbg-ftue-cheer{position:absolute; left:50%; top:30%; transform:translate(-50%,0) scale(.85); z-index:7; display:grid; justify-items:center; gap:2px; text-align:center; pointer-events:none; opacity:0; transition:opacity .18s, transform .22s cubic-bezier(.3,1.6,.5,1)}
+.fbg-ftue-cheer{position:absolute; left:50%; top:34%; transform:translate(-50%,0) scale(.85); z-index:7; display:grid; justify-items:center; gap:2px; text-align:center; pointer-events:none; opacity:0; transition:opacity .18s, transform .22s cubic-bezier(.3,1.6,.5,1)}
 .fbg-ftue-cheer b{font:700 clamp(30px,8vw,52px)/1 var(--fbg-disp); letter-spacing:.04em; color:#fff; text-shadow:0 3px 0 #000, 0 0 18px rgba(0,0,0,.6)}
 .fbg-ftue-cheer.big b{color:var(--fbg-gold); font-size:clamp(40px,11vw,72px)}
 .fbg-ftue-cheer span{font:600 15px/1.2 var(--fbg-ui); color:#fff; background:rgba(12,6,18,.85); padding:3px 10px}
 .fbg-ftue-cheer.on{opacity:1; transform:translate(-50%,0) scale(1)}
 .fbg-root.rm .fbg-ftue-cheer{transition:opacity .18s; transform:translate(-50%,0)}
-@media (orientation: landscape){ .fbg-root.is-mobile .fbg-ftue-cheer{top:22%} }
+@media (orientation: landscape){ .fbg-root.is-mobile .fbg-ftue-cheer{top:40%} }
 /* the dash-power meter is an advanced move: hidden in the first match */
 .fbg-root.ftue-on .fbg-meter{display:none !important}

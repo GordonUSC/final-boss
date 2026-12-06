@@ -1,0 +1,2539 @@
+{
+ "first": {
+  "game_ready": 0.8,
+  "first_tap": 10.2,
+  "lineup": 35.7,
+  "playing": 37.1,
+  "catch_try": 42.1,
+  "you_catch": 42.2,
+  "grab": 42.4,
+  "throw": 43.4,
+  "user_out": 89.0,
+  "you_catchBack": 115.6
+ },
+ "events": [
+  {
+   "t": 0.1,
+   "k": "nav"
+  },
+  {
+   "t": 0.8,
+   "k": "FIRST_game_ready"
+  },
+  {
+   "t": 0.8,
+   "k": "screen",
+   "name": "picker",
+   "words": 435
+  },
+  {
+   "t": 10.2,
+   "k": "tap",
+   "sel": ".fbg-wc-div",
+   "why": "picker"
+  },
+  {
+   "t": 10.2,
+   "k": "FIRST_first_tap"
+  },
+  {
+   "t": 10.4,
+   "k": "screen",
+   "name": "board",
+   "words": 198
+  },
+  {
+   "t": 19.2,
+   "k": "tap",
+   "sel": ".fbg-wc-go",
+   "why": "board"
+  },
+  {
+   "t": 19.2,
+   "k": "screen",
+   "name": "rotate",
+   "words": 19
+  },
+  {
+   "t": 21.1,
+   "k": "callout",
+   "text": "BANGKOK 2026 MEN'S FOAM \u00b7 WDBF RULES"
+  },
+  {
+   "t": 23.3,
+   "k": "tap",
+   "sel": ".fbg-rot-tall",
+   "why": "rotate"
+  },
+  {
+   "t": 27.2,
+   "k": "screen",
+   "name": "brief1",
+   "words": 65
+  },
+  {
+   "t": 35.5,
+   "k": "tap",
+   "sel": ".fbg-vs .fbg-bgo",
+   "why": "brief1"
+  },
+  {
+   "t": 35.7,
+   "k": "callout",
+   "text": "LINE UP"
+  },
+  {
+   "t": 35.7,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 35.7,
+   "k": "FIRST_lineup"
+  },
+  {
+   "t": 35.9,
+   "k": "callout",
+   "text": "LINE UP"
+  },
+  {
+   "t": 35.9,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 36.0,
+   "k": "callout",
+   "text": "LINE UP"
+  },
+  {
+   "t": 36.0,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 36.1,
+   "k": "callout",
+   "text": "LINE UP"
+  },
+  {
+   "t": 36.1,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 36.2,
+   "k": "callout",
+   "text": "LINE UP"
+  },
+  {
+   "t": 36.2,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 36.4,
+   "k": "callout",
+   "text": "LINE UP"
+  },
+  {
+   "t": 36.4,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 36.4,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 36.5,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 36.5,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 36.6,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 36.6,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 36.7,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 36.7,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 36.8,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 36.8,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 36.9,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 36.9,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 37.1,
+   "k": "FIRST_playing"
+  },
+  {
+   "t": 41.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 41.8,
+   "k": "callout",
+   "text": "CATCH IT tap CATCH right before it hits you"
+  },
+  {
+   "t": 41.9,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 41.9,
+   "k": "callout",
+   "text": "CATCH IT tap CATCH right before it hits you"
+  },
+  {
+   "t": 42.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 42.0,
+   "k": "callout",
+   "text": "CATCH IT tap CATCH right before it hits you"
+  },
+  {
+   "t": 42.1,
+   "k": "tap",
+   "sel": ".fbg-tb.catch",
+   "why": "catch"
+  },
+  {
+   "t": 42.1,
+   "k": "FIRST_catch_try"
+  },
+  {
+   "t": 42.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 42.2,
+   "k": "callout",
+   "text": "CATCH IT tap CATCH right before it hits you"
+  },
+  {
+   "t": 42.2,
+   "k": "FIRST_you_catch"
+  },
+  {
+   "t": 42.4,
+   "k": "FIRST_grab"
+  },
+  {
+   "t": 42.8,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 42.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 42.9,
+   "k": "callout",
+   "text": "CATCH IT tap CATCH right before it hits you"
+  },
+  {
+   "t": 42.9,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 42.9,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 43.0,
+   "k": "callout",
+   "text": "CATCH IT tap CATCH right before it hits you"
+  },
+  {
+   "t": 43.0,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 43.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 43.0,
+   "k": "callout",
+   "text": "NOW THROW IT BACK tap THROW: they are out of position"
+  },
+  {
+   "t": 43.2,
+   "k": "callout",
+   "text": "CATCH IT tap CATCH right before it hits you"
+  },
+  {
+   "t": 43.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 43.2,
+   "k": "callout",
+   "text": "NOW THROW IT BACK tap THROW: they are out of position"
+  },
+  {
+   "t": 43.2,
+   "k": "callout",
+   "text": "BOBBLE! TPE 2 OUT"
+  },
+  {
+   "t": 43.4,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 43.4,
+   "k": "FIRST_throw"
+  },
+  {
+   "t": 43.9,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 43.9,
+   "k": "callout",
+   "text": "#2 BACK IN"
+  },
+  {
+   "t": 43.9,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 44.0,
+   "k": "callout",
+   "text": "BOBBLE! TPE 2 OUT"
+  },
+  {
+   "t": 44.0,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 44.0,
+   "k": "callout",
+   "text": "#2 BACK IN"
+  },
+  {
+   "t": 44.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 44.2,
+   "k": "callout",
+   "text": "BOBBLE! TPE 2 OUT"
+  },
+  {
+   "t": 44.2,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 44.2,
+   "k": "callout",
+   "text": "#2 BACK IN"
+  },
+  {
+   "t": 44.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 44.3,
+   "k": "callout",
+   "text": "BOBBLE! TPE 2 OUT"
+  },
+  {
+   "t": 44.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 44.3,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 44.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 44.5,
+   "k": "callout",
+   "text": "BOBBLE! TPE 2 OUT"
+  },
+  {
+   "t": 44.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 44.5,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 44.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 44.6,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 44.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 44.6,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 44.6,
+   "k": "callout",
+   "text": "CATCH!"
+  },
+  {
+   "t": 44.9,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 44.9,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 44.9,
+   "k": "callout",
+   "text": "CATCH!"
+  },
+  {
+   "t": 44.9,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 45.3,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 45.8,
+   "k": "callout",
+   "text": "CATCH! #2 BACK IN"
+  },
+  {
+   "t": 45.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 45.8,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 46.1,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 46.1,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 46.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 46.4,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 48.5,
+   "k": "callout",
+   "text": "BURDEN You have more balls (or more players): throw within 10 s or the balls in your hands"
+  },
+  {
+   "t": 52.9,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 53.4,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 53.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 53.6,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 53.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 53.8,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 53.8,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 54.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 54.0,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 54.0,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 54.1,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 54.1,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 54.1,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 54.1,
+   "k": "callout",
+   "text": "THE TIDE TURNS! THE CROWD IS ON ITS FEET"
+  },
+  {
+   "t": 54.3,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 54.3,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 54.3,
+   "k": "callout",
+   "text": "THE TIDE TURNS! THE CROWD IS ON ITS FEET"
+  },
+  {
+   "t": 54.3,
+   "k": "callout",
+   "text": "USA fights back"
+  },
+  {
+   "t": 54.4,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 54.4,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 54.4,
+   "k": "callout",
+   "text": "THE TIDE TURNS! THE CROWD IS ON ITS FEET"
+  },
+  {
+   "t": 54.4,
+   "k": "callout",
+   "text": "USA fights back"
+  },
+  {
+   "t": 54.6,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 54.6,
+   "k": "callout",
+   "text": "THE TIDE TURNS! THE CROWD IS ON ITS FEET"
+  },
+  {
+   "t": 54.6,
+   "k": "callout",
+   "text": "USA fights back"
+  },
+  {
+   "t": 54.6,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 54.7,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 54.7,
+   "k": "callout",
+   "text": "THE TIDE TURNS! THE CROWD IS ON ITS FEET"
+  },
+  {
+   "t": 54.7,
+   "k": "callout",
+   "text": "USA fights back"
+  },
+  {
+   "t": 54.7,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 54.9,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 54.9,
+   "k": "callout",
+   "text": "THE TIDE TURNS! THE CROWD IS ON ITS FEET"
+  },
+  {
+   "t": 54.9,
+   "k": "callout",
+   "text": "USA fights back"
+  },
+  {
+   "t": 55.0,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 55.0,
+   "k": "callout",
+   "text": "THE TIDE TURNS! THE CROWD IS ON ITS FEET"
+  },
+  {
+   "t": 55.0,
+   "k": "callout",
+   "text": "USA fights back"
+  },
+  {
+   "t": 55.2,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 55.2,
+   "k": "callout",
+   "text": "THE TIDE TURNS! THE CROWD IS ON ITS FEET"
+  },
+  {
+   "t": 55.2,
+   "k": "callout",
+   "text": "USA fights back"
+  },
+  {
+   "t": 55.3,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 55.3,
+   "k": "callout",
+   "text": "THE TIDE TURNS! THE CROWD IS ON ITS FEET"
+  },
+  {
+   "t": 57.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 59.0,
+   "k": "tap",
+   "sel": ".fbg-tb.catch",
+   "why": "catch"
+  },
+  {
+   "t": 59.1,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 59.1,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 59.1,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 59.3,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 59.3,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 59.3,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 59.4,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 59.4,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 59.4,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 59.5,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 59.5,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 59.5,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 59.5,
+   "k": "callout",
+   "text": "COVER!"
+  },
+  {
+   "t": 59.6,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 59.6,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 59.6,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 59.6,
+   "k": "callout",
+   "text": "COVER!"
+  },
+  {
+   "t": 59.7,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 60.6,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 61.7,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 62.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 62.5,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 62.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 62.6,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 62.6,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 62.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 62.8,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 62.8,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 62.9,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 62.9,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 63.1,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 63.1,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 63.2,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 63.2,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 63.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 63.4,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 63.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 63.5,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 63.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 63.6,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 63.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 63.7,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 64.5,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 64.5,
+   "k": "callout",
+   "text": "#2 BACK IN"
+  },
+  {
+   "t": 64.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 64.6,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 64.6,
+   "k": "callout",
+   "text": "#2 BACK IN"
+  },
+  {
+   "t": 64.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 64.8,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 64.8,
+   "k": "callout",
+   "text": "#2 BACK IN"
+  },
+  {
+   "t": 64.9,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 64.9,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 64.9,
+   "k": "callout",
+   "text": "#2 BACK IN"
+  },
+  {
+   "t": 64.9,
+   "k": "callout",
+   "text": "CATCH! #2 BACK IN"
+  },
+  {
+   "t": 65.1,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 65.1,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 65.1,
+   "k": "callout",
+   "text": "#2 BACK IN"
+  },
+  {
+   "t": 65.1,
+   "k": "callout",
+   "text": "CATCH! #2 BACK IN"
+  },
+  {
+   "t": 65.3,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 65.3,
+   "k": "callout",
+   "text": "#2 BACK IN"
+  },
+  {
+   "t": 65.3,
+   "k": "callout",
+   "text": "CATCH! #2 BACK IN"
+  },
+  {
+   "t": 65.3,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 65.4,
+   "k": "callout",
+   "text": "CATCH! #2 BACK IN"
+  },
+  {
+   "t": 65.4,
+   "k": "callout",
+   "text": "BLOCK DROPPED"
+  },
+  {
+   "t": 65.4,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 65.4,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 65.6,
+   "k": "callout",
+   "text": "CATCH! #2 BACK IN"
+  },
+  {
+   "t": 65.6,
+   "k": "callout",
+   "text": "BLOCK DROPPED"
+  },
+  {
+   "t": 65.6,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 65.6,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 65.8,
+   "k": "callout",
+   "text": "CATCH! #2 BACK IN"
+  },
+  {
+   "t": 65.8,
+   "k": "callout",
+   "text": "BLOCK DROPPED"
+  },
+  {
+   "t": 65.8,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 65.8,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 65.9,
+   "k": "callout",
+   "text": "CATCH! #2 BACK IN"
+  },
+  {
+   "t": 65.9,
+   "k": "callout",
+   "text": "BLOCK DROPPED"
+  },
+  {
+   "t": 65.9,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 65.9,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 66.0,
+   "k": "callout",
+   "text": "BLOCK DROPPED"
+  },
+  {
+   "t": 66.0,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 66.0,
+   "k": "callout",
+   "text": "SET! CH. TAIPEI +1 POINT"
+  },
+  {
+   "t": 66.1,
+   "k": "callout",
+   "text": "BLOCK DROPPED"
+  },
+  {
+   "t": 66.1,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 66.1,
+   "k": "callout",
+   "text": "SET! CH. TAIPEI +1 POINT"
+  },
+  {
+   "t": 66.3,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 66.3,
+   "k": "callout",
+   "text": "SET! CH. TAIPEI +1 POINT"
+  },
+  {
+   "t": 66.4,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 66.4,
+   "k": "callout",
+   "text": "SET! CH. TAIPEI +1 POINT"
+  },
+  {
+   "t": 66.5,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 66.5,
+   "k": "callout",
+   "text": "SET! CH. TAIPEI +1 POINT"
+  },
+  {
+   "t": 66.6,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 66.6,
+   "k": "callout",
+   "text": "SET! CH. TAIPEI +1 POINT"
+  },
+  {
+   "t": 67.6,
+   "k": "screen",
+   "name": "brief2",
+   "words": 23
+  },
+  {
+   "t": 71.0,
+   "k": "callout",
+   "text": "LINE UP"
+  },
+  {
+   "t": 71.0,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 71.2,
+   "k": "callout",
+   "text": "LINE UP"
+  },
+  {
+   "t": 71.2,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 71.4,
+   "k": "callout",
+   "text": "LINE UP"
+  },
+  {
+   "t": 71.4,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 71.5,
+   "k": "callout",
+   "text": "LINE UP"
+  },
+  {
+   "t": 71.5,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 71.7,
+   "k": "callout",
+   "text": "LINE UP"
+  },
+  {
+   "t": 71.7,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 71.8,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 71.9,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 71.9,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 72.1,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 72.1,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 72.2,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 72.2,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 73.0,
+   "k": "tapfail",
+   "sel": ".fbg-vs .fbg-bgo",
+   "err": "Page.tap: Timeout 600ms exceeded.\nCall log:\n  - waiting for locator(\".fbg-vs .fb"
+  },
+  {
+   "t": 81.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 81.2,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 81.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 81.4,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 81.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 81.5,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 81.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 81.6,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 81.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 81.8,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 88.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 89.0,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 89.0,
+   "k": "FIRST_user_out"
+  },
+  {
+   "t": 89.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 89.3,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 90.2,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 90.2,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 90.8,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 91.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 92.1,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 92.1,
+   "k": "callout",
+   "text": "CATCH!"
+  },
+  {
+   "t": 92.1,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 92.4,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 92.4,
+   "k": "callout",
+   "text": "CATCH!"
+  },
+  {
+   "t": 92.4,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 92.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 92.7,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 92.7,
+   "k": "callout",
+   "text": "CATCH!"
+  },
+  {
+   "t": 92.7,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 92.7,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 92.9,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 93.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 93.2,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 93.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 93.4,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 93.7,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 93.7,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 101.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 101.7,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 105.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 106.1,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 106.1,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 106.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 106.3,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 106.3,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 106.5,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 106.5,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 106.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 106.6,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 106.6,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 106.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 106.8,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 106.8,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 106.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 106.9,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 106.9,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 106.9,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 107.0,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 107.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 107.2,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 107.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 107.3,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 107.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 107.5,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 107.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 107.5,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 107.5,
+   "k": "callout",
+   "text": "THE TIDE TURNS! THE CROWD IS ON ITS FEET"
+  },
+  {
+   "t": 107.7,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 107.7,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 107.7,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 107.7,
+   "k": "callout",
+   "text": "THE TIDE TURNS! THE CROWD IS ON ITS FEET"
+  },
+  {
+   "t": 107.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 107.8,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 107.8,
+   "k": "callout",
+   "text": "THE TIDE TURNS! THE CROWD IS ON ITS FEET"
+  },
+  {
+   "t": 107.8,
+   "k": "callout",
+   "text": "USA fights back"
+  },
+  {
+   "t": 107.9,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 107.9,
+   "k": "callout",
+   "text": "THE TIDE TURNS! THE CROWD IS ON ITS FEET"
+  },
+  {
+   "t": 107.9,
+   "k": "callout",
+   "text": "USA fights back"
+  },
+  {
+   "t": 107.9,
+   "k": "callout",
+   "text": "BLOCK DROPPED"
+  },
+  {
+   "t": 108.1,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 108.1,
+   "k": "callout",
+   "text": "THE TIDE TURNS! THE CROWD IS ON ITS FEET"
+  },
+  {
+   "t": 108.1,
+   "k": "callout",
+   "text": "USA fights back"
+  },
+  {
+   "t": 108.1,
+   "k": "callout",
+   "text": "BLOCK DROPPED"
+  },
+  {
+   "t": 108.2,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 108.2,
+   "k": "callout",
+   "text": "THE TIDE TURNS! THE CROWD IS ON ITS FEET"
+  },
+  {
+   "t": 108.2,
+   "k": "callout",
+   "text": "USA fights back"
+  },
+  {
+   "t": 108.2,
+   "k": "callout",
+   "text": "BLOCK DROPPED"
+  },
+  {
+   "t": 108.4,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 108.4,
+   "k": "callout",
+   "text": "THE TIDE TURNS! THE CROWD IS ON ITS FEET"
+  },
+  {
+   "t": 108.4,
+   "k": "callout",
+   "text": "USA fights back"
+  },
+  {
+   "t": 108.4,
+   "k": "callout",
+   "text": "BLOCK DROPPED"
+  },
+  {
+   "t": 108.6,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 108.6,
+   "k": "callout",
+   "text": "THE TIDE TURNS! THE CROWD IS ON ITS FEET"
+  },
+  {
+   "t": 108.6,
+   "k": "callout",
+   "text": "BLOCK DROPPED"
+  },
+  {
+   "t": 108.6,
+   "k": "callout",
+   "text": "COMBO x2.5"
+  },
+  {
+   "t": 108.8,
+   "k": "callout",
+   "text": "THE TIDE TURNS! THE CROWD IS ON ITS FEET"
+  },
+  {
+   "t": 108.8,
+   "k": "callout",
+   "text": "BLOCK DROPPED"
+  },
+  {
+   "t": 108.8,
+   "k": "callout",
+   "text": "COMBO x2.5"
+  },
+  {
+   "t": 108.8,
+   "k": "callout",
+   "text": "HONOR CALL"
+  },
+  {
+   "t": 108.9,
+   "k": "callout",
+   "text": "COMBO x2.5"
+  },
+  {
+   "t": 115.1,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 115.4,
+   "k": "tap",
+   "sel": ".fbg-tb.catch",
+   "why": "catch"
+  },
+  {
+   "t": 115.6,
+   "k": "callout",
+   "text": "COMBO x3"
+  },
+  {
+   "t": 115.6,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 115.6,
+   "k": "FIRST_you_catchBack"
+  },
+  {
+   "t": 116.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 116.0,
+   "k": "callout",
+   "text": "COMBO x3"
+  },
+  {
+   "t": 116.0,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 116.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 116.2,
+   "k": "callout",
+   "text": "COMBO x3"
+  },
+  {
+   "t": 116.2,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 116.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 116.2,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 116.3,
+   "k": "callout",
+   "text": "COMBO x3"
+  },
+  {
+   "t": 116.3,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 116.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 116.3,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 116.4,
+   "k": "callout",
+   "text": "COMBO x3"
+  },
+  {
+   "t": 116.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 116.4,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 116.4,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 116.6,
+   "k": "callout",
+   "text": "COMBO x3"
+  },
+  {
+   "t": 116.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 116.6,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 116.6,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 116.7,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 117.3,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 117.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 117.3,
+   "k": "callout",
+   "text": "CATCH = BACK IN Your catch put their thrower out and brought USA 15 back. Catches win game"
+  },
+  {
+   "t": 117.4,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 117.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 117.4,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 117.4,
+   "k": "callout",
+   "text": "CATCH = BACK IN Your catch put their thrower out and brought USA 15 back. Catches win game"
+  },
+  {
+   "t": 117.6,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 117.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 117.6,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 117.6,
+   "k": "callout",
+   "text": "CATCH = BACK IN Your catch put their thrower out and brought USA 15 back. Catches win game"
+  },
+  {
+   "t": 117.7,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 117.7,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 117.7,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 117.7,
+   "k": "callout",
+   "text": "CATCH = BACK IN Your catch put their thrower out and brought USA 15 back. Catches win game"
+  },
+  {
+   "t": 117.9,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 117.9,
+   "k": "callout",
+   "text": "CATCH = BACK IN Your catch put their thrower out and brought USA 15 back. Catches win game"
+  },
+  {
+   "t": 118.0,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 118.0,
+   "k": "callout",
+   "text": "CATCH = BACK IN Your catch put their thrower out and brought USA 15 back. Catches win game"
+  },
+  {
+   "t": 118.2,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 118.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 118.2,
+   "k": "callout",
+   "text": "CATCH = BACK IN Your catch put their thrower out and brought USA 15 back. Catches win game"
+  },
+  {
+   "t": 118.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 118.3,
+   "k": "callout",
+   "text": "CATCH = BACK IN Your catch put their thrower out and brought USA 15 back. Catches win game"
+  },
+  {
+   "t": 118.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 118.4,
+   "k": "callout",
+   "text": "CATCH = BACK IN Your catch put their thrower out and brought USA 15 back. Catches win game"
+  },
+  {
+   "t": 118.5,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 119.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 119.0,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 119.0,
+   "k": "callout",
+   "text": "COMBO x3.5"
+  },
+  {
+   "t": 119.2,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 119.2,
+   "k": "callout",
+   "text": "COMBO x3.5"
+  },
+  {
+   "t": 119.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 119.2,
+   "k": "callout",
+   "text": "CATCH = BACK IN Your catch put their thrower out and brought USA 15 back. Catches win game"
+  },
+  {
+   "t": 119.3,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 119.3,
+   "k": "callout",
+   "text": "COMBO x3.5"
+  },
+  {
+   "t": 119.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 119.3,
+   "k": "callout",
+   "text": "CATCH = BACK IN Your catch put their thrower out and brought USA 15 back. Catches win game"
+  },
+  {
+   "t": 119.5,
+   "k": "callout",
+   "text": "COMBO x3.5"
+  },
+  {
+   "t": 119.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 119.5,
+   "k": "callout",
+   "text": "CATCH = BACK IN Your catch put their thrower out and brought USA 15 back. Catches win game"
+  },
+  {
+   "t": 119.7,
+   "k": "callout",
+   "text": "COMBO x3.5"
+  },
+  {
+   "t": 119.7,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 119.7,
+   "k": "callout",
+   "text": "COMBO x4"
+  },
+  {
+   "t": 119.7,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 119.9,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 120.4,
+   "k": "callout",
+   "text": "COMBO x4"
+  },
+  {
+   "t": 120.4,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 120.4,
+   "k": "callout",
+   "text": "COMBO x4"
+  },
+  {
+   "t": 120.4,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 120.5,
+   "k": "callout",
+   "text": "COMBO x4"
+  },
+  {
+   "t": 120.5,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 120.5,
+   "k": "callout",
+   "text": "SET! USA +1 POINT"
+  },
+  {
+   "t": 120.6,
+   "k": "callout",
+   "text": "COMBO x4"
+  },
+  {
+   "t": 120.6,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 120.6,
+   "k": "callout",
+   "text": "SET! USA +1 POINT"
+  },
+  {
+   "t": 120.7,
+   "k": "callout",
+   "text": "COMBO x4"
+  },
+  {
+   "t": 120.7,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 120.7,
+   "k": "callout",
+   "text": "SET! USA +1 POINT"
+  },
+  {
+   "t": 120.9,
+   "k": "callout",
+   "text": "COMBO x4"
+  },
+  {
+   "t": 120.9,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 120.9,
+   "k": "callout",
+   "text": "SET! USA +1 POINT"
+  },
+  {
+   "t": 121.0,
+   "k": "callout",
+   "text": "COMBO x4"
+  },
+  {
+   "t": 121.0,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 121.0,
+   "k": "callout",
+   "text": "SET! USA +1 POINT"
+  },
+  {
+   "t": 121.1,
+   "k": "callout",
+   "text": "COMBO x4"
+  },
+  {
+   "t": 121.1,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 121.1,
+   "k": "callout",
+   "text": "SET! USA +1 POINT"
+  },
+  {
+   "t": 121.2,
+   "k": "callout",
+   "text": "COMBO x4"
+  },
+  {
+   "t": 121.2,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 121.2,
+   "k": "callout",
+   "text": "SET! USA +1 POINT"
+  },
+  {
+   "t": 121.2,
+   "k": "callout",
+   "text": "All square"
+  },
+  {
+   "t": 121.4,
+   "k": "callout",
+   "text": "COMBO x4"
+  },
+  {
+   "t": 121.4,
+   "k": "callout",
+   "text": "SET! USA +1 POINT"
+  },
+  {
+   "t": 121.4,
+   "k": "callout",
+   "text": "All square"
+  },
+  {
+   "t": 121.5,
+   "k": "callout",
+   "text": "COMBO x4"
+  },
+  {
+   "t": 121.5,
+   "k": "callout",
+   "text": "SET! USA +1 POINT"
+  },
+  {
+   "t": 121.5,
+   "k": "callout",
+   "text": "All square"
+  },
+  {
+   "t": 121.6,
+   "k": "callout",
+   "text": "COMBO x4"
+  },
+  {
+   "t": 121.6,
+   "k": "callout",
+   "text": "SET! USA +1 POINT"
+  },
+  {
+   "t": 121.6,
+   "k": "callout",
+   "text": "All square"
+  },
+  {
+   "t": 121.7,
+   "k": "callout",
+   "text": "COMBO x4"
+  },
+  {
+   "t": 121.7,
+   "k": "callout",
+   "text": "SET! USA +1 POINT"
+  },
+  {
+   "t": 121.7,
+   "k": "callout",
+   "text": "All square"
+  },
+  {
+   "t": 121.8,
+   "k": "callout",
+   "text": "COMBO x4"
+  },
+  {
+   "t": 121.8,
+   "k": "callout",
+   "text": "SET! USA +1 POINT"
+  },
+  {
+   "t": 121.9,
+   "k": "callout",
+   "text": "COMBO x4"
+  },
+  {
+   "t": 122.3,
+   "k": "screen",
+   "name": "brief3",
+   "words": 26
+  },
+  {
+   "t": 125.6,
+   "k": "callout",
+   "text": "LINE UP"
+  },
+  {
+   "t": 125.6,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 125.7,
+   "k": "callout",
+   "text": "LINE UP"
+  },
+  {
+   "t": 125.7,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 125.8,
+   "k": "callout",
+   "text": "LINE UP"
+  },
+  {
+   "t": 125.8,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 125.9,
+   "k": "callout",
+   "text": "LINE UP"
+  },
+  {
+   "t": 125.9,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 126.0,
+   "k": "callout",
+   "text": "LINE UP"
+  },
+  {
+   "t": 126.0,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 126.1,
+   "k": "callout",
+   "text": "LINE UP"
+  },
+  {
+   "t": 126.1,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 126.2,
+   "k": "callout",
+   "text": "LINE UP"
+  },
+  {
+   "t": 126.2,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 126.4,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 126.5,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 126.5,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 126.6,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 126.6,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 126.7,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 126.7,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 126.8,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 126.8,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 126.9,
+   "k": "callout",
+   "text": "Opening Rush: 3 balls each, on your right"
+  },
+  {
+   "t": 126.9,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 127.7,
+   "k": "tapfail",
+   "sel": ".fbg-vs .fbg-bgo",
+   "err": "Page.tap: Timeout 600ms exceeded.\nCall log:\n  - waiting for locator(\".fbg-vs .fb"
+  },
+  {
+   "t": 127.8,
+   "k": "done",
+   "first": {
+    "game_ready": 0.8,
+    "first_tap": 10.2,
+    "lineup": 35.7,
+    "playing": 37.1,
+    "catch_try": 42.1,
+    "you_catch": 42.2,
+    "grab": 42.4,
+    "throw": 43.4,
+    "user_out": 89.0,
+    "you_catchBack": 115.6
+   },
+   "errors": [],
+   "words": {
+    "picker": 0.8,
+    "board": 10.4,
+    "rotate": 19.2,
+    "brief1": 27.2,
+    "brief2": 67.6,
+    "brief3": 122.3
+   }
+  }
+ ],
+ "shots": {
+  "picker": "qa/ftue-before-portrait-00-picker.png",
+  "board": "qa/ftue-before-portrait-01-board.png",
+  "rotate": "qa/ftue-before-portrait-02-rotate.png",
+  "brief1": "qa/ftue-before-portrait-03-brief1.png",
+  "lineup": "qa/ftue-before-portrait-04-lineup.png",
+  "play": "qa/ftue-before-portrait-05-play.png",
+  "you_catch": "qa/ftue-before-portrait-06-you_catch.png",
+  "grab": "qa/ftue-before-portrait-07-grab.png",
+  "brief2": "qa/ftue-before-portrait-08-brief2.png",
+  "you_catchBack": "qa/ftue-before-portrait-09-you_catchBack.png",
+  "brief3": "qa/ftue-before-portrait-10-brief3.png",
+  "end": "qa/ftue-before-portrait-11-end.png"
+ },
+ "errors": []
+}

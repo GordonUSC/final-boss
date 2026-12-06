@@ -1,0 +1,4306 @@
+{
+ "first": {
+  "game_ready": 0.8,
+  "first_tap": 6.0,
+  "lineup": 38.9,
+  "playing": 40.5,
+  "catch_try": 49.0,
+  "grab": 49.9,
+  "throw": 51.7,
+  "you_catch": 112.0,
+  "you_catchBack": 116.8
+ },
+ "events": [
+  {
+   "t": 0.2,
+   "k": "nav"
+  },
+  {
+   "t": 0.8,
+   "k": "FIRST_game_ready"
+  },
+  {
+   "t": 0.8,
+   "k": "screen",
+   "name": "edition",
+   "words": 23
+  },
+  {
+   "t": 6.0,
+   "k": "tap",
+   "sel": ".fbg-ed[data-ed=\"mobile\"]",
+   "why": "edition"
+  },
+  {
+   "t": 6.0,
+   "k": "FIRST_first_tap"
+  },
+  {
+   "t": 6.5,
+   "k": "screen",
+   "name": "title",
+   "words": 68
+  },
+  {
+   "t": 14.8,
+   "k": "tap",
+   "sel": ".fbg-wkb",
+   "why": "title"
+  },
+  {
+   "t": 14.8,
+   "k": "screen",
+   "name": "bracket",
+   "words": 210
+  },
+  {
+   "t": 23.2,
+   "k": "tap",
+   "sel": ".fbg-wk-go",
+   "why": "bracket"
+  },
+  {
+   "t": 25.2,
+   "k": "callout",
+   "text": "ALL HEART! Sin City style, no sting"
+  },
+  {
+   "t": 25.8,
+   "k": "screen",
+   "name": "brief1",
+   "words": 152
+  },
+  {
+   "t": 34.1,
+   "k": "tap",
+   "sel": ".fbg-vs .fbg-bgo",
+   "why": "brief1"
+  },
+  {
+   "t": 34.1,
+   "k": "screen",
+   "name": "rps",
+   "words": 14
+  },
+  {
+   "t": 37.7,
+   "k": "tap",
+   "sel": ".fbg-vs [data-r=\"0\"]",
+   "why": "rps"
+  },
+  {
+   "t": 38.9,
+   "k": "callout",
+   "text": "READY"
+  },
+  {
+   "t": 38.9,
+   "k": "callout",
+   "text": "Rush only the balls on your right"
+  },
+  {
+   "t": 38.9,
+   "k": "FIRST_lineup"
+  },
+  {
+   "t": 39.3,
+   "k": "callout",
+   "text": "READY"
+  },
+  {
+   "t": 39.3,
+   "k": "callout",
+   "text": "Rush only the balls on your right"
+  },
+  {
+   "t": 39.4,
+   "k": "callout",
+   "text": "READY"
+  },
+  {
+   "t": 39.4,
+   "k": "callout",
+   "text": "Rush only the balls on your right"
+  },
+  {
+   "t": 39.5,
+   "k": "callout",
+   "text": "READY"
+  },
+  {
+   "t": 39.5,
+   "k": "callout",
+   "text": "Rush only the balls on your right"
+  },
+  {
+   "t": 39.6,
+   "k": "callout",
+   "text": "READY"
+  },
+  {
+   "t": 39.6,
+   "k": "callout",
+   "text": "Rush only the balls on your right"
+  },
+  {
+   "t": 39.7,
+   "k": "callout",
+   "text": "READY"
+  },
+  {
+   "t": 39.7,
+   "k": "callout",
+   "text": "Rush only the balls on your right"
+  },
+  {
+   "t": 39.8,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 39.9,
+   "k": "callout",
+   "text": "Rush only the balls on your right"
+  },
+  {
+   "t": 39.9,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 40.0,
+   "k": "callout",
+   "text": "Rush only the balls on your right"
+  },
+  {
+   "t": 40.0,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 40.1,
+   "k": "callout",
+   "text": "Rush only the balls on your right"
+  },
+  {
+   "t": 40.1,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 40.3,
+   "k": "callout",
+   "text": "Rush only the balls on your right"
+  },
+  {
+   "t": 40.3,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 40.4,
+   "k": "callout",
+   "text": "Rush only the balls on your right"
+  },
+  {
+   "t": 40.4,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 40.5,
+   "k": "callout",
+   "text": "RUSH! FINAL BOSS rush 3 balls"
+  },
+  {
+   "t": 40.5,
+   "k": "FIRST_playing"
+  },
+  {
+   "t": 42.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 43.3,
+   "k": "callout",
+   "text": "BALL LEFT!"
+  },
+  {
+   "t": 44.6,
+   "k": "callout",
+   "text": "COUNTER!"
+  },
+  {
+   "t": 45.3,
+   "k": "callout",
+   "text": "SCHOOL OF FISH!"
+  },
+  {
+   "t": 45.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 45.5,
+   "k": "callout",
+   "text": "COUNTER!"
+  },
+  {
+   "t": 45.5,
+   "k": "callout",
+   "text": "SCHOOL OF FISH!"
+  },
+  {
+   "t": 45.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 45.6,
+   "k": "callout",
+   "text": "SCHOOL OF FISH!"
+  },
+  {
+   "t": 45.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 45.7,
+   "k": "callout",
+   "text": "SCHOOL OF FISH!"
+  },
+  {
+   "t": 45.7,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 45.8,
+   "k": "callout",
+   "text": "SCHOOL OF FISH!"
+  },
+  {
+   "t": 45.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 45.9,
+   "k": "callout",
+   "text": "SCHOOL OF FISH!"
+  },
+  {
+   "t": 45.9,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 46.0,
+   "k": "callout",
+   "text": "SCHOOL OF FISH!"
+  },
+  {
+   "t": 46.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 46.0,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 46.2,
+   "k": "callout",
+   "text": "SCHOOL OF FISH!"
+  },
+  {
+   "t": 46.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 46.2,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 46.7,
+   "k": "callout",
+   "text": "HOOK!"
+  },
+  {
+   "t": 46.8,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 46.8,
+   "k": "callout",
+   "text": "HOOK!"
+  },
+  {
+   "t": 46.8,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 46.8,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 46.9,
+   "k": "callout",
+   "text": "HOOK!"
+  },
+  {
+   "t": 46.9,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 46.9,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 47.1,
+   "k": "callout",
+   "text": "HOOK!"
+  },
+  {
+   "t": 47.1,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 47.1,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 47.2,
+   "k": "callout",
+   "text": "HOOK!"
+  },
+  {
+   "t": 47.2,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 47.2,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 47.2,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 47.3,
+   "k": "callout",
+   "text": "HOOK!"
+  },
+  {
+   "t": 47.3,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 47.3,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 47.3,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 47.4,
+   "k": "callout",
+   "text": "HOOK!"
+  },
+  {
+   "t": 47.4,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 47.4,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 47.4,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 47.5,
+   "k": "callout",
+   "text": "HOOK!"
+  },
+  {
+   "t": 47.5,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 47.5,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 47.5,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 47.7,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 47.7,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 47.7,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 47.7,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 47.8,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 47.8,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 47.8,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 47.9,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 47.9,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 47.9,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 48.0,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 48.0,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 48.0,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 48.1,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 48.1,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 48.2,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 48.2,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 48.4,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 48.4,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 48.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 48.5,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 48.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 48.6,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 48.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 48.7,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 48.7,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 48.7,
+   "k": "callout",
+   "text": "CATCH IT tap CATCH right before it hits you"
+  },
+  {
+   "t": 48.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 48.8,
+   "k": "callout",
+   "text": "CATCH IT tap CATCH right before it hits you"
+  },
+  {
+   "t": 48.8,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 48.9,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 48.9,
+   "k": "callout",
+   "text": "CATCH IT tap CATCH right before it hits you"
+  },
+  {
+   "t": 48.9,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 49.0,
+   "k": "tap",
+   "sel": ".fbg-tb.catch",
+   "why": "catch"
+  },
+  {
+   "t": 49.0,
+   "k": "FIRST_catch_try"
+  },
+  {
+   "t": 49.1,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 49.1,
+   "k": "callout",
+   "text": "CATCH IT tap CATCH right before it hits you"
+  },
+  {
+   "t": 49.1,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 49.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 49.2,
+   "k": "callout",
+   "text": "CATCH IT tap CATCH right before it hits you"
+  },
+  {
+   "t": 49.2,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 49.4,
+   "k": "callout",
+   "text": "CATCH IT tap CATCH right before it hits you"
+  },
+  {
+   "t": 49.4,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 49.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 49.4,
+   "k": "tap",
+   "sel": ".fbg-tb.catch",
+   "why": "catch"
+  },
+  {
+   "t": 49.6,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 49.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 49.6,
+   "k": "callout",
+   "text": "COMBO x2.5"
+  },
+  {
+   "t": 49.7,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 49.7,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 49.7,
+   "k": "callout",
+   "text": "COMBO x2.5"
+  },
+  {
+   "t": 49.8,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 49.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 49.8,
+   "k": "callout",
+   "text": "COMBO x2.5"
+  },
+  {
+   "t": 49.8,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 49.9,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 49.9,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 49.9,
+   "k": "callout",
+   "text": "COMBO x2.5"
+  },
+  {
+   "t": 49.9,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 49.9,
+   "k": "FIRST_grab"
+  },
+  {
+   "t": 50.2,
+   "k": "callout",
+   "text": "COMBO x2.5"
+  },
+  {
+   "t": 50.2,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 50.2,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 50.2,
+   "k": "callout",
+   "text": "NOW THROW IT BACK tap THROW: they are out of position"
+  },
+  {
+   "t": 50.3,
+   "k": "callout",
+   "text": "COMBO x2.5"
+  },
+  {
+   "t": 50.3,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 50.3,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 50.3,
+   "k": "callout",
+   "text": "DASH, THEN THROW hold DASH, throw on steps 4 to 7"
+  },
+  {
+   "t": 50.4,
+   "k": "callout",
+   "text": "COMBO x2.5"
+  },
+  {
+   "t": 50.4,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 50.4,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 50.4,
+   "k": "callout",
+   "text": "DASH, THEN THROW hold DASH, throw on steps 4 to 7"
+  },
+  {
+   "t": 50.6,
+   "k": "callout",
+   "text": "COMBO x2.5"
+  },
+  {
+   "t": 50.6,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 50.6,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 50.6,
+   "k": "callout",
+   "text": "DASH, THEN THROW hold DASH, throw on steps 4 to 7"
+  },
+  {
+   "t": 50.6,
+   "k": "tap",
+   "sel": ".fbg-tb.catch",
+   "why": "catch"
+  },
+  {
+   "t": 50.8,
+   "k": "callout",
+   "text": "COMBO x2.5"
+  },
+  {
+   "t": 50.8,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 50.8,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 50.8,
+   "k": "callout",
+   "text": "DASH, THEN THROW hold DASH, throw on steps 4 to 7"
+  },
+  {
+   "t": 50.9,
+   "k": "callout",
+   "text": "MOONBALL!"
+  },
+  {
+   "t": 50.9,
+   "k": "callout",
+   "text": "BLOCK DROPPED"
+  },
+  {
+   "t": 50.9,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 51.0,
+   "k": "callout",
+   "text": "DASH, THEN THROW hold DASH, throw on steps 4 to 7"
+  },
+  {
+   "t": 51.0,
+   "k": "callout",
+   "text": "MOONBALL!"
+  },
+  {
+   "t": 51.0,
+   "k": "callout",
+   "text": "BLOCK DROPPED"
+  },
+  {
+   "t": 51.0,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 51.1,
+   "k": "callout",
+   "text": "DASH, THEN THROW hold DASH, throw on steps 4 to 7"
+  },
+  {
+   "t": 51.1,
+   "k": "callout",
+   "text": "MOONBALL!"
+  },
+  {
+   "t": 51.1,
+   "k": "callout",
+   "text": "BLOCK DROPPED"
+  },
+  {
+   "t": 51.1,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 51.2,
+   "k": "callout",
+   "text": "DASH, THEN THROW hold DASH, throw on steps 4 to 7"
+  },
+  {
+   "t": 51.2,
+   "k": "callout",
+   "text": "BLOCK DROPPED"
+  },
+  {
+   "t": 51.2,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 51.2,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 51.3,
+   "k": "callout",
+   "text": "DASH, THEN THROW hold DASH, throw on steps 4 to 7"
+  },
+  {
+   "t": 51.3,
+   "k": "callout",
+   "text": "BLOCK DROPPED"
+  },
+  {
+   "t": 51.3,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 51.3,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 51.4,
+   "k": "callout",
+   "text": "DASH, THEN THROW hold DASH, throw on steps 4 to 7"
+  },
+  {
+   "t": 51.4,
+   "k": "callout",
+   "text": "BLOCK DROPPED"
+  },
+  {
+   "t": 51.4,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 51.4,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 51.5,
+   "k": "callout",
+   "text": "DASH, THEN THROW hold DASH, throw on steps 4 to 7"
+  },
+  {
+   "t": 51.5,
+   "k": "callout",
+   "text": "BLOCK DROPPED"
+  },
+  {
+   "t": 51.5,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 51.5,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 51.7,
+   "k": "callout",
+   "text": "DASH, THEN THROW hold DASH, throw on steps 4 to 7"
+  },
+  {
+   "t": 51.7,
+   "k": "callout",
+   "text": "BLOCK DROPPED"
+  },
+  {
+   "t": 51.7,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 51.7,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 51.7,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 51.7,
+   "k": "FIRST_throw"
+  },
+  {
+   "t": 52.2,
+   "k": "callout",
+   "text": "DASH, THEN THROW hold DASH, throw on steps 4 to 7"
+  },
+  {
+   "t": 52.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 52.3,
+   "k": "callout",
+   "text": "DASH, THEN THROW hold DASH, throw on steps 4 to 7"
+  },
+  {
+   "t": 52.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 52.4,
+   "k": "callout",
+   "text": "DASH, THEN THROW hold DASH, throw on steps 4 to 7"
+  },
+  {
+   "t": 52.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 52.7,
+   "k": "callout",
+   "text": "3"
+  },
+  {
+   "t": 53.0,
+   "k": "callout",
+   "text": "2"
+  },
+  {
+   "t": 53.2,
+   "k": "callout",
+   "text": "3"
+  },
+  {
+   "t": 53.2,
+   "k": "callout",
+   "text": "2"
+  },
+  {
+   "t": 53.3,
+   "k": "callout",
+   "text": "3"
+  },
+  {
+   "t": 53.3,
+   "k": "callout",
+   "text": "2"
+  },
+  {
+   "t": 53.6,
+   "k": "callout",
+   "text": "3"
+  },
+  {
+   "t": 53.6,
+   "k": "callout",
+   "text": "2"
+  },
+  {
+   "t": 53.6,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 53.8,
+   "k": "callout",
+   "text": "2"
+  },
+  {
+   "t": 53.8,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 53.8,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 54.0,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 54.0,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 54.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 54.1,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 54.1,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 54.1,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 54.3,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 54.3,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 54.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 54.4,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 54.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 54.7,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 54.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 54.8,
+   "k": "callout",
+   "text": "UH OH... THE SHELLEBRITIES ARE COMING BACK"
+  },
+  {
+   "t": 54.8,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 55.2,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 55.7,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 55.7,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 55.7,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 55.9,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 55.9,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 55.9,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 56.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 56.0,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 56.0,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 56.2,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 56.2,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 56.2,
+   "k": "callout",
+   "text": "DOUBLE OUT! FINAL BOSS CLEAN UP"
+  },
+  {
+   "t": 56.3,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 56.3,
+   "k": "callout",
+   "text": "DOUBLE OUT! FINAL BOSS CLEAN UP"
+  },
+  {
+   "t": 56.3,
+   "k": "callout",
+   "text": "HONOR CALL"
+  },
+  {
+   "t": 56.4,
+   "k": "callout",
+   "text": "DOUBLE OUT! FINAL BOSS CLEAN UP"
+  },
+  {
+   "t": 56.4,
+   "k": "callout",
+   "text": "HONOR CALL"
+  },
+  {
+   "t": 56.6,
+   "k": "callout",
+   "text": "DOUBLE OUT! FINAL BOSS CLEAN UP"
+  },
+  {
+   "t": 56.6,
+   "k": "callout",
+   "text": "HONOR CALL"
+  },
+  {
+   "t": 56.7,
+   "k": "callout",
+   "text": "DOUBLE OUT! FINAL BOSS CLEAN UP"
+  },
+  {
+   "t": 56.7,
+   "k": "callout",
+   "text": "HONOR CALL"
+  },
+  {
+   "t": 56.8,
+   "k": "callout",
+   "text": "DOUBLE OUT! FINAL BOSS CLEAN UP"
+  },
+  {
+   "t": 56.8,
+   "k": "callout",
+   "text": "HONOR CALL"
+  },
+  {
+   "t": 56.9,
+   "k": "callout",
+   "text": "DOUBLE OUT! FINAL BOSS CLEAN UP"
+  },
+  {
+   "t": 57.8,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 57.9,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 58.0,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 58.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 58.1,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 58.1,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 58.3,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 58.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 58.4,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 58.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 58.5,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 58.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 58.6,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 58.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 58.9,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 59.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 59.2,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 59.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 59.3,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 59.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 59.5,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 59.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 59.6,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 59.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 59.7,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 59.7,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 59.8,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 59.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 60.1,
+   "k": "tap",
+   "sel": ".fbg-tb.catch",
+   "why": "catch"
+  },
+  {
+   "t": 60.5,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 61.5,
+   "k": "callout",
+   "text": "OUT THE BACK: 10 S"
+  },
+  {
+   "t": 64.2,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 64.7,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 65.2,
+   "k": "callout",
+   "text": "HOOK!"
+  },
+  {
+   "t": 69.7,
+   "k": "callout",
+   "text": "COUNTER!"
+  },
+  {
+   "t": 70.2,
+   "k": "callout",
+   "text": "OUT OF BOUNDS"
+  },
+  {
+   "t": 70.2,
+   "k": "callout",
+   "text": "SIDE LINE: OUT"
+  },
+  {
+   "t": 70.2,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 70.4,
+   "k": "callout",
+   "text": "COUNTER!"
+  },
+  {
+   "t": 70.4,
+   "k": "callout",
+   "text": "OUT OF BOUNDS"
+  },
+  {
+   "t": 70.4,
+   "k": "callout",
+   "text": "SIDE LINE: OUT"
+  },
+  {
+   "t": 70.4,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 70.5,
+   "k": "callout",
+   "text": "COUNTER!"
+  },
+  {
+   "t": 70.5,
+   "k": "callout",
+   "text": "OUT OF BOUNDS"
+  },
+  {
+   "t": 70.5,
+   "k": "callout",
+   "text": "SIDE LINE: OUT"
+  },
+  {
+   "t": 70.5,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 70.6,
+   "k": "callout",
+   "text": "OUT OF BOUNDS"
+  },
+  {
+   "t": 70.6,
+   "k": "callout",
+   "text": "SIDE LINE: OUT"
+  },
+  {
+   "t": 70.6,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 70.7,
+   "k": "callout",
+   "text": "OUT OF BOUNDS"
+  },
+  {
+   "t": 70.7,
+   "k": "callout",
+   "text": "SIDE LINE: OUT"
+  },
+  {
+   "t": 70.7,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 70.9,
+   "k": "callout",
+   "text": "OUT OF BOUNDS"
+  },
+  {
+   "t": 70.9,
+   "k": "callout",
+   "text": "SIDE LINE: OUT"
+  },
+  {
+   "t": 70.9,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 70.9,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 71.4,
+   "k": "callout",
+   "text": "SIDE LINE: OUT"
+  },
+  {
+   "t": 73.5,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 73.6,
+   "k": "callout",
+   "text": "OUT THE BACK: 10 S"
+  },
+  {
+   "t": 73.7,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 73.7,
+   "k": "callout",
+   "text": "OUT THE BACK: 10 S"
+  },
+  {
+   "t": 73.8,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 73.8,
+   "k": "callout",
+   "text": "OUT THE BACK: 10 S"
+  },
+  {
+   "t": 73.9,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 73.9,
+   "k": "callout",
+   "text": "OUT THE BACK: 10 S"
+  },
+  {
+   "t": 74.0,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 74.0,
+   "k": "callout",
+   "text": "OUT THE BACK: 10 S"
+  },
+  {
+   "t": 74.1,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 74.1,
+   "k": "callout",
+   "text": "OUT THE BACK: 10 S"
+  },
+  {
+   "t": 74.3,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 74.3,
+   "k": "callout",
+   "text": "OUT THE BACK: 10 S"
+  },
+  {
+   "t": 75.3,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 75.8,
+   "k": "callout",
+   "text": "HOOK!"
+  },
+  {
+   "t": 75.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 75.8,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 75.9,
+   "k": "callout",
+   "text": "HOOK!"
+  },
+  {
+   "t": 75.9,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 75.9,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 76.0,
+   "k": "callout",
+   "text": "HOOK!"
+  },
+  {
+   "t": 76.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 76.0,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 76.1,
+   "k": "callout",
+   "text": "HOOK!"
+  },
+  {
+   "t": 76.1,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 76.1,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 76.4,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 77.7,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 78.9,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 79.8,
+   "k": "callout",
+   "text": "HOOK!"
+  },
+  {
+   "t": 80.1,
+   "k": "callout",
+   "text": "MOONBALL!"
+  },
+  {
+   "t": 80.1,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 80.1,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 80.6,
+   "k": "callout",
+   "text": "HOOK!"
+  },
+  {
+   "t": 80.6,
+   "k": "callout",
+   "text": "MOONBALL!"
+  },
+  {
+   "t": 80.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 80.6,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 80.8,
+   "k": "callout",
+   "text": "MOONBALL!"
+  },
+  {
+   "t": 80.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 80.8,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 80.9,
+   "k": "callout",
+   "text": "MOONBALL!"
+  },
+  {
+   "t": 80.9,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 80.9,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 81.3,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 82.4,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 82.4,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 82.5,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 83.0,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 83.0,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 83.1,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 83.1,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 83.2,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 83.2,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 83.3,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 83.8,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 84.3,
+   "k": "callout",
+   "text": "OUT: 10 S"
+  },
+  {
+   "t": 84.3,
+   "k": "callout",
+   "text": "OUT: 10 SECONDS"
+  },
+  {
+   "t": 84.3,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 84.3,
+   "k": "callout",
+   "text": "SHOWDOWN: LAST ONE STANDING"
+  },
+  {
+   "t": 84.4,
+   "k": "callout",
+   "text": "OUT: 10 S"
+  },
+  {
+   "t": 84.4,
+   "k": "callout",
+   "text": "OUT: 10 SECONDS"
+  },
+  {
+   "t": 84.4,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 84.4,
+   "k": "callout",
+   "text": "SHOWDOWN: LAST ONE STANDING"
+  },
+  {
+   "t": 84.5,
+   "k": "callout",
+   "text": "OUT: 10 S"
+  },
+  {
+   "t": 84.5,
+   "k": "callout",
+   "text": "OUT: 10 SECONDS"
+  },
+  {
+   "t": 84.5,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 84.5,
+   "k": "callout",
+   "text": "SHOWDOWN: LAST ONE STANDING"
+  },
+  {
+   "t": 84.6,
+   "k": "callout",
+   "text": "OUT: 10 SECONDS"
+  },
+  {
+   "t": 84.6,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 84.6,
+   "k": "callout",
+   "text": "SHOWDOWN: LAST ONE STANDING"
+  },
+  {
+   "t": 84.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 84.7,
+   "k": "callout",
+   "text": "OUT: 10 SECONDS"
+  },
+  {
+   "t": 84.7,
+   "k": "callout",
+   "text": "SHOWDOWN: LAST ONE STANDING"
+  },
+  {
+   "t": 84.7,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 84.9,
+   "k": "callout",
+   "text": "OUT: 10 SECONDS"
+  },
+  {
+   "t": 84.9,
+   "k": "callout",
+   "text": "SHOWDOWN: LAST ONE STANDING"
+  },
+  {
+   "t": 85.0,
+   "k": "callout",
+   "text": "OUT: 10 SECONDS"
+  },
+  {
+   "t": 85.0,
+   "k": "callout",
+   "text": "SHOWDOWN: LAST ONE STANDING"
+  },
+  {
+   "t": 85.1,
+   "k": "callout",
+   "text": "OUT: 10 SECONDS"
+  },
+  {
+   "t": 85.1,
+   "k": "callout",
+   "text": "SHOWDOWN: LAST ONE STANDING"
+  },
+  {
+   "t": 85.8,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 86.9,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 88.0,
+   "k": "tap",
+   "sel": ".fbg-tb.catch",
+   "why": "catch"
+  },
+  {
+   "t": 88.3,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 88.3,
+   "k": "callout",
+   "text": "GAME! POINT SHELLEBRITIES"
+  },
+  {
+   "t": 88.5,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 88.5,
+   "k": "callout",
+   "text": "GAME! POINT SHELLEBRITIES"
+  },
+  {
+   "t": 88.6,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 88.6,
+   "k": "callout",
+   "text": "GAME! POINT SHELLEBRITIES"
+  },
+  {
+   "t": 88.7,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 88.7,
+   "k": "callout",
+   "text": "GAME! POINT SHELLEBRITIES"
+  },
+  {
+   "t": 88.8,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 88.8,
+   "k": "callout",
+   "text": "GAME! POINT SHELLEBRITIES"
+  },
+  {
+   "t": 88.9,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 88.9,
+   "k": "callout",
+   "text": "GAME! POINT SHELLEBRITIES"
+  },
+  {
+   "t": 89.0,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 89.0,
+   "k": "callout",
+   "text": "GAME! POINT SHELLEBRITIES"
+  },
+  {
+   "t": 89.1,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 89.1,
+   "k": "callout",
+   "text": "GAME! POINT SHELLEBRITIES"
+  },
+  {
+   "t": 89.2,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 89.2,
+   "k": "callout",
+   "text": "GAME! POINT SHELLEBRITIES"
+  },
+  {
+   "t": 90.9,
+   "k": "callout",
+   "text": "THANK YOU, STAFF! GRATITUDE IS THE ATTITUDE"
+  },
+  {
+   "t": 104.8,
+   "k": "callout",
+   "text": "READY"
+  },
+  {
+   "t": 104.8,
+   "k": "callout",
+   "text": "THE SHELLEBRITIES has the 3 balls. Rush only your right"
+  },
+  {
+   "t": 104.9,
+   "k": "callout",
+   "text": "READY"
+  },
+  {
+   "t": 104.9,
+   "k": "callout",
+   "text": "THE SHELLEBRITIES has the 3 balls. Rush only your right"
+  },
+  {
+   "t": 105.0,
+   "k": "callout",
+   "text": "READY"
+  },
+  {
+   "t": 105.0,
+   "k": "callout",
+   "text": "THE SHELLEBRITIES has the 3 balls. Rush only your right"
+  },
+  {
+   "t": 105.1,
+   "k": "callout",
+   "text": "READY"
+  },
+  {
+   "t": 105.1,
+   "k": "callout",
+   "text": "THE SHELLEBRITIES has the 3 balls. Rush only your right"
+  },
+  {
+   "t": 105.2,
+   "k": "callout",
+   "text": "READY"
+  },
+  {
+   "t": 105.2,
+   "k": "callout",
+   "text": "THE SHELLEBRITIES has the 3 balls. Rush only your right"
+  },
+  {
+   "t": 105.3,
+   "k": "callout",
+   "text": "READY"
+  },
+  {
+   "t": 105.3,
+   "k": "callout",
+   "text": "THE SHELLEBRITIES has the 3 balls. Rush only your right"
+  },
+  {
+   "t": 105.5,
+   "k": "callout",
+   "text": "READY"
+  },
+  {
+   "t": 105.5,
+   "k": "callout",
+   "text": "THE SHELLEBRITIES has the 3 balls. Rush only your right"
+  },
+  {
+   "t": 105.5,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 105.6,
+   "k": "callout",
+   "text": "THE SHELLEBRITIES has the 3 balls. Rush only your right"
+  },
+  {
+   "t": 105.6,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 105.7,
+   "k": "callout",
+   "text": "THE SHELLEBRITIES has the 3 balls. Rush only your right"
+  },
+  {
+   "t": 105.7,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 105.8,
+   "k": "callout",
+   "text": "THE SHELLEBRITIES has the 3 balls. Rush only your right"
+  },
+  {
+   "t": 105.8,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 105.9,
+   "k": "callout",
+   "text": "THE SHELLEBRITIES has the 3 balls. Rush only your right"
+  },
+  {
+   "t": 105.9,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 106.1,
+   "k": "callout",
+   "text": "THE SHELLEBRITIES has the 3 balls. Rush only your right"
+  },
+  {
+   "t": 106.1,
+   "k": "callout",
+   "text": "SET"
+  },
+  {
+   "t": 106.3,
+   "k": "callout",
+   "text": "RUSH! SHELLEBRITIES rush 3 balls"
+  },
+  {
+   "t": 108.7,
+   "k": "callout",
+   "text": "3"
+  },
+  {
+   "t": 108.9,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 109.0,
+   "k": "callout",
+   "text": "3"
+  },
+  {
+   "t": 109.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 109.0,
+   "k": "callout",
+   "text": "2"
+  },
+  {
+   "t": 109.1,
+   "k": "callout",
+   "text": "3"
+  },
+  {
+   "t": 109.1,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 109.1,
+   "k": "callout",
+   "text": "2"
+  },
+  {
+   "t": 109.3,
+   "k": "callout",
+   "text": "3"
+  },
+  {
+   "t": 109.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 109.3,
+   "k": "callout",
+   "text": "2"
+  },
+  {
+   "t": 109.4,
+   "k": "callout",
+   "text": "3"
+  },
+  {
+   "t": 109.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 109.4,
+   "k": "callout",
+   "text": "2"
+  },
+  {
+   "t": 109.4,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 109.5,
+   "k": "callout",
+   "text": "3"
+  },
+  {
+   "t": 109.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 109.5,
+   "k": "callout",
+   "text": "2"
+  },
+  {
+   "t": 109.5,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 109.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 109.6,
+   "k": "callout",
+   "text": "2"
+  },
+  {
+   "t": 109.6,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 109.6,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 109.7,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 109.7,
+   "k": "callout",
+   "text": "2"
+  },
+  {
+   "t": 109.7,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 109.7,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 109.8,
+   "k": "callout",
+   "text": "2"
+  },
+  {
+   "t": 109.8,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 109.8,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 109.8,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 110.0,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 110.0,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 110.0,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 110.1,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 110.1,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 110.1,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 110.3,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 110.3,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 110.3,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 111.4,
+   "k": "callout",
+   "text": "COUNTER!"
+  },
+  {
+   "t": 111.8,
+   "k": "tap",
+   "sel": ".fbg-tb.catch",
+   "why": "catch"
+  },
+  {
+   "t": 112.0,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 112.0,
+   "k": "callout",
+   "text": "BOBBLE! SCALES OUT"
+  },
+  {
+   "t": 112.0,
+   "k": "FIRST_you_catch"
+  },
+  {
+   "t": 112.5,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 112.5,
+   "k": "callout",
+   "text": "BOBBLE! SCALES OUT"
+  },
+  {
+   "t": 112.5,
+   "k": "callout",
+   "text": "3"
+  },
+  {
+   "t": 112.6,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 112.6,
+   "k": "callout",
+   "text": "BOBBLE! SCALES OUT"
+  },
+  {
+   "t": 112.6,
+   "k": "callout",
+   "text": "3"
+  },
+  {
+   "t": 112.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 112.7,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 112.7,
+   "k": "callout",
+   "text": "BOBBLE! SCALES OUT"
+  },
+  {
+   "t": 112.7,
+   "k": "callout",
+   "text": "3"
+  },
+  {
+   "t": 112.7,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 112.8,
+   "k": "callout",
+   "text": "BOBBLE! SCALES OUT"
+  },
+  {
+   "t": 112.8,
+   "k": "callout",
+   "text": "3"
+  },
+  {
+   "t": 112.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 113.0,
+   "k": "callout",
+   "text": "BOBBLE! SCALES OUT"
+  },
+  {
+   "t": 113.0,
+   "k": "callout",
+   "text": "3"
+  },
+  {
+   "t": 113.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 113.1,
+   "k": "callout",
+   "text": "BOBBLE! SCALES OUT"
+  },
+  {
+   "t": 113.1,
+   "k": "callout",
+   "text": "3"
+  },
+  {
+   "t": 113.1,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 113.2,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 113.7,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 113.7,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 113.7,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 113.7,
+   "k": "callout",
+   "text": "CATCH! KELP OUT"
+  },
+  {
+   "t": 113.8,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 113.8,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 113.8,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 113.8,
+   "k": "callout",
+   "text": "CATCH! KELP OUT"
+  },
+  {
+   "t": 113.9,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 113.9,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 113.9,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 113.9,
+   "k": "callout",
+   "text": "CATCH! KELP OUT"
+  },
+  {
+   "t": 114.1,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 114.1,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 114.1,
+   "k": "callout",
+   "text": "CATCH! KELP OUT"
+  },
+  {
+   "t": 114.1,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 114.2,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 114.2,
+   "k": "callout",
+   "text": "CATCH! KELP OUT"
+  },
+  {
+   "t": 114.2,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 114.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 114.3,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 114.3,
+   "k": "callout",
+   "text": "CATCH! KELP OUT"
+  },
+  {
+   "t": 114.3,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 114.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 114.4,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 114.4,
+   "k": "callout",
+   "text": "CATCH! KELP OUT"
+  },
+  {
+   "t": 114.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 114.6,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 114.6,
+   "k": "callout",
+   "text": "CATCH! KELP OUT"
+  },
+  {
+   "t": 114.6,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 114.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 114.7,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 114.7,
+   "k": "callout",
+   "text": "CATCH! KELP OUT"
+  },
+  {
+   "t": 114.7,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 114.7,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 114.8,
+   "k": "callout",
+   "text": "COMBO x1.5"
+  },
+  {
+   "t": 114.8,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 114.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 114.8,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 114.9,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 114.9,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 115.0,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 115.0,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 115.0,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 115.1,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 115.1,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 115.1,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 115.1,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 115.3,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 115.3,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 115.3,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 115.3,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 115.4,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 115.4,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 115.4,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 115.4,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 115.5,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 115.5,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 115.5,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 115.5,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 115.6,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 115.6,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 115.6,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 115.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 115.7,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 115.7,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 115.7,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 115.7,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 115.8,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 115.8,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 115.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 116.0,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 116.0,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 116.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 116.1,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 116.1,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 116.1,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 116.2,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 116.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 116.2,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 116.3,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 116.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 116.3,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 116.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 116.5,
+   "k": "callout",
+   "text": "COMBO x2"
+  },
+  {
+   "t": 116.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 116.5,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 116.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 116.6,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 116.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 116.7,
+   "k": "tap",
+   "sel": ".fbg-tb.catch",
+   "why": "catch"
+  },
+  {
+   "t": 116.8,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 116.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 116.8,
+   "k": "FIRST_you_catchBack"
+  },
+  {
+   "t": 117.2,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 117.2,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 117.4,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 117.4,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 117.4,
+   "k": "callout",
+   "text": "CATCH! FIORE 1 BACK IN"
+  },
+  {
+   "t": 117.4,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 117.5,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 117.5,
+   "k": "callout",
+   "text": "CATCH! FIORE 1 BACK IN"
+  },
+  {
+   "t": 117.5,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 117.5,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 117.6,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 117.6,
+   "k": "callout",
+   "text": "CATCH! FIORE 1 BACK IN"
+  },
+  {
+   "t": 117.6,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 117.6,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 117.7,
+   "k": "callout",
+   "text": "CATCH! FIORE 1 BACK IN"
+  },
+  {
+   "t": 117.7,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 117.7,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 117.7,
+   "k": "callout",
+   "text": "BLOCK!"
+  },
+  {
+   "t": 117.9,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 118.4,
+   "k": "callout",
+   "text": "BALL RIGHT!"
+  },
+  {
+   "t": 118.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 118.5,
+   "k": "callout",
+   "text": "BALL RIGHT!"
+  },
+  {
+   "t": 118.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 118.6,
+   "k": "callout",
+   "text": "BALL RIGHT!"
+  },
+  {
+   "t": 118.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 118.6,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 118.8,
+   "k": "callout",
+   "text": "BALL RIGHT!"
+  },
+  {
+   "t": 118.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 118.8,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 118.9,
+   "k": "callout",
+   "text": "BALL RIGHT!"
+  },
+  {
+   "t": 118.9,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 118.9,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 119.0,
+   "k": "callout",
+   "text": "CATCH! SCALES 2 BACK IN"
+  },
+  {
+   "t": 119.0,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 119.1,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 119.1,
+   "k": "callout",
+   "text": "CATCH! SCALES 2 BACK IN"
+  },
+  {
+   "t": 119.1,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 119.1,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 119.3,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 119.3,
+   "k": "callout",
+   "text": "CATCH! SCALES 2 BACK IN"
+  },
+  {
+   "t": 119.3,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 119.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 119.4,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 119.4,
+   "k": "callout",
+   "text": "CATCH! SCALES 2 BACK IN"
+  },
+  {
+   "t": 119.4,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 119.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 119.5,
+   "k": "callout",
+   "text": "CATCH! SCALES 2 BACK IN"
+  },
+  {
+   "t": 119.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 119.5,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 119.6,
+   "k": "callout",
+   "text": "CATCH! SCALES 2 BACK IN"
+  },
+  {
+   "t": 119.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 119.6,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 119.7,
+   "k": "callout",
+   "text": "CATCH! SCALES 2 BACK IN"
+  },
+  {
+   "t": 119.7,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 119.7,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 119.9,
+   "k": "callout",
+   "text": "CATCH! SCALES 2 BACK IN"
+  },
+  {
+   "t": 119.9,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 119.9,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 120.0,
+   "k": "callout",
+   "text": "CATCH! SCALES 2 BACK IN"
+  },
+  {
+   "t": 120.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 120.0,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 120.2,
+   "k": "callout",
+   "text": "3"
+  },
+  {
+   "t": 120.5,
+   "k": "callout",
+   "text": "2"
+  },
+  {
+   "t": 120.7,
+   "k": "callout",
+   "text": "3"
+  },
+  {
+   "t": 120.7,
+   "k": "callout",
+   "text": "2"
+  },
+  {
+   "t": 120.7,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 121.2,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 121.2,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 121.4,
+   "k": "callout",
+   "text": "2"
+  },
+  {
+   "t": 121.4,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 121.4,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 121.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 121.5,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 121.5,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 121.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 121.5,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 121.6,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 121.6,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 121.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 121.6,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 121.7,
+   "k": "callout",
+   "text": "1"
+  },
+  {
+   "t": 121.7,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 121.7,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 121.7,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 121.8,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 121.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 121.8,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 122.0,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 122.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 122.0,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 122.0,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 122.1,
+   "k": "callout",
+   "text": "THROW!"
+  },
+  {
+   "t": 122.1,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 122.1,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 122.1,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 122.2,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 122.2,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 122.6,
+   "k": "callout",
+   "text": "COUNTER!"
+  },
+  {
+   "t": 122.7,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 122.7,
+   "k": "callout",
+   "text": "COUNTER!"
+  },
+  {
+   "t": 122.9,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 122.9,
+   "k": "callout",
+   "text": "COUNTER!"
+  },
+  {
+   "t": 122.9,
+   "k": "callout",
+   "text": "SCHOOL OF FISH!"
+  },
+  {
+   "t": 122.9,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 123.0,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 123.0,
+   "k": "callout",
+   "text": "COUNTER!"
+  },
+  {
+   "t": 123.0,
+   "k": "callout",
+   "text": "SCHOOL OF FISH!"
+  },
+  {
+   "t": 123.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 123.1,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 123.1,
+   "k": "callout",
+   "text": "COUNTER!"
+  },
+  {
+   "t": 123.1,
+   "k": "callout",
+   "text": "SCHOOL OF FISH!"
+  },
+  {
+   "t": 123.1,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 123.2,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 123.2,
+   "k": "callout",
+   "text": "COUNTER!"
+  },
+  {
+   "t": 123.2,
+   "k": "callout",
+   "text": "SCHOOL OF FISH!"
+  },
+  {
+   "t": 123.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 123.3,
+   "k": "callout",
+   "text": "BALLS COLLIDE: DEAD"
+  },
+  {
+   "t": 123.3,
+   "k": "callout",
+   "text": "COUNTER!"
+  },
+  {
+   "t": 123.3,
+   "k": "callout",
+   "text": "SCHOOL OF FISH!"
+  },
+  {
+   "t": 123.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 123.5,
+   "k": "callout",
+   "text": "SCHOOL OF FISH!"
+  },
+  {
+   "t": 123.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 123.5,
+   "k": "callout",
+   "text": "SCHOOL OF FISH!"
+  },
+  {
+   "t": 123.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 123.6,
+   "k": "callout",
+   "text": "SCHOOL OF FISH!"
+  },
+  {
+   "t": 123.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 123.6,
+   "k": "callout",
+   "text": "SCHOOL OF FISH!"
+  },
+  {
+   "t": 123.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 123.7,
+   "k": "callout",
+   "text": "SCHOOL OF FISH!"
+  },
+  {
+   "t": 123.7,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 123.7,
+   "k": "callout",
+   "text": "SCHOOL OF FISH!"
+  },
+  {
+   "t": 123.7,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 123.8,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 123.8,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 123.8,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 123.8,
+   "k": "callout",
+   "text": "MISS"
+  },
+  {
+   "t": 123.9,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 123.9,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 123.9,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 123.9,
+   "k": "callout",
+   "text": "MISS"
+  },
+  {
+   "t": 124.1,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 124.1,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 124.1,
+   "k": "callout",
+   "text": "MISS"
+  },
+  {
+   "t": 125.0,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 125.5,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 126.0,
+   "k": "callout",
+   "text": "HONOR CALL"
+  },
+  {
+   "t": 126.1,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 126.1,
+   "k": "callout",
+   "text": "HONOR CALL"
+  },
+  {
+   "t": 126.2,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 126.2,
+   "k": "callout",
+   "text": "HONOR CALL"
+  },
+  {
+   "t": 126.4,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 126.4,
+   "k": "callout",
+   "text": "HONOR CALL"
+  },
+  {
+   "t": 126.5,
+   "k": "tap",
+   "sel": ".fbg-tb.catch",
+   "why": "catch"
+  },
+  {
+   "t": 126.7,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 126.7,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 126.8,
+   "k": "callout",
+   "text": "HONOR CALL"
+  },
+  {
+   "t": 126.8,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 126.8,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 126.9,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 126.9,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 126.9,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 127.1,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 127.1,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 127.1,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 127.2,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 127.2,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 127.2,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 127.3,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 127.3,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 127.3,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 127.4,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 127.4,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 127.4,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 127.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 127.6,
+   "k": "tap",
+   "sel": ".fbg-tb.catch",
+   "why": "catch"
+  },
+  {
+   "t": 127.8,
+   "k": "callout",
+   "text": "RIPTIDE!"
+  },
+  {
+   "t": 127.8,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 127.8,
+   "k": "callout",
+   "text": "HEADSHOT! THROWER OUT"
+  },
+  {
+   "t": 127.8,
+   "k": "callout",
+   "text": "THROWER OUT"
+  },
+  {
+   "t": 127.9,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 127.9,
+   "k": "callout",
+   "text": "HEADSHOT! THROWER OUT"
+  },
+  {
+   "t": 127.9,
+   "k": "callout",
+   "text": "THROWER OUT"
+  },
+  {
+   "t": 127.9,
+   "k": "callout",
+   "text": "CATCH! REED 6 BACK IN"
+  },
+  {
+   "t": 128.0,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 128.0,
+   "k": "callout",
+   "text": "HEADSHOT! THROWER OUT"
+  },
+  {
+   "t": 128.0,
+   "k": "callout",
+   "text": "THROWER OUT"
+  },
+  {
+   "t": 128.0,
+   "k": "callout",
+   "text": "CATCH! REED 6 BACK IN"
+  },
+  {
+   "t": 128.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 128.2,
+   "k": "callout",
+   "text": "THROWER OUT"
+  },
+  {
+   "t": 128.2,
+   "k": "callout",
+   "text": "CATCH! REED 6 BACK IN"
+  },
+  {
+   "t": 128.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 128.3,
+   "k": "callout",
+   "text": "THROWER OUT"
+  },
+  {
+   "t": 128.3,
+   "k": "callout",
+   "text": "CATCH! REED 6 BACK IN"
+  },
+  {
+   "t": 128.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 128.4,
+   "k": "callout",
+   "text": "THROWER OUT"
+  },
+  {
+   "t": 128.4,
+   "k": "callout",
+   "text": "CATCH! REED 6 BACK IN"
+  },
+  {
+   "t": 128.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 128.4,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 128.6,
+   "k": "callout",
+   "text": "THROWER OUT"
+  },
+  {
+   "t": 128.6,
+   "k": "callout",
+   "text": "CATCH! REED 6 BACK IN"
+  },
+  {
+   "t": 128.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 128.6,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 128.7,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 129.2,
+   "k": "callout",
+   "text": "CATCH! REED 6 BACK IN"
+  },
+  {
+   "t": 129.2,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 129.2,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 129.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 129.3,
+   "k": "callout",
+   "text": "OUT!"
+  },
+  {
+   "t": 129.3,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 129.3,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 129.3,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 129.4,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 129.4,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 129.4,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 129.4,
+   "k": "callout",
+   "text": "UH OH... THE SHELLEBRITIES ARE COMING BACK"
+  },
+  {
+   "t": 129.5,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 129.5,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 129.5,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 129.5,
+   "k": "callout",
+   "text": "UH OH... THE SHELLEBRITIES ARE COMING BACK"
+  },
+  {
+   "t": 129.6,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 129.6,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 129.6,
+   "k": "callout",
+   "text": "UH OH... THE SHELLEBRITIES ARE COMING BACK"
+  },
+  {
+   "t": 129.6,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 129.8,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 129.8,
+   "k": "callout",
+   "text": "UH OH... THE SHELLEBRITIES ARE COMING BACK"
+  },
+  {
+   "t": 129.8,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 129.8,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 130.0,
+   "k": "callout",
+   "text": "CAUGHT: OUT"
+  },
+  {
+   "t": 130.0,
+   "k": "callout",
+   "text": "UH OH... THE SHELLEBRITIES ARE COMING BACK"
+  },
+  {
+   "t": 130.0,
+   "k": "callout",
+   "text": "YOU"
+  },
+  {
+   "t": 130.0,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 130.1,
+   "k": "callout",
+   "text": "UH OH... THE SHELLEBRITIES ARE COMING BACK"
+  },
+  {
+   "t": 130.1,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 130.1,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 130.2,
+   "k": "callout",
+   "text": "UH OH... THE SHELLEBRITIES ARE COMING BACK"
+  },
+  {
+   "t": 130.2,
+   "k": "callout",
+   "text": "IN!"
+  },
+  {
+   "t": 130.2,
+   "k": "callout",
+   "text": "!"
+  },
+  {
+   "t": 130.3,
+   "k": "tap",
+   "sel": ".fbg-tb.throw",
+   "why": "throw"
+  },
+  {
+   "t": 131.0,
+   "k": "done",
+   "first": {
+    "game_ready": 0.8,
+    "first_tap": 6.0,
+    "lineup": 38.9,
+    "playing": 40.5,
+    "catch_try": 49.0,
+    "grab": 49.9,
+    "throw": 51.7,
+    "you_catch": 112.0,
+    "you_catchBack": 116.8
+   },
+   "errors": [],
+   "words": {
+    "edition": 0.8,
+    "title": 6.5,
+    "bracket": 14.8,
+    "brief1": 25.8,
+    "rps": 34.1
+   }
+  }
+ ],
+ "shots": {
+  "edition": "qa/ftue-before-sc-landscape-00-edition.png",
+  "title": "qa/ftue-before-sc-landscape-01-title.png",
+  "bracket": "qa/ftue-before-sc-landscape-02-bracket.png",
+  "brief1": "qa/ftue-before-sc-landscape-03-brief1.png",
+  "rps": "qa/ftue-before-sc-landscape-04-rps.png",
+  "lineup": "qa/ftue-before-sc-landscape-05-lineup.png",
+  "play": "qa/ftue-before-sc-landscape-06-play.png",
+  "grab": "qa/ftue-before-sc-landscape-07-grab.png",
+  "you_catch": "qa/ftue-before-sc-landscape-08-you_catch.png",
+  "you_catchBack": "qa/ftue-before-sc-landscape-09-you_catchBack.png",
+  "end": "qa/ftue-before-sc-landscape-10-end.png"
+ },
+ "errors": []
+}

@@ -6827,7 +6827,7 @@ Object.assign(Game.prototype, {
     this.$.vs.innerHTML = `<div class="fbg-vsp l"><small>${esc(D.name)}</small><h3>${esc(WC_NAT[me].name)}</h3><p class="fbg-vswho">${esc(wcLine(me, WC.div, true))}</p><ul class="two">${t0.map(a => `<li${a === this.user ? ' class="me"' : ''}><span>#${a.num}</span>${role(a)}</li>`).join('')}</ul></div>
       <div class="fbg-vsp r${n && n.stage === 'gold' ? ' gold' : ''}"><small>${esc(n ? n.label : 'BANGKOK 2026')}</small><h3>${esc(this.opp.name)}</h3><p class="fbg-vswho">${esc(nid ? wcLine(nid, WC.div, n && n.stage === 'pool') : '')}</p><ul class="two">${t1.map(a => `<li>${role(a)}<span>#${a.num}</span></li>`).join('')}</ul></div><div class="fbg-vsx">VS</div>`;
     this.$.vs.hidden = false;
-    if (this.wcFactIntro) { this.wcFactIntro = false; WCF.show(this, 'intro'); }   // wc-facts: the fun fact rides the walkout, docked under the VS card
+    if (this.wcFactIntro) { this.wcFactIntro = false; if (!this.ftueOn()) WCF.show(this, 'intro'); }   /* wc-ftue: the very first walkout goes straight to play */   // wc-facts: the fun fact rides the walkout, docked under the VS card
     if (n && n.stage === 'gold') setTimeout(() => { if (this.phase === 'intro') { this.popBrush('GOLD MEDAL MATCH', D.holder === me ? 'DEFEND THE TITLE' : 'THE DEFENDING CHAMPIONS', 'gold', 0.3, 1.6); this.sfx.roar(0.8); } }, 700);
   },
   // ---------------------------------------------------------------- results and the gold medal moment
