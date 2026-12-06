@@ -46,7 +46,8 @@ const ROSTER = [
   { key: 'KETCHUM', num: '83', skin: '#d6a07a', hair: '#24170f', style: 'short', build: 1.02 },
   { key: 'BENEDETTO', num: '67', skin: '#a8714c', hair: '#4a2c1a', style: 'bun', build: 1.08 },   // David Benedetto (Gordon 12/5; #67 per ~/work/final-boss-jerseys, confirmed by David 11/3)
 ];
-// Sin City is 8 on 8: with 9 on the roster, one sits each match (the bench). The player you control always plays; see setupGame.
+// Sin City is 8 on 8: with 9 on the roster, one sits each match (the bench). Gordon 12/6: "sit the unnamed player in Sin City": the open YOU slot
+// sits; if you control YOU, BENEDETTO sits instead. The player you control always plays; the coed rule holds; see setupGame.
 const ON_COURT = 8;
 const SHOTS_BY = { FIORE: ['hook', 'hop'], YOU: ['comet', 'hop'], HAWKINS: ['comet', 'hop'], 'BELLAMY III': ['hook', 'hop'], REED: ['comet', 'moon'], KRAMER: ['comet', 'hop'], KETCHUM: ['hook', 'moon'], BENEDETTO: ['comet', 'hop'] };
 const BOSS_TEAM = {
@@ -2368,7 +2369,7 @@ class Game {
     const bench = new Set();
     if (!WC.on && this.teams[0].length > ON_COURT) {
       const ctl = this.teams[0].find(a => a.key === this.controlKey), nm = (a) => ((a.look && a.look.g) || 'm') !== 'm';
-      const pref = (a) => a === this.teams[0][this.teams[0].length - 1] ? 0 : (a.key === 'YOU' ? 1 : 2);   // the newest roster entry sits first, then the open YOU slot
+      const pref = (a) => a.key === 'YOU' ? 0 : (a === this.teams[0][this.teams[0].length - 1] ? 1 : 2);   // Gordon 12/6: the unnamed YOU slot sits first, then the newest entry
       const cand = this.teams[0].filter(a => a !== ctl).reverse().sort((x, y) => pref(x) - pref(y));
       for (const a of cand) { if (this.teams[0].length - bench.size <= ON_COURT) break; const left = this.teams[0].filter(x => !bench.has(x) && x !== a); if (left.filter(nm).length >= 2) bench.add(a); }
     }

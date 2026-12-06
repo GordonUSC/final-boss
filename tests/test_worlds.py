@@ -3,7 +3,8 @@
     (textContent too, so a hidden element cannot flash it); Sin City play/ keeps COACH FIORE
  2. pool standings start at 0-0-0 before Team USA plays and are labeled as simulated game standings
  3. the pause menu's Exit to divisions returns to the picker, and Sin City RULES are untouched afterwards
- 4. divisions: Men's all men, Women's all women, Mixed 3 and 3"""
+ 4. divisions: Men's all men, Women's all women, Mixed 3 and 3
+ 5. Sin City is 8 on 8: the unnamed YOU slot sits; controlling YOU sits BENEDETTO; 2+ non-male on court"""
 import functools, json, sys, threading
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
@@ -54,6 +55,12 @@ with sync_playwright() as p:
     check(c == 'COACH FIORE', f'Sin City bench card changed: {c!r}')
     r = pg.evaluate("() => ({ c: FBGame.rules.control, s: FBGame.rules.saveOnTeammateCatch, HX: FBGame.court.HX })")
     check(r == {'c': 15, 's': True, 'HX': 9}, f'Sin City rules {r}'); check(not errs, f'play errors {errs}')
+    # Sin City bench (Gordon 12/6, "sit the unnamed player"): 8 on 8; YOU sits by default; controlling YOU sits BENEDETTO; 2+ non-male on court
+    ST = "() => { const g = FBGame._game(); const on = g.teams[0].filter(a => a.active && a.role === 'in'); return { on: on.length, bench: g.teams[0].filter(a => a.role === 'bench').map(a => a.key), nm: on.filter(a => a.look.g !== 'm').length, user: g.user && g.user.key }; }"
+    pg.evaluate("() => FBGame.start()"); pg.wait_for_timeout(1500); b1 = pg.evaluate(ST)
+    check(b1['on'] == 8 and b1['bench'] == ['YOU'] and b1['nm'] >= 2, f'Sin City default bench {b1}')
+    pg.evaluate("() => { FBGame._game().showTitle(); FBGame.setPlayer('YOU'); FBGame.start(); }"); pg.wait_for_timeout(1500); b2 = pg.evaluate(ST)
+    check(b2['on'] == 8 and b2['bench'] == ['BENEDETTO'] and b2['user'] == 'YOU' and b2['nm'] >= 2, f'Sin City bench as YOU {b2}')
     b.close()
 print(json.dumps({'checked': seen, 'fails': fails}, indent=1))
 print('PASS' if not fails else 'FAIL', fails)
