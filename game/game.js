@@ -2025,7 +2025,16 @@ class Game {
   poseLean(a) { const p = this.bp(a); p.lean = -0.55; p.twist = 0.35 * (a.leanDir || 1); p.sh = [-1.9, 0.7, -1.9, 0.7]; p.el = [-0.5, -0.5]; p.kn = [0.8, 0.4]; p.hp = [-0.2, 0.3]; p.hipY = -0.08; p.head = 0.3; return p; }
   poseTeeter(a) { const p = this.bp(a); const t = a.st * 0.55; p.lean = -0.35 + Math.sin(t * 0.5) * 0.1; p.sh = [-2.2 + Math.sin(t) * 0.9, 0.9, -2.2 - Math.sin(t) * 0.9, 0.9]; p.el = [-0.4, -0.4]; p.kn = [0.35, 0.15]; p.hp = [-0.2, 0.25]; p.head = 0.2; return p; }
   poseKO(a) { const p = this.bp(a); p.sh = [-2.2, 1.3, -2.2, 1.3]; p.el = [-0.3, -0.3]; p.kn = [0.6, 0.2]; p.hp = [-0.2, 0.2]; p.lean = -0.2; p.flip = a.st * 0.12; return p; }
-  poseBench(a) { const p = this.bp(a); const t = (this.frame + a.num.length * 23) * 0.06; p.hipY = -0.16; p.kn = [0.7, 0.7]; p.hp = [-0.6, -0.6]; p.lean = 0.45; p.sh = [-0.7, 0.1, -0.7, 0.1]; p.el = [-0.5, -0.5]; p.head = -0.2 + Math.sin(t) * 0.05; return p; }
+  poseBench(a) {
+    // out and waiting (Gordon 12/6: "when players get out they face the court from the sidelines"): standing, watching, a small bounce and a clap
+    // now and then; arms up when a teammate makes a catch (cheerT). Reduced motion: still.
+    const p = this.bp(a), t = (this.frame + a.num.length * 23) * 0.06, mv = this.rm ? 0 : 1;
+    if (a.cheerT > 0) { a.cheerT--; p.sh = [-2.6, 0.35, -2.6, 0.35]; p.el = [-0.15, -0.15]; p.hipY = Math.abs(Math.sin(t * 3)) * 0.06 * mv; p.kn = [0.2, 0.2]; p.head = 0.1; return p; }
+    p.hipY = -0.05 + Math.abs(Math.sin(t * 1.6)) * 0.03 * mv; p.kn = [0.35, 0.35]; p.hp = [-0.2, -0.2]; p.lean = 0.15; p.head = Math.sin(t) * 0.05 * mv;
+    if (mv && Math.floor(t / 4 + a.num.length) % 3 === 0) { const c = 0.05 + 0.28 * Math.abs(Math.sin(t * 7)); p.sh = [-1.0, c, -1.0, c]; p.el = [-1.2, -1.2]; }
+    else { p.sh = [-0.45, 0.15, -0.45, 0.15]; p.el = [-0.6, -0.6]; }
+    return p;
+  }
   blend(a, k) {
     const c = a.pose, t = a.tgt;
     for (const key of ['lean', 'twist', 'side', 'head', 'hipY', 'sq', 'roll', 'flip']) c[key] += (t[key] - c[key]) * k;
@@ -3392,7 +3401,12 @@ class Game {
   control(a, it) {
     a.st++;
     if (a.catchCool > 0) a.catchCool--;
-    if (a.role === 'outline') { this.walkTo(a, a.qx, a.qz, WC.on ? MV.walkOff : 3.6); return; }   // World Champions: walk off at a real 2.2 m/s
+    if (a.role === 'outline') {
+      this.walkTo(a, a.qx, a.qz, WC.on ? MV.walkOff : 3.6);   // World Champions: walk off at a real 2.2 m/s
+      // Gordon 12/6: out players face the court from the sideline. Once in place, turn (smoothly) toward center court
+      if (a.state === 'idle') { const want = Math.atan2(-a.x, -a.z), d = ((want - a.yaw) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI; a.yaw += Math.max(-0.2, Math.min(0.2, d)); }
+      return;
+    }
     if (a.role === 'returning') {
       a.backF++;
       const tx = a.side * 6.2, tz = -HZ + 1.0;
@@ -3451,7 +3465,7 @@ class Game {
     const dx = tx - a.x, dz = tz - a.z, d = Math.hypot(dx, dz);
     if (a.state === 'ko' || a.state === 'knock' || a.state === 'down' || a.state === 'hitstun') { this.koStep(a); return; }
     if (d > 0.08) { const s = Math.min(sp * DT, d); a.x += dx / d * s; a.z += dz / d * s; if (a.state !== 'walk') a.set('walk'); a.yaw = Math.atan2(dx, dz); }
-    else if (a.state !== 'idle') { a.set('idle'); a.yaw = a.role === 'outline' ? (a.team === 0 ? 150 * DEG : -150 * DEG) : a.yaw; }
+    else if (a.state !== 'idle') { a.set('idle'); }   // out players turn toward the court in control() (Gordon 12/6)
   }
   beginThrow(a, it) {
     const inAir = a.state === 'air';
@@ -3909,6 +3923,7 @@ class Game {
     // every team catch the stats count is one event (a save is recorded as the save); WebKit sim 10/27 found one catch with no event
     const cev = f.team === 0 && !save ? this.mev('catch', f, { you: f === this.user, out: thrower && thrower.role === 'in' ? thrower.name : '' }) : null;   // dot 10/27: name an out only if the thrower was in play
     if (f.team === 0) { this.stats.catches++; this.addScore(clean ? 150 : 90); } else this.breakCombo();
+    for (const m of this.queue[f.team] || []) m.cheerT = 45;   // the teammates waiting outside the sideline throw their arms up
     if (thrower && thrower.role === 'in') { this.quietPop = save ? thrower : null; this.eliminate(thrower, 'caught'); this.quietPop = null; }
     this.addMomentum(f.team, 0.12);
     // the first teammate in the outline comes back in
