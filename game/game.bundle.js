@@ -29,10 +29,29 @@ const TRAIL_N = 14;               // ball ribbon trail length in ticks
 // court half extents: 18 m long; COURT_W is the one tunable width (Gordon 2026-10-26: "feel a little bit wider"; was 9 m)
 const COURT_W = 10.4;
 // HX is the back line; World Champions Women's Foam moves it 1 m in (WDBF Foam Rules 2026, 1.2.2.1) and restores HX_FULL on leaving
-const HX_FULL = 9, HZ = COURT_W / 2;
+const HX_FULL = 9, HZ_FULL = COURT_W / 2;
 let HX = HX_FULL;
+// World Champions plays on the real 9 m width (WDBF 2026, 18 x 9 m); Sin City keeps COURT_W. The camera frames HZ_FULL either way.
+let HZ = HZ_FULL;
+const WC_COURT_W = 9;
+// World Champions AI pacing (TUNE LOOP 2026-12-05, footage/tune/ITERATIONS.md): hold, build up, then fire a volley; one deep line plus a stepper
+const WC_AI = {
+  holdMin: { foam: 480, cloth: 720 }, holdRand: 300,   // frames a team holds before it fires (Foam 8 to 13 s, Cloth 12 to 17 s; Cloth's Advantage call forces it sooner)
+  firstMin: 30, firstRand: 360,           // the first attack of a set: 0.5 to 6.5 s after the rush, so the first out is never scripted
+  playNRand: 170,                         // Cloth: the n called balls go in the first 3 s of the 5 s Play-N window, not on the whistle, unless the Burden or Advantage clock forces it
+  loadedMin: { foam: 180, cloth: 1e9 },   // Foam, holding a majority of the balls: fire after 3 s (Cloth's Advantage call does this job)
+  burdenLeft: 3,                          // Foam: fire when the Burden count is down to 3 s
+  volleyP: { foam: 0.17, cloth: 0.6 },    // chance an attack is a volley of every holder (else the stepper throws alone)
+  counterP: 0.2,                          // a loaded team answers the other side's attack within about 1 s
+  foamSpeed: 1.12,                        // Foam AI throws come in 12% faster (Foam is the dodge-first, faster format)
+  catchMul: 0.3,                          // World Champions catch chance (catches stay the signature, but earned)
+  depth: 7.0, depthRand: 0.9,             // the deep line: 7.0 to 7.9 m from the center line
+  step: { foam: 4.6, cloth: 5.2 },        // the stepper's spot while the team holds
+  rushStep: 7.0,                          // players who do not rush crouch-step up to 7 m
+  width: [0, 0, 6.7, 4.4, 6.1, 7.0, 7.4], // line width (m, of 9) by players alive: narrower as players go out, a wide split at 2
+};
 const OUTX = 10.25;                // back outfield lane x
-const SIDEZ = HZ + 0.85;           // side outfield lane z
+const SIDEZ = HZ_FULL + 0.85;           // side outfield lane z
 const GRAV = 22;
 const CHAR = 1.14;               // chunky Kunio-style scale, tuned so 16 athletes read at once
 const TUNE = {
@@ -1528,7 +1547,7 @@ class Game {
     // wide screens keep a 16:9 safe frame: on 21:9 or 32:9 the court depth sets the distance, so nothing is cropped top or bottom
     if (v.wide && aspect > 16 / 9) v.d = Math.max(v.d, halfW / (Math.tan(v.fov / 2 * DEG) * (16 / 9)));
     v.tz = v.wide ? -2.3 : -1.4;
-    v.d *= 1 + 0.7 * (HZ - 4.5) / 4.5; v.tz += v.wide ? 0.55 * (HZ - 4.5) : -2.2;   // re-frame for the wider court (COURT_W): pull back and center the extra width
+    v.d *= 1 + 0.7 * (HZ_FULL - 4.5) / 4.5; v.tz += v.wide ? 0.55 * (HZ_FULL - 4.5) : -2.2;   // re-frame for the wider court (COURT_W): pull back and center the extra width
     // desktop HUD type scale: the HUD was drawn for a ~600 px tall stage; in full window it grows with the screen (1080p about 1.45x, 1440p about 1.9x)
     const z = this.full ? Math.max(1, Math.min(2.4, H / 745)) : 1;
     this.root.style.setProperty('--fbg-z', z.toFixed(3));
@@ -3023,13 +3042,17 @@ class Game {
     if (this.reactIntent(a, it)) return it;
     if (a.held) return this.aiWithBall(a, it);
     if (ai.claimBall) { const b = ai.claimBall; const tx = b.state === 'rest' ? b.x + a.side * 0.35 : b.x; return this.seek(a, it, tx, b.z, true); }
-    if (this.phase === 'play' && this.rushT < RULES.rushF && !a.held && a.oob === 0) return this.seek(a, it, a.side * (HX - 0.45), a.z, false);
+    if (this.phase === 'play' && this.rushT < RULES.rushF && !a.held && a.oob === 0) {
+      if (WC.on) { this.seek(a, it, a.side * Math.min(HX - 0.45, WC_AI.rushStep), a.z, false); it.mx *= 0.45; it.mz *= 0.45; return it; }
+      return this.seek(a, it, a.side * (HX - 0.45), a.z, false);
+    }
     if (a.oob > 0) return this.seek(a, it, a.side * (HX - 0.8), Math.max(-3.5, Math.min(3.5, a.z)), false);
     // formation: drift around home, back off when the other side holds more balls
     const foeHeld = this.balls.filter(b => b.holder && b.holder.team !== a.team).length;
     const h = ai.home || [a.side * 5, 0];
     if (!ai.wander || ai.t % 100 === 0) ai.wander = [h[0] + (Math.random() - 0.5) * 2.2, Math.max(-(HZ - 0.6), Math.min(HZ - 0.6, h[1] + (Math.random() - 0.5) * 2.4))];
     let tx = ai.wander[0], tz = ai.wander[1];
+    if (WC.on && ai.wcHome) { if (ai.t % 100 === 1) ai.wdz = (Math.random() - 0.5) * 0.8; tx = ai.wcHome[0]; tz = Math.max(-(HZ - 0.6), Math.min(HZ - 0.6, ai.wcHome[1] + (ai.wdz || 0))); }   // drift sideways only
     if (foeHeld >= 3) tx = a.side * Math.max(Math.abs(tx), 6.2);
     const d = Math.hypot(tx - a.x, tz - a.z);
     if (d > 0.4) { it.mx = (tx - a.x) / d * 0.6; it.mz = (tz - a.z) / d * 0.6; }
@@ -3105,6 +3128,7 @@ class Game {
   }
   coachTick(t) {
     // the coach above the players: one plan per possession, by team style
+    if (WC.on) return this.wcCoach(t);
     if (this.rushT < RULES.rushF || this.phase !== 'play') return;
     const C = this.coach[t], T = this.tactic[t];
     const holders = this.inPlayers(t).filter(a => a.held && a.held.cleared && a.oob === 0), n = holders.length;
@@ -3184,13 +3208,14 @@ class Game {
     if (a.oob > 0) return this.seek(a, it, a.side * (HX - 0.9), Math.max(-3, Math.min(3, a.z)), false);
     { const nr = this.ninaHold(a, it); if (nr) return nr; }
     if (!b.cleared) return this.seek(a, it, a.side * (ATK + 1.2), Math.max(-(HZ - 0.7), Math.min(HZ - 0.7, a.z)), false);
+    if (WC.on) { const w = this.wcHold(a, it); if (w) return w; }
     const pressure = this.ctlTeam === a.team ? this.ctlT : 0;
     const foeHeld = this.balls.filter(x => x.holder && x.holder.team !== a.team).length;
     if (ai.plan == null && this.liveCount(a.team) === 1 && foeHeld > 0 && pressure < RULES.control * 0.5) { ai.plan = { k: 'bait' }; ai.t = 0; ai.delay = 0; }
     if (ai.plan == null && this.trySync(a)) ai.t = 0;
     if (ai.plan == null) {
       const C = this.coach[a.team], T = this.tactic[a.team], mine = this.balls.filter(x => x.holder && x.holder.team === a.team).length;
-      const forced = this.ctlTeam === a.team || this.liveCount(a.team) <= 2 || (this.clock < 20 && !this.ot) || foeHeld === 0 && mine >= 3;
+      const forced = this.ctlTeam === a.team || (!WC.on && this.liveCount(a.team) <= 2) || (this.clock < 20 && !this.ot) || foeHeld === 0 && mine >= 3;
       if (!forced && mine === 1 && C.lastHold && foeHeld > 0) { ai.plan = { k: 'hold', until: ai.t + 45 }; this.awStat('plan_lastHold'); }
       else if (!forced && C.patient && mine < 3) { ai.plan = { k: 'hold', until: ai.t + 45 }; }
       else if (C.flankLeft > 0 && mine <= 2) {
@@ -3227,7 +3252,7 @@ class Game {
       const S = P.s;
       if (!S.target || S.target.role !== 'in' || this.frame > S.at + 30) { ai.plan = null; a.syncTarget = null; return it; }
       if (this.frame >= S.at) { a.syncTarget = S.target; a.tac2Vid = S.vid || 0; it.throw = true; ai.plan = null; return it; }
-      const tx = a.side * (ATK + 0.9); if (Math.abs(tx - a.x) > 0.4) it.mx = Math.sign(tx - a.x) * 0.7; return it;
+      const tx = a.side * (WC.on ? 3.6 : ATK + 0.9); if (Math.abs(tx - a.x) > 0.4) it.mx = Math.sign(tx - a.x) * 0.7; return it;
     }
     if (ai.t < ai.delay) { const tx = a.side * 4.2; if (Math.abs(tx - a.x) > 0.6) it.mx = Math.sign(tx - a.x) * 0.5; return it; }
     if (P.k === 'pass') { const m = P.to && P.to.role === 'in' && P.to !== a && !P.to.held ? [P.to] : this.inPlayers(a.team).filter(x => x !== a && !x.held && Math.abs(x.x) > ATK); if (m.length) { a.passTarget = m[(Math.random() * m.length) | 0]; it.pass = true; } else it.throw = true; ai.plan = null; return it; }
@@ -3290,7 +3315,7 @@ class Game {
         // no-sting balls are very catchable: catch first at chest height, then duck high balls, else sidestep
         const chest = hImp > 0.6 * sc && hImp < 1.5 * sc;
         let pc = (chest ? 0.4 + 0.55 * r.catch : 0.12 + 0.3 * r.catch) * (1 + this.abil('catchWindow', a.team)); if (trick) pc *= 0.55; if (heavy) pc *= 0.7; if (last) pc *= 0.7;
-        pc *= this.abCatchMul(a, hImp, sc); if (B.hard) pc *= 0.6; pc *= this.tac2CatchMul(B);
+        pc *= this.abCatchMul(a, hImp, sc); if (B.hard) pc *= 0.6; pc *= this.tac2CatchMul(B); if (WC.on && (th !== this.user || this.simAll)) pc *= WC_AI.catchMul;   // AI vs AI only: the player's throws still meet elite hands
         if (Math.random() < pc || this.abHighCatch(a, hImp, sc)) kind = 'catch';
         else kind = this.pickEvade(a, hImp, sc, impactF - (this.wf || 0) - delay);
       }
@@ -3551,7 +3576,7 @@ class Game {
     const T = this.tac2State(), tac = this.tactic && this.tactic[team]; if (!tac || this.rushT < RULES.rushF) return;
     const foeHeld = this.balls.filter(b => b.holder && b.holder.team !== team).length, mine = this.inPlayers(team).filter(m => m.held && m.held.cleared).length;
     const caller = this.inPlayers(team).find(m => this.aiPlays(m)); if (!caller) return;
-    if (this.frame > T.counterUntil[team] && foeHeld >= 2 && mine >= 1 && Math.random() < 0.18 * tac.calls) this.tac2DoCall(team, 'counter', caller);
+    if (!WC.on && this.frame > T.counterUntil[team] && foeHeld >= 2 && mine >= 1 && Math.random() < 0.18 * tac.calls) this.tac2DoCall(team, 'counter', caller);
     else if (!T.cover && this.liveCount(team) === 2 && mine >= 1 && Math.random() < 0.12 * tac.calls) {
       const free = this.inPlayers(team).find(m => !m.held && this.aiPlays(m)); if (free) this.tac2DoCall(team, 'cover', free);
     }
@@ -3635,7 +3660,7 @@ class Game {
     // a power arm's ball is heavier: faster, louder, a wider trail
     B.heavy = cpu && rt.power >= 0.84;
     const sBoost = this.abil('throwSpeed', a.team); if (sBoost) this.abilityTell(a, 'throwSpeed');
-    const spd = ({ normal: TUNE.vNormal, dash: TUNE.vDash, jump: TUNE.vJump, comet: 23, hook: 20, hop: 20, moon: 13, zig: 19 }[B.type] || 14) * (cpu ? 0.9 + 0.22 * rt.power : 1) * (1 + sBoost) * ((a.sig && a.sig.k.speed) || 1) * this.abPow(a);
+    const spd = ({ normal: TUNE.vNormal, dash: TUNE.vDash, jump: TUNE.vJump, comet: 23, hook: 20, hop: 20, moon: 13, zig: 19 }[B.type] || 14) * (cpu ? 0.9 + 0.22 * rt.power : 1) * (1 + sBoost) * ((a.sig && a.sig.k.speed) || 1) * this.abPow(a) * (cpu && WC.on && WC.fmt === 'foam' ? WC_AI.foamSpeed : 1);
     let tx = t ? t.x : a.x - a.side * 9, tz = t ? t.z : a.z;
     if (t) { const d0 = Math.hypot(tx - B.x, tz - B.z); const eta0 = d0 / spd; tx += t.vx * eta0 * 0.6; tz += t.vz * eta0 * 0.6; }
     if (cpu && t) tz += (Math.random() - 0.5) * 1.5 * (1 - rt.acc) / this.abAccM(a);   // accuracy: command players hit their spot
@@ -5558,7 +5583,7 @@ Object.assign(Game.prototype, {
   // ---- the rush: plan who rushes and where the balls go; protect the balls in game 1; a one-ball play from game 2 only if our rushers were faster
   ninaRushStart() {
     this.rushFirst = [null, null]; this.rushOne = [null, null];
-    this.rushPlay = [0, 1].map(t => this.gameNo > 1 && !this.ot && (this.rushWins || [0, 0])[t] > (this.rushWins || [0, 0])[1 - t]);
+    this.rushPlay = [0, 1].map(t => !WC.on && this.gameNo > 1 && !this.ot && (this.rushWins || [0, 0])[t] > (this.rushWins || [0, 0])[1 - t]);
     if (this.rushPlay[0]) this.coachSay('ONE-BALL PLAY');
     this.qaLog('rushPlan', { play: this.rushPlay.slice(), wins: (this.rushWins || [0, 0]).slice(), game: this.gameNo });
   },
@@ -5598,7 +5623,7 @@ Object.assign(Game.prototype, {
     if (!WC.on) { WC.saved = Object.assign({}, RULES); this.wcPrevLook = this.look; this.wcPrevMode = this.mode; }
     else Object.assign(RULES, WC.saved);   // switching divisions: start from the Sin City snapshot again
     WC.on = true; WC.div = div; WC.fmt = D.fmt; WC.R = R; WC.home = { name: 'USA', full: 'UNITED STATES' };
-    Object.assign(RULES, R.engine); ATK = R.atk; HX = HX_FULL - (D.backIn || 0);
+    Object.assign(RULES, R.engine); ATK = R.atk; HX = HX_FULL - (D.backIn || 0); HZ = WC_COURT_W / 2; this.wcCourtLines();
     this.wkMatch = null; this.quickOppId = null;
     this.wcSetHome(wcHomeDefs(div));
     this.rebuildBalls();
@@ -5611,7 +5636,7 @@ Object.assign(Game.prototype, {
   wcExit() {
     if (!WC.on) return;
     this.sfx.wcChant(false); this.wcChantOn = false;
-    Object.assign(RULES, WC.saved); WC.on = false; WC.home = null; WC.div = WC.fmt = WC.R = null; ATK = 3; HX = HX_FULL;
+    Object.assign(RULES, WC.saved); WC.on = false; WC.home = null; WC.div = WC.fmt = WC.R = null; ATK = 3; HX = HX_FULL; HZ = HZ_FULL; this.wcCourtLines();
     this.wcMatch = null; this.wcS = null; this.noBlock = false;
     this.wcSetHome(ROSTER);
     this.rebuildBalls();
@@ -5924,6 +5949,75 @@ Object.assign(Game.prototype, {
     }
     if (P && P.throws >= P.n) { this.ctlT = 0; this.wcPlayN = null; this.lastCtlSec = -1; this.ctlCountdown(0); return; }
     if (P && this.ctlT >= R.advantage + R.playN) this.wcPlayNOut(t);
+  },
+  wcCourtLines() {
+    if (!this.lineStrips) return;
+    const [c, l, r] = this.lineStrips; c.scale.y = 2 * HZ + 0.1; l.position.z = -HZ; r.position.z = HZ;
+  },
+  wcCoach(t) {
+    // TUNE LOOP: hold, build up, then fire. One deep line plus a stepper; a volley sends each ball at a different player, far diagonal first
+    if (this.phase !== 'play') return;
+    const V = this.wcV || (this.wcV = [{}, {}]); if (V[t].game !== this.gameNo || V[t].frame0 > this.frame) V[t] = { game: this.gameNo, since: 0, fireAt: 0, frame0: this.frame, first: true };
+    const S = V[t], A = WC_AI, R = WC.R, live = this.inPlayers(t), n = live.length;
+    if (this.frame % 15 === 0 && n) {
+      const W = A.width[Math.min(6, n)], order = live.slice().sort((p, q) => (p.ai.wcZ != null ? p.ai.wcZ : p.z) - (q.ai.wcZ != null ? q.ai.wcZ : q.z));
+      order.forEach((m, i) => {
+        const z = n === 1 ? Math.sin(this.frame * 0.006) * 2.2 : -W / 2 + i * W / (n - 1);
+        if (m.ai.wcD == null) m.ai.wcD = A.depth + Math.random() * A.depthRand;
+        m.ai.wcZ = z; m.ai.wcHome = [m.side * Math.min(HX - 0.4, m.ai.wcD), Math.max(-(HZ - 0.5), Math.min(HZ - 0.5, z))];
+      });
+    }
+    if (this.rushT < RULES.rushF) return;
+    const H = live.filter(m => m.held && m.held.cleared && m.oob === 0 && this.aiPlays(m) && !m.rushCarry);
+    if (!H.length) { S.since = 0; S.stepper = null; return; }
+    if (!S.since) { S.since = this.frame; S.fireAt = this.frame + (S.first ? A.firstMin + Math.random() * A.firstRand : A.holdMin[WC.fmt] + Math.random() * A.holdRand); S.stepper = null; }
+    if (!S.stepper || !H.includes(S.stepper)) S.stepper = H.slice().sort((p, q) => Math.abs(p.x) - Math.abs(q.x))[0];
+    if (H.some(m => m.ai.plan && (m.ai.plan.k === 'sync' || m.ai.plan.k === 'throw'))) return;   // an attack is already on its way
+    const foes = this.inPlayers(1 - t).filter(f => f.oob === 0); if (!foes.length) return;
+    const forced = WC.fmt === 'foam' ? (this.ctlTeam === t && this.ctlT >= R.burden - A.burdenLeft) : !!(this.wcPlayN && this.wcPlayN.team === t);
+    if (forced && WC.fmt === 'cloth' && !S.playAt) S.playAt = this.frame + Math.random() * A.playNRand;
+    let go = forced && (WC.fmt === 'foam' || this.frame >= S.playAt);
+    if (!go && this.liveCount(t) <= 2) go = this.frame > S.since + 30 && foes.some(f => Math.abs(f.x) < 5 && !f.locked());   // the last two hoard, deep: only a foe who steps in gets a ball
+    else if (!go) go = this.frame >= S.fireAt || (H.length >= TAC2_MAJ() && this.frame >= S.since + A.loadedMin[WC.fmt]);
+    if (!go) return;
+    const all = [S.stepper].concat(H.filter(m => m !== S.stepper).sort((p, q) => Math.abs(p.x) - Math.abs(q.x)));
+    let M = all;
+    if (forced && WC.fmt === 'cloth') M = M.slice(0, Math.max(1, this.wcPlayN.n - this.wcPlayN.throws));   // Cloth: play exactly the n balls called
+    else if (Math.random() >= A.volleyP[WC.fmt]) M = M.slice(0, 1);   // one Foam attempt resets the Burden
+    const few = this.liveCount(t) <= 2, used = new Set(), at = this.frame + (few ? 6 : 24 + ((Math.random() * 18) | 0));
+    for (let i = 0; i < M.length; i++) { const m = M[i];
+      let best = null, bs = -1e9;
+      for (const f of foes) {
+        if (used.has(f) && used.size < foes.length) continue;
+        const fv = f.facingVec(), away = fv[0] * (m.x - f.x) + fv[1] * (m.z - f.z) < 0;   // far diagonal first, then whoever is not looking, never a set catcher
+        const s = Math.abs(f.z - m.z) + (away ? 2 : 0) + (f.state === 'catchready' ? -2.5 : 0) + (f.held ? -1 : 0) + (f.locked() ? 1.5 : 0) + (Math.abs(f.x) < ATK + 1.5 ? 1.5 : 0) + Math.random() * 1.5;
+        if (s > bs) { bs = s; best = f; }
+      }
+      if (i === 0 && M.length === 1 && best === this.user && !this.simAll && all.length > 1) M = all;   // never a lone ball at the player: the whole volley goes, each ball at a different target, released within 0.2 s
+      used.add(best); m.rushCarry = false;
+      m.ai.plan = { k: 'sync', s: { at: at + (i ? 2 + ((Math.random() * 10) | 0) : 0), target: best, team: t } }; m.ai.t = 0;
+    }
+    this.awStat('wcAttack_' + M.length); S.since = 0; S.stepper = null; S.first = false; S.playAt = 0;
+    // the other side, if loaded, answers the attack within about a second
+    const O = V[1 - t]; if (O.since && this.frame - O.since > 40 && Math.random() < A.counterP) O.fireAt = Math.min(O.fireAt, this.frame + 40 + Math.random() * 30);
+  },
+  wcHold(a, it) {
+    // a World Champions holder waits for the team's call: deep in the line (the stepper a little forward), pump-faking now and then
+    const P = a.ai.plan;
+    if (P && (P.k === 'sync' || P.k === 'pass' || P.k === 'throw')) return null;   // the attack (or a called pass) goes through the normal flow
+    if (P) a.ai.plan = null;
+    const S = this.wcV && this.wcV[a.team], h = a.ai.wcHome || [a.side * 7, a.z];
+    const tx = S && S.stepper === a ? a.side * WC_AI.step[WC.fmt] : h[0], tz = h[1], d = Math.hypot(tx - a.x, tz - a.z);
+    if (d > 0.35) { it.mx = (tx - a.x) / d * 0.6; it.mz = (tz - a.z) / d * 0.6; }
+    if (!a.locked() && this.frame >= (a.ai.wcPump || 0)) {
+      const first = !a.ai.wcPump; a.ai.wcPump = this.frame + 60 + ((Math.random() * 90) | 0);
+      if (!first && S && S.since && this.frame < S.fireAt - 40 && Math.random() < 0.6) {
+        a.set('pump'); this.awStat('wcPump');
+        const foes = this.inPlayers(1 - a.team).filter(f => f.oob === 0), f = foes[(Math.random() * foes.length) | 0];
+        if (f) { a.yaw = Math.atan2(f.x - a.x, f.z - a.z); if (this.aiPlays(f) && !f.locked() && !f.ai.react && this.viewOf(f, a.x, a.z) === 1 && Math.random() < 0.4 * (f.rt || FB_BASE).aware) { f.ai.react = { fake: true, B: { state: 'flight' }, aware: true, kind: 'dodge', at: (this.wf || 0) + 1, impactF: (this.wf || 0) + 16 }; this.awStat('fakeBaited'); } }
+      }
+    }
+    return it;
   },
   wcCount(n, t) {
     // Burden felt (DESIGN-ASSESSMENT #4, WDBF Foam 15.3.3, the last 5 s counted out loud): a heartbeat each count (existing step samples, pitched
@@ -6279,7 +6373,7 @@ const API = {
   state() { return G ? G.snapshot() : null; },
   roster: ROSTER.map(r => ({ name: r.key, num: r.num })),
   rules: RULES,
-  get court() { return { HX, HZ, ATK, width: COURT_W }; },
+  get court() { return { HX, HZ, ATK, width: 2 * HZ }; },
   stage(name) { return G && !G.dead ? G.stage(name) : false; },
   destroy() { if (G) { G.destroy(); G = null; } },
   _game() { return G; },
