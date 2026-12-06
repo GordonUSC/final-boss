@@ -27,7 +27,8 @@ const WC_AI = {
   firstMin: 30, firstRand: 360,           // the first attack of a set: 0.5 to 6.5 s after the rush, so the first out is never scripted
   playNRand: 170,                         // Cloth: the n called balls go in the first 3 s of the 5 s Play-N window, not on the whistle, unless the Burden or Advantage clock forces it
   loadedMin: { foam: 180, cloth: 1e9 },   // Foam, holding a majority of the balls: fire after 3 s (Cloth's Advantage call does this job)
-  burdenLeft: 3,                          // Foam: fire when the Burden count is down to 3 s
+  burdenWin: [0.8, 4.0],                  // Foam (Gordon 12/6): a team holding toward Burden releases at a random moment 4.0 to 0.8 s before it expires, new each possession
+  burdenLast: 0.5,                        // Foam: if that attack has not gone by 0.5 s left, any AI holder throws at once (the Burden never expires on the AI)
   volleyP: { foam: 0.17, cloth: 0.6 },    // chance an attack is a volley of every holder (else the stepper throws alone)
   counterP: 0.2,                          // a loaded team answers the other side's attack within about 1 s
   foamSpeed: 1.12,                        // Foam AI throws come in 12% faster (Foam is the dodge-first, faster format)
@@ -2010,7 +2011,7 @@ class Game {
   }
   bp(a) { return a.blankPose(); }
   // World Champions move timing (MV, from MOVES.md) for AI athletes; the human and every other mode keep TUNE
-  mvAI(a) { return WC.on && a !== this.user; }
+  mvAI(a) { return WC.on && (a !== this.user || !!this.simAll); }
   thrN(a, key) {
     if (!this.mvAI(a)) return TUNE[key];
     const c = WC.fmt === 'cloth' ? MV.cloth[{ rel: 'rel', rec: 'rec', pRec: 'pRec' }[key]] : null;
@@ -3114,7 +3115,7 @@ class Game {
     this.coachTick(0); this.coachTick(1);
     for (const a of this.all) {
       if (!a.active) continue;
-      const it = (a === this.user && a.role === 'in') ? ui : this.lineSense(a, this.aiIntent(a));
+      const it = (a === this.user && a.role === 'in' && !this.simAll) ? ui : this.lineSense(a, this.aiIntent(a));   // simAll: the controlled slot is AI too, so it never sits on a ball (wc-stall)
       if (a.state === 'teeter') { a.st++; this.teeterTick(a, it); this.physics(a); this.animate(a); continue; }
       this.control(a, it);
       this.physics(a);
@@ -3153,7 +3154,7 @@ class Game {
       if (team < 0) { b.claim = null; continue; }
       if (Math.abs(b.x) > HX - 0.1 && live[team] <= 1) { b.claim = null; continue; }
       const c = b.claim;
-      const ok = (a) => a && a.team === team && a.role === 'in' && !a.held && a !== this.user && !a.locked() && a.oob === 0 || (a && a.oob > 0 && a.ai.claimBall === b);
+      const ok = (a) => a && a.team === team && a.role === 'in' && !a.held && (a !== this.user || this.simAll) && !a.locked() && a.oob === 0 || (a && a.oob > 0 && a.ai.claimBall === b);
       if (ok(c) && c.ai.claimBall === b) continue;
       let best = null, bd = 1e9;
       for (const a of this.teams[team]) {
@@ -3894,7 +3895,7 @@ class Game {
     const cen = rush ? -1.0 : (hold ? 0.06 : -9);
     if (s < 0) a.x = Math.min(-cen, a.x); else a.x = Math.max(cen, a.x);
     // back line: only to fetch a ball that is already out
-    const maxX = backOK || a.oob > 0 ? HX + 1.6 : HX - 0.25;
+    const maxX = !WC.on && (backOK || a.oob > 0) ? HX + 1.6 : HX - 0.25;   // World Champions: nobody leaves the court through the back (the ball crew returns balls)
     if (s < 0) a.x = Math.max(-maxX, a.x); else a.x = Math.min(maxX, a.x);
     const beyondBack = Math.abs(a.x) > HX;
     if (beyondBack && a.oob === 0 && a.role === 'in') { a.oob = 1; if (isUser) this.ref('OUT THE BACK: 10 S'); }
@@ -3954,7 +3955,7 @@ class Game {
     const slow = Math.hypot(B.vx, B.vz) < 0.35 && B.h <= BALL_R + 0.01;
     if (slow) B.restF++; else B.restF = 0;
     // shaggers return balls that rolled out a side line, or sat out the back too long
-    if (B.restF > 40 && Math.abs(B.z) > HZ + 0.15) this.shag(B);
+    if (B.restF > 40 && (Math.abs(B.z) > HZ + 0.15 || (WC.on && Math.abs(B.x) > HX))) this.shag(B);
     else if (B.restF > 360 && Math.abs(B.x) > HX) this.shag(B);
     else if (B.restF > 90 && Math.abs(B.x) < 0.3) { B.vx = (B.x === 0 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(B.x)) * 2.2; B.restF = 0; }
     this.pickup(B);
@@ -6164,9 +6165,19 @@ Object.assign(Game.prototype, {
     if (!H.length) { S.since = 0; S.stepper = null; return; }
     if (!S.since) { S.since = this.frame; S.fireAt = this.frame + (S.first ? A.firstMin + Math.random() * A.firstRand : A.holdMin[WC.fmt] + Math.random() * A.holdRand); S.stepper = null; }
     if (!S.stepper || !H.includes(S.stepper)) S.stepper = H.slice().sort((p, q) => Math.abs(p.x) - Math.abs(q.x))[0];
+    for (const m of H) if (m.ai.plan && m.ai.plan.k === 'sync' && this.frame > m.ai.plan.s.at + 40) m.ai.plan = null;   // a stale call never blocks the next one (wc-stall)
+    if (WC.fmt === 'foam') {   // one release moment per Burden possession (the count restarts on every throw)
+      if (this.ctlTeam !== t) S.bLeft = null;
+      else if (S.bLeft == null || this.ctlT < (S.bCtl || 0)) S.bLeft = A.burdenWin[0] + Math.random() * (A.burdenWin[1] - A.burdenWin[0]);
+      S.bCtl = this.ctlTeam === t ? this.ctlT : 0;
+    }
+    if (WC.fmt === 'foam' && this.ctlTeam === t && this.ctlT >= R.burden - A.burdenLast) {   // last resort: with 1.5 s of Burden left, any AI holder throws now
+      const m = H.find(x => !x.locked()) || H[0]; if (m && !(m.ai.plan && m.ai.plan.k === 'throw')) { m.syncTarget = null; m.ai.plan = { k: 'throw' }; m.ai.t = 0; m.ai.delay = 0; this.awStat('wcBurdenSave'); }
+      return;
+    }
     if (H.some(m => m.ai.plan && (m.ai.plan.k === 'sync' || m.ai.plan.k === 'throw'))) return;   // an attack is already on its way
     const foes = this.inPlayers(1 - t).filter(f => f.oob === 0); if (!foes.length) return;
-    const forced = WC.fmt === 'foam' ? (this.ctlTeam === t && this.ctlT >= R.burden - A.burdenLeft) : !!(this.wcPlayN && this.wcPlayN.team === t);
+    const forced = WC.fmt === 'foam' ? (this.ctlTeam === t && S.bLeft != null && this.ctlT >= R.burden - S.bLeft) : !!(this.wcPlayN && this.wcPlayN.team === t);
     if (forced && WC.fmt === 'cloth' && !S.playAt) S.playAt = this.frame + Math.random() * A.playNRand;
     let go = forced && (WC.fmt === 'foam' || this.frame >= S.playAt);
     if (!go && this.liveCount(t) <= 2) go = this.frame > S.since + 30 && foes.some(f => Math.abs(f.x) < 5 && !f.locked());   // the last two hoard, deep: only a foe who steps in gets a ball
@@ -6176,7 +6187,7 @@ Object.assign(Game.prototype, {
     let M = all;
     if (forced && WC.fmt === 'cloth') M = M.slice(0, Math.max(1, this.wcPlayN.n - this.wcPlayN.throws));   // Cloth: play exactly the n balls called
     else if (Math.random() >= A.volleyP[WC.fmt]) M = M.slice(0, 1);   // one Foam attempt resets the Burden
-    const few = this.liveCount(t) <= 2, used = new Set(), at = this.frame + (few ? 6 : 24 + ((Math.random() * 18) | 0));
+    const few = this.liveCount(t) <= 2, used = new Set(), at = this.frame + (few || (forced && WC.fmt === 'foam') ? 6 : 24 + ((Math.random() * 18) | 0));   // a Burden release goes on its chosen moment
     for (let i = 0; i < M.length; i++) { const m = M[i];
       let best = null, bs = -1e9;
       for (const f of foes) {
