@@ -863,6 +863,7 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 .fbg-root.is-mobile.has-touch.is-narrow .fbg-touch > .fbg-tb.callb{right:calc(92px + var(--sr)); bottom:calc(232px + var(--sb))}
 
 /* ---- World Champions (Bangkok 2026): division picker, board, walkout roles, No-Blocking, the medal ceremony ---- */
+.fbg-root.wc-home .fbg-hud, .fbg-root.wc-home .fbg-ctl, .fbg-root.wc-home .fbg-crowd{visibility:hidden}
 .fbg-wc .fbg-wk-h{border-bottom-color:#B31942; box-shadow:0 2px 0 #0A3161}
 .fbg-wc-divs{padding:14px 20px 16px}
 .fbg-wc-divs h3{font:900 15px/1 Archivo,'Arial Black',sans-serif; font-stretch:125%; color:var(--fbg-pg); margin:0 0 10px}

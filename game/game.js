@@ -5250,6 +5250,7 @@ Object.assign(Game.prototype, {
   },
   wcShowBoard(pick) {
     this.phase = 'title'; this.picking = false; this.wkView = true;
+    if (this.opts.worlds) this.root.classList.add('wc-home');   // worlds/ page: no match HUD (the Sin City FINAL BOSS vs THE GLITCHES) behind the board
     if (!this.wcT) this.wcT = wcLoad();
     const T = pick ? null : this.wcT;
     if (T && (!WC.on || WC.div !== T.div)) this.wcEnter(T.div);
@@ -5260,7 +5261,7 @@ Object.assign(Game.prototype, {
     let body = '';
     if (!T) {
       body = `<section class="fbg-wc-divs"><h3>PICK YOUR DIVISION</h3><div class="fbg-wc-dgrid">${Object.values(WC_DIVS).map(D => `<button type="button" class="fbg-wc-div" data-div="${D.id}"><b>${D.name}</b><span class="fbg-wc-crests">${D.pool.map(id => `<span class="fbg-wk-cr" title="${esc(WC_NAT[id].name)}">${wcTeam(id, D.id).crest}</span>`).join('')}</span><small>${D.pool.map(id => WC_NAT[id].short).join(' · ')}</small><span class="fbg-wc-chips">${rulesOf(D).map(chip).join('')}</span><em class="fbg-wc-story">${esc(D.story)}</em></button>`).join('')}</div>
-        <p class="fbg-wk-note">Team USA's real Bangkok pools. Mixed teams are coed; Men's and Women's sides are all men or all women, as in the real divisions. Numbers only, no real athlete names.</p></section>`;
+        <p class="fbg-wk-note">Team USA's real Bangkok pools. Teams play in their real divisions. Numbers only, no real athlete names.</p></section>`;
     } else {
       const D = WC_DIVS[T.div], n = this.wcNext(T), st = this.wcStand(T);
       let next = '';
@@ -5306,6 +5307,7 @@ Object.assign(Game.prototype, {
     this.sfx.ui('select'); this.wcShowBoard();
   },
   wcStartMatch() {
+    this.root.classList.remove('wc-home');
     const T = this.wcT, n = this.wcNext(T); if (!n) return this.wcShowBoard();
     if (!WC.on || WC.div !== T.div) this.wcEnter(T.div);
     this.wkView = false; this.$.card.classList.remove('is-wk');
