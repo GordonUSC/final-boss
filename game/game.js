@@ -1341,6 +1341,9 @@ class Athlete {
 // re-plant (visual only, never while holding a ball). One critically damped spring per axis (w rad/s), so looks ease in with a little lag and settle.
 // rigid long hair hangs past the shoulders, so those heads turn less on the neck and the shoulders take more (no hair through the body)
 const HANG_HS = new Set(['long', 'locs', 'braids']);
+const IDLE_STANCES = ['wide', 'stagger', 'loose', 'knees', 'defender', 'hands', 'shuffle', 'coiled', 'calm'];   // the athletic idle library (hip = ball-holder variant)
+const IDLE_FIDGETS = ['shoulders', 'wrists', 'toetap', 'sleeve', 'lookback', 'reset', 'kneebounce', 'clap'];
+const IDLE_FID_N = { shoulders: 54, wrists: 44, toetap: 46, sleeve: 56, lookback: 62, reset: 58, kneebounce: 64, clap: 50 };
 const GAZE = { head: 0.6, up: 0.25, down: 0.3, lead: 0.35, torsoK: 0.45, torso: 0.45, feet: 0.6, w: 6.5, wOff: 11, feetEase: 0.045, neck: 0.66 };
 const NOI = { mx: 0, mz: 0, dash: 0, holdRun: false, throw: false, catch: false, catchHeld: false, jump: false, pass: false };
 const DODGE_HIT = { lean: { r: 0.62, top: 1.7 }, dive: { r: 0.95, top: 0.62 }, spin: { r: 0.8, top: 1.9 }, matador: { r: 0.5, top: 1.75 }, getup: { r: 1, top: 0.9 } };
@@ -2163,7 +2166,7 @@ class Game {
     const gait = this.updateCourtGait(a);
     let P;
     switch (s) {
-      case 'idle': P = a.role === 'outline' ? this.poseBench(a) : (a.hasBall ? this.poseHold(a) : this.poseIdle(a)); if (a.role === 'in') this.idleLife(a, P); k = a.riseF > 0 ? 0.15 : 0.25; break;
+      case 'idle': P = a.role === 'outline' ? this.poseBenchVar(a) : (a.role === 'in' ? this.poseReady(a) : (a.hasBall ? this.poseHold(a) : this.poseIdle(a))); k = a.riseF > 0 ? 0.15 : 0.25; break;
       case 'block': if (this.mvAI(a) && t >= 10) { P = this.poseHold(a); const d = Math.max(0, 1 - (t - 10) / 14); P.kn = [0.95 + 0.5 * d, 0.95 + 0.5 * d]; P.hipY -= 0.2 * d; P.head += 0.3 * d; k = 0.2; } else { P = this.poseCatch(a); k = a.st < 4 ? 0.9 : 0.3; } break;
       case 'walk': P = this.poseWalk(a); k = a.riseF > 0 ? 0.15 : 0.3; break;
       case 'run': P = this.poseRun(a); k = 0.45; break;
@@ -2316,32 +2319,6 @@ class Game {
     if (mv && Math.floor(t / 4 + a.num.length) % 3 === 0) { const c = 0.05 + 0.28 * Math.abs(Math.sin(t * 7)); p.sh = [-1.0, c, -1.0, c]; p.el = [-1.2, -1.2]; }
     else { p.sh = [-0.45, 0.15, -0.45, 0.15]; p.el = [-0.6, -0.6]; }
     return p;
-  }
-  // IDLE LIFE (Gordon 12/6: "more life in their idle"). Layers on any ready pose: a slow weight shift, a small side step
-  // (visual only, a.lifeOffT), a two-hop bounce on the toes now and then, and a hand shake-out. Every player has their own
-  // phase and tempo (hashed from key and team) so no two move in sync. Reduced motion: half amplitude.
-  idleLife(a, p, amp = 1) {
-    if (a.lifeS == null) { const h = hash01(a.key + ':' + a.team + ':' + a.num); a.lifeS = h; a.lifeF = 0.82 + 0.4 * hash01('f' + a.key + a.team); a.lifeP = [h * 6.28, hash01('b' + a.key + a.team), hash01('s' + a.key + a.team), h * 9.1]; }
-    const A = amp * (this.rm ? 0.5 : 1), f = a.lifeF, t = this.frame / 60, P = a.lifeP;
-    // weight shift onto one leg and back (about 4 to 5 s a cycle)
-    const w = Math.sin(t * 6.283 * 0.22 * f + P[0]);
-    p.side += 0.06 * w * A; p.hipY -= 0.012 * Math.abs(w) * A;
-    p.kn[0] += 0.14 * Math.max(0, w) * A; p.kn[1] += 0.14 * Math.max(0, -w) * A;
-    if (p.spread) { p.spread = [p.spread[0] + 0.05 * w * A, p.spread[1] - 0.05 * w * A]; }
-    // small side step: hold, quick shuffle, hold (about every 4 to 6 s)
-    const ss = Math.max(-1, Math.min(1, 2.2 * Math.sin(t * 6.283 * 0.09 * f + P[3])));
-    a.lifeOffT = 0.07 * ss * A;
-    const shuffling = Math.abs(Math.cos(t * 6.283 * 0.09 * f + P[3])) > 0.75 && Math.abs(ss) < 1;
-    if (shuffling) { const k = (ss > 0 ? 1 : 0); p.kn[k] += 0.25 * A; p.hp[k] -= 0.15 * A; }
-    // bounce on the toes: two quick hops, every 3 to 5 s
-    const u = (t * 0.26 * f + P[1]) % 1;
-    if (u < 0.1) { const b = Math.abs(Math.sin(u / 0.1 * Math.PI * 2)); p.hipY += 0.04 * b * A; p.sq += 0.02 * b * A; p.kn[0] -= 0.2 * b * A; p.kn[1] -= 0.2 * b * A; }
-    // hand shake-out or adjustment: the free hand drops, flicks loose for ~0.6 s, then comes back up (3 Hz: calm, not a flash)
-    const v = (t * 0.14 * f + P[2]) % 1;
-    if (v < 0.085) {
-      const i = a.hasBall ? 0 : (a.lifeS > 0.5 ? 1 : 0), env = Math.sin(v / 0.085 * Math.PI), fl = Math.sin(t * 6.283 * 3) * env;
-      p.sh[i * 2] += (0.55 + 0.12 * fl) * env * A; p.sh[i * 2 + 1] += 0.12 * fl * A; p.el[i] += (0.6 + 0.25 * fl) * env * A;
-    }
   }
   // GAZE (Gordon 12/6: players look at the ball an opponent is holding, or at the free ball they are going for).
   // Priority: (a) the free ball on my side I am going to pick up, (b) the most threatening opponent with a ball (nearest, or winding up),
@@ -3019,7 +2996,7 @@ class Game {
   }
   rpsTick() {
     this.rpsT++;
-    for (const a of this.all) if (a.active) { a.tgt = this.poseIdle(a); if (a.role === 'in') this.idleLife(a, a.tgt); this.blend(a, 0.2); this.place(a); }
+    for (const a of this.all) if (a.active) { a.tgt = a.role === 'in' ? this.poseReady(a) : this.poseIdle(a); this.blend(a, 0.2); this.place(a); }
     if (this.rpsPick == null) {
       if (this.edge.rock) this.rpsPick = 0; else if (this.edge.paper) this.rpsPick = 1; else if (this.edge.scissors) this.rpsPick = 2; else if (this.edge.enter || this.edge.throw) this.rpsPick = (Math.random() * 3) | 0;
       // game 1 waits for the player's pick (a first-timer needs the time); later games pick for you after 2.5 s, with a visible timer
@@ -3079,8 +3056,7 @@ class Game {
     const it = this.lineupIntent(a, ui);
     if (a === this.user && a.role === 'in') { this.control(a, it); this.physics(a); this.lineupHold(a); }
     if (a.state === 'walk') { this.animate(a); return; }
-    const p = this.poseSquat(a, 0.45); p.sq = 1; if (arms) p.sh = arms.slice();
-    if (a.role === 'in') this.idleLife(a, p, 0.8);
+    const p = a.role === 'in' ? this.poseReady(a, 'lineup') : this.poseSquat(a, 0.45);
     a.tgt = p; this.blend(a, 0.25); this.place(a);
   }
   pause(auto) {
@@ -3416,7 +3392,7 @@ class Game {
     this.abTick();
   }
   attract() {
-    for (const a of this.all) if (a.active) { a.tgt = this.poseIdle(a); if (a.role === 'in') this.idleLife(a, a.tgt); this.blend(a, 0.2); this.place(a); }
+    for (const a of this.all) if (a.active) { a.tgt = a.role === 'in' ? this.poseReady(a) : this.poseIdle(a); this.blend(a, 0.2); this.place(a); }
     for (const b of this.balls) { if (b.state === 'rest' && b.rushTeam < 0) { b.z = -3.6 + b.id * 1.8; } this.placeBallMesh(b); }
   }
   gameOverTick() {
@@ -7964,6 +7940,132 @@ Object.assign(Game.prototype, {
 
 // ---------------------------------------------------------------- public API
 let G = null;
+Object.assign(Game.prototype, {
+  // ATHLETIC IDLE (Gordon 12/6: "more athletic variety in their idle animation loops... they seem unnaturally similar").
+  // Every player owns a base ready stance picked by role or play style (MOVES.md / TARGETING.md: crouched and set, hands near the knees on the
+  // back line, catchers with soft hands out), a second stance they drift into in lulls, their own build jitter, and their own fidgets on their
+  // own clock. Weight shifts mix three incommensurate frequencies with a per-player leg bias, so nothing reads as a sine. Visual only:
+  // position, hitboxes and timing are untouched (the hip sway is a render offset, like the gaze feet). Reduced motion: half amplitude, fewer fidgets.
+  idleInit(a) {
+    const H = (k) => hash01(a.key + ':' + a.team + ':' + a.num + ':' + k);
+    const role = String((WC.on && a.def && a.def.role) || a.arch || '').toLowerCase();
+    const prim = /rush/.test(role) ? 'coiled' : /block/.test(role) ? 'wide' : /catch/.test(role) ? 'hands' : /power|strong/.test(role) ? 'stagger'
+      : /clos|command/.test(role) ? 'calm' : /capt/.test(role) ? 'defender' : /dodg/.test(role) ? 'shuffle' : /boss|star/.test(role) ? 'wide'
+      : IDLE_STANCES[Math.floor(H('p') * IDLE_STANCES.length)];
+    const pool = IDLE_STANCES.filter(s => s !== prim && s !== 'knees'), sec = pool[Math.floor(H('s') * pool.length)];
+    let seed = Math.floor(H('r') * 2147483646) + 1;
+    const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;   // per-player, so the idle never touches gameplay randomness
+    a.idl = { prim, sec, cur: prim, nxt: prim, mix: 1, hold: 0, rnd, fid: null, fidT: 0, fidNext: 40 + Math.floor(H('f') * 200),
+      leg: H('l') < 0.5 ? -1 : 1, knees: H('k') < 0.4, lu: ['coiled', 'stagger', 'wide', 'knees', 'defender'][Math.floor(H('lu') * 5)], hand: H('h') < 0.5 ? 0 : 1, hip: H('hp') < 0.55, depth: 0.88 + 0.24 * H('d'), width: 0.85 + 0.3 * H('w'), arm: (H('a') - 0.5) * 0.24,
+      fq: [0.17 + 0.08 * H('f1'), 0.41 + 0.15 * H('f2'), 0.83 + 0.3 * H('f3')], ph: [H('p1') * 6.28, H('p2') * 6.28, H('p3') * 6.28], tempo: 0.85 + 0.3 * H('t'),
+      fids: IDLE_FIDGETS.slice().sort((x, y) => H('o' + x) - H('o' + y)).slice(0, 5) };
+    return a.idl;
+  },
+  stancePose(a, name, L, t) {
+    const p = this.bp(a), d = L.depth, w = L.width, g = L.leg, r = L.arm;
+    const set = (o) => Object.assign(p, o);
+    switch (name) {
+      case 'wide': set({ hipY: -0.21 * d, kn: [1.35 * d, 1.3 * d], hp: [-0.86 * d, -0.82 * d], spread: [0.36 * w, 0.38 * w], lean: 0.5, sh: [-0.7 + r, 0.5, -0.66 + r, 0.48], el: [-0.85, -0.8], head: -0.32 }); break;
+      case 'stagger': { const f = g > 0 ? 1 : 0, b = 1 - f; p.hp = [0, 0]; p.kn = [0, 0]; p.hp[f] = -1.0 * d; p.kn[f] = 1.05 * d; p.hp[b] = -0.2; p.kn[b] = 0.75 * d;
+        set({ hipY: -0.12 * d, spread: [0.14 * w, 0.12 * w], lean: 0.36, twist: 0.14 * g, sh: [-0.95 + r, 0.3, -0.55 + r, 0.32], el: [-1.15, -0.75], head: -0.22 }); break; }
+      case 'loose': { const b = Math.max(0, Math.sin(t * 6.283 * 1.9 * L.tempo)); set({ hipY: -0.04 + 0.025 * b, kn: [0.42 - 0.12 * b, 0.46 - 0.12 * b], hp: [-0.28, -0.3], spread: [0.16 * w, 0.17 * w], lean: 0.16, sh: [-0.32 + r, 0.22, -0.4 + r, 0.2], el: [-0.85, -1.0], sq: 1 + 0.015 * b, head: -0.05 }); break; }
+      case 'knees': set({ hipY: -0.1, kn: [0.78, 0.74], hp: [-0.95, -0.92], spread: [0.2 * w, 0.2 * w], lean: 0.88, sh: [-0.3, 0.2, -0.34, 0.22], el: [-0.28, -0.32], head: -0.55 }); break;   // hands on knees, eyes up
+      case 'defender': set({ hipY: -0.15 * d, kn: [1.05 * d, 1.0 * d], hp: [-0.66 * d, -0.64 * d], spread: [0.3 * w, 0.3 * w], lean: 0.38, sh: [-0.55 + r, 1.05, -0.5 + r, 1.0], el: [-0.45, -0.5], head: -0.3 }); break;
+      case 'hands': set({ hipY: -0.13 * d, kn: [0.95 * d, 0.92 * d], hp: [-0.6 * d, -0.62 * d], spread: [0.22 * w, 0.22 * w], lean: 0.34, sh: [-1.12 + r, 0.36, -1.08 + r, 0.36], el: [-0.42, -0.46], head: -0.2 }); break;   // soft hands out
+      case 'shuffle': { const s = Math.sin(t * 6.283 * 1.6 * L.tempo), u = Math.max(0, s), v = Math.max(0, -s);
+        set({ hipY: -0.11 + 0.015 * Math.abs(s), kn: [0.85 + 0.35 * u, 0.85 + 0.35 * v], hp: [-0.55 - 0.25 * u, -0.55 - 0.25 * v], spread: [0.22 * w, 0.22 * w], lean: 0.3, sh: [-0.7 + 0.15 * s, 0.4, -0.7 - 0.15 * s, 0.4], el: [-1.0, -1.0], head: -0.18 });
+        a.lifeOffT = (a.lifeOffT || 0) + 0.035 * s; break; }
+      case 'coiled': { const f = g > 0 ? 0 : 1, b = 1 - f; p.hp = [0, 0]; p.kn = [0, 0]; p.hp[f] = -1.12 * d; p.kn[f] = 1.35 * d; p.hp[b] = -0.42; p.kn[b] = 1.0 * d;
+        set({ hipY: -0.19 * d, spread: [0.12, 0.12], lean: 0.78, sh: f === 0 ? [0.55, 0.15, -0.6, 0.15] : [-0.6, 0.15, 0.55, 0.15], el: [-1.3, -1.3], head: -0.62 }); break; }   // sprinter, eyes on the center line
+      case 'calm': set({ hipY: -0.05, kn: [0.48, 0.38], hp: [-0.3, -0.2], spread: [0.15 * w, 0.13 * w], lean: 0.18, side: 0.03 * g, sh: [-0.28 + r, 0.12, -0.24 + r, 0.12], el: [-0.55, -0.6], head: -0.08 }); break;
+      case 'hip': set({ hipY: -0.07, kn: [0.62, 0.48], hp: [-0.36, -0.26], spread: [0.17 * w, 0.15 * w], lean: 0.24, side: -0.05, twist: -0.18, sh: [-0.5 + r, 0.28, -0.15, 0.42], el: [-0.9, -1.25], head: -0.12 }); break;   // ball cocked at the hip
+      default: Object.assign(p, this.poseIdle(a));
+    }
+    return p;
+  },
+  idleTense(team) {
+    // an opponent is winding up or a throw is live: everyone on this side sets (cached per frame)
+    const c = this._tense || (this._tense = { f: -1, v: [0, 0] });
+    if (c.f !== this.frame) { c.f = this.frame; c.v = [0, 1].map(t => this.all.some(o => o.active && o.team !== t && o.role === 'in' && (o.state === 'windup' || o.state === 'pwind' || o.state === 'pump')) || this.balls.some(b => b.state === 'flight' && b.team !== t) ? 1 : 0); }
+    return c.v[team];
+  },
+  lerpPose(p, q, k) {
+    for (const key of ['lean', 'twist', 'side', 'head', 'hipY', 'sq']) p[key] += (q[key] - p[key]) * k;
+    for (let i = 0; i < 4; i++) p.sh[i] += (q.sh[i] - p.sh[i]) * k;
+    for (let i = 0; i < 2; i++) { p.el[i] += (q.el[i] - p.el[i]) * k; p.hp[i] += (q.hp[i] - p.hp[i]) * k; p.kn[i] += (q.kn[i] - p.kn[i]) * k; p.spread[i] += (q.spread[i] - p.spread[i]) * k; }
+    return p;
+  },
+  poseReady(a, ctx) {
+    const L = a.idl || this.idleInit(a), t = this.frame / 60, A = this.rm ? 0.5 : 1;
+    if ((ctx === 'lineup') !== !!L.inLu) { L.inLu = ctx === 'lineup'; L.hold = 0; if (L.mix < 1) { L.mix = 1; L.cur = L.nxt; } }
+    const tense = ctx === 'lineup' ? 0.25 : this.idleTense(a.team), lull = !tense && !this.all.some(o => o.active && o.team !== a.team && o.held);
+    // stance schedule: the primary most of the time, the secondary (or hands-on-knees in a lull) for a few seconds, never in sync
+    if (--L.hold <= 0 && L.mix >= 1) {
+      // the lineup: rushers coil, the rest set in their own ready (MOVES.md rush_pickup: bent over on the back line, hands near the knees)
+      const luw = /coiled|wide|stagger|defender/.test(L.prim) ? L.prim : (L.lu === 'knees' && !L.knees ? 'stagger' : L.lu);
+      const want = ctx === 'lineup' ? luw
+        : L.cur !== L.prim ? L.prim : (lull && L.knees && L.rnd() < 0.35 ? 'knees' : (L.rnd() < 0.55 ? L.sec : L.prim));
+      if (want !== L.cur) { L.nxt = want; L.mix = 0; }
+      L.hold = Math.floor((want === L.prim ? 240 + 360 * L.rnd() : want === 'knees' ? 100 + 80 * L.rnd() : 120 + 150 * L.rnd()) / L.tempo);
+    }
+    let name = L.cur;
+    if (a.held && L.hip) name = 'hip';
+    let p = this.stancePose(a, name, L, t);
+    if (L.mix < 1) {   // 0.6 s transition with a small anticipation dip at the midpoint (load, then settle)
+      L.mix = Math.min(1, L.mix + 1 / 36); const k = L.mix * L.mix * (3 - 2 * L.mix);
+      if (!(a.held && L.hip)) this.lerpPose(p, this.stancePose(a, L.nxt, L, t), k);
+      p.hipY -= 0.05 * Math.sin(L.mix * Math.PI) * A; p.kn[0] += 0.18 * Math.sin(L.mix * Math.PI) * A; p.kn[1] += 0.18 * Math.sin(L.mix * Math.PI) * A;
+      if (L.mix >= 1) L.cur = L.nxt;
+    }
+    if (a.held && !L.hip) { p.sh[2] = -0.9; p.sh[3] = 0.35; p.el[1] = -1.5; p.twist -= 0.12; }   // ball at the chest
+    // tension: sink and bring the hands up toward set (TARGETING.md: crouched and set when a throw is coming)
+    if (tense) { const k = 0.42 * tense; p.hipY -= 0.06 * k; p.kn[0] += 0.3 * k; p.kn[1] += 0.3 * k; p.lean += 0.06 * k; if (!a.held) { p.sh[0] += (-1.05 - p.sh[0]) * k; p.sh[2] += (-1.05 - p.sh[2]) * k; p.el[0] += (-0.5 - p.el[0]) * k; p.el[1] += (-0.5 - p.el[1]) * k; } }
+    // weight shift: three mixed frequencies, biased to the player's favorite leg, moving the hips (a render offset) and loading one knee
+    const f = L.fq, ph = L.ph, s = Math.sin(t * 6.283 * f[0] + ph[0]) * 0.62 + Math.sin(t * 6.283 * f[1] + ph[1]) * 0.28 + Math.sin(t * 6.283 * f[2] + ph[2]) * 0.1;
+    const w = (s + 0.25 * L.leg) * (lull ? 1.25 : tense ? 0.5 : 1) * A, wl = Math.max(-1, Math.min(1, w));
+    p.side += 0.055 * wl; p.hipY -= 0.014 * Math.abs(wl); p.kn[0] += 0.16 * Math.max(0, wl); p.kn[1] += 0.16 * Math.max(0, -wl);
+    p.spread[0] += 0.04 * wl; p.spread[1] -= 0.04 * wl; a.lifeOffT = (a.lifeOffT || 0) + 0.045 * wl;
+    // breathing, slightly faster when tense
+    const br = Math.sin(t * 6.283 * (tense ? 0.45 : 0.28) * L.tempo + ph[1]); p.lean += 0.018 * br * A; p.sh[1] += 0.03 * br * A; p.sh[3] += 0.03 * br * A;
+    // fidgets: each player has five of the eight, on their own clock; none while tense
+    if (L.fid) {
+      const F = L.fid, u = Math.min(1, ++L.fidT / F.n);
+      if (tense && u < 0.7) L.fidT = Math.max(L.fidT, Math.floor(F.n * 0.7));   // cut it short and settle
+      this.idleFidget(a, p, F.k, u, A, L);
+      if (u >= 1) { L.fid = null; L.fidNext = Math.floor((lull ? 70 : 150) + (lull ? 160 : 260) * L.rnd() * (this.rm ? 2 : 1)); }
+    } else if (!tense && --L.fidNext <= 0 && L.mix >= 1) { const k = L.fids[Math.floor(L.rnd() * L.fids.length)]; L.fid = { k, n: IDLE_FID_N[k] }; L.fidT = 0; }
+    return p;
+  },
+  idleFidget(a, p, k, u, A, L) {
+    const e = Math.sin(u * Math.PI) * A, i = a.held ? 0 : L.hand, j = 1 - i;   // envelope: ease in and out; i is the free (or favorite) hand
+    switch (k) {
+      case 'shoulders': { const c = u * 6.283 * 2; p.sh[1] += 0.18 * Math.cos(c) * e; p.sh[3] += 0.18 * Math.cos(c + 0.6) * e; p.sh[0] += 0.22 * Math.sin(c) * e; if (!a.held) p.sh[2] += 0.22 * Math.sin(c + 0.6) * e; p.head += 0.06 * e; break; }
+      case 'wrists': p.sh[i * 2] += 0.55 * e; p.el[i] += (0.55 + 0.25 * Math.sin(u * 6.283 * 4)) * e; p.sh[i * 2 + 1] += 0.1 * Math.sin(u * 6.283 * 4) * e; break;
+      case 'toetap': { const g = L.leg > 0 ? 1 : 0, tap = Math.max(0, Math.sin(u * 6.283 * 2)); p.hp[g] -= 0.25 * e; p.kn[g] += 0.45 * tap * e; break; }
+      case 'sleeve': if (!a.held) { p.sh[j * 2] += (-1.35 - p.sh[j * 2]) * e; p.sh[j * 2 + 1] += (-0.55 - p.sh[j * 2 + 1]) * e; p.el[j] += (-1.85 - p.el[j]) * e; p.head += 0.12 * e; } break;   // tug the opposite sleeve
+      case 'lookback': p.twist += 0.32 * (L.leg > 0 ? 1 : -1) * e; p.head -= 0.08 * e; break;
+      case 'reset': { const dip = Math.sin(Math.min(1, u * 1.6) * Math.PI), pop = u > 0.62 ? Math.sin((u - 0.62) / 0.38 * Math.PI) : 0; p.hipY += (-0.11 * dip + 0.025 * pop) * A; p.kn[0] += 0.5 * dip * A; p.kn[1] += 0.5 * dip * A; p.hp[0] -= 0.25 * dip * A; p.hp[1] -= 0.25 * dip * A; break; }
+      case 'kneebounce': { const b = Math.abs(Math.sin(u * Math.PI * 3)); p.kn[0] += 0.28 * b * e; p.kn[1] += 0.28 * b * e; p.hipY -= 0.035 * b * e; break; }
+      case 'clap': if (!a.held) { const c = Math.abs(Math.sin(u * Math.PI * 2.5)); p.sh[0] += (-1.25 - p.sh[0]) * e; p.sh[2] += (-1.25 - p.sh[2]) * e; p.sh[1] = p.sh[1] * (1 - e) + 0.32 * c * e; p.sh[3] = p.sh[3] * (1 - e) + 0.32 * c * e; p.el[0] += (-0.55 - p.el[0]) * e; p.el[1] += (-0.55 - p.el[1]) * e; } break;
+    }
+  },
+  poseBenchVar(a) {
+    // out players: their own sideline stance (hands on hips, clapping, leaning, crouched), switching now and then; a catch still lifts the arms
+    const L = a.idl || this.idleInit(a), t = this.frame / 60, A = this.rm ? 0.5 : 1;
+    if (L.bench == null || --L.benchHold <= 0) { const opts = ['hips', 'clapper', 'leaner', 'croucher']; const first = L.bench == null; L.bench = first ? opts[Math.floor(hash01(a.key + 'bn' + a.team) * 4)] : (L.rnd() < 0.55 ? L.bench : opts[Math.floor(L.rnd() * 4)]); L.benchHold = 240 + Math.floor(300 * L.rnd()); }
+    if (a.cheerT > 0) return this.poseBench(a);
+    const p = this.bp(a), s = Math.sin(t * 6.283 * L.fq[0] + L.ph[0]) * 0.7 + Math.sin(t * 6.283 * L.fq[1] + L.ph[1]) * 0.3;
+    switch (L.bench) {
+      case 'hips': Object.assign(p, { hipY: -0.03, kn: [0.25, 0.12], hp: [-0.15, -0.05], lean: 0.08, side: 0.05 * L.leg, sh: [0.35, 0.75, 0.35, 0.75], el: [-1.75, -1.75], head: 0 }); break;
+      case 'clapper': { const c = Math.floor(t * 0.4 + L.ph[2]) % 3 === 0 ? Math.abs(Math.sin(t * 6.283 * 1.8)) : 0.6; Object.assign(p, { hipY: -0.04, kn: [0.3, 0.3], hp: [-0.18, -0.18], lean: 0.12, sh: [-1.15, 0.05 + 0.3 * c * A, -1.15, 0.05 + 0.3 * c * A], el: [-0.95, -0.95] }); break; }
+      case 'leaner': Object.assign(p, { hipY: -0.06, kn: [0.6, 0.55], hp: [-0.55, -0.5], lean: 0.6, sh: [-0.45, 0.2, -0.5, 0.2], el: [-0.35, -0.4], head: -0.45 }); break;   // leaning in, hands on the thighs
+      case 'croucher': Object.assign(p, { hipY: -0.36, kn: [1.75, 1.7], hp: [-1.35, -1.3], spread: [0.3, 0.3], lean: 0.45, sh: [-0.6, 0.3, -0.6, 0.3], el: [-1.2, -1.2], head: -0.35 }); break;
+    }
+    p.side += 0.04 * s * A; p.kn[0] += 0.1 * Math.max(0, s) * A; p.kn[1] += 0.1 * Math.max(0, -s) * A;
+    return p;
+  },
+});
+
 const API = {
   version: '2.0.0',
   mount(el, opts) { if (G) G.destroy(); G = new Game(typeof el === 'string' ? document.querySelector(el) : el, opts); return API; },
