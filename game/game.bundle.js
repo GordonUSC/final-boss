@@ -5184,17 +5184,25 @@ class Game {
     // insets only grow while the stage keeps its size (the dash meter widens with its hint, banners come and go), so the lens never pumps
     const keep = this._camSafe && this._camSafeW === this.W && this._camSafeH === this.H ? this._camSafe : null;
     const W = this.W, H = this.H, st = this.$.stage.getBoundingClientRect(), U = { x0: 0, y0: 0, x1: W, y1: H }, G = 6;
-    const box = (els) => { let r = null; for (const e of els) { if (!e || e.closest('[hidden]')) continue; const b = e.getBoundingClientRect(); if (!b.width || !b.height || getComputedStyle(e).visibility === 'hidden') continue;
-      const q = { x0: b.left - st.left - G, y0: b.top - st.top - G, x1: b.right - st.left + G, y1: b.bottom - st.top + G }; r = r ? { x0: Math.min(r.x0, q.x0), y0: Math.min(r.y0, q.y0), x1: Math.max(r.x1, q.x1), y1: Math.max(r.y1, q.y1) } : q; } return r; };
+    // only VISIBLE in-play HUD counts: not display:none, visibility:hidden or faded out (on desktop the hidden playbook card sits at the
+    // bottom at opacity 0, and once was read as a 1022 px top band), not off the stage, not a full-stage container
+    const shown = (e) => { if (!e || e.closest('[hidden]')) return false; for (let n = e; n && n !== this.root; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) return false; } return true; };
+    const rect = (e) => { if (!shown(e)) return null; const b = e.getBoundingClientRect(); if (b.width < 2 || b.height < 2) return null;
+      const q = { x0: b.left - st.left - G, y0: b.top - st.top - G, x1: b.right - st.left + G, y1: b.bottom - st.top + G };
+      if (q.x1 <= 0 || q.y1 <= 0 || q.x0 >= W || q.y0 >= H || (b.width > W * 0.9 && b.height > H * 0.5)) return null; return q; };
+    const box = (els) => { let r = null; for (const e of els) { const q = rect(e); if (q) r = r ? { x0: Math.min(r.x0, q.x0), y0: Math.min(r.y0, q.y0), x1: Math.max(r.x1, q.x1), y1: Math.max(r.y1, q.y1) } : q; } return r; };
     const q = (sel) => [...this.root.querySelectorAll(sel)];
-    // the top band: the HUD bar and the playbook card always cut from the top (banners and pops live there)
-    const top = box([...q('.fbg-hud'), ...q('.fbg-coach')]); if (top && top.y1 > 0 && top.y0 < H * 0.5) U.y0 = Math.max(U.y0, top.y1);
-    for (const r of [box(q('.fbg-stick')), box(q('.fbg-tb')), box([...q('.fbg-meter'), ...q('.fbg-mhint')])]) {
+    // the top band: each HUD piece that sits in the top half cuts from the top (banners and pops live there); a piece lower down is an obstacle
+    const low = [];
+    for (const e of [...q('.fbg-hud'), ...q('.fbg-coach')]) { const r = rect(e); if (!r) continue; if (r.y0 < H * 0.3) U.y0 = Math.max(U.y0, r.y1); else low.push(r); }
+    for (const r of [box(q('.fbg-stick')), box(q('.fbg-tb')), box([...q('.fbg-meter'), ...q('.fbg-mhint')]), ...low]) {
       if (!r || r.x1 <= U.x0 || r.x0 >= U.x1 || r.y1 <= U.y0 || r.y0 >= U.y1) continue;
       const opts = [{ x0: r.x1 }, { x1: r.x0 }, { y1: r.y0 }, { y0: r.y1 }].map(o => Object.assign({}, U, o)).filter(o => o.x1 - o.x0 > W * 0.3 && o.y1 - o.y0 > H * 0.3);
       if (!opts.length) continue;
       opts.sort((a, b) => (b.x1 - b.x0) * (b.y1 - b.y0) - (a.x1 - a.x0) * (a.y1 - a.y0)); Object.assign(U, opts[0]);
     }
+    // sane caps: the top band at most 25% of the height, each side and the bottom at most 30%
+    U.y0 = Math.min(U.y0, H * 0.25); U.y1 = Math.max(U.y1, H * 0.7); U.x0 = Math.min(U.x0, W * 0.3); U.x1 = Math.max(U.x1, W * 0.7);
     this._camSafeF = this.frame; this._camSafeW = W; this._camSafeH = H;
     const S = { l: U.x0, r: W - U.x1, t: U.y0, b: H - U.y1 }; if (keep) for (const k in S) S[k] = Math.max(S[k], keep[k]);
     return (this._camSafe = S);
@@ -5214,6 +5222,8 @@ class Game {
     const ca = ((A1 + hx * cw) + (A2 + lx * cw)) / 2, cb = ((B1 + hy * cw) + (B2 + ly * cw)) / 2;
     out.p.set(0, 0, 0).addScaledVector(r, ca).addScaledVector(u, cb).addScaledVector(f, cw);
     out.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(r, u, f.clone().negate())); out.fov = fov;
+    // a fit is only trusted inside the arena's reach (camera far plane 220 m); anything else falls back to the game framing, never a black frame
+    const o = out.p; out.ok = hx > lx && hy > ly && isFinite(cw) && isFinite(o.x + o.y + o.z) && Math.abs(o.x) < 70 && o.y > 1 && o.y < 90 && Math.abs(o.z) < 80;
     return out;
   }
   // the pose of a TV view this frame. Margins [left, right, bottom, top] keep the court clear of the HUD: in a tall frame the score and
@@ -5239,7 +5249,8 @@ class Game {
   camTV(nowMs, rf, sx, sy) {
     const c = this.camera, m = this.camMode, P = this._camPose || (this._camPose = { p: new THREE.Vector3(), q: new THREE.Quaternion(), fov: 34 });
     if (m === 'game') { P.p.copy(c.position); P.q.copy(c.quaternion); P.fov = this.view.fov; }
-    else { this.camPose(m, rf, P); P.p.x += sx; P.p.y += sy; }
+    else { this.camPose(m, rf, P); P.p.x += sx; P.p.y += sy;
+      if (!P.ok) { this.camFail = (this.camFail || 0) + 1; this.camE = null; P.p.copy(c.position); P.q.copy(c.quaternion); P.fov = this.view.fov; } }
     let k = 1;
     if (this.camX) { const t = Math.min(1, (nowMs - this.camT0) / 400); k = t * t * (3 - 2 * t); if (t >= 1) this.camX = 0; }
     if (k < 1 && this.camFrom) { c.position.copy(this.camFrom.p).lerp(P.p, k); c.quaternion.copy(this.camFrom.q).slerp(P.q, k); c.fov = this.camFrom.fov + (P.fov - this.camFrom.fov) * k; }
