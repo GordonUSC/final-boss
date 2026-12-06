@@ -47,12 +47,14 @@ After that first match, `fbg-ftue=done` is saved. The second match shows the rul
 - **Sure first shot.** Until your first hit (up to 4 throws), the throw aims at the nearest opponent who is not holding a ball or braced to catch. Opponents do not see it in time, and its contact radius is 1.7x. A hit is still a normal out.
 - **Softer hands against you.** The warm-up opponent's catch chance on your throws is x0.5.
 - **Space to learn.** For the first 20 s (or until your first hit), AI throwers pick someone else when they can.
-- **A set-up catch.** The lob is thrown at 0.55x speed, aimed at the chest. A CATCH tap any time in the last 0.75 s counts as a clean catch, facing any way. The catch rule is unchanged: the thrower is out and your teammate comes back.
+- **A set-up catch.** The lob is thrown at 0.55x speed, aimed at the chest. A CATCH tap any time while the lob is in the air counts as a clean catch, facing any way. The catch rule is unchanged: the thrower is out and your teammate comes back.
 - **A teammate pass** after 5 s with no ball.
 - **Weaker opponent.**
   - Worlds: the first match's ratings are lowered by 0.12, and Mixed Foam's first opponent is Côte d'Ivoire.
   - Sin City: the opponent is THE SHELLEBRITIES, the "easy" boss team ("would rather sing than sting").
 - **The ro-sham-bo draw** (Sin City, game 1 only) goes to the newcomer's team. It is a random draw, fixed once.
+- **No fact card in the first match** (Sin City game 2), and later rules cards in the first match show one rule, not six.
+- **No "MISS" pop over an opponent who dodged your throw**; you get "CLOSE!" instead.
 - **No dead ball from not knowing the rule.** A THROW tap on an uncleared rushed ball is held, with a RUN BACK prompt.
 
 ## Everyone included

@@ -2916,9 +2916,9 @@ class Game {
       : '<span class="fbg-kbd">Arrows</span>/<span class="fbg-kbd">WASD</span> move, double-tap to dash. <span class="fbg-kbd">J</span>' + (this.native ? '/<span class="fbg-kbd">Left click</span>' : '') + ' throw, <span class="fbg-kbd">K</span>' + (this.native ? '/<span class="fbg-kbd">Right click</span>' : '') + ' catch (hold to duck), <span class="fbg-kbd">L</span> jump, <span class="fbg-kbd">Shift</span> or <span class="fbg-kbd">E</span> pass, <span class="fbg-kbd">Q</span> switch.';
     this.$.vs.innerHTML = `<div class="fbg-rps fbg-brief" role="dialog" aria-label="${title} rules"><h3>${title}</h3>
       <p class="fbg-bwho">${this.lastCtl < 0 ? 'Ro-sham-bo decides who rushes the 3 balls. After that, the 3 balls alternate every game.' : (this.lastCtl === 1 ? HOMEN() + ' rushes the 3 balls on its right this game. ' + this.opp.name + ' rush the 2 on theirs.' : '' + this.opp.name + ' rush the 3 balls on their right this game. FINAL BOSS rushes the 2 on its right.')}</p>
-      <p>Out by a live ball, a caught throw, or crossing the center or a side line. Clear the other team to win the game.</p>
-      <ul class="fbg-rules">${rules.map(r => `<li>${ruleIcon(r[0])}<b>${r[1]}</b><span>${r[2]}</span></li>`).join('')}</ul>
-      <p class="fbg-bctl">${ctl}</p>
+      ${this.ftueOn() ? '' : '<p>Out by a live ball, a caught throw, or crossing the center or a side line. Clear the other team to win the game.</p>'}
+      <ul class="fbg-rules${this.ftueOn() ? ' one' : ''}">${(this.ftueOn() ? [rules[[2, 0, 1, 3, 5, 4][(this.gameNo - 2) % 6]]] : rules).map(r => `<li>${ruleIcon(r[0])}<b>${r[1]}</b><span>${r[2]}</span></li>`).join('')}</ul>
+      ${this.ftueOn() ? '' : `<p class="fbg-bctl">${ctl}</p>`}
       <button type="button" class="fbg-btn fbg-bgo">READY <small>${touch ? 'tap' : 'Enter'}</small></button><i class="fbg-btime"></i></div>`;
     this.$.vs.hidden = false; this.$.vs.classList.add('live');
     const go = this.$.vs.querySelector('.fbg-bgo'); go.addEventListener('click', () => { this.briefGo = true; });
@@ -2931,8 +2931,8 @@ class Game {
     if (this.briefT > 20 && (this.briefGo || this.edge.enter || this.edge.throw)) this.briefGo = true;
     this.edge = {};
     // first game waits for READY (20 s safety); between games the card flashes for 6 s, READY skips it
-    const lim = this.lastCtl < 0 ? (this.simAll ? 1200 : Infinity) : (WC.on ? 200 : 360);   // v2 (critique L2): World Champions sets turn over faster   // dot 10/26: game 1's rules wait for READY; later games keep the timed flash
-    if (lim === 360) { const bar = this.$.vs.querySelector('.fbg-btime'); if (bar) bar.style.transform = `scaleX(${Math.max(0, 1 - this.briefT / lim).toFixed(3)})`; }
+    const lim = this.lastCtl < 0 ? (this.simAll ? 1200 : Infinity) : (this.ftueOn() ? 150 : WC.on ? 200 : 360);   // wc-ftue: first match, quicker turnover; v2 (critique L2): World Champions sets turn over faster   // dot 10/26: game 1's rules wait for READY; later games keep the timed flash
+    if (lim === 360 || lim === 150) { const bar = this.$.vs.querySelector('.fbg-btime'); if (bar) bar.style.transform = `scaleX(${Math.max(0, 1 - this.briefT / lim).toFixed(3)})`; }
     if (this.briefGo || this.briefT > lim) { this.$.vs.classList.remove('live'); this.afterBrief(); }
   }
   afterBrief() {
@@ -2940,6 +2940,7 @@ class Game {
     // Sin City: ro-sham-bo for the first game only, then the 3 balls alternate every game
     if (this.lastCtl < 0) return this.startRPS();
     const w = 1 - this.lastCtl; this.rpsWinner = w;
+    if (this.ftueOn()) this.ftueCheer('GAME ' + this.gameNo + ": YOU'VE GOT THIS", 'Same moves: grab, throw, catch');
     this.$.vs.hidden = true; this.placeRushBalls(w);
     this.phase = 'lineup'; this.lineT = 0;
     this.popCenter('READY', 'big', 0.45, 0.75); this.sfx.vo('vo_ready', 2); this.ref((w === 0 ? HOMEN() : '' + this.opp.name + '') + ' has the 3 balls. Rush only your right'); this.showLanes(true);
@@ -4211,6 +4212,7 @@ class Game {
       this.placeBallMesh(B); return;
     }
     if (B.state === 'flight') {
+      if (B.ftueSlow && B.target && B.target.role === 'in') { const t = B.target, sp = Math.hypot(B.vx, B.vz) || 1, dx = t.x - B.x, dz = t.z - B.z, d = Math.hypot(dx, dz) || 1; if (d > 0.6) { B.vx += (dx / d * sp - B.vx) * 0.12; B.vz += (dz / d * sp - B.vz) * 0.12; } }   // wc-ftue: the set-up lob follows the newcomer, so moving never makes it miss
       if (B.type === 'hook' && B.age === 24 && B.live !== null) {
         const t = this.nearestFoe(B); if (t) { const sp = Math.hypot(B.vx, B.vz); const want = Math.atan2(t.z - B.z, t.x - B.x); const cur = Math.atan2(B.vz, B.vx); let d = want - cur; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; d = Math.max(-60 * DEG, Math.min(60 * DEG, d)); const n = cur + d; B.vx = Math.cos(n) * sp; B.vz = Math.sin(n) * sp; B.target = t; this.burst(B.x, B.h, B.z, '#ff6b4a', 6); }
       }
@@ -4335,7 +4337,7 @@ class Game {
     const fr = f.ai && f.ai.react;
     if (fr && fr.aware && fr.B === B && fr.done && DODGES.has(fr.kind) && f.state !== 'hitstun') {
       const base = { lean: 0.55, spin: 0.6, dive: 0.75, matador: 0.85 }[fr.kind], foot = (f.rt || FB_BASE).foot;
-      if (Math.random() < base * (0.5 + 0.55 * foot)) { B.hitSet.add(f); this.awStat('evadeOK_' + this.dodgeTier(f)); this.pop(f, 'MISS', 'tiny ' + (f.team === 0 ? 'gold sh0' : 'lime sh1')); return; }
+      if (Math.random() < base * (0.5 + 0.55 * foot)) { B.hitSet.add(f); this.awStat('evadeOK_' + this.dodgeTier(f)); if (!(B.byUser && this.ftueOn())) this.pop(f, 'MISS', 'tiny ' + (f.team === 0 ? 'gold sh0' : 'lime sh1')); return; }
       this.awStat('evadeFail_' + this.dodgeTier(f));
     }
     if (this.abEvade(f, B)) return;
@@ -5736,7 +5738,7 @@ Object.assign(Game.prototype, {
     return FACT_CARDS.find(c => c.id === id) || A[0];
   },
   preloadFact() { if (!this.factNext) this.factNext = this.nextFact(); const c = this.factNext; this.sfx.loadOne('fact_sting', this.sfx.base + 'fact_sting.mp3'); this.sfx.loadOne('fact_' + c.id, this.sfx.base + 'fact_' + c.id + '.mp3'); const im = new Image(); im.src = this.base + 'assets/facts/spots/spot-' + c.spot + (this.edition === 'mobile' ? '-384.webp' : '.webp'); },
-  factWanted() { return !WC.on && !this.ot && !this.sudden && this.lastCtl >= 0 && this.gameNo > 1 && this.gameNo % 2 === 0 && this.opts.facts !== false; },
+  factWanted() { return !WC.on && !this.ftueOn() && !this.ot && !this.sudden && this.lastCtl >= 0 && this.gameNo > 1 && this.gameNo % 2 === 0 && this.opts.facts !== false; },
   startFact(after) {
     const card = this.factNext || this.nextFact(); this.factNext = null;
     this.factPrev = this.phase; this.factAfter = after || null; this.phase = 'fact'; this.factT = 0; this.factExit = null; this.factCard = card;
@@ -6811,6 +6813,7 @@ Object.assign(Game.prototype, {
   wcAfterBrief() {
     WCF.hide(true);
     this.$.vs.hidden = true; this.wcPlaceRush(); this.rpsWinner = 0;
+    if (this.ftueOn() && this.wcS && this.wcS.setNo > 1) this.ftueCheer('SET ' + this.wcS.setNo + ": YOU'VE GOT THIS", 'Same moves: grab, throw, catch');
     this.phase = 'lineup'; this.lineT = 0;
     this.popCenter('LINE UP', 'big', 0.45, 0.75); this.sfx.vo('vo_ready', 2);
     this.ref(WC.fmt === 'foam' ? 'Opening Rush: 3 balls each, on your right' : 'Opening Rush: 2 on your left, the center ball is open');
@@ -7761,7 +7764,7 @@ Object.assign(Game.prototype, {
       f.throws++; f.myBall = B; this.ftuePrompt('', '');
       if (f.hits === 0 && f.throws <= 4) B.ftueSure = true;
     }
-    if (a.ftueLob && B.type !== 'pass' && B.target === this.user) { B.ftueSlow = true; f.lobBall = B; a.ftueLob = false; }
+    if (a.ftueLob && B.type !== 'pass' && B.target === this.user) { B.ftueSlow = true; B.ftueRel = this.wf || 0; f.lobBall = B; a.ftueLob = false; }
     else if (a.ftueLob) { a.ftueLob = false; if (f.lob === a) f.lob = null; }
   },
   ftueTarget(a, foes) {
@@ -7771,9 +7774,9 @@ Object.assign(Game.prototype, {
     return null;
   },
   ftueCatchAssist(f, B) {
-    // the set-up lob: a tap any time in the last 0.75 s, facing any way, is a clean catch. The catch rule itself (catch = thrower out, teammate back) is unchanged
+    // the set-up lob: a CATCH tap any time while it is in the air, facing any way, is a clean catch. The catch rule itself (catch = thrower out, teammate back) is unchanged
     if (!B.ftueSlow || f !== this.user || f.held) return false;
-    if ((this.wf || 0) - f.catchF <= 45 && f.catchF > 0) { B.ftueCaught = true; this.doCatch(f, B, true); return true; }
+    if (f.catchF > 0 && f.catchF >= (B.ftueRel || 0) - 10) { B.ftueCaught = true; this.doCatch(f, B, true); return true; }   // any CATCH tap while the lob is in the air
     return false;
   },
   ftueOnCatch(f, back) {
