@@ -1753,12 +1753,12 @@ class Game {
     let P;
     switch (s) {
       case 'idle': P = a.role === 'outline' ? this.poseBench(a) : (a.hasBall ? this.poseHold(a) : this.poseIdle(a)); k = a.riseF > 0 ? 0.15 : 0.25; break;
-      case 'block': P = this.poseCatch(a); k = a.st < 4 ? 0.9 : 0.3; break;
+      case 'block': if (this.mvAI(a) && t >= 10) { P = this.poseHold(a); const d = Math.max(0, 1 - (t - 10) / 14); P.kn = [0.95 + 0.5 * d, 0.95 + 0.5 * d]; P.hipY -= 0.2 * d; P.head += 0.3 * d; k = 0.2; } else { P = this.poseCatch(a); k = a.st < 4 ? 0.9 : 0.3; } break;
       case 'walk': P = this.poseWalk(a); k = a.riseF > 0 ? 0.15 : 0.3; break;
       case 'run': P = this.poseRun(a); k = 0.45; break;
       case 'squat': P = this.poseSquat(a); k = 0.6; break;
       case 'air': P = this.poseAir(a); k = 0.35; break;
-      case 'land': P = this.poseSquat(a, 1 - t / 6); k = 0.6; break;
+      case 'land': P = this.poseSquat(a, 1 - t / (this.mvAI(a) ? MV.land : 6)); k = 0.6; break;
       case 'windup': case 'pwind': P = this.poseWind(a, s === 'pwind'); k = s === 'pwind' ? 0.35 : 0.5; break;
       case 'release': case 'prel': P = this.poseRelease(a, s === 'prel'); k = 0.85; break;
       case 'recover': case 'prec': P = this.poseRecover(a); k = 0.25; break;
@@ -1775,7 +1775,8 @@ class Game {
       case 'walkin': P = this.poseWalk(a); k = 0.3; break;
       case 'drop': P = this.poseHit(a); k = 0.3; break;
       case 'teeter': P = this.poseTeeter(a); k = 0.5; break;
-      case 'pump': P = a.st < 8 ? this.poseWind(a, false) : this.poseHold(a); k = 0.55; break;
+      case 'pump': if (WC.on) { P = t < MV.pumpCock ? this.poseWind(a, false, MV.pumpCock) : t < MV.pumpPush ? this.poseRelease(a, false) : this.poseHold(a); k = t < MV.pumpPush ? 0.55 : 0.3; }   // cock, then the forward push with the ball kept (the sell)
+        else { P = a.st < 8 ? this.poseWind(a, false) : this.poseHold(a); k = 0.55; } break;
       case 'lean': P = this.poseLean(a); k = t < 3 ? 0.7 : 0.4; break;
       case 'spin': P = this.poseRun(a); P.twist = Math.sin(t * 0.8) * 0.6; P.lean = 0.25; k = 0.5; break;
       case 'matador': P = this.poseLean(a); P.sh = [-2.6, 0.9, -2.6, 0.9]; P.twist = 0.7; k = 0.8; break;
@@ -1785,6 +1786,7 @@ class Game {
     }
     if (gait) this.styleCourtGait(a, P, gait);
     if (a.riseF > 0) a.riseF--;
+    if (a.scoopF > 0) { a.scoopF--; if (s === 'idle' || s === 'walk' || s === 'run') { P = this.poseScoop(a); k = 0.5; } }
     a.setExpr(exprFor(a, this));
     a.tgt = P; this.blend(a, k); this.place(a);
   }
@@ -1829,24 +1831,38 @@ class Game {
       0.13 + Math.max(0, side) * clearance * (0.31 - swing * 0.14)];
   }
   bp(a) { return a.blankPose(); }
+  // World Champions move timing (MV, from MOVES.md) for AI athletes; the human and every other mode keep TUNE
+  mvAI(a) { return WC.on && a !== this.user; }
+  thrN(a, key) {
+    if (!this.mvAI(a)) return TUNE[key];
+    const c = WC.fmt === 'cloth' ? MV.cloth[{ rel: 'rel', rec: 'rec', pRec: 'pRec' }[key]] : null;
+    return c != null ? c : (MV.ai[key] != null ? MV.ai[key] : TUNE[key]);
+  }
+  poseScoop(a) {
+    // rush pickup: bent deep at the ball, one arm straight down scooping it, then up to the chest (MOVES.md rush_pickup)
+    const p = this.poseHold(a), r = a.scoopF / MV.scoop, d = Math.min(1, r * 1.6);
+    p.lean = 0.42 + 0.85 * d; p.hipY = -0.13 - 0.25 * d; p.kn = [0.95 + 0.6 * d, 0.95 + 0.4 * d]; p.hp = [-0.62 - 0.6 * d, -0.62 - 0.35 * d];
+    p.sh[2] = -0.9 * (1 - d) - 0.35 * d; p.el[1] = -1.5 * (1 - d) - 0.1 * d; p.head = -0.25 + 0.3 * d; return p;
+  }
   poseIdle(a) { const p = this.bp(a); const t = (this.frame + a.num.length * 17) * 0.09; if (a.role !== 'in') { p.hipY = -0.02; p.kn = [0.25, 0.25]; p.hp = [-0.12, -0.12]; p.sh = [-0.5, 0.2, -0.5, 0.2]; p.el = [-1.0, -1.0]; return p; } p.hipY = Math.sin(t) * 0.02 - 0.13; p.kn = [0.95, 0.95]; p.hp = [-0.62, -0.62]; p.spread = [0.2, 0.2]; p.lean = 0.42 + Math.sin(t) * 0.025; p.sh = [-0.85, 0.38, -0.85, 0.38]; p.el = [-0.95, -0.95]; p.head = -0.25 + Math.sin(t * 0.5) * 0.05; return p; }
   poseHold(a) { const p = this.poseIdle(a); p.sh[2] = -0.9; p.sh[3] = 0.35; p.el[1] = -1.5; p.twist = -0.15; return p; }
   poseWalk(a) { const p = this.bp(a); const ph = a.st * 0.32 + (a.num.length); const s = Math.sin(ph); p.hp = [s * 0.55 - 0.1, -s * 0.55 - 0.1]; p.kn = [Math.max(0, -Math.cos(ph)) * 0.8 + 0.15, Math.max(0, Math.cos(ph)) * 0.8 + 0.15]; p.sh = [-s * 0.5 - 0.1, 0.15, s * 0.5 - 0.1, 0.15]; p.el = [-0.7, -0.7]; p.hipY = Math.abs(Math.cos(ph)) * 0.04 - 0.02; p.lean = 0.14; if (a.hasBall) { p.sh[2] = -0.9; p.el[1] = -1.5; } return p; }
   poseRun(a) { const p = this.bp(a); const ph = (a.runF / TUNE.stepF) * Math.PI; const s = Math.sin(ph); p.hp = [s * 1.0 - 0.25, -s * 1.0 - 0.25]; p.kn = [Math.max(0, -Math.cos(ph)) * 1.5 + 0.3, Math.max(0, Math.cos(ph)) * 1.5 + 0.3]; p.sh = [-s * 1.1, 0.12, s * 1.1, 0.12]; p.el = [-1.5, -1.5]; p.hipY = Math.abs(Math.sin(ph)) * 0.08 - 0.05; p.lean = 0.42; p.sq = 1 + Math.abs(Math.cos(ph)) * 0.04; if (a.hasBall) { p.sh[2] = -0.7 + s * 0.3; p.el[1] = -1.7; } return p; }
   poseSquat(a, f = 1) { const p = this.bp(a); p.hipY = -0.2 * f; p.kn = [1.3 * f, 1.3 * f]; p.hp = [-0.9 * f, -0.9 * f]; p.lean = 0.45 * f; p.sh = [0.5 * f, 0.2, 0.5 * f, 0.2]; p.sq = 1 - 0.14 * f; if (a.cheer) { p.sh = [-2.8, 0.3, -2.8, 0.3]; } return p; }
   poseAir(a) { const p = this.bp(a); const up = a.vh > 0; p.kn = up ? [0.4, 1.4] : [1.2, 0.6]; p.hp = up ? [-0.3, -1.0] : [-0.9, -0.3]; p.sh = [-2.4, 0.4, -2.4, 0.4]; p.el = [-0.4, -0.4]; p.lean = 0.1; p.sq = up ? 1.12 : 1.04; if (a.hasBall) { p.sh = [-1.2, 0.3, 2.6, 0.2]; p.el = [-0.5, -1.2]; p.twist = -0.6; } if (a.state === 'air' && a.airF > 26) p.sq = 1; if (a.boss && this.phase === 'p2intro') { p.sh = [-1.4, 1.2, -1.4, 1.2]; } return p; }
-  poseWind(a, power) {
-    const p = this.bp(a); const n = power ? TUNE.pWind : TUNE.wind; const f = Math.min(1, a.st / n);
+  poseWind(a, power, nOver) {
+    const p = this.bp(a); const mv = this.mvAI(a), n = nOver || this.thrN(a, power ? 'pWind' : 'wind') * (a.windMul || 1); const f = Math.min(1, a.st / (mv ? 0.7 * n : n));
     const e = 1 - Math.pow(1 - f, 3);
     if (a.passing) { p.sh = [-0.9 * e, 0.2, -0.9 * e, -0.2]; p.el = [-0.9, -0.9]; p.lean = 0.05; p.kn = [0.3, 0.3]; return p; }
     p.twist = -0.9 * e * (power ? 1.25 : 1); p.lean = -0.18 * e - (power ? 0.12 : 0); p.side = -0.08 * e;
     p.sh = [-1.3 * e, 0.3, 2.5 * e + (power ? 0.4 : 0), 0.35]; p.el = [-0.3, -1.4 * e];
+    if (mv && WC.fmt === 'cloth') { p.el[1] = -0.6 * e; p.sh[2] = 2.2 * e + (power ? 0.4 : 0); }   // cloth palm grip: ball carried back at arm's length
     p.hp = [-0.6 * e, 0.35 * e]; p.kn = [0.3, 0.75 * e]; p.hipY = -0.08 * e; p.sq = 1 - 0.07 * e;
     if (a.state === 'air' || a.h > 0) { p.hp = [-0.8, -0.2]; p.kn = [1.0, 0.6]; }
     return p;
   }
   poseRelease(a, power) { const p = this.bp(a); if (a.passing) { p.sh = [-1.6, 0.1, -1.6, -0.1]; p.el = [-0.2, -0.2]; p.lean = 0.25; return p; } p.twist = 0.85; p.lean = 0.45; p.sh = [0.6, 0.3, -1.9, 0.15]; p.el = [-0.6, -0.15]; p.hp = [0.35, -0.85]; p.kn = [0.7, 0.2]; p.hipY = -0.05; p.sq = power ? 1.12 : 1.07; return p; }
-  poseRecover(a) { const p = this.bp(a); const f = Math.min(1, a.st / 10); p.twist = 0.9 * (1 - f) + 0.1; p.lean = 0.45 * (1 - f) + 0.12; p.sh = [0.3, 0.3, -0.9 + 0.5 * f, -0.4 * (1 - f)]; p.el = [-0.8, -0.6]; p.hp = [0.25 * (1 - f), -0.6 * (1 - f)]; p.kn = [0.5, 0.3]; return p; }
+  poseRecover(a) { const p = this.bp(a); const f = Math.min(1, a.st / (this.mvAI(a) ? 0.6 * this.thrN(a, a.state === 'prec' ? 'pRec' : 'rec') : 10)); p.twist = 0.9 * (1 - f) + 0.1; p.lean = 0.45 * (1 - f) + 0.12; p.sh = [0.3, 0.3, -0.9 + 0.5 * f, -0.4 * (1 - f)]; p.el = [-0.8, -0.6]; p.hp = [0.25 * (1 - f), -0.6 * (1 - f)]; p.kn = [0.5, 0.3]; return p; }
   poseCatchReady(a) { const p = this.bp(a); p.sh = [-1.45, 0.45, -1.45, 0.45]; p.el = [-0.35, -0.35]; p.kn = [0.6, 0.6]; p.hp = [-0.4, -0.4]; p.lean = 0.28; p.hipY = -0.07; p.head = 0.15; return p; }
   poseCatch(a) { const p = this.bp(a); const f = Math.min(1, a.st / 5); p.sh = [-0.85, -0.1, -0.85, -0.1]; p.el = [-1.9, -1.9]; p.lean = -0.3 * (1 - f) + 0.1; p.kn = [0.7, 0.7]; p.hp = [-0.3, -0.3]; p.sq = a.st < 3 ? 0.88 : 1; p.hipY = -0.05; return p; }
   poseBobble(a) { const p = this.bp(a); const w = Math.sin(a.st * 0.9); p.sh = [-1.9 + w * 0.6, 0.4, -1.9 - w * 0.6, 0.4]; p.el = [-0.6, -0.6]; p.lean = -0.1; p.head = -0.25; p.kn = [0.5, 0.5]; return p; }
@@ -3223,7 +3239,7 @@ class Game {
   control(a, it) {
     a.st++;
     if (a.catchCool > 0) a.catchCool--;
-    if (a.role === 'outline') { this.walkTo(a, a.qx, a.qz, 3.6); return; }
+    if (a.role === 'outline') { this.walkTo(a, a.qx, a.qz, WC.on ? MV.walkOff : 3.6); return; }   // World Champions: walk off at a real 2.2 m/s
     if (a.role === 'returning') {
       a.backF++;
       const tx = a.side * 6.2, tz = -HZ + 1.0;
@@ -3236,14 +3252,14 @@ class Game {
     const st = a.state;
     switch (st) {
       case 'squat': if (a.st >= 4) { a.set('air'); a.vh = GRAV * (TUNE.airF / 60) / 2 * (a.jumpMul || 1); a.jumpMul = 0; a.airF = 0; } return;
-      case 'land': if (a.st >= 6 + (a.landHold || 0)) { a.landHold = 0; a.set('idle'); } return;
-      case 'windup': case 'pwind': { const n = st === 'pwind' ? TUNE.pWind : TUNE.wind; if (a.st >= (a.passing ? 4 : Math.round(n * (a.windMul || 1)))) { a.set(st === 'pwind' ? 'prel' : 'release'); this.release(a); } return; }
-      case 'release': case 'prel': if (a.st >= (st === 'prel' ? TUNE.pRel : TUNE.rel)) a.set(st === 'prel' ? 'prec' : 'recover'); return;
-      case 'recover': case 'prec': if (a.st >= (a.passing ? 6 : (st === 'prec' ? TUNE.pRec : TUNE.rec))) { a.passing = false; a.set(a.h > 0 ? 'air' : 'idle'); } return;
-      case 'catch': if (a.st >= 14) a.set('idle'); return;
-      case 'block': if (a.st >= 12) a.set('idle'); return;
+      case 'land': if (a.st >= (this.mvAI(a) ? MV.land : 6) + (a.landHold || 0)) { a.landHold = 0; a.set('idle'); } return;
+      case 'windup': case 'pwind': { const n = this.thrN(a, st === 'pwind' ? 'pWind' : 'wind'); if (a.st >= (a.passing ? 4 : Math.round(n * (a.windMul || 1)))) { a.set(st === 'pwind' ? 'prel' : 'release'); this.release(a); } return; }
+      case 'release': case 'prel': if (a.st >= (a.passing ? TUNE.rel : this.thrN(a, st === 'prel' ? 'pRel' : 'rel'))) a.set(st === 'prel' ? 'prec' : 'recover'); return;
+      case 'recover': case 'prec': if (a.st >= (a.passing ? 6 : this.thrN(a, st === 'prec' ? 'pRec' : 'rec'))) { a.passing = false; a.set(a.h > 0 ? 'air' : 'idle'); } return;
+      case 'catch': if (a.st >= (this.mvAI(a) ? MV.catch : 14)) a.set('idle'); return;
+      case 'block': if (a.st >= (this.mvAI(a) ? MV.block : 12)) a.set('idle'); return;
       case 'bobble': if (a.st >= 22) a.set('idle'); return;
-      case 'hitstun': if (a.st >= 22) a.set('ko'); return;
+      case 'hitstun': if (a.st >= (WC.on ? MV.hitstun : 22)) a.set('ko'); return;
       case 'knock': return;
       case 'down': if (a.st >= 24) a.set('ko'); return;
       case 'walkin': if (a.st >= 20) a.set('idle'); return;
@@ -3253,7 +3269,7 @@ class Game {
       case 'matador': if (a.st >= 11) a.set('idle'); return;
       case 'dive': if (a.st >= 16) { a.set('getup'); a.vx = a.vz = 0; if (Math.abs(a.z) > HZ - 0.3 && this.startTeeter && this.phase === 'play') { a.set('idle'); this.startTeeter(a, 'side', Math.sign(a.z), 2.2); } } return;
       case 'getup': if (a.st >= 18) a.set('idle'); return;
-      case 'pump': if (a.st >= 14) a.set('idle'); return;
+      case 'pump': if (a.st >= (WC.on ? MV.pump : 14)) a.set('idle'); return;
     }
     if (it.catch && a.catchCool === 0 && st !== 'air') { a.catchF = this.wf || 0; a.set('catchready'); a.catchHeld = 0; }
     if (a.state === 'catchready') {
@@ -3628,7 +3644,7 @@ class Game {
       else if (Math.sign(B.x) !== a.side && Math.abs(B.x) > 0.3) continue;
       const d = Math.hypot(a.x - B.x, a.z - B.z); if (d < bd) { bd = d; best = a; }
     }
-    if (best) { const wasRest = B.state === 'rest'; this.give(best, B); B.cleared = !wasRest; if (wasRest) this.ninaRushPick(best); if (wasRest && best === this.user) this.pop(best, 'CLEAR THE LINE', 'small cyan'); }
+    if (best) { const wasRest = B.state === 'rest'; this.give(best, B); if (wasRest && WC.on) best.scoopF = MV.scoop; B.cleared = !wasRest; if (wasRest) this.ninaRushPick(best); if (wasRest && best === this.user) this.pop(best, 'CLEAR THE LINE', 'small cyan'); }
   }
   killBall(B, why) {
     if (B.pop) { const P = B.pop; B.state = 'loose'; this.resolvePop(B, null); B.pop = null; void P; }
@@ -3870,7 +3886,7 @@ class Game {
     if (a.state !== 'ko') {
       // physics for knock and hitstun while gone
       if (a.state === 'knock') { a.vh -= GRAV * DT; a.h += a.vh * DT; a.x += a.vx * DT; a.z += a.vz * DT; if (a.h <= 0) { a.h = 0; a.set('down'); this.dust(a, 5); } }
-      else if (a.state === 'hitstun') { if (a.knock && a.st < 12) { a.x += a.knock.dx / 12; a.z += a.knock.dz / 12; } if (a.st >= 22) a.set('ko'); }
+      else if (a.state === 'hitstun') { if (a.knock && a.st < 12) { a.x += a.knock.dx / 12; a.z += a.knock.dz / 12; } if (a.st >= (WC.on ? MV.hitstun : 22)) a.set('ko'); }
       else if (a.state === 'down') { if (a.st >= 24) a.set('ko'); }
       else a.set('ko');
       return;
