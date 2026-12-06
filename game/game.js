@@ -172,6 +172,7 @@ function clampR(v) { return Math.max(0.05, Math.min(0.97, v)); }
 const LIGHTS_OUT = { id: 'lo01', name: 'Lights Out', mode: 'fb', colors: ['#38D6F5', '#14254F', '#F9B4D6', '#F2B23A'], special: 'lightsout' };
 const DEFAULT_LOOK = LIGHTS_OUT;
 let ATK = 3;                       // attack lines, 3 m from center (World Champions Cloth sets 5.5 m)
+const CLOTH_LINE = '#38c8ff', CLOTH_NZ_TINT = 'rgba(56,200,255,.13)';   // WDBF Cloth 2026, 1.3.1: the Cloth attack and neutral zone lines in one color, not the boundary color
 // control: 15 s, per the WeHo/Sin City rulebook: "Once a team gains ball control, that team has 15 seconds to relinquish majority possession"
 // (https://www.wehododgeball.com/rules); Gordon 2026-10-26: "oh i am wrong clearly on the 15 second rule"
 // saveOnTeammateCatch: a teammate catching a body-hit pop-up before the floor saves the hit player (league convention; NEEDS GORDON'S CONFIRMATION, the rulebook text states it only for dropped blocks)
@@ -1892,13 +1893,21 @@ class Game {
       c.strokeStyle = line; c.lineWidth = 9; c.strokeRect(cx0, cz0, cw, ch);
       c.beginPath(); c.moveTo(X(0), cz0); c.lineTo(X(0), cz0 + ch); c.stroke();
       c.lineWidth = 9;
-      for (const ax of [-ATK, ATK]) { c.strokeStyle = vc ? (ax < 0 ? '#ff6fc0' : '#7ff3ff') : (ax < 0 ? tb : OPPC.sig); c.beginPath(); c.moveTo(X(ax), cz0); c.lineTo(X(ax), cz0 + ch); c.stroke(); }
+      // WDBF Cloth 2026, 1.3.1: all lines one color; on a court set up for both formats the Cloth attack and neutral zone lines use a different
+      // color from the boundary lines. Cloth draws its attack lines (1.3.4, 5.5 m from the center line) and neutral zone lines (1.3.5, 7 m from each
+      // back line, so 2 m from center) in one color, CLOTH_LINE, and tints the neutral zone between them (1.4.2). Foam keeps its team-colored activation lines.
+      const clothC = WC.on && WC.fmt === 'cloth';
+      if (clothC) {
+        const nz = WC.R.neutral; c.fillStyle = CLOTH_NZ_TINT; c.fillRect(X(-nz), cz0, X(nz) - X(-nz), ch);
+        c.strokeStyle = CLOTH_LINE; c.lineWidth = 8; for (const nx of [-nz, nz]) { c.beginPath(); c.moveTo(X(nx), cz0); c.lineTo(X(nx), cz0 + ch); c.stroke(); }
+        c.lineWidth = 9;
+      }
+      for (const ax of [-ATK, ATK]) { c.strokeStyle = clothC ? CLOTH_LINE : vc ? (ax < 0 ? '#ff6fc0' : '#7ff3ff') : (ax < 0 ? tb : OPPC.sig); c.beginPath(); c.moveTo(X(ax), cz0); c.lineTo(X(ax), cz0 + ch); c.stroke(); }
       c.save(); c.font = font(0.34 * P); c.textAlign = 'center';
-      for (const ax of [-ATK, ATK]) { c.fillStyle = vc ? '#ffffff' : (ax < 0 ? tb : shade(OPPC.sig, -0.45)); c.save(); c.translate(X(ax) + (ax < 0 ? -14 : 14), Z(HZ) - 0.6 * P); c.rotate(-Math.PI / 2); c.fillText(WC.on ? WC.R.atkName : 'ATTACK', 0, 0); c.restore(); }
+      for (const ax of [-ATK, ATK]) { c.fillStyle = clothC ? CLOTH_LINE : vc ? '#ffffff' : (ax < 0 ? tb : shade(OPPC.sig, -0.45)); c.save(); c.translate(X(ax) + (ax < 0 ? -14 : 14), Z(HZ) - 0.6 * P); c.rotate(-Math.PI / 2); c.fillText(WC.on ? WC.R.atkName : 'ATTACK', 0, 0); c.restore(); }
       c.restore();
       if (WC.on) {
-        // World Champions floor: the Cloth neutral zone (2 m each side of center), ball markings on the center line, and a plain center mark (no event or federation marks)
-        if (WC.fmt === 'cloth') { c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(X(-WC.R.neutral), cz0, X(WC.R.neutral) - X(-WC.R.neutral), ch); c.strokeStyle = 'rgba(251,246,238,.8)'; c.lineWidth = 5; c.setLineDash([22, 16]); for (const nx of [-WC.R.neutral, WC.R.neutral]) { c.beginPath(); c.moveTo(X(nx), cz0); c.lineTo(X(nx), cz0 + ch); c.stroke(); } c.setLineDash([]); }
+        // World Champions floor: ball markings on the center line and a plain center mark (no event or federation marks); the Cloth zones are drawn above
         const marks = WC.fmt === 'cloth' ? [-3, -1.5, 0, 1.5, 3] : [-3.6, -2.3, -1.0, 1.0, 2.3, 3.6];
         c.beginPath(); c.arc(X(0), Z(0), 1.5 * P, 0, Math.PI * 2); c.fillStyle = 'rgba(10,49,97,.55)'; c.fill(); c.lineWidth = 8; c.strokeStyle = '#ffffff'; c.stroke();
         c.save(); c.font = font(0.5 * P); c.textAlign = 'center'; c.fillStyle = '#ffffff'; c.translate(X(0), Z(0)); c.rotate(-Math.PI / 2); c.fillText('BANGKOK', 0, -0.05 * P); c.font = font(0.36 * P); c.fillStyle = '#ffc93c'; c.fillText('2026', 0, 0.38 * P); c.restore();
@@ -2887,7 +2896,7 @@ class Game {
     return rest.slice(0, mid).concat([ctl], rest.slice(mid));
   }
   setupGame() {
-    this.gameNo++; this.p2 = false; this.mom = 0; this.coach = [{}, {}]; this.ctlTeam = -1; this.ctlT = 0; this.lastCtlSec = -1; this.gameEndT = 0; this.rushT = 999;
+    this.gameNo++; this.p2 = false; this.mom = 0; this.coach = [{}, {}]; this.wcSusp = false; this.wcResetWatch = false; for (const a of this.all || []) a.onBack = false; this.ctlTeam = -1; this.ctlT = 0; this.lastCtlSec = -1; this.gameEndT = 0; this.rushT = 999;
     this.$.boss.classList.remove('on'); this.$.ctl.hidden = true;
     this.queue = [[], []]; this.outSequence = 0; this.tide = { low: 0, high: 0 };
     // 8 on 8 (Sin City): more than 8 on the home roster -> the bench sits; the controlled player always plays; the coed rule holds (2+ non-male)
@@ -3037,8 +3046,9 @@ class Game {
     if (WC.on && this.wcResume) {
       for (const a of this.all) if (a.active) this.lineupMove(a, ui, null);
       for (const b of this.balls) this.placeBallMesh(b);
-      if (this.lineT === 45) { this.popCenter('LINE UP', 'big', 0.45, 0.6); this.sfx.whistle(); }
-      if (this.lineT >= 100) { this.phase = 'play'; this.rushT = RULES.rushF; this.wcResume = null; this.popBrush('PLAY!', 'ALL BALLS LIVE', '', 0.3, 1.0); this.sfx.whistle(); this.sfx.crowd(false); }
+      const rs = this.wcResume === 'reset';   // Cloth 9.10: a reset (one foot on the back line, no Opening Rush)
+      if (this.lineT === 45) { this.popCenter(rs ? 'RESET' : 'LINE UP', 'big', 0.45, 0.6); this.sfx.whistle(); }
+      if (this.lineT >= 100) { this.phase = 'play'; this.rushT = RULES.rushF; this.wcResume = null; this.wcResetWatch = rs; this.popBrush('PLAY!', rs ? 'STEP OFF THE BACK LINE' : 'ALL BALLS LIVE', '', 0.3, 1.0); this.sfx.whistle(); this.sfx.crowd(false); }
       this.edge = {}; return;
     }
     // Gordon 12/6: no false starts. Before GO nobody steps toward the center line; sliding along the back line stays free.
@@ -3073,9 +3083,9 @@ class Game {
     if (this.phase === 'title' || this.phase === 'result' || this.dead) return;
     this.paused = true; this.$.pause.textContent = 'Resume';
     const timeout = !auto && !this.timeoutUsed, menu = auto === 'menu';
-    if (timeout) { this.timeoutUsed = true; this.timeoutT = RULES.timeout * 60; }
+    if (timeout) { this.timeoutUsed = true; this.timeoutT = RULES.timeout * 60; this.clothSuspend(); }
     else this.timeoutT = 0;
-    this.$.card.innerHTML = `<h2>${timeout ? 'TIME <em>OUT</em>' : menu ? '<em>MENU</em>' : 'PAUSED'}</h2><p class="fbg-to">${timeout ? 'Your one 30 second time out. Play resumes on its own at 0.' : menu ? 'The clock is stopped. Your time out is saved for when you need it.' : (auto ? 'The game paused while it was off screen.' : 'Your time out is used, so this is a plain pause.')}</p>${this.camRowHTML()}${this.settingsHTML()}<div class="fbg-row"><button class="fbg-btn fbg-res-go" type="button">RESUME</button><button class="fbg-btn ghost fbg-restart" type="button">RESTART</button>${WC.on ? '<button class="fbg-btn ghost fbg-wc-exit" type="button">Exit to divisions</button>' : ''}<button class="fbg-btn ghost fbg-ftue-replay" type="button">Replay tutorial</button><button class="fbg-btn ghost fbg-snd" type="button">${this.sfx.on ? 'Sound on' : 'Sound off'}</button></div>${this.edChip()}`;
+    this.$.card.innerHTML = `<h2>${timeout ? 'TIME <em>OUT</em>' : menu ? '<em>MENU</em>' : 'PAUSED'}</h2><p class="fbg-to">${timeout ? 'Your one 30 second time out. Play resumes on its own at 0' + (this.wcSusp ? ', with a reset from the back line.' : '.') : menu ? 'The clock is stopped. Your time out is saved for when you need it.' : (auto ? 'The game paused while it was off screen.' : 'Your time out is used, so this is a plain pause.')}</p>${this.camRowHTML()}${this.settingsHTML()}<div class="fbg-row"><button class="fbg-btn fbg-res-go" type="button">RESUME</button><button class="fbg-btn ghost fbg-restart" type="button">RESTART</button>${WC.on ? '<button class="fbg-btn ghost fbg-wc-exit" type="button">Exit to divisions</button>' : ''}<button class="fbg-btn ghost fbg-ftue-replay" type="button">Replay tutorial</button><button class="fbg-btn ghost fbg-snd" type="button">${this.sfx.on ? 'Sound on' : 'Sound off'}</button></div>${this.edChip()}`;
     this.syncMenu(); this.bindEdChip('pause');
     this.$.card.querySelectorAll('[data-cam]').forEach(b => b.addEventListener('click', () => this.camSet(b.dataset.cam)));
     this.$.card.querySelector('.fbg-res-go').addEventListener('click', () => this.resume());
@@ -3092,7 +3102,7 @@ class Game {
     if (this.timeoutT % 60 === 0) { const p = this.$.card.querySelector('.fbg-to'); if (p) p.textContent = `Your one 30 second time out: ${this.timeoutT / 60} s left.`; }
     if (this.timeoutT === 0) this.resume();
   }
-  resume() { if (!this.paused) return; const rot = this.root.querySelector('.fbg-rotate'); if (rot && !rot.hidden) return; this.paused = false; this.timeoutT = 0; this.$.ov.hidden = true; this.$.pause.textContent = this.timeoutUsed ? 'Pause' : 'Time out'; this.$.stage.focus({ preventScroll: true }); }
+  resume() { if (!this.paused) return; const rot = this.root.querySelector('.fbg-rotate'); if (rot && !rot.hidden) return; this.paused = false; this.timeoutT = 0; this.$.ov.hidden = true; this.$.pause.textContent = this.timeoutUsed ? 'Pause' : 'Time out'; this.$.stage.focus({ preventScroll: true }); if (this.wcSusp) this.clothReset(); }   // Cloth 9.9.5: play resumes with a reset
   endMatch(result) {
     if (this.over) return; this.over = true; this.ftueEnd(); this.phase = 'handshake'; this.resultT = 0; this.result = result;
     this.paused = false; this.keys = {}; this.edge = {}; this.timeoutT = 0; this.hitstop = 0; this.slowS = 0;
@@ -3427,6 +3437,7 @@ class Game {
       let team = -1;
       if (b.state === 'rest' && this.rushT < RULES.rushF) { team = b.rushTeam; if (team === -2) { let bd2 = 1e9; for (const a of this.all) if (a.active && a.role === 'in' && !a.held) { const d = Math.hypot(a.x - b.x, a.z - b.z) - 2.4 * ((a.rt || FB_BASE).foot - 0.6); if (d < bd2) { bd2 = d; team = a.team; } } if (team === -2) team = -1; } }
       else if (b.state === 'loose' && Math.abs(b.z) < HZ + 0.25 && Math.abs(b.x) > 0.25) team = b.x < 0 ? 0 : 1;
+      else if (b.state === 'loose' && Math.abs(b.z) < HZ + 0.25 && this.clothNZ()) team = this.nzCloser(b);   // Cloth: a ball left on the center line is fetched by the closer side (18.2)
       if (team < 0) { b.claim = null; continue; }
       if (Math.abs(b.x) > HX - 0.1 && live[team] <= 1) { b.claim = null; continue; }
       const c = b.claim;
@@ -3476,6 +3487,7 @@ class Game {
     if (ai.press >= 0 && (this.wf || 0) >= ai.press && a.catchCool === 0 && a.state !== 'air') { it.catch = true; ai.press = -1; if (ai.react && ai.react.kind === 'duck') it.catchHeld = true; }
     if (this.reactIntent(a, it)) return it;
     if (a.held && !a.held2 && ai.claimBall && !(ai.plan && (ai.plan.k === 'sync' || ai.plan.k === 'throw' || ai.plan.k === 'pass')) && a.oob === 0 && a.held.cleared) { const b = ai.claimBall; return this.seek(a, it, b.x, b.z, false); }   // TWO BALLS: walk over for the off-hand ball
+    if (a.onBack && this.wcResetWatch && Math.abs(a.x) > HX - 0.6) return this.seek(a, it, a.side * (HX - 1.0), a.z, false);   // Cloth 9.10.2: after a reset, step fully into the court first
     if (a.held) return this.aiWithBall(a, it);
     if (ai.claimBall) { const b = ai.claimBall; const tx = b.state === 'rest' ? b.x + a.side * 0.35 : b.x; if (WC.on && b.state !== 'rest') { this.seek(a, it, tx, b.z, false); it.mx *= WC_AI.retrieve; it.mz *= WC_AI.retrieve; return it; } return this.seek(a, it, tx, b.z, true); }   // one player walks to a free ball (5.6)
     { const pm = this.postMove(a, it); if (pm) return pm; }
@@ -3500,7 +3512,7 @@ class Game {
     // a soft boundary near the side lines and the center line; sharp players see it from farther, and misjudging is rare and rolled once per approach
     if (a.role !== 'in' || this.rushT < RULES.rushF) return it;
     const r = a.rt || FB_BASE, m = 0.45 + 1.1 * r.aware * (this.momLift ? 1 + this.momLift(a) : 1);
-    const own = a.x * a.side, zr = HZ - Math.abs(a.z), near = own < m || zr < m;
+    const own = a.x * a.side + this.clothNZ(), zr = HZ - Math.abs(a.z), near = own < m || zr < m;
     if (near && !a.ai.nearLine) { a.ai.nearLine = true; a.ai.lineMiss = Math.random() < 0.12 * Math.pow(1 - r.aware, 1.5); if (a.ai.lineMiss) this.awStat('lineMiss'); }
     else if (!near) a.ai.nearLine = false;
     if (a.ai.lineMiss) return it;
@@ -3536,7 +3548,7 @@ class Game {
       return;
     }
     this.awStat('teeterFell');
-    if (T.kind === 'center') { a.x = a.side * -0.35; this.eliminate(a, 'line'); if (a === this.user) this.popCenter('CENTER LINE: OUT', 'big red', 0.36); }
+    if (T.kind === 'center') { const nz = this.clothNZ(); a.x = a.side * (-0.35 - nz); this.eliminate(a, 'line'); if (nz) this.clothLineCall(a); else if (a === this.user) this.popCenter('CENTER LINE: OUT', 'big red', 0.36); }
     else { a.z = T.out * (HZ + 0.35); this.eliminate(a, 'side'); if (a === this.user) this.popCenter('SIDE LINE: OUT', 'big red', 0.36); }
   }
   wings(t, except) {
@@ -4229,10 +4241,13 @@ class Game {
     // center line: CPU never crosses; the player may, and pays for it in rules()
     // P0f, identical in both editions: after the rush a grounded player is held at the line; reaching it with speed starts a visible teeter,
     // and only momentum that carries over is an out. Airborne players and anyone already across are not held back, so rules() calls the crossing.
+    // World Champions Cloth (WDBF Cloth 2026, 1.4.2, 26.3, 26.4): the neutral zone belongs to neither team, so after the rush the line a player
+    // may not touch is the OPPONENT'S neutral zone line, 2 m past the center line; nz shifts the same hold, teeter and out from the center line to it
+    const nz = rush ? 0 : this.clothNZ();
     const grounded = a.h <= 0.001 && a.state !== 'knock' && a.state !== 'air', px = a.x - a.vx * DT, pz = a.z - a.vz * DT;
-    const hold = !rush && grounded && px * s > -0.02;
-    if (hold && a.role === 'in' && a.state !== 'teeter' && a.x * s < 0.11 && a.vx * s < -1.0 && !LOCKED.has(a.state)) this.startTeeter(a, 'center', 0, Math.abs(a.vx));
-    const cen = rush ? -1.0 : (hold ? 0.06 : -9);
+    const hold = !rush && grounded && px * s + nz > -0.02;
+    if (hold && a.role === 'in' && a.state !== 'teeter' && a.x * s + nz < 0.11 && a.vx * s < -1.0 && !LOCKED.has(a.state)) this.startTeeter(a, 'center', 0, Math.abs(a.vx));
+    const cen = rush ? -1.0 : (hold ? 0.06 - nz : -9);
     if (s < 0) a.x = Math.min(-cen, a.x); else a.x = Math.max(cen, a.x);
     // back line: only to fetch a ball that is already out
     const maxX = !WC.on && (backOK || a.oob > 0) ? HX + 1.6 : HX - 0.25;   // World Champions: nobody leaves the court through the back (the ball crew returns balls)
@@ -4298,11 +4313,12 @@ class Game {
     // shaggers return balls that rolled out a side line, or sat out the back too long
     if (B.restF > 40 && (Math.abs(B.z) > HZ + 0.15 || (WC.on && Math.abs(B.x) > HX))) this.shag(B);
     else if (B.restF > 360 && Math.abs(B.x) > HX) this.shag(B);
-    else if (B.restF > 90 && Math.abs(B.x) < 0.3) { B.vx = (B.x === 0 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(B.x)) * 2.2; B.restF = 0; }
+    else if (B.restF > 90 && Math.abs(B.x) < 0.3 && !this.clothNZ()) { B.vx = (B.x === 0 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(B.x)) * 2.2; B.restF = 0; }
     this.pickup(B);
     this.placeBallMesh(B);
   }
-  shag(B) { B.z = Math.sign(B.z || 1) * Math.min(Math.abs(B.z), HZ - 0.9); B.x = Math.sign(B.x || 1) * Math.min(Math.abs(B.x), HX - 1.0); B.h = 1.4; B.vh = 2; B.vx = B.vz = 0; B.restF = 0; this.sparkle(B.x, 1.4, B.z); }
+  // Cloth 31.13: the ball crew places a returned ball behind the team's attack line
+  shag(B) { B.z = Math.sign(B.z || 1) * Math.min(Math.abs(B.z), HZ - 0.9); B.x = Math.sign(B.x || 1) * Math.max(this.clothNZ() ? ATK + 0.5 : 0, Math.min(Math.abs(B.x), HX - 1.0)); B.h = 1.4; B.vh = 2; B.vx = B.vz = 0; B.restF = 0; this.sparkle(B.x, 1.4, B.z); }
   pickup(B) {
     if (B.h > 1.1) return;
     let best = null, bd = 0.78;
@@ -4313,7 +4329,7 @@ class Game {
       // TWO BALLS: a holder may take a second (loose, never a rush ball) only while the side has more balls than live players
       if (a.held && (a.held2 || B.state === 'rest' || !(two[a.team] != null ? two[a.team] : (two[a.team] = this.twoOK(a.team))))) continue;
       if (B.state === 'rest') { if (!rush || (B.rushTeam !== a.team && B.rushTeam !== -2)) continue; }
-      else if (Math.sign(B.x) !== a.side && Math.abs(B.x) > 0.3) continue;
+      else if (this.clothNZ() ? B.x * a.side < -(WC.R.neutral - 0.05) : Math.sign(B.x) !== a.side && Math.abs(B.x) > 0.3) continue;   // Cloth: a ball in the neutral zone is in no team's possession, so either team may pick it up (1.4.2, 30.2)
       const d = Math.hypot(a.x - B.x, a.z - B.z) + (a.held ? 0.25 : 0); if (d < bd) { bd = d; best = a; }
     }
     if (best) { const wasRest = B.state === 'rest'; this.give(best, B); if (wasRest && WC.on) best.scoopF = MV.scoop; B.cleared = !wasRest; if (wasRest) this.ninaRushPick(best); if (wasRest && best === this.user) this.pop(best, 'CLEAR THE LINE', 'small cyan'); }
@@ -4627,9 +4643,11 @@ class Game {
     }
     // attack line clearing
     for (const b of this.balls) if (b.state === 'held' && !b.cleared && b.holder.x * b.holder.side >= ATK) { b.cleared = true; if (b.holder === this.user) this.pop(b.holder, 'CLEARED', 'small cyan'); }
-    // player violations: center line after the rush, side lines
+    // player violations: center line after the rush (Cloth: the opponent's neutral zone line), side lines
+    const nz = this.clothNZ();
+    if (this.wcResetWatch) this.clothResetWatch();   // Cloth 9.10.2
     for (const a of this.all) if (a.active && a.role === 'in' && a.oob === 0) {
-      if (this.rushT >= RULES.rushF && a.x * a.side < -0.05) { this.eliminate(a, 'line'); if (a === this.user) this.popCenter('CENTER LINE: OUT', 'big red', 0.36); }
+      if (this.rushT >= RULES.rushF && (nz ? a.h <= 0.001 && a.x * a.side + nz < -0.05 : a.x * a.side < -0.05)) { this.eliminate(a, 'line'); if (nz) this.clothLineCall(a); else if (a === this.user) this.popCenter('CENTER LINE: OUT', 'big red', 0.36); }   // Cloth 26.4: grounded on their neutral zone line (an airborne attack may cross it, 28.1, and is called where it lands)
       else if (Math.abs(a.z) > HZ + 0.2 && Math.abs(a.x) < HX) { this.eliminate(a, 'side'); if (a === this.user) this.popCenter('SIDE LINE: OUT', 'big red', 0.36); }
     }
     // ball control (Gordon 2026-10-26): a team has ball control while 3 or more balls are ON ITS SIDE
@@ -4677,6 +4695,7 @@ class Game {
   endRush() {
     if (this.lanes) this.showLanes(false);
     this.rushT = RULES.rushF;
+    if (this.clothNZ()) { for (const b of this.balls) if (b.state === 'rest') { b.state = 'loose'; b.vx = b.vz = b.vh = 0; b.restF = 0; } return; }   // Cloth 13.11.2: an unclaimed ball stays on the center line, open to either team
     for (const b of this.balls) if (b.state === 'rest') { b.state = 'loose'; b.vx = (b.rushTeam === 0 ? -1 : b.rushTeam === 1 ? 1 : (Math.random() < 0.5 ? -1 : 1)) * 2.6; b.vh = 1.5; }
   }
   controlViolation(t) {
@@ -6645,6 +6664,7 @@ Object.assign(Game.prototype, {
     for (const b of this.balls) {
       if (b.state === 'held' && b.holder) { held[b.holder.team]++; continue; }
       if (b.state === 'rest' && Math.abs(b.x) < 0.5) continue;
+      if (WC.fmt === 'cloth' && b.state === 'loose' && Math.abs(b.x) < R.neutral - 0.05) { const k = this.nzCloser(b); if (k >= 0) held[k]++; continue; }   // Cloth 18.2: in the neutral zone, the closer team's
       if (Math.abs(b.x) < 0.05) continue;
       held[b.x < 0 ? 0 : 1]++;
     }
@@ -6691,6 +6711,51 @@ Object.assign(Game.prototype, {
   wcCourtLines() {
     if (!this.lineStrips) return;
     const [c, l, r] = this.lineStrips; c.scale.y = 2 * HZ + 0.1; l.position.z = -HZ; r.position.z = HZ;
+  },
+  // ---- WDBF Cloth 2026 court (CLOTH-AUDIT.md). The neutral zone (1.3.5, 1.4.2) is the 4 m between the two neutral zone lines, each 7 m from its
+  // back line: it belongs to neither team. A player may stand, retrieve and throw there; touching the OPPONENT'S neutral zone line or fair
+  // territory is out (26.3, 26.4). clothNZ() is where a player's centre stands when a foot touches that line (1.95 m inner edge, less a foot).
+  clothNZ() { return WC.on && WC.fmt === 'cloth' && WC.R ? WC.R.neutral - 0.15 : 0; },
+  nzCloser(b) {
+    // Cloth 18.2: a ball stationary in the neutral zone is in possession of the team closer to it (the nearest live player)
+    let best = -1, bd = 1e9;
+    for (const a of this.all) if (a.active && a.role === 'in' && a.oob === 0) { const d = Math.hypot(a.x - b.x, a.z - b.z); if (d < bd) { bd = d; best = a.team; } }
+    return best;
+  },
+  clothLineCall(a) {
+    // 26.4: the friendly call, as a rule callout (like PLAY N), plus one teach line the first time
+    this.qaLog('nzLine', { team: a.team, user: a === this.user });
+    if (a !== this.user || this.simAll) return;
+    this.popBrush('LINE: OUT', 'YOU TOUCHED THEIR NEUTRAL ZONE LINE', 'red', 0.3, 1.4); this.sfx.buzz();
+    this.wcTeach('nzline', 'NEUTRAL ZONE', 'The blue middle belongs to neither team: go in, even past center, but touching their far line is out.');
+  },
+  clothSuspend() {
+    // 9.9: your time out mid-play is the referee suspending play; 9.9.5: play resumes with a reset
+    if (WC.on && WC.fmt === 'cloth' && this.phase === 'play' && this.wcS && !this.wcS.matchOver) this.wcSusp = true;
+  },
+  clothReset() {
+    // 9.9.4 + 9.10: balls in the neutral zone stay exactly where they are; each team gathers the other balls on its half (9.10.3);
+    // live players line up with one foot on the back line (9.10.1); held balls stay in hand
+    this.wcSusp = false;
+    if (!(WC.on && WC.fmt === 'cloth') || this.phase !== 'play') return false;
+    this.wcRestart('reset');
+    this.qaLog('reset', {});
+    return true;
+  },
+  clothResetWatch() {
+    // 9.10.2: when the first player crosses their attack line after a reset, any player not completely within the court is out
+    const live = this.all.filter(a => a.active && a.role === 'in');
+    for (const a of live) if (a.onBack && Math.abs(a.x) < HX - 0.3) a.onBack = false;
+    const first = live.find(a => a.x * a.side < ATK);
+    if (!first) return;
+    this.wcResetWatch = false;
+    const late = live.filter(a => a.onBack);
+    for (const a of live) a.onBack = false;
+    this.qaLog('resetCross', { team: first.team, late: late.length });
+    if (!late.length) return;
+    for (const a of late) this.eliminate(a, 'line');
+    this.popBrush('BACK LINE: ' + late.length + ' OUT', 'STEP IN BEFORE THE ATTACK LINE IS CROSSED', 'red', 0.3, 1.4); this.sfx.buzz();
+    if (late.includes(this.user) && !this.simAll) this.wcTeach('reset', 'RESET', 'Restart with one foot on the back line; once anyone crosses an attack line, still touching it is out.');
   },
   wcCoach(t) {
     // TUNE LOOP: hold, build up, then fire. One deep line plus a stepper; a volley sends each ball at a different player, far diagonal first
@@ -6805,12 +6870,21 @@ Object.assign(Game.prototype, {
     // the back-line restart: every live player on the back line, balls placed per the rule, start signal, all balls live, no Opening Rush (Foam 15.4.3 to 15.4.4, 7.6.5.1)
     for (const b of this.balls) this.settleBall(b);
     const drop = (b, team, i, n) => { if (b.holder) this.unhold(b); Object.assign(b, { state: 'loose', live: false, cleared: true, thrower: null, team: -1, rushTeam: -1, x: (team === 0 ? -1 : 1) * (HX - 1.7), z: (i - (n - 1) / 2) * 1.6, h: 0.22, vx: 0, vz: 0, vh: 0, pop: null, land: null, pending: null }); };
-    if (kind === 'burden') this.balls.filter(b => b.holder && b.holder.team === t).forEach((b, i, A) => drop(b, 1 - t, i, A.length));
+    if (kind === 'reset') {
+      // Cloth 9.9.4: a ball not in control inside the neutral zone stays put (one in the air comes down where it is); 9.10.3: the rest are each team's to gather
+      const nzw = WC.R.neutral - 0.05, k = [0, 0];
+      for (const b of this.balls) {
+        if (b.state === 'held') continue;
+        if (Math.abs(b.x) < nzw && Math.abs(b.z) < HZ) { Object.assign(b, { state: 'loose', live: false, cleared: true, thrower: null, team: -1, rushTeam: -1, h: BALL_R, vx: 0, vz: 0, vh: 0, pop: null, land: null, pending: null, restF: 0 }); continue; }
+        const tm = b.x < 0 ? 0 : 1; drop(b, tm, k[tm]++, 5);
+      }
+    }
+    else if (kind === 'burden') this.balls.filter(b => b.holder && b.holder.team === t).forEach((b, i, A) => drop(b, 1 - t, i, A.length));
     else this.balls.forEach((b, i) => drop(b, i % 2, i >> 1, Math.ceil(this.balls.length / 2)));   // half expiry: three balls per side
     for (const b of this.balls) if (b.state === 'flight') drop(b, b.x < 0 ? 0 : 1, 0, 1);
     for (const tm of [0, 1]) {
       const ps = this.lineSlots(this.inPlayers(tm), tm);
-      ps.forEach((a, i) => { a.x = a.side * (HX - 0.45); a.z = -HZ + 0.6 + i * ((2 * HZ - 1.2) / Math.max(1, ps.length - 1)); a.vx = a.vz = a.vh = 0; a.h = 0; a.oob = 0; a.ai.plan = null; a.ai.react = null; a.ai.claimBall = null; a.pendingOut = null; if (!a.locked() || a.state === 'stagger') a.set('idle'); a.yaw = a.team === 0 ? 100 * DEG : -100 * DEG; });
+      ps.forEach((a, i) => { a.x = a.side * (kind === 'reset' ? HX - 0.2 : HX - 0.45); a.onBack = kind === 'reset'; a.z = -HZ + 0.6 + i * ((2 * HZ - 1.2) / Math.max(1, ps.length - 1)); a.vx = a.vz = a.vh = 0; a.h = 0; a.oob = 0; a.ai.plan = null; a.ai.react = null; a.ai.claimBall = null; a.pendingOut = null; if (!a.locked() || a.state === 'stagger') a.set('idle'); a.yaw = a.team === 0 ? 100 * DEG : -100 * DEG; });
     }
     this.ctlTeam = -1; this.ctlT = 0; this.wcPlayN = null; this.$.ctl.hidden = true; this.ctlCountdown(0);
     this.phase = 'lineup'; this.lineT = 30; this.wcResume = kind;
@@ -6842,7 +6916,7 @@ Object.assign(Game.prototype, {
     const rules = foam
       ? [['rush', 'Opening Rush', 'on GO, grab the 3 balls on your right'], ['line', '3 m activation', 'carry a rushed ball behind your activation line before you throw'], ['catch', 'Catch = back in', 'the thrower is out and your next teammate returns'],
         ['clock', '10 s Burden', 'the team with more balls (or more players) must throw in 10 s. The last 5 are counted. Miss it and your held balls go over'], ['head', 'Set = 1 point', '3 minutes, then No-Blocking: a ball in your hands no longer saves you'], ['back', 'Teammate save', 'catch a ball deflected off a teammate before the floor and they stay in']]
-      : [['rush', 'Opening Rush', 'on GO, grab the 2 balls on your left, and race for the center ball'], ['line', '5.5 m attack line', 'carry a rushed ball behind your attack line before it can get anyone out'], ['catch', 'Catch = back in', 'the thrower is out and your next teammate returns'],
+      : [['rush', 'Opening Rush', 'on GO, grab the 2 balls on your left, and race for the center ball'], ['line', '5.5 m attack line', 'carry a rushed ball behind it before it counts. The blue middle is the neutral zone: anyone can go there, just never touch its far line'], ['catch', 'Catch = back in', 'the thrower is out and your next teammate returns'],
         ['clock', 'Advantage 5 + 5', 'hold most of the balls for 5 s and the ref calls "play n balls": throw them in 5 s or players go out'], ['head', 'Set = 2 points', 'or most players left when the 3 minutes run out. Equal is a draw, 1 point each'], ['back', '90 s final set', 'a set that ends with under 2 minutes left brings the final set; the clock stops']];
     const spot = S.tb ? (foam ? 'Tie-breaking set: 3 minutes, then No-Blocking. First team to win the set wins the match.' : 'Tie-breaking set: 3 minutes, then sudden death. The first team to get an out wins.')
       : S.final ? 'Final set: 90 seconds and the match clock stops. Most points after it wins.'
