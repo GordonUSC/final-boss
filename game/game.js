@@ -1899,7 +1899,28 @@ class Game {
     this.acc += sdt; let n = 0;
     while (this.acc >= DT && n < 6) { this.acc -= DT; this.tick(); n++; }
     if (n >= 6) this.acc = 0;
-    this.render();
+    this.render(); this.tbFade();
+  }
+  // touch buttons never hide a player (Gordon 12/6): a button with any athlete's projected screen box behind it fades to 40% while they overlap.
+  // It stays fully tappable (opacity only). Both editions, World Champions and Sin City.
+  tbFade() {
+    if (!this.root.classList.contains('has-touch')) return;
+    const f = this._tbF = (this._tbF || 0) + 1;
+    if (!this._tbB || f % 16 === 0) {
+      const rr = this.$.stage.getBoundingClientRect();
+      this._tbB = [...this.root.querySelectorAll('.fbg-touch .fbg-tb')].map(el => { const r = el.getBoundingClientRect(); return { el, l: r.left - rr.left, r: r.right - rr.left, t: r.top - rr.top, b: r.bottom - rr.top, on: el.classList.contains('tb-under') }; }).filter(b => b.r > b.l);
+    }
+    const live = this.phase !== 'title' && this.phase !== 'result', M = 14, boxes = [];
+    if (live) for (const a of this.all || []) {
+      if (!a.root || !a.root.visible) continue;
+      const k = a.scale || 1, y0 = a.h || 0; let l = 1e9, r = -1e9, t = 1e9, b = -1e9;
+      for (const dx of [-0.45, 0.45]) for (const y of [y0, y0 + 2.3 * k]) { const p = this.toScreen(a.x + dx * k, y, a.z); if (p.x < l) l = p.x; if (p.x > r) r = p.x; if (p.y < t) t = p.y; if (p.y > b) b = p.y; }
+      boxes.push(l - M, r + M, t - M, b + M);
+    }
+    for (const B of this._tbB) {
+      let hit = false; for (let i = 0; i < boxes.length && !hit; i += 4) hit = boxes[i] < B.r && boxes[i + 1] > B.l && boxes[i + 2] < B.b && boxes[i + 3] > B.t;
+      if (hit !== B.on) { B.on = hit; B.el.classList.toggle('tb-under', hit); }
+    }
   }
   animate(a) {
     if (!a.active) return;

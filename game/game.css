@@ -1151,3 +1151,11 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 .fbg-root.rm .wcx-gc-sh{transform:translateX(-130px)}
 @keyframes wcx-rm-fade{0%{opacity:0} 10%, 85%{opacity:1} 100%{opacity:0}}
 @keyframes wcx-rm-out{0%{opacity:1} 100%{opacity:0}}
+
+/* wc17 (Gordon 12/6): CALL and SWITCH live in the bottom-right cluster, out of the court; a touch button with a player behind it fades to 40% (still tappable) */
+.fbg-touch .fbg-tb{transition:opacity .08s linear}
+.fbg-touch .fbg-tb.tb-under{opacity:.4; transition:none}   /* fades at once when a player arrives, eases back when they leave */
+.fbg-root.is-mobile.has-touch .fbg-touch > .fbg-tb.sw{left:auto; right:calc(16px + var(--sr)); bottom:calc(174px + var(--sb)); width:56px; height:44px; font-size:10px}
+.fbg-root.is-mobile.has-touch .fbg-touch > .fbg-tb.callb{left:auto; right:calc(16px + var(--sr)); bottom:calc(224px + var(--sb)); width:56px; height:44px; font-size:10px}
+.fbg-root.is-mobile.has-touch.is-narrow .fbg-touch > .fbg-tb.sw{right:calc(84px + var(--sr)); bottom:calc(180px + var(--sb))}
+.fbg-root.is-mobile.has-touch.is-narrow .fbg-touch > .fbg-tb.callb{right:calc(146px + var(--sr)); bottom:calc(180px + var(--sb))}
