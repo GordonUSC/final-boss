@@ -4303,7 +4303,7 @@ class Game {
     }
     // loose (dead) ball
     B.vh -= GRAV * DT; B.x += B.vx * DT; B.z += B.vz * DT; B.h += B.vh * DT;
-    if (B.h <= BALL_R) { B.h = BALL_R; if (Math.abs(B.vh) > 1.5) { this.sfx.bounce(Math.min(1, Math.abs(B.vh) / 7)); B.vh = -B.vh * 0.5; } else B.vh = 0; B.vx *= 0.94; B.vz *= 0.94; }
+    if (B.h <= BALL_R) { B.h = BALL_R; if (Math.abs(B.vh) > 1.5) { this.sfx.bounce(Math.min(1, Math.abs(B.vh) / 7)); B.vh = -B.vh * 0.625; /* Gordon 12/6: about 25% more bounce (was 0.5) */ } else B.vh = 0; B.vx *= 0.94; B.vz *= 0.94; }
     if (Math.abs(B.x) > 12) { B.x = Math.sign(B.x) * 12; B.vx = -B.vx * 0.5; }
     if (Math.abs(B.z) > HZ + 1.7) { B.z = Math.sign(B.z) * (HZ + 1.7); B.vz = -B.vz * 0.5; }
     const slow = Math.hypot(B.vx, B.vz) < 0.35 && B.h <= BALL_R + 0.01;
