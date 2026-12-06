@@ -1164,6 +1164,17 @@ function eyeFor(key, L) {
   const tot = W8.reduce((t, x) => t + x[1], 0); let r = hash01('eye:' + key) * tot;
   for (const [k, w] of W8) { if ((r -= w) < 0) return EYE_COL[k]; } return EYE_COL.brown;
 }
+// custom gear (Gordon 12/6: "Arm sleeves and finger tape are sometimes used as custom features by players"), seeded by the player key so a player
+// always wears the same thing, in both modes, for any gender. A plausible assignment for FINAL BOSS players too, not a claim about what they wear.
+function gearFor(key) {
+  const h = (k) => hash01('gear:' + key + ':' + k), G = { sl: [false, false], slc: 'sec', stripe: false, tape: null, tapeC: 'white', brace: [false, false] };
+  if (h('sl') < 0.25) { const r = h('slw'); if (r < 0.4) G.sl = [true, true]; else if (r < 0.8) G.sl[1] = true; else G.sl[0] = true;   // the throwing arm (index 1) most often
+    const c = h('slc'); G.slc = c < 0.45 ? 'sec' : c < 0.75 ? 'black' : 'white'; G.stripe = h('sls') < 0.35; }
+  if (h('tp') < 0.3) { const r = h('tpw'); G.tape = r < 0.4 ? 2 : r < 0.7 ? 3 : 'thumb'; G.tapeC = h('tpc') < 0.7 ? 'white' : 'skin'; }
+  { const c = h('kpc'); G.kpc = c < 0.5 ? 'black' : c < 0.75 ? 'white' : 'kit'; G.kp = h('kps') < 0.55 ? 'cap' : 'sleeve'; }   // knee pads: every player (Gordon 12/6), color and cut vary
+  if (h('br') < 0.08) { if (h('brw') < 0.4) G.brace = [true, true]; else G.brace[h('brs') < 0.5 ? 0 : 1] = true; }
+  return G;
+}
 function hexMix(a, b, t) { const x = hex2rgb(a), y = hex2rgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
 function rgba(h, a) { const [r, g, b] = hex2rgb(h); return `rgba(${r},${g},${b},${a})`; }
 function softBlob(c, x, y, rx, ry, rot, col, a) {
@@ -1385,7 +1396,7 @@ class Athlete {
     if (def.look) Object.assign(L, def.look);   // weekend teams carry their own look (teams.json)
     if (def.skin && (!APPEAR[def.key] || def.open)) L.skin = def.skin;
     if (!L.eye) L.eye = eyeFor(def.key || def.label || 'x', L);   // FINAL BOSS and APPEAR looks keep their defined eyes
-    this.look = L;
+    this.look = L; this.gear = gearFor(def.key || def.label || 'x');
     this.scale = CHAR * L.ht * (this.boss ? 1.22 : 1);
     this.gs = CHAR_GS * L.ht * (this.boss ? 1.22 : 1);   // gameplay footprint (hit radius, player ring), unchanged by the true-scale body
     this.shots = def.shots || SHOTS_BY[def.key] || ['comet', 'moon'];
@@ -1436,12 +1447,22 @@ class Athlete {
       L1 = []; if (fem) { P(L1, G.cylT, { pos: [0, -0.03, 0], scl: [0.112, 0.1, 0.108], key: 'sleeve' }); P(L1, G.cyl, { pos: [0, -0.08, 0], scl: [0.1, 0.02, 0.097], key: 'trim' }); }   // fitted cap sleeve
       else { P(L1, G.cylT, { pos: [0, -0.065, 0], scl: [0.132, 0.18, 0.126], key: 'sleeve' }); P(L1, G.cyl, { pos: [0, -0.155, 0], scl: [0.118, 0.022, 0.113], key: 'trim' }); }   // straight, fuller sleeve
       const am = (fem ? 0.86 : 1.12) * Math.sqrt(bw); P(L1, G.cap1, { pos: [0, -0.18, 0], scl: [0.09 * am, 0.12, 0.09 * am], key: 'skin' }); P(L1, G.sph, { pos: [0, -0.17, 0.03], scl: [0.085 * am, 0.105, 0.085 * am], key: 'skin' });
+      const ai = s < 0 ? 0 : 1, GR = this.gear;
+      if (GR.sl[ai]) {   // compression arm sleeve: wraps the upper arm from under the jersey sleeve, and the forearm to the wristband
+        P(L1, G.cap1, { pos: [0, -0.2, 0], scl: [0.096 * am, 0.105, 0.096 * am], key: 'asl' }); P(L1, G.sph, { pos: [0, -0.17, 0.03], scl: [0.091 * am, 0.11, 0.091 * am], key: 'asl' });
+        if (GR.stripe) P(L1, G.cyl, { pos: [0, fem ? -0.12 : -0.19, 0], scl: [0.1 * am, 0.022, 0.1 * am], key: 'aslS' });
+      }
       mk(L1, this.mats.limb, shg);
       const el = new THREE.Group(); el.position.y = -0.31; shg.add(el);
       const fm = (fem ? 0.92 : 1.06) * Math.sqrt(bw); L1 = []; P(L1, G.cap1, { pos: [0, -0.12, 0], scl: [0.076 * fm, 0.1, 0.076 * fm], key: 'skin' }); P(L1, G.sph, { pos: [0, -0.06, 0.01], scl: [0.084 * fm, 0.095, 0.082 * fm], key: 'skin' });
       P(L1, G.cyl, { pos: [0, -0.235, 0], scl: [0.082, 0.07, 0.082], key: 'band' });
       P(L1, G.sph, { pos: [0, -0.31, 0.005], scl: [0.072, 0.085, 0.05], key: 'skin' }); P(L1, G.sph, { pos: [0, -0.385, 0.012], scl: [0.066, 0.055, 0.045], key: 'skin' });
       P(L1, G.sphLo, { pos: [s * -0.0, -0.3, 0.06], scl: [0.03, 0.05, 0.03], key: 'skin' });
+      if (GR.sl[ai]) { P(L1, G.cap1, { pos: [0, -0.12, 0], scl: [0.081 * fm, 0.098, 0.081 * fm], key: 'asl' }); P(L1, G.sph, { pos: [0, -0.06, 0.01], scl: [0.089 * fm, 0.1, 0.087 * fm], key: 'asl' }); }
+      if (ai === 1 && GR.tape) {   // finger tape on the throwing hand: 2 or 3 wraps across the fingers, or the thumb
+        if (GR.tape === 'thumb') { P(L1, G.cyl, { pos: [0, -0.31, 0.06], scl: [0.033, 0.018, 0.033], key: 'tape' }); P(L1, G.cyl, { pos: [0, -0.338, 0.06], scl: [0.029, 0.012, 0.029], key: 'tape' }); }
+        else for (let k = 0; k < GR.tape; k++) P(L1, G.cyl, { pos: [0, -0.372 - k * 0.017, 0.012], scl: [0.069 - k * 0.004, 0.009, 0.048 - k * 0.003], key: 'tape' });
+      }
       mk(L1, this.mats.limb, el);
       const hand = new THREE.Object3D(); hand.position.set(0, -0.34, 0.01); el.add(hand);
       this.arm.push({ sh: shg, el, hand });
@@ -1455,9 +1476,11 @@ class Athlete {
       P(L1, G.cap1, { pos: [0, -0.31, 0], scl: [0.11, 0.13, 0.112], key: 'skin' });
       mk(L1, this.mats.limb, hp);
       const kn = new THREE.Group(); kn.position.y = -0.46; hp.add(kn);
-      L1 = []; P(L1, G.sph, { pos: [0, 0.0, 0.035], scl: [0.098, 0.105, 0.085], key: 'pad' });
+      L1 = []; if (this.gear.kp === 'cap') P(L1, G.sph, { pos: [0, 0.0, 0.035], scl: [0.098, 0.105, 0.085], key: 'pad' });   // padded cap
+      else { P(L1, G.cyl, { pos: [0, -0.005, 0.0], scl: [0.09, 0.13, 0.088], key: 'pad' }); P(L1, G.sph, { pos: [0, 0.0, 0.03], scl: [0.088, 0.075, 0.07], key: 'pad' }); }   // low-profile compression sleeve
       P(L1, G.cap1, { pos: [0, -0.15, 0], scl: [0.078, 0.09, 0.08], key: 'skin' }); P(L1, G.sph, { pos: [0, -0.11, -0.03], scl: [0.082, 0.12, 0.082], key: 'skin' });
       P(L1, G.cyl, { pos: [0, -0.29, 0], scl: [0.08, 0.15, 0.08], key: 'sock' }); P(L1, G.cyl, { pos: [0, -0.23, 0], scl: [0.083, 0.025, 0.083], key: 'trim' });
+      if (this.gear.brace[s < 0 ? 0 : 1]) { P(L1, G.cyl, { pos: [0, -0.325, 0], scl: [0.088, 0.07, 0.088], key: 'brace' }); P(L1, G.cyl, { pos: [0, -0.33, 0.012], scl: [0.09, 0.012, 0.09], rot: [0.5, 0, 0], key: 'brace' }); }   // ankle brace with a figure-eight strap
       P(L1, G.sph, { pos: [0, -0.37, 0.045], scl: [0.1, 0.07, 0.165], key: 'shoe' }); P(L1, G.sph, { pos: [0, -0.385, 0.155], scl: [0.09, 0.056, 0.072], key: 'shoeT' });
       P(L1, G.box, { pos: [0, -0.42, 0.05], scl: [0.2, 0.045, 0.35], key: 'sole' });
       mk(L1, this.mats.limb, kn);
@@ -1495,7 +1518,17 @@ class Athlete {
     }
   }
   setExpr(e) { const fs = faceStyle(); if (e === this.expr && fs === this.fst) return; this.expr = e; this.fst = fs; this.faceTex.userData.redraw((c) => drawFace(c, this, e)); }
-  palette(kit) {
+  palette(kit) { return this.gearPal(this.palette0(kit), kit); }
+  gearPal(p, kit) {
+    // sleeve: the kit's second color, black or white; the stripe takes the kit's accent (or white on black); tape white or a skin-tone wrap
+    const G = this.gear, sec = this.team === 1 && this.g.opp.visor !== false ? '#a6f23a' : (lum(kit.base) > 0.75 ? (kit.sleeve || kit.trim) : kit.base);
+    p.asl = G.slc === 'black' ? '#17151a' : G.slc === 'white' ? '#f2f0ec' : sec;
+    p.aslS = contrast(p.asl, kit.accent || '#ffffff') > 2 ? (kit.accent || '#ffffff') : (lum(p.asl) > 0.5 ? '#17151a' : '#f2f0ec');
+    p.tape = G.tapeC === 'white' ? '#f4f1ea' : hexMix(this.look.skin, '#d9b48a', 0.55); p.brace = G.brace[0] && G.brace[1] ? '#17151a' : '#f2f0ec';
+    p.pad = G.kpc === 'black' ? '#1c1a20' : G.kpc === 'white' ? '#ecebe6' : sec;
+    return p;
+  }
+  palette0(kit) {
     const L = this.look;
     const base = { skin: L.skin, skinD: shade(L.skin, -0.12), hair: L.hc, white: '#ffffff', gold: '#ffc83d', rb0: '#e8333a', rb1: '#ff8a1f', rb2: '#ffd23a', rb3: '#2fb84a', rb4: '#2f7de8', rb5: '#8a3fd8' };
     if (this.team === 1 && this.g.opp.visor !== false) return Object.assign(base, { sleeve: '#17131f', trim: '#a6f23a', shorts: '#0e0b14', sock: '#17131f', band: '#a6f23a', shoe: '#a6f23a', shoeT: '#17131f', sole: '#101010', pad: '#101010', glass: '#a6f23a', lens: '#0c1418' });
