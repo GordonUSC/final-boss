@@ -1011,6 +1011,27 @@ class Sfx {
     const C = this.ctx, s = C.createBufferSource(), g = C.createGain();
     s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g); g.connect(bus || this.sfxBus); s.start(C.currentTime + delay); return s;
   }
+  smpAt(n, vol, offset, dur, bus) {
+    // play part of a sample (the Burden count words)
+    if (!this.on || !this.ctx) return null; this.ensure(); const b = this.buf && this.buf[n]; if (!b) return null;
+    const C = this.ctx, s = C.createBufferSource(), g = C.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g); g.connect(bus || this.sfxBus);
+    s.start(C.currentTime, offset, dur); return s;
+  }
+  wcChant(want) {
+    // World Champions: a quiet U-S-A chant bed while Team USA has the momentum. The 15 s take is not a seamless loop, so each repeat
+    // fades in over 1.5 s while the last one fades out (crossfade), on the crowd bed bus.
+    if (!this.on || !this.ctx || !this.buf || !this.buf.wc_chant_usa) return;
+    const C = this.ctx, now = C.currentTime, b = this.buf.wc_chant_usa, X = 1.5, V = 0.22;
+    if (!this.wcChG) { this.wcChG = C.createGain(); this.wcChG.gain.value = 0; this.wcChG.connect(this.bedBus || this.sfxBus); this.wcChNext = 0; }
+    this.wcChG.gain.setTargetAtTime(want ? 1 : 0, now, want ? 0.6 : 0.9);
+    if (!want) { if (this.wcChNext && now > this.wcChNext + 3) this.wcChNext = 0; return; }
+    if (!this.wcChNext || this.wcChNext < now) this.wcChNext = now;
+    if (this.wcChNext - now > 0.5) return;
+    const s = C.createBufferSource(), g = C.createGain(), t = this.wcChNext, d = b.duration;
+    s.buffer = b; s.connect(g); g.connect(this.wcChG);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(V, t + X); g.gain.setValueAtTime(V, t + d - X); g.gain.linearRampToValueAtTime(0.0001, t + d);
+    s.start(t); s.stop(t + d + 0.05); this.wcChNext = t + d - X;
+  }
   any(prefix, vol, rate) { return this.smp(prefix + ((Math.random() * 5) | 0), vol, rate * (0.94 + Math.random() * 0.12)); }
   vo(n, prio = 1) {
     // one announcer line at a time; a higher-priority call may talk over a lower one; the crowd ducks under the voice
@@ -1042,7 +1063,7 @@ class Sfx {
   crowd(big) { if (!this.smp('crowd_roar', big ? 0.9 : 0.5)) this._crowd(big); }
   step() { if (!this.any('k_step', 0.22, 1.1)) this._step(); }
   buzz() { if (!this.smp('buzzer', 0.75)) this._buzz(); }
-  roar(l = 1) { if (!this.smp('crowd_roar', 0.45 + 0.5 * l)) this._roar(l); }
+  roar(l = 1) { if (WC.on && this.smp('wc_roar', 0.4 + 0.5 * l)) return; if (!this.smp('crowd_roar', 0.45 + 0.5 * l)) this._roar(l); }   // World Champions: the assets-v2 arena roar
   groan(l = 1) { if (!this.smp('crowd_groan', 0.35 + 0.55 * l)) this._groan(l); }
   ooh() { if (!this.smp('crowd_ooh', 0.75)) this._ooh(); }
   chant() { if (!this.smp(!WC.on && this.buf && this.buf.crowd_fb_chant && Math.random() < 0.5 ? 'crowd_fb_chant' : 'crowd_chant', 0.8)) this._chant(); }   // the crowd chants FINAL BOSS only for FINAL BOSS
@@ -2601,6 +2622,7 @@ class Game {
   // ------------------------------------------------ main tick
   tick() {
     this.frame++;
+    if (WC.on && this.wcChantOn && (this.phase !== 'play' || this.paused)) { this.wcChantOn = false; this.sfx.wcChant(false); }   // the chant bed only plays in play
     if (this.paused) { this.timeoutTick(); this.edge = {}; return; }
     this.updateFX(); this.staffTick();
     switch (this.phase) {
@@ -3604,7 +3626,7 @@ class Game {
       if (WC.on) {
         // World Champions catch-back beat (DESIGN-ASSESSMENT #3, WDBF Foam 22 to 23): a short hit-stop, the catcher flashes, the teammate SPRINTS in
         // from the queue tagged "#N BACK IN", and consecutive Team USA catch-backs count a CHAIN with a rising catch pitch
-        this.hitstop = this.rm ? 2 : 5; r.sprintBack = true; this.pop(r, '#' + r.num + ' BACK IN', 'small ' + (f.team === 0 ? 'gold sh0' : 'lime sh1'));
+        this.hitstop = this.rm ? 2 : 5; r.sprintBack = true; if (f.team === 0) this.sfx.smp('wc_catch_back', 0.8); this.pop(r, '#' + r.num + ' BACK IN', 'small ' + (f.team === 0 ? 'gold sh0' : 'lime sh1'));
         const ch = f.team === 0 ? (this.wcChain = (this.wcChain || 0) + 1) : 0;
         if (!save) this.popBrush(ch >= 2 ? 'CHAIN x' + ch : 'CATCH!', `#${r.num} BACK IN`, f.team === 0 ? '' : 'lime');
         if (ch >= 2) { this.sfx.smp('catch', 0.5, Math.min(1.6, 1 + 0.12 * (ch - 1)), 0.08); this.sfx.roar(Math.min(1, 0.35 + 0.15 * ch)); }
@@ -3776,6 +3798,7 @@ class Game {
     }
     const mj = TAC2_MAJ(), maj = WC.on ? -2 : (held[0] >= mj ? 0 : (held[1] >= mj ? 1 : -1));
     if (WC.on) this.wcBurden();   // World Champions: Foam Burden or Cloth Advantage (WDBF 2026) instead of Sin City ball control
+    if (WC.on) { const m = this.mom || 0; this.wcChantOn = this.wcChantOn ? m > 0.2 : m > 0.45; this.sfx.wcChant(this.wcChantOn && !this.paused); }
     else if (maj < 0 || maj !== this.ctlTeam) { if (this.ctlTeam >= 0 && maj < 0) this.$.ctl.hidden = true; this.ctlTeam = maj; this.ctlT = 0; this.lastCtlSec = -1; this.ctlCountdown(0); }
     if (!WC.on && maj >= 0) {
       this.ctlT += DT; const left = Math.max(0, Math.ceil(RULES.control - this.ctlT));
@@ -3834,7 +3857,7 @@ class Game {
     this.$.cdN.textContent = String(n);
     this.$.cdT.textContent = mine ? 'THROW IT!' : 'THEY MUST THROW';
     void el.offsetWidth; el.classList.add('go');
-    this.sfx.smp('tick_' + n, 0.9); this.sfx.vo(['', 'vo_one', 'vo_two', 'vo_three'][n], 5);
+    this.sfx.smp('tick_' + n, 0.9); if (!this.wcVoiced) this.sfx.vo(['', 'vo_one', 'vo_two', 'vo_three'][n], 5);   // World Champions Burden says its own count
     if (mine) this.haptic(n === 1 ? [30, 40, 30] : 18);
     this.say(n + '. ' + (mine ? 'Throw it.' : 'They must throw.'));
     this.qaLog('cd', { n, team, left: +(RULES.control - this.ctlT).toFixed(3) });
@@ -5196,10 +5219,12 @@ Object.assign(Game.prototype, {
     this.applyLook({ id: 'wc-usa', name: 'TEAM USA', mode: 'fb', colors: WC_NAT.usa.colors });
     this.applyMode('fb');
     this.wcChrome(true);
-    for (const n of ['wc_champ', 'wc_win', 'wc_point', 'wc_rush', 'wc_noblock', 'wc_final', 'vo_handup', 'crowd_handup', 'crowd_catch_build']) this.sfx.loadOne(n, this.sfx.base + n + '.mp3');
+    for (const n of ['wc_champ', 'wc_win', 'wc_point', 'wc_rush', 'wc_noblock', 'wc_final', 'vo_handup', 'crowd_handup', 'crowd_catch_build',
+      'wc_burden_count', 'wc_catch_back', 'wc_gold_fanfare', 'wc_roar', 'wc_chant_usa']) this.sfx.loadOne(n, this.sfx.base + n + '.mp3');   // assets-v2 (ElevenLabs, the same David arena voice)
   },
   wcExit() {
     if (!WC.on) return;
+    this.sfx.wcChant(false); this.wcChantOn = false;
     Object.assign(RULES, WC.saved); WC.on = false; WC.home = null; WC.div = WC.fmt = WC.R = null; ATK = 3; HX = HX_FULL;
     this.wcMatch = null; this.wcS = null; this.noBlock = false;
     this.wcSetHome(ROSTER);
@@ -5500,7 +5525,9 @@ Object.assign(Game.prototype, {
     // down; no new voice) and a thin pulsing vignette on the side of the team with Burden. The existing 3, 2, 1 voice and ticks stay as they are.
     this.root.classList.remove('wc-sq0', 'wc-sq1'); this.root.classList.add('wc-squeeze', 'wc-sq' + t); this.wcSqueeze = true;
     const hb = 0.55 + 0.05 * (5 - n); this.sfx.smp('k_step0', 0.95, hb); this.sfx.smp('k_step1', 0.7, hb * 0.9, 0.17);
-    if (n <= 3) return this.ctlCountdown(n, t); this.ctlCountdown(0); const el = this.$.cd; if (!el) return; this.root.classList.add('cd-on'); el.className = 'fbg-cd t' + t + (t === 0 ? ' mine' : ' theirs'); el.hidden = false; this.$.cdN.textContent = String(n); this.$.cdT.textContent = t === 0 ? 'THROW IT!' : 'THEY MUST THROW'; void el.offsetWidth; el.classList.add('go'); this.sfx.tick(); this.qaLog('cd', { n, team: t }); },
+    const W = { 5: [0, 0.62], 4: [0.67, 0.48], 3: [1.17, 0.6], 2: [1.80, 0.75], 1: [2.59, 0.62] }[n];
+    this.wcVoiced = !!(W && this.sfx.smpAt('wc_burden_count', 1, W[0], W[1], this.sfx.vBus));
+    if (n <= 3) { this.ctlCountdown(n, t); this.wcVoiced = false; return; } this.ctlCountdown(0); const el = this.$.cd; if (!el) return; this.root.classList.add('cd-on'); el.className = 'fbg-cd t' + t + (t === 0 ? ' mine' : ' theirs'); el.hidden = false; this.$.cdN.textContent = String(n); this.$.cdT.textContent = t === 0 ? 'THROW IT!' : 'THEY MUST THROW'; void el.offsetWidth; el.classList.add('go'); this.sfx.tick(); this.qaLog('cd', { n, team: t }); },
   wcBurdenViolation(t) {
     // Foam 15.4: play stops, the team with Burden forfeits every ball in its control, everyone lines up on the back line, restart with no Opening Rush
     this.popCenter('BURDEN: VIOLATION', 'big red', 0.36); this.sfx.buzz(); this.sfx.ooh(); if (!this.rm) this.shakeScreen(3, 8);
@@ -5620,6 +5647,7 @@ Object.assign(Game.prototype, {
     // the court celebrates under the card: team bursts in the kit colors and a big crowd roar
     const cols = ['#B31942', '#FFFFFF', '#0A3161', '#ffc93c'];
     const pop = (k) => { if (this.dead || this.phase !== 'result') return; for (const a of this.teams[0]) if (a.active) this.burst(a.x, 2.2, a.z, cols[(k + a.num.length) % cols.length], this.rm ? 6 : 18); };
+    if (gold) setTimeout(() => this.sfx.smp('wc_gold_fanfare', 0.9), 350);   // assets-v2 brass and timpani, under the medal drop
     setTimeout(() => { this.sfx.roar(1); this.sfx.vo(gold ? 'wc_champ' : 'vo_handup', 5); pop(0); }, 900);
     if (!this.rm) { setTimeout(() => pop(1), 1500); setTimeout(() => { this.sfx.chant(); pop(2); }, 2300); }
     this.wcCheerT = 600;
