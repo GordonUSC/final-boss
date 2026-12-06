@@ -419,8 +419,8 @@ const WC_HAIR = ['#141010', '#1b1210', '#2a1a10', '#3b2418', '#5a3a22', '#7a4a24
 const WC_HS = ['pony', 'short', 'crop', 'curly', 'fade', 'spiky', 'long', 'locs', 'afro', 'bun', 'cap', 'mohawk'];   // legacy (unweighted) list
 // Gordon 12/6: hair weighted by the g field so a women's team and a men's team read apart at phone size. Overlap on purpose, no strict rule.
 const WC_HS_W = {
-  f: [['pony', 6], ['highbun', 3], ['braids', 3], ['curly', 3], ['long', 2.5], ['bun', 2], ['afro', 1.2], ['locs', 1], ['pixie', 1], ['crop', 0.4], ['cap', 0.3]],
-  m: [['crop', 4], ['fade', 4], ['short', 1], ['spiky', 1.2], ['curly', 1.5], ['afro', 1], ['locs', 1], ['mohawk', 0.5], ['long', 0.6], ['bun', 0.6]],
+  f: [['pony', 6], ['highbun', 3], ['braids', 3], ['curly', 2.5], ['long', 3], ['bun', 2.5], ['afro', 1], ['locs', 0.8], ['pixie', 0.5]],   // wc31: no caps, and every style carries volume
+  m: [['crop', 5], ['fade', 5], ['short', 2], ['spiky', 1], ['curly', 1], ['afro', 0.5], ['locs', 0.4], ['mohawk', 0.5], ['long', 0.25], ['bun', 0.25]],   // wc31: short silhouettes, caps and headbands varied
 };
 function wcPickHS(g, u) { const L = WC_HS_W[g === 'f' ? 'f' : 'm'], tot = L.reduce((t, x) => t + x[1], 0); let r = u * tot; for (const [hs, w] of L) { if ((r -= w) < 0) return hs; } return L[0][0]; }
 const FEM_SHOW = new Set(['pony', 'highbun', 'braids', 'curly', 'long', 'bun', 'afro', 'locs']);   // women's styles that show without a headband
@@ -431,7 +431,7 @@ function wcTeam(id, div) {
   const nums = []; for (let k = 0; nums.length < 6 && k < 200; k++) { const n = String(1 + Math.floor(H('n' + k) * 33)); if (!nums.includes(n)) nums.push(n); }
   const ppl = WC_ROLES.map((R, i) => {
     const g = D.mixed ? (coed.includes(i) ? 'f' : 'm') : (D.gender || 'f');
-    const look = { g, hs: wcPickHS(g, H('hs' + i)), band: g === 'f' ? H('bd' + i) < 0.18 : H('bd' + i) < 0.7, hc: WC_HAIR[Math.floor(H('hc' + i) * WC_HAIR.length)], skin: WC_SKIN[Math.floor(H('sk' + i) * WC_SKIN.length)],
+    const look = { g, hs: wcPickHS(g, H('hs' + i)), band: g === 'f' ? H('bd' + i) < 0.07 : H('bd' + i) < 0.7, vol: g === 'f' ? 1.4 : 1, gx: 1,   // wc31: women's hair volume up, headbands rare; gx strengthens the shoulder-to-hip cut (World Champions only; Sin City looks stay as they are) hc: WC_HAIR[Math.floor(H('hc' + i) * WC_HAIR.length)], skin: WC_SKIN[Math.floor(H('sk' + i) * WC_SKIN.length)],
       ht: +(0.93 + H('ht' + i) * 0.14).toFixed(2), bw: +((g === 'f' ? 0.88 : 0.96) + H('bw' + i) * 0.26).toFixed(2), eye: '#3a2412' };
     return { key: N.code + ' ' + nums[i], num: nums[i], skin: look.skin, build: look.bw, shots: [['hook', 'hop'], ['comet', 'moon'], ['hook', 'moon'], ['comet', 'hop'], ['hook', 'hop'], ['comet', 'moon']][i], look, role: R.role };
   });
@@ -1086,7 +1086,7 @@ class Athlete {
     this.shots = def.shots || SHOTS_BY[def.key] || ['comet', 'moon'];
     const G = hifiGeos();
     this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body);
-    const bw = L.bw, fem = L.g === 'f', sh = fem ? 0.86 : 1.05;   // Gordon 12/6: the gender balance reads at phone size (shoulders, waist and hip, neck, kit cut); body type still varies with bw
+    const bw = L.bw, fem = L.g === 'f', gx = L.gx || 0, sh = fem ? 0.86 - 0.06 * gx : 1.05 + 0.05 * gx;   // Gordon 12/6: the gender balance reads at phone size (shoulders, waist and hip, neck, kit cut); body type still varies with bw
     // canvases
     this.jerseyTex = canvasTex(512, JERSEY_H, () => { });
     this.faceTex = canvasTex(FACE_W, FACE_H, () => { });
@@ -1099,7 +1099,7 @@ class Athlete {
     this.geos = [];
     // hips and shorts
     this.hips = new THREE.Group(); this.hips.position.y = 0.96; this.body.add(this.hips);
-    let L1 = []; P(L1, G.shorts, { scl: [bw * (fem ? 1.1 : 0.98), 1, fem ? 0.86 : 0.82], key: 'shorts' }); P(L1, G.cyl, { pos: [0, 0.115, 0], scl: [0.272 * bw, 0.03, 0.225], key: 'trim' });
+    let L1 = []; P(L1, G.shorts, { scl: [bw * (fem ? 1.1 + 0.07 * gx : 0.98 - 0.03 * gx), 1, fem ? 0.86 : 0.82], key: 'shorts' }); P(L1, G.cyl, { pos: [0, 0.115, 0], scl: [0.272 * bw, 0.03, 0.225], key: 'trim' });
     mk(L1, this.mats.limb, this.hips);
     // torso, neck, shoulder caps (jersey uses the canvas, everything else samples its white strip)
     this.torso = new THREE.Group(); this.torso.position.y = 0.06; this.hips.add(this.torso);
@@ -1113,12 +1113,12 @@ class Athlete {
     L1 = []; P(L1, G.head, { pos: [0, 0.22, 0], scl: [1, 1.06, 1], key: 'white', uv: 'own' });
     for (const s of [-1, 1]) P(L1, G.sphLo, { pos: [s * 0.265, 0.2, -0.01], scl: [0.028, 0.06, 0.045], key: 'skin' });
     P(L1, G.sphLo, { pos: [0, 0.175, 0.272], scl: [0.03, 0.034, 0.03], key: 'skinD' });
-    this.hairParts(L1, L.hs, fem);
+    this.hairParts(L1, L.hs, fem, L.vol || 1);
     if (team === 1 && game.opp.visor !== false) { P(L1, G.box, { pos: [0, 0.245, 0.235], scl: [0.46, 0.085, 0.07], key: 'glass' }); for (const s of [-1, 1]) P(L1, G.box, { pos: [s * 0.075, 0.245, 0.272], scl: [0.12, 0.06, 0.012], key: 'lens' }); }
     else if (L.hs !== 'cap' && L.hs !== 'short' && (L.band != null ? L.band : !(fem && FEM_SHOW.has(L.hs)))) P(L1, G.cyl, { pos: [0, 0.385, -0.02], rot: [-0.18, 0, 0], scl: [0.262, 0.05, 0.27], key: 'band' });
     if (this.boss && game.opp.crown !== false) P(L1, G.crown, { pos: [0, 0.52, 0], scl: [0.2, 0.17, 0.2], key: 'gold' });
     mk(L1, this.mats.head, this.headG, FACE_WHITE_UV);
-    if (L.hs === 'pony') { const pl = []; P(pl, G.cap1, { pos: [0, -0.17, 0], scl: [0.08, 0.2, 0.07], key: 'hair' }); P(pl, G.cyl, { pos: [0, 0.0, 0], scl: [0.045, 0.04, 0.045], key: 'band' }); const pg = new THREE.Group(); pg.position.set(0, 0.36, -0.26); this.headG.add(pg); mk(pl, this.mats.limb, pg); this.pony = pg; }
+    if (L.hs === 'pony') { const pv = L.vol || 1, pl = []; P(pl, G.cap1, { pos: [0, -0.17 * pv, 0], scl: [0.08 * pv * pv, 0.2 * pv, 0.07 * pv * pv], key: 'hair' }); P(pl, G.cyl, { pos: [0, 0.0, 0], scl: [0.045, 0.04, 0.045], key: 'band' }); const pg = new THREE.Group(); pg.position.set(0, 0.36 - 0.05 * (pv - 1), -0.26 - 0.15 * (pv - 1)); this.headG.add(pg); mk(pl, this.mats.limb, pg); this.pony = pg; }
     if (this.boss) {
       const cmat = new THREE.MeshStandardMaterial({ color: game.opp.crown === false ? shade(game.opp.sig || '#7b2ad6', -0.1) : '#7b2ad6', roughness: 0.5, side: THREE.DoubleSide, emissive: game.opp.crown === false ? shade(game.opp.dark || '#2a0a4a', -0.4) : '#2a0a4a' });
       const cg = new THREE.PlaneGeometry(0.7, 1.0, 4, 8); const p = cg.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); const k = 1 + (0.5 - y) * 0.6; p.setX(i, p.getX(i) * k); p.setZ(i, -Math.pow(p.getX(i) * 1.3, 2) * 0.3 - (0.5 - y) * 0.08); } cg.translate(0, -0.5, 0); cg.computeVertexNormals();
@@ -1144,7 +1144,7 @@ class Athlete {
     // legs
     this.leg = [];
     for (const s of [-1, 1]) {
-      const hp = new THREE.Group(); hp.position.set(s * (fem ? 0.148 : 0.13) * bw, -0.06, 0); this.hips.add(hp);
+      const hp = new THREE.Group(); hp.position.set(s * (fem ? 0.148 + 0.01 * gx : 0.13) * bw, -0.06, 0); this.hips.add(hp);
       L1 = []; if (fem) { P(L1, G.cylT, { pos: [0, -0.04, 0], scl: [0.148, 0.16, 0.14], key: 'shorts' }); P(L1, G.cyl, { pos: [0, -0.12, 0], scl: [0.128, 0.02, 0.124], key: 'trim' }); }   // fitted, shorter cut
       else { P(L1, G.cylT, { pos: [0, -0.1, 0], scl: [0.162, 0.29, 0.156], key: 'shorts' }); P(L1, G.cyl, { pos: [0, -0.245, 0], scl: [0.142, 0.022, 0.138], key: 'trim' }); }   // straight, longer, looser cut
       P(L1, G.cap1, { pos: [0, -0.31, 0], scl: [0.11, 0.13, 0.112], key: 'skin' });
@@ -1165,21 +1165,21 @@ class Athlete {
     this.expr = ''; this.setExpr('neutral');
     this.reset();
   }
-  hairParts(L1, hs, fem) {
-    const G = hifiGeos(), y0 = 0.22;
+  hairParts(L1, hs, fem, V = 1) {
+    const G = hifiGeos(), y0 = 0.22, e = V - 1;   // V > 1: bigger silhouette pieces (World Champions women), readable from behind at phone size
     const cap = (t, r, rx = -0.28, dz = -0.015) => P(L1, G.cap(t), { pos: [0, y0, dz], rot: [rx, 0, 0], scl: [r, r * 1.04, r * 1.04], key: 'hair' });
     switch (hs) {
       case 'crop': cap(0.4, 0.276); break;
       case 'fade': cap(0.36, 0.278); P(L1, G.cap(0.2), { pos: [0, y0 + 0.08, 0], scl: [0.25, 0.14, 0.25], key: 'hair' }); break;
-      case 'curly': cap(0.46, 0.285); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; P(L1, G.sphLo, { pos: [Math.cos(a) * 0.17, y0 + 0.19 + (i % 2) * 0.03, Math.sin(a) * 0.17 - 0.03], scl: [0.09, 0.08, 0.09], key: 'hair' }); } break;
-      case 'afro': P(L1, G.sph, { pos: [0, y0 + 0.09, -0.05], scl: [0.37, 0.33, 0.35], key: 'hair' }); break;
+      case 'curly': cap(0.46, 0.285); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; P(L1, G.sphLo, { pos: [Math.cos(a) * (0.17 + 0.08 * e), y0 + 0.19 + (i % 2) * 0.03 - 0.08 * e, Math.sin(a) * (0.17 + 0.08 * e) - 0.03], scl: [0.09 * V, 0.08 * V, 0.09 * V], key: 'hair' }); } if (e > 0) for (let i = 0; i < 7; i++) { const a = Math.PI * (1.1 + 0.8 * i / 6); P(L1, G.sphLo, { pos: [Math.cos(a) * 0.24, y0 - 0.06, Math.sin(a) * 0.22 - 0.04], scl: [0.1, 0.11, 0.1], key: 'hair' }); } break;
+      case 'afro': P(L1, G.sph, { pos: [0, y0 + 0.09 + 0.04 * e, -0.05], scl: [0.37 * (1 + 0.35 * e), 0.33 * (1 + 0.35 * e), 0.35 * (1 + 0.35 * e)], key: 'hair' }); break;
       case 'rainbow': for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; P(L1, G.sph, { pos: [Math.cos(a) * 0.2, y0 + 0.13 + Math.sin(a * 2) * 0.04, Math.sin(a) * 0.2 - 0.04], scl: [0.17, 0.16, 0.17], key: 'rb' + (i % 6) }); } P(L1, G.sph, { pos: [0, y0 + 0.24, -0.04], scl: [0.22, 0.17, 0.22], key: 'rb' + 2 }); break;   // the staff's rainbow wig
-      case 'pony': cap(0.5, 0.285); break;
-      case 'braids': cap(0.52, 0.286); for (const s of [-1, 1]) { P(L1, G.cap1, { pos: [s * 0.16, y0 - 0.2, -0.13], rot: [0.12, 0, s * 0.12], scl: [0.048, 0.17, 0.048], key: 'hair' }); P(L1, G.sphLo, { pos: [s * 0.175, y0 - 0.42, -0.1], scl: [0.04, 0.03, 0.04], key: 'band' }); } break;   // two braids over the shoulders
-      case 'highbun': cap(0.5, 0.284, -0.34); P(L1, G.sph, { pos: [0, y0 + 0.3, -0.06], scl: [0.13, 0.12, 0.13], key: 'hair' }); P(L1, G.cyl, { pos: [0, y0 + 0.215, -0.05], scl: [0.07, 0.025, 0.07], key: 'band' }); break;
+      case 'pony': cap(0.5, 0.285); if (e > 0) P(L1, G.sph, { pos: [0, y0 + 0.1, -0.2], scl: [0.17, 0.15, 0.12], key: 'hair' }); break;
+      case 'braids': cap(0.52, 0.286); for (const s of [-1, 1]) { P(L1, G.cap1, { pos: [s * (0.16 + 0.03 * e), y0 - 0.2 - 0.12 * e, -0.13], rot: [0.12, 0, s * 0.12], scl: [0.048 * V, 0.17 * V, 0.048 * V], key: 'hair' }); P(L1, G.sphLo, { pos: [s * (0.175 + 0.03 * e), y0 - 0.42 - 0.28 * e, -0.1], scl: [0.04, 0.03, 0.04], key: 'band' }); } break;   // two braids over the shoulders
+      case 'highbun': cap(0.5, 0.284, -0.34); P(L1, G.sph, { pos: [0, y0 + 0.3 + 0.07 * e, -0.06], scl: [0.13 * V, 0.12 * V, 0.13 * V], key: 'hair' }); P(L1, G.cyl, { pos: [0, y0 + 0.215, -0.05], scl: [0.07, 0.025, 0.07], key: 'band' }); break;
       case 'pixie': cap(0.42, 0.28, -0.32); P(L1, G.cap(0.24), { pos: [0.07, y0 + 0.13, 0.13], rot: [-1.05, 0, -0.45], scl: [0.17, 0.09, 0.13], key: 'hair' }); P(L1, G.sphLo, { pos: [-0.2, y0 - 0.02, 0.02], scl: [0.06, 0.09, 0.08], key: 'hair' }); break;   // short crop with a side-swept fringe and a tapered sideburn (no teammate has it)
-      case 'bun': cap(0.5, 0.284); P(L1, G.sph, { pos: [0, y0 + 0.23, -0.16], scl: [0.11, 0.1, 0.11], key: 'hair' }); break;
-      case 'long': cap(0.52, 0.288); P(L1, G.cap1, { pos: [0, y0 - 0.17, -0.15], rot: [0.15, 0, 0], scl: [0.235, 0.2, 0.1], key: 'hair' }); break;
+      case 'bun': cap(0.5, 0.284); P(L1, G.sph, { pos: [0, y0 + 0.23 + 0.03 * e, -0.16 - 0.06 * e], scl: [0.11 * V * V, 0.1 * V * V, 0.11 * V * V], key: 'hair' }); break;
+      case 'long': cap(0.52, 0.288); P(L1, G.cap1, { pos: [0, y0 - 0.17 - 0.15 * e, -0.15 - 0.03 * e], rot: [0.15, 0, 0], scl: [0.235 * (1 + 0.3 * e), 0.2 * V, 0.1 * V], key: 'hair' }); if (e > 0) for (const s of [-1, 1]) P(L1, G.cap1, { pos: [s * 0.24, y0 - 0.14, -0.05], scl: [0.06, 0.16, 0.08], key: 'hair' }); break;
       case 'spiky': cap(0.44, 0.282); for (let i = 0; i < 7; i++) { const a = (i / 6 - 0.5) * 2.2; P(L1, G.cone, { pos: [Math.sin(a) * 0.16, y0 + 0.24 - Math.abs(a) * 0.04, Math.cos(a) * 0.04 - 0.05], rot: [-0.3, 0, -a * 0.5], scl: [0.06, 0.16, 0.06], key: 'hair' }); } break;
       case 'mohawk': cap(0.3, 0.274, -0.2); for (let i = 0; i < 6; i++) P(L1, G.cone, { pos: [0, y0 + 0.27 - Math.abs(i - 2.5) * 0.02, 0.15 - i * 0.07], rot: [-0.4 + i * 0.14, 0, 0], scl: [0.045, 0.16, 0.07], key: 'hair' }); break;
       case 'locs': cap(0.46, 0.286); for (let i = 0; i < 9; i++) { const a = Math.PI * (0.15 + 0.7 * i / 8) + Math.PI; P(L1, G.cap1, { pos: [Math.cos(a) * 0.24, y0 - 0.08, Math.sin(a) * 0.24 * 0.9 - 0.02], scl: [0.035, 0.12, 0.035], key: 'hair' }); } break;
