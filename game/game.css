@@ -973,3 +973,10 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 }
 .fbg-root.is-mobile.is-wide .fbg-wc-done .fbg-wk-crest svg.fbg-wc-medal, .fbg-root.is-narrow .fbg-wc-done .fbg-wk-crest svg.fbg-wc-medal{width:68px; height:96px}
 .fbg-wc-cer{overflow:hidden}
+/* assets-v2: the ceremony sits in the Bangkok arena under the lights; the 3D medal and podium replace the SVG medal and CSS steps once loaded */
+.fbg-wc-cer{background:linear-gradient(rgba(10,6,18,.55),rgba(10,6,18,.82)), var(--wc-lights, none) 50% 30%/cover no-repeat}
+.fbg-wc-m3d{display:block; filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.fbg-wc-cer.wc-3d .fbg-wc-mwrap svg{display:none}
+.fbg-wc-p3d{position:absolute; left:0; bottom:0; width:100%; height:100%; pointer-events:none}
+.fbg-wc-cer.wc-3d .fbg-wc-pod i{background:none !important; animation:none}
+.fbg-wc-pod{position:relative; z-index:1}

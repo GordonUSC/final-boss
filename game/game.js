@@ -238,6 +238,49 @@ function wcSave(t) { try { if (t) localStorage.setItem(WC_KEY, JSON.stringify(t)
 const WC_TIER = { field: 0.56, fav: 0.62, champ: 0.68 };
 function wcTier(id, div) { if (WC_DIVS[div].gold === id) return 'champ'; return (id === 'aus' && WC_DIVS[div].fmt === 'cloth') ? 'fav' : 'field'; }
 function wcPower(id, div) { return id === 'usa' ? 0.66 : WC_TIER[wcTier(id, div)] + (hash01(id + div + 'p') - 0.5) * 0.06; }
+// World Champions 3D medal and podium (assets-v2, Blender GLBs, about 145 KB each), fetched only when a medal ceremony starts.
+// three.js r159 core has no GLTFLoader, and these files are simple (no textures, packed buffers, one node), so a 40-line reader does it.
+const WC_GLB = {};
+function wcGLB(url) {
+  if (!WC_GLB[url]) WC_GLB[url] = fetch(url).then(r => { if (!r.ok) throw new Error('glb ' + r.status); return r.arrayBuffer(); }).then(wcParseGLB);
+  return WC_GLB[url];
+}
+function wcParseGLB(ab) {
+  const dv = new DataView(ab); if (dv.getUint32(0, true) !== 0x46546C67) throw new Error('not a glb');
+  let off = 12, json = null, bin = null;
+  while (off + 8 <= ab.byteLength) { const len = dv.getUint32(off, true), type = dv.getUint32(off + 4, true), chunk = ab.slice(off + 8, off + 8 + len);
+    if (type === 0x4E4F534A) json = JSON.parse(new TextDecoder().decode(chunk)); else if (type === 0x004E4942) bin = chunk; off += 8 + len; }
+  const N = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }, T = { 5126: Float32Array, 5125: Uint32Array, 5123: Uint16Array, 5121: Uint8Array };
+  const acc = (i) => { const a = json.accessors[i], bv = json.bufferViews[a.bufferView]; return new T[a.componentType](bin, (bv.byteOffset || 0) + (a.byteOffset || 0), a.count * N[a.type]); };
+  const mats = (json.materials || []).map(m => { const pb = m.pbrMetallicRoughness || {}, c = pb.baseColorFactor || [1, 1, 1, 1];
+    return new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(c[0], c[1], c[2]), metalness: pb.metallicFactor == null ? 1 : pb.metallicFactor, roughness: pb.roughnessFactor == null ? 1 : pb.roughnessFactor, side: THREE.DoubleSide }); });
+  const root = new THREE.Group();
+  for (const nd of json.nodes || []) {
+    const g = new THREE.Group(); if (nd.translation) g.position.fromArray(nd.translation); if (nd.rotation) g.quaternion.fromArray(nd.rotation); if (nd.scale) g.scale.fromArray(nd.scale);
+    if (nd.mesh != null) for (const pr of json.meshes[nd.mesh].primitives) {
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(acc(pr.attributes.POSITION), 3));
+      if (pr.attributes.NORMAL != null) geo.setAttribute('normal', new THREE.BufferAttribute(acc(pr.attributes.NORMAL), 3)); else geo.computeVertexNormals();
+      if (pr.indices != null) geo.setIndex(new THREE.BufferAttribute(acc(pr.indices), 1));
+      g.add(new THREE.Mesh(geo, mats[pr.material] || new THREE.MeshStandardMaterial()));
+    }
+    root.add(g);
+  }
+  return root;
+}
+function wcStage(canvas) {
+  // a small renderer for one ceremony piece, with a warm studio environment so the metals read (built once per stage, disposed with it)
+  const r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+  const env = new THREE.Scene(), sg = new THREE.SphereGeometry(10, 32, 16), col = [], P = sg.attributes.position;
+  for (let i = 0; i < P.count; i++) { const y = P.getY(i) / 10, c = new THREE.Color().setHSL(0.1, 0.35, 0.08 + 0.5 * Math.max(0, y)); col.push(c.r, c.g, c.b); }
+  sg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); env.add(new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  const panel = (x, y, z, w, h, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
+  panel(0, 6, 7, 8, 3, 5); panel(-7, 3, 3, 3, 5, 3); panel(7, 2, -1, 3, 5, 2.2);
+  const pm = new THREE.PMREMGenerator(r), envTex = pm.fromScene(env, 0.02).texture; pm.dispose(); env.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  const scene = new THREE.Scene(); scene.environment = envTex;
+  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(2, 5, 6); scene.add(key, new THREE.AmbientLight(0xffffff, 0.25));
+  return { r, scene, envTex, dispose() { scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); envTex.dispose(); r.dispose(); } };
+}
 // medal art: a gold, silver or bronze disc on a ribbon in the home kit colors (drawn here, no marks)
 function wcMedalSVG(kind) {
   const c = { gold: ['#ffe27a', '#f2b23a', '#a86a10'], silver: ['#f4f6fa', '#c3c9d4', '#7d8594'], bronze: ['#f0b27a', '#c47a3a', '#7a4418'] }[kind] || ['#fff', '#ccc', '#888'];
@@ -5548,13 +5591,14 @@ Object.assign(Game.prototype, {
     // the medal moment: anticipation (a hush and a drum of light), the reveal (medal drops and swings), then the roar and confetti in the kit colors
     const T = this.wcT, D = WC_DIVS[T.div], gold = medal === 'gold';
     const goldNat = gold ? 'usa' : D.gold, silverNat = gold ? D.gold : (medal === 'silver' ? 'usa' : D.gold), bronzeNat = medal === 'bronze' ? 'usa' : (T.ko.bronze || T.ko.sf);
+    this.wcCer3D(medal);
     const pod = (id, cls, h) => `<div class="fbg-wc-pod ${cls}${id === 'usa' ? ' us' : ''}" style="--h:${h}"><span class="fbg-wk-cr">${wcTeam(id, T.div).crest}</span><b>${esc(WC_NAT[id].short)}</b><i></i></div>`;
     const title = gold ? 'WORLD <em>CHAMPIONS</em>' : (medal === 'silver' ? 'SILVER <em>MEDALISTS</em>' : 'BRONZE <em>MEDALISTS</em>');
-    this.$.card.innerHTML = `<div class="fbg-wc-cer ${medal}" role="dialog" aria-label="${medal} medal">
+    this.$.card.innerHTML = `<div class="fbg-wc-cer ${medal}" role="dialog" aria-label="${medal} medal" style="--wc-lights:url('${this.base}assets/art/wc/arena-lights.jpg')">
       <div class="fbg-wc-rays" aria-hidden="true"></div>
       <div class="fbg-wc-mwrap">${wcMedalSVG(medal)}</div>
       <h2>${title}</h2><p class="fbg-wc-sub">TEAM USA · ${esc(D.name)} · BANGKOK 2026</p>
-      <div class="fbg-wc-podium">${pod(silverNat, 's', 0.62)}${pod(goldNat, 'g', 1)}${pod(bronzeNat, 'b', 0.45)}</div>
+      <div class="fbg-wc-podium">${pod(silverNat, 's', 0.68)}${pod(goldNat, 'g', 1)}${pod(bronzeNat, 'b', 0.49)}</div>
       <p class="fbg-wc-catchline"><b>${T.usa.reduce((a, r) => a + (r.c || 0), 0)}</b><span>catches</span><b>${T.usa.reduce((a, r) => a + (r.b || 0), 0)}</b><span>teammates back in</span></p>
       <p class="fbg-wc-note">${esc(T.done.why)} Catches win games. Good luck in Bangkok, Team USA, December 7 to 12. From FINAL BOSS, with love.</p>
       <div class="fbg-row"><button class="fbg-btn fbg-go" type="button">SEE THE TOURNAMENT</button></div></div>`;
@@ -5566,9 +5610,52 @@ Object.assign(Game.prototype, {
     setTimeout(() => { this.sfx.roar(1); this.sfx.vo(gold ? 'wc_champ' : 'vo_handup', 5); pop(0); }, 900);
     if (!this.rm) { setTimeout(() => pop(1), 1500); setTimeout(() => { this.sfx.chant(); pop(2); }, 2300); }
     this.wcCheerT = 600;
-    const b = this.$.card.querySelector('.fbg-go'); b.addEventListener('click', () => { this.$.card.classList.remove('is-cer'); this.wcMatch = null; this.wcCeremonyDone = false; this.wcShowBoard(); });
+    const b = this.$.card.querySelector('.fbg-go'); b.addEventListener('click', () => { if (this.wcCerStop) this.wcCerStop(); this.$.card.classList.remove('is-cer'); this.wcMatch = null; this.wcCeremonyDone = false; this.wcShowBoard(); });
     try { b.focus({ preventScroll: true }); } catch (e) { }
     this.qaLog('ceremony', { medal });
+  },
+  wcCer3D(medal) {
+    // assets-v2 GLBs, fetched now (World Champions only). Steps heights .68 / 1 / .49 match the GLB podium tops, so the nation labels sit on them.
+    if (this.wcCerStop) this.wcCerStop();
+    const base = this.base + 'assets/wc/', t0 = performance.now(), rm = this.rm, stages = [];
+    let raf = 0, live = true;
+    const stop = () => { live = false; cancelAnimationFrame(raf); for (const st of stages) try { st.dispose(); } catch (e) { } stages.length = 0; if (this.wcCerStop === stop) this.wcCerStop = null; };
+    this.wcCerStop = stop;
+    Promise.all([wcGLB(base + 'medal_' + medal + '.glb'), wcGLB(base + 'podium.glb')]).then(([medalSrc, podSrc]) => {
+      if (!live || this.dead) return;
+      const card = this.$.card.querySelector('.fbg-wc-cer'); if (!card) return stop();
+      const mw = card.querySelector('.fbg-wc-mwrap'), pw = card.querySelector('.fbg-wc-podium');
+      // medal: pivot at the top of the ribbon, drops in at 0.35 s, then a damped swing and a slow turn to catch the light
+      const mc = document.createElement('canvas'); mc.className = 'fbg-wc-m3d'; mw.appendChild(mc);
+      const M = wcStage(mc); stages.push(M);
+      const pivot = new THREE.Group(), medalObj = medalSrc.clone(); medalObj.position.y = -3.4; pivot.add(medalObj); pivot.position.y = 3.0; M.scene.add(pivot);
+      const mcam = new THREE.PerspectiveCamera(30, 0.72, 0.1, 100); mcam.position.set(0, 1.0, 12.5); mcam.lookAt(0, 1.0, 0);
+      // podium: orthographic, framed so the three steps fill the row exactly; it rises at 1.7 s like the CSS steps it replaces
+      const pc = document.createElement('canvas'); pc.className = 'fbg-wc-p3d'; pw.insertBefore(pc, pw.firstChild);
+      const Pz = wcStage(pc); stages.push(Pz);
+      const podObj = podSrc.clone(); const rise = new THREE.Group(); rise.add(podObj); Pz.scene.add(rise);
+      const pcam = new THREE.OrthographicCamera(-2.4, 2.4, 1, 0, 0.1, 50); pcam.position.set(0, 0.25, 10); pcam.lookAt(0, 0.25, 0);
+      const fit = () => {
+        const mwW = mw.clientWidth, mwH = mw.clientHeight, mW = Math.max(60, Math.min(mwW, Math.round(mwH * 0.72)));
+        M.r.setSize(mW, mwH, false); mc.style.width = mW + 'px'; mc.style.height = mwH + 'px'; mcam.aspect = mW / mwH; mcam.updateProjectionMatrix();
+        const W = pw.clientWidth, H = pw.clientHeight, gi = pw.querySelector('.fbg-wc-pod.g i'), K = gi ? gi.offsetHeight : H * 0.6;
+        Pz.r.setSize(W, H, false); const u = W / 4.8; pcam.left = -2.4; pcam.right = 2.4; pcam.top = H / u; pcam.bottom = 0; pcam.position.y = 0; pcam.lookAt(0, 0, 0); pcam.updateProjectionMatrix();
+        rise.userData.ys = (K / u) / 1.58;   // the gold step top (1.58 in the GLB) lands at the height of the gold label's step
+      };
+      fit(); card.classList.add('wc-3d');
+      const loop = () => {
+        if (!live || !card.isConnected || this.dead) return stop();
+        const t = (performance.now() - t0) / 1000;
+        const drop = rm ? 1 : Math.min(1, Math.max(0, (t - 0.35) / 0.55)), e = 1 - Math.pow(1 - drop, 3);
+        pivot.position.y = 3.0 + (1 - e) * 7; const sw = rm ? 0 : Math.max(0, t - 0.9);
+        pivot.rotation.z = 0.32 * Math.exp(-sw / 2.2) * Math.sin(sw * 2.6); medalObj.rotation.y = rm ? 0.25 : 0.35 * Math.sin(t * 0.8);
+        const rs = rm ? 1 : Math.min(1, Math.max(0, (t - 1.7) / 0.5)), re = rs < 1 ? 1 - Math.pow(1 - rs, 3) * (1 - 0.15 * Math.sin(rs * Math.PI)) : 1;
+        rise.scale.y = Math.max(0.001, re * (rise.userData.ys || 1));
+        M.r.render(M.scene, mcam); Pz.r.render(Pz.scene, pcam);
+        raf = requestAnimationFrame(loop);
+      };
+      this.qaLog('cer3d', { medal }); raf = requestAnimationFrame(loop);
+    }).catch(() => stop());   // the SVG medal and the CSS steps stay
   },
 });
 
