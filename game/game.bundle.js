@@ -310,6 +310,9 @@ const WC_HIST_CARDS = [
 // story: the division's storyline, nation-level only, each from US-ROSTERS.md s6 / RESEARCH.md (no athletes, no invented stats).
 // gender: 'm' or 'f' for a single-gender division (every player that gender); mixed: true is coed (WC_COED). Knockout opponents are a game draw from nations confirmed in the
 // 2026 field: the real Bangkok bracket is decided in Bangkok. The gold medal match is the 2024 champion of that division (Wikipedia, Graz 2024).
+// American English (Gordon 12/6): a nation or team name takes a singular verb (ENGLAND IS, CÔTE D'IVOIRE HAS), never the British plural.
+// Only a Sin City team name that is plural in form ("THE GLITCHES") keeps ARE, as American usage does; every nation (WALES, NETHERLANDS too) is singular.
+function teamIs(name) { return !WC.on && /^THE .*S$/.test(String(name || '').trim()) ? 'ARE' : 'IS'; }
 const WC_DIVS = {
   xf: { id: 'xf', name: 'MEN\'S FOAM', fmt: 'foam', mixed: false, gender: 'm', holder: 'usa', pool: ['usa', 'mex', 'aut', 'tpe', 'ven', 'ksa'], poolName: 'POOL D', gold: 'can', ko: ['aus', 'nzl', 'jpn', 'tha', 'fra', 'ned', 'swe', 'esp'], story: 'Defend the title: Team USA won Men\'s Foam gold in 2024, and the men\'s title in 2015 and 2019.' },
   wf: { id: 'wf', name: 'WOMEN\'S FOAM', fmt: 'foam', mixed: false, gender: 'f', backIn: 1, pool: ['usa', 'arg', 'mex', 'aut', 'tpe', 'irl'], poolName: 'POOL A', gold: 'can', ko: ['aus', 'nzl', 'jpn', 'tha', 'fra', 'ned', 'swe', 'esp'], story: 'Canada is going for a Women\'s Foam three-peat. Team USA took silver in 2024.' },
@@ -2163,16 +2166,24 @@ class Game {
       this._wcBrushQ = (this._wcBrushQ || []).filter(q => now - q.at < 1800).slice(-1); this._wcBrushQ.push({ text, sub, cls, y, dur, at: now });
       clearTimeout(this._wcBrushTO); this._wcBrushTO = setTimeout(() => this.wcBrushDrain(), this._wcBrushUntil - now + 40); return true;
     }
+    this.wcBrushTake(dur); return false;
+  }
+  // the banner slot is taken (by a banner shown now, a drained banner, or a native wcx overlay)
+  wcBrushTake(dur) {
+    const now = performance.now();
     this._wcBrushUntil = now + Math.min(dur, 1.6) * 1000 * 0.8;
     // a tip card that is up steps aside for the banner and comes back for its remaining time after it (never two text cards at once)
     const tip = this.root.querySelector('.fbg-wc-teach.on'); if (tip) { tip.classList.remove('on'); clearTimeout(this.wcTeachT); clearTimeout(this.wcTipBackT); this.wcTipBackT = setTimeout(() => { if (!WC.on || this.phase !== 'play') return; tip.classList.add('on'); this.wcTeachT = setTimeout(() => tip.classList.remove('on'), 2200); }, this._wcBrushUntil - now + 60); }
     if (this.$.world) this.$.world.querySelectorAll('.fbg-pop.big').forEach(el => el.remove());
-    return false;
   }
+  // a queued banner is SHOWN here, not re-announced: going back through popBrush made every queued banner enter popBrush twice
+  // (once when it was queued, once when it drained), which is the doubled "SET! | USA +1 POINT" in the live pop log (wc14).
+  // The next queued banner gets its own drain, so a second waiting banner is not stranded.
   wcBrushDrain() {
     const now = performance.now(), q = (this._wcBrushQ || []).filter(x => now - x.at < 1800); this._wcBrushQ = [];
     if (!WC.on || !q.length || this.phase === 'title' || this.phase === 'result') return;
-    const b = q.shift(); this._wcBrushQ = q; this._wcBrushUntil = 0; this.popBrush(b.text, b.sub, b.cls, b.y, b.dur);
+    const b = q.shift(); this._wcBrushQ = q; this.wcBrushTake(b.dur); this.brushShow(b.text, b.sub, b.cls, b.y, b.dur);
+    if (q.length) { clearTimeout(this._wcBrushTO); this._wcBrushTO = setTimeout(() => this.wcBrushDrain(), this._wcBrushUntil - performance.now() + 40); }
   }
   wcRushQuiet() { return WC.on && this.phase === 'play' && this.rushT < 66; }   // the first 1.1 s after GO belong to the OPENING RUSH banner
   popCenter(text, cls = '', y = 0.42, dur = 1.6) { if (WC.on && this.phase === 'play') { y = Math.min(y, 0.2); cls = (cls + ' wc-mini').replace(/\bbig\b/, ''); } this.popAt(this.W / 2, this.H * y, text, cls, dur); }
@@ -2323,7 +2334,7 @@ class Game {
     const VO = { tide: ['vo_tide', 3], opptide: ['vo_opptide', 3], clutch: ['vo_clutch', 3], lead: ['vo_lead', 3] }[kind];
     if (VO) this.sfx.vo(VO[0], VO[1]); else if (kind === 'catch' && Math.random() < 0.45) this.sfx.vo('vo_catch', 1);
     if (kind === 'tide') { this.popBrush('THE TIDE TURNS!', 'THE CROWD IS ON ITS FEET', '', 0.3, 1.8); this.ref('FINAL BOSS fights back'); }
-    if (kind === 'opptide') { this.popBrush('UH OH...', '' + this.opp.name + ' ARE COMING BACK', 'lime', 0.3, 1.6); }
+    if (kind === 'opptide') { this.popBrush('UH OH...', this.opp.name + ' ' + teamIs(this.opp.name) + ' COMING BACK', 'lime', 0.3, 1.6); }
     if (kind === 'clutch') this.popBrush('CLUTCH!', 'LAST ONE STANDING', '', 0.3, 1.6);
     if (big && K[0] > 0 && !this.rm) this.flash(0.12);
   }
@@ -4747,7 +4758,10 @@ class Game {
     this.spawnSprite({ tex: this.tex.glow, x: a.x, y, z: a.z, s: 2.4, s1: 3.6, life: 12, color: '#ffc83d', alpha: 0.9 });
   }
   popBrush(text, sub, cls = '', y = 0.36, dur = 1.5) {
-    if (WC.on && this.wcBrushGate(text, sub, cls, y, dur)) return;
+    if (WC.on && this.wcBrushGate(text, sub, cls, y, dur)) return;   // World Champions: busy, so it waits its turn and wcBrushDrain shows it
+    this.brushShow(text, sub, cls, y, dur);
+  }
+  brushShow(text, sub, cls = '', y = 0.36, dur = 1.5) {
     if (WC.on && (this.phase === 'play' || this.phase === 'lineup')) { y = Math.min(y, 0.2); cls += ' wc-sm'; }   // World Champions: banners ride above the court, smaller
     if (this._brush && this._brush.isConnected) { const o = this._brush; o.classList.add('out'); setTimeout(() => o.remove(), 170); }
     const el = document.createElement('div'); el.className = 'fbg-brush ' + cls; this._brush = el;
@@ -6306,7 +6320,7 @@ Object.assign(Game.prototype, {
   },
   wcxClaim(ms, label) {
     // take the one-banner slot through the banners' own gate (so the World Champions banner rules still apply), then hold it for this overlay
-    this._wcBrushUntil = 0; this.wcBrushGate(label, '', '', 0.2, ms / 1000); this._wcBrushUntil = performance.now() + ms;
+    this.wcBrushTake(ms / 1000); this._wcBrushUntil = performance.now() + ms;
     if (this._brush && this._brush.isConnected) { const o = this._brush; o.classList.add('out'); setTimeout(() => o.remove(), 170); }
   },
   // 1. CATCH-BACK burst: Team USA's catch brings #N back in
