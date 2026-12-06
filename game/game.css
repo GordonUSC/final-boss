@@ -987,3 +987,139 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 .fbg-wc-p3d{position:absolute; left:0; bottom:0; width:100%; height:100%; pointer-events:none}
 .fbg-wc-cer.wc-3d .fbg-wc-pod i{background:none !important; animation:none}
 .fbg-wc-pod{position:relative; z-index:1}
+/* ===== World Champions UI animations, native (wc-anim 12/6): rebuilt from the Rive designs (worlds-boss-rush-20261205/rive-src), no runtime, no watermark.
+   In play every overlay is centered in the band above the court and scaled to fit (wcxPlace); only transform and opacity animate. */
+.wcx{position:absolute; z-index:6; pointer-events:none; transform-origin:50% 50%; contain:layout style}
+.wcx-in{position:absolute; inset:0; transform-origin:50% 50%}
+.wcx i, .wcx b, .wcx em{font-style:normal}
+/* 1. CATCH-BACK burst, 1.4 s (frames at 60 fps: plate slam 0-14, ribbon 12-24, ring 0-28, fade 68-84) */
+.wcx-st{position:absolute; display:block; will-change:transform}
+.wcx-st svg{display:block; width:100%; height:100%}
+.wcx-st.g path{fill:#D8B35A} .wcx-st.r path{fill:#B31942}
+.wcx-ring{position:absolute; display:block; box-sizing:border-box; border-radius:50%; border:6px solid #fff}
+.wcx-pg{position:absolute; inset:0; will-change:transform}
+.wcx-pl{position:absolute; box-sizing:border-box; display:grid; place-items:center; background:#0A2240; border:4px solid #D8B35A; border-radius:14px; box-shadow:0 6px 0 rgba(4,10,24,.45)}
+.wcx-pl b{font:400 58px/1 Knewave,'Impact',sans-serif; color:#fff; text-shadow:4px 4px 0 #B31942; white-space:nowrap; margin-top:-4px}
+.wcx-pl em{position:absolute; right:-10px; top:-14px; font:900 13px/1 var(--fbg-boss); font-stretch:125%; color:#fff; background:#B31942; border:2px solid #fff; border-radius:6px; padding:4px 6px 3px; transform:rotate(8deg)}
+.wcx-tag{position:absolute; box-sizing:border-box; display:grid; place-items:center; background:#0F5C5E; border:3px solid #D8B35A; border-radius:9px; font:900 18px/1 var(--fbg-boss); font-stretch:125%; color:#fff; white-space:nowrap; letter-spacing:.01em}
+.wcx-cb.col .wcx-st.g{left:45px; top:-15px; width:210px; height:210px} .wcx-cb.col .wcx-st.r{left:65px; top:5px; width:170px; height:170px}
+.wcx-cb.col .wcx-ring{left:76px; top:16px; width:148px; height:148px}
+.wcx-cb.col .wcx-pg{transform-origin:150px 80px; --rot:-4deg} .wcx-cb.col .wcx-pl{left:25px; top:38px; width:250px; height:84px}
+.wcx-cb.col .wcx-tag{left:40px; top:118px; width:220px; height:36px; transform-origin:50% 50%}
+.wcx-cb.row .wcx-st.g{left:0; top:0; width:72px; height:72px} .wcx-cb.row .wcx-st.r{left:7px; top:7px; width:58px; height:58px}
+.wcx-cb.row .wcx-ring{left:10px; top:10px; width:52px; height:52px; border-width:4px}
+.wcx-cb.row .wcx-pg{transform-origin:150px 36px; --rot:-2deg} .wcx-cb.row .wcx-pl{left:58px; top:8px; width:184px; height:56px; border-width:3px; border-radius:11px} .wcx-cb.row .wcx-pl b{font-size:42px}
+.wcx-cb.row .wcx-tag{left:236px; top:15px; width:230px; height:42px; font-size:19px; transform-origin:0 50%}
+.wcx-cb .wcx-in{animation:wcx-cb-out 1.4s linear both}
+.wcx-cb .wcx-pg{animation:wcx-cb-slam .267s cubic-bezier(.34,1.56,.64,1) both}
+.wcx-cb .wcx-tag{animation:wcx-unroll .2s .2s cubic-bezier(.34,1.56,.64,1) both}
+.wcx-cb .wcx-ring{animation:wcx-cb-ring .467s cubic-bezier(0,0,.58,1) both}
+.wcx-cb .wcx-st.r{animation:wcx-pop .2s cubic-bezier(.34,1.56,.64,1) both} .wcx-cb .wcx-st.g{animation:wcx-pop .25s cubic-bezier(.34,1.56,.64,1) both}
+.wcx-cb .wcx-st.r svg{animation:wcx-spin-l 1.4s linear both} .wcx-cb .wcx-st.g svg{animation:wcx-spin-r 1.4s linear both}
+@keyframes wcx-cb-out{0%, 81%{opacity:1; transform:none; animation-timing-function:cubic-bezier(.42,0,1,1)} 100%{opacity:0; transform:scale(1.08)}}
+@keyframes wcx-cb-slam{0%{transform:scale(.2) rotate(-20deg)} 100%{transform:rotate(var(--rot))}}
+@keyframes wcx-cb-ring{0%{transform:scale(.3); opacity:1} 100%{transform:scale(1.65); opacity:0}}
+@keyframes wcx-unroll{0%{transform:scaleX(0)} 100%{transform:none}}
+@keyframes wcx-pop{0%{transform:scale(0)} 100%{transform:none}}
+@keyframes wcx-spin-l{to{transform:rotate(-34deg)}}
+@keyframes wcx-spin-r{to{transform:rotate(29deg)}}
+/* 2. BURDEN ring, the last 5 s: the gold arc drains with the count, turns red at 2, the disc warms on 1, then "!" */
+.wcx-rg{position:absolute}
+.wcx-rg svg{position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); overflow:visible}
+.wcx-rg .trk{fill:none; stroke:rgba(10,34,64,.82); stroke-width:7.7}
+.wcx-rg .arc{fill:none; stroke:#D8B35A; stroke-width:7.7; stroke-linecap:round; transition:stroke .27s}
+.wcx-bd.hot .arc{stroke:#E0283C}
+.wcx-disc{position:absolute; left:12%; top:12%; width:76%; height:76%; border-radius:50%; background:rgba(10,34,64,.92); box-shadow:inset 0 0 0 2px #0F5C5E; transition:background .2s}
+.wcx-bd.last .wcx-disc{background:rgba(122,16,32,.95)}
+.wcx-bl{position:absolute; left:0; right:0; top:22%; text-align:center; font:900 9.5px/1 var(--fbg-boss); font-stretch:125%; letter-spacing:.12em; color:#D8B35A}
+.wcx-dg{position:absolute; left:0; right:0; top:50%; margin-top:-.5em; text-align:center; font:900 52px/1 var(--fbg-boss); font-stretch:125%; color:#fff; text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.wcx-bd.col .wcx-dg{margin-top:-.4em}
+.wcx-dg.pop{animation:wcx-tick1 .233s cubic-bezier(0,0,.3,1) both} .wcx-dg.pop.p2{animation-name:wcx-tick2} .wcx-dg.pop.p3{animation-name:wcx-tick3}
+@keyframes wcx-tick1{0%{transform:scale(1.28)} 100%{transform:none}}
+@keyframes wcx-tick2{0%{transform:scale(1.36)} 100%{transform:none}}
+@keyframes wcx-tick3{0%{transform:scale(1.42)} 100%{transform:none}}
+.wcx-who{position:absolute; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:3px; background:#0A2240; border:3px solid #D8B35A; border-radius:12px; color:#fff; font:900 14px/1 var(--fbg-boss); font-stretch:125%; white-space:nowrap; letter-spacing:.02em}
+.wcx-who small{font:900 10px/1 var(--fbg-boss); font-stretch:125%; letter-spacing:.12em; color:#D8B35A}
+.wcx-bd.t1 .wcx-who{border-color:#fff; background:#2a2f3a}
+.wcx-bd.col .wcx-rg{left:23px; top:0; width:124px; height:124px} .wcx-bd.col .wcx-who{left:0; right:0; top:114px; height:34px; margin:0 auto; width:170px}
+.wcx-bd.row .wcx-rg{left:0; top:0; width:64px; height:64px} .wcx-bd.row .wcx-dg{font-size:30px}
+.wcx-bd.row .wcx-who{left:52px; top:9px; width:168px; height:46px; padding-left:12px; align-items:flex-start; z-index:-1}
+.wcx-bd .wcx-in{animation:wcx-bd-in .2s cubic-bezier(.34,1.56,.64,1) both}
+.wcx-bd.out .wcx-in{animation:wcx-bd-out .26s cubic-bezier(0,0,.58,1) both} .wcx-bd.out.bang .wcx-in{animation-duration:.33s; animation-delay:.35s}
+@keyframes wcx-bd-in{0%{opacity:0; transform:scale(.6)} 50%{opacity:1} 100%{opacity:1; transform:none}}
+@keyframes wcx-bd-out{0%{opacity:1; transform:none} 100%{opacity:0; transform:scale(1.12)}}
+/* 3. OPENING RUSH sting, 1.9 s: teal slab whips in (0-10), red under it (3-14), title slams (5-16), balls pop one by one (14+3i), the subline unrolls (18-30), out to the right (98-114) */
+.wcx-sl{position:absolute; display:block; box-sizing:border-box; will-change:translate}
+.wcx-sl.t{background:#0F5C5E; border:5px solid #D8B35A} .wcx-sl.r{background:#B31942}
+.wcx-ti{position:absolute; left:0; right:0; text-align:center; font:400 54px/1 Knewave,'Impact',sans-serif; color:#FFD25A; text-shadow:4px 5px 0 #0A2240; white-space:nowrap}
+.wcx-balls{position:absolute}
+.wcx-balls .ln{position:absolute; left:0; right:0; top:50%; height:6px; margin-top:-3px; background:#fff; border-radius:3px}
+.wcx-balls .b{position:absolute; top:50%; left:calc(50% + var(--f) * 33.3%); box-sizing:border-box; border-radius:50%; background:#E0283C; border:3px solid #fff}
+.wcx-sub{position:absolute; box-sizing:border-box; display:grid; place-items:center; background:#0A2240; border:3px solid #D8B35A; border-radius:999px; color:#fff; font:900 16px/1 var(--fbg-boss); font-stretch:125%; letter-spacing:.03em; white-space:nowrap}
+.wcx-rush.nb .wcx-sub{background:#B31942; border-color:#fff}
+.wcx-rush.col .wcx-sl{left:0; top:25px; width:440px; height:150px} .wcx-rush.col .wcx-sl.t{rotate:-3.4deg} .wcx-rush.col .wcx-sl.r{top:35px; rotate:-1.7deg}
+.wcx-rush.col .wcx-ti{top:44px; rotate:-3.4deg}
+.wcx-rush.col .wcx-balls{left:70px; width:300px; top:115px; height:26px} .wcx-rush.col .wcx-balls .b{width:26px; height:26px; margin:-13px 0 0 -13px}
+.wcx-rush.col .wcx-sub{left:34px; top:153px; width:372px; height:38px}
+.wcx-rush.row .wcx-sl{left:0; top:0; width:700px; height:64px; border-width:4px} .wcx-rush.row .wcx-sl.t{rotate:-1deg} .wcx-rush.row .wcx-sl.r{top:5px; rotate:-.4deg}
+.wcx-rush.row .wcx-ti{left:10px; right:auto; width:340px; top:13px; font-size:40px; rotate:-1deg}
+.wcx-rush.row .wcx-balls{left:400px; width:260px; top:4px; height:20px} .wcx-rush.row .wcx-balls .b{width:20px; height:20px; margin:-10px 0 0 -10px; border-width:2.5px}
+.wcx-rush.row .wcx-balls .ln{height:4px; margin-top:-2px}
+.wcx-rush.row .wcx-sub{left:350px; top:28px; width:340px; height:30px; border-width:2.5px}
+.wcx-rush .wcx-in{animation:wcx-rush-out 1.9s both}
+.wcx-rush .wcx-sl.t{animation:wcx-whip .167s cubic-bezier(0,0,.2,1) both} .wcx-rush .wcx-sl.r{animation:wcx-whip .183s .05s cubic-bezier(0,0,.2,1) both}
+.wcx-rush .wcx-ti{animation:wcx-fade-in .067s .083s linear both, wcx-slam .183s .083s cubic-bezier(.34,1.4,.64,1) both}
+.wcx-rush .wcx-balls .b{animation:wcx-pop .133s calc(.233s + var(--i) * .05s) cubic-bezier(.34,1.56,.64,1) both}
+.wcx-rush .wcx-sub{animation:wcx-unroll .2s .3s cubic-bezier(.34,1.3,.64,1) both}
+@keyframes wcx-rush-out{0%, 86%{transform:none; opacity:1; animation-timing-function:cubic-bezier(.55,0,1,.45)} 91%{opacity:1} 100%{transform:translateX(105%); opacity:0}}
+@keyframes wcx-whip{0%{translate:-115% 0} 100%{translate:0 0}}
+@keyframes wcx-fade-in{0%{opacity:0} 100%{opacity:1}}
+@keyframes wcx-slam{0%{scale:2.2} 100%{scale:1}}
+/* 4. GOLD-MEDAL reveal card in the ceremony, 1.6 s (card 0-14, medal drop 8-24 and swing to 62, rays 20-38, title 28-40, team 38-48, detail 44-54,
+   shine 50-74), then a 4 s idle loop: the rays turn one ray, the medal bobs, a shine passes. Sizes are card units: --u is 1/340 of the card width. */
+.wcx-gc{position:relative; container-type:inline-size; width:min(250px, 64vw); margin:2px auto 8px}
+.wcx-gc-in{--u:calc(100cqw / 340); position:relative; width:100%; aspect-ratio:340 / 460; box-sizing:border-box; overflow:hidden; border-radius:calc(var(--u) * 22); border:calc(var(--u) * 5) solid #D8B35A;
+  background:linear-gradient(#12305A, #0A2240 55%, #06162C); box-shadow:0 10px 30px rgba(0,0,0,.5); isolation:isolate}
+.wcx-gc-rays{position:absolute; left:calc(var(--u) * -95); top:calc(var(--u) * -97); width:calc(var(--u) * 520); height:calc(var(--u) * 520); z-index:-2}
+.wcx-gc-rays path{fill:rgba(216,179,90,.25)}
+.wcx-gc-glow{position:absolute; display:block; left:calc(var(--u) * 50); top:calc(var(--u) * 48); width:calc(var(--u) * 230); height:calc(var(--u) * 230); border-radius:50%; z-index:-1; background:radial-gradient(closest-side, rgba(15,92,94,.8), rgba(15,92,94,0))}
+.wcx-gc-m{position:absolute; left:calc(var(--u) * 65); top:calc(var(--u) * -77); width:calc(var(--u) * 200); height:calc(var(--u) * 330)}
+.wcx-gc-ms{display:block; width:100%; height:100%; overflow:visible; transform-origin:50% 6%; filter:drop-shadow(0 calc(var(--u) * 6) calc(var(--u) * 8) rgba(0,0,0,.45))}
+.wcx-gc-sh{transform:translateX(-130px)}
+.wcx-gc-t, .wcx-gc-team, .wcx-gc-d{position:absolute; left:0; right:0; text-align:center; white-space:nowrap; line-height:1}
+.wcx-gc-t{top:calc(var(--u) * 305); font:400 calc(var(--u) * 33)/1 Knewave,'Impact',sans-serif; color:#FFD25A; text-shadow:calc(var(--u) * 3) calc(var(--u) * 4) 0 #B31942}
+.wcx-gc-team{top:calc(var(--u) * 355); font:900 calc(var(--u) * var(--fs, 30))/1 var(--fbg-boss); font-stretch:125%; color:#fff}
+.wcx-gc-d{top:calc(var(--u) * 400); font:900 calc(var(--u) * var(--fs, 15))/1 var(--fbg-boss); font-stretch:125%; letter-spacing:.06em; color:#D8B35A}
+.wcx-gc-in{animation:wcx-gc-in .233s cubic-bezier(0,0,.3,1) both}
+.wcx-gc-m{animation:wcx-gc-drop .267s .133s cubic-bezier(.5,0,.75,1.25) both, wcx-gc-bob 4s 1.6s cubic-bezier(.42,0,.58,1) infinite}
+.wcx-gc-ms{animation:wcx-gc-swing .9s .133s both}
+.wcx-gc-rays{animation:wcx-gc-rin .3s .333s cubic-bezier(.34,1.56,.64,1) both, wcx-gc-rot0 1.267s .333s linear both, wcx-gc-spin 4s 1.6s linear infinite}
+.wcx-gc-t{animation:wcx-fade-in .067s .467s linear both, wcx-gc-slam .2s .467s cubic-bezier(.34,1.4,.64,1) both}
+.wcx-gc-team{animation:wcx-gc-rise .167s .633s cubic-bezier(0,0,.3,1) both}
+.wcx-gc-d{animation:wcx-fade-in .167s .733s linear both}
+.wcx-gc-sh{animation:wcx-gc-shine .4s .833s cubic-bezier(.42,0,.58,1) both, wcx-gc-shine-idle 4s 1.6s linear infinite}
+@keyframes wcx-gc-in{0%{opacity:0; transform:scale(.86)} 57%{opacity:1} 100%{opacity:1; transform:none}}
+@keyframes wcx-gc-drop{0%{transform:translateY(-81.2%)} 100%{transform:none}}
+@keyframes wcx-gc-swing{0%{transform:rotate(12.6deg); animation-timing-function:ease-in-out} 37%{transform:rotate(-8deg); animation-timing-function:ease-in-out} 59%{transform:rotate(4deg); animation-timing-function:ease-in-out} 81.5%{transform:rotate(-1.7deg); animation-timing-function:ease-in-out} 100%{transform:none}}
+@keyframes wcx-gc-bob{0%, 100%{translate:0 0} 50%{translate:0 -1.5%}}
+@keyframes wcx-gc-rin{0%{scale:0} 100%{scale:1}}
+@keyframes wcx-gc-rot0{0%{rotate:0deg} 100%{rotate:14.3deg}}
+@keyframes wcx-gc-spin{0%{rotate:14.3deg} 100%{rotate:34.3deg}}
+@keyframes wcx-gc-slam{0%{scale:1.9} 100%{scale:1}}
+@keyframes wcx-gc-rise{0%{opacity:0; transform:translateY(.53em)} 100%{opacity:1; transform:none}}
+@keyframes wcx-gc-shine{0%{transform:translateX(-130px)} 100%{transform:translateX(130px)}}
+@keyframes wcx-gc-shine-idle{0%, 62.5%{transform:translateX(-130px); animation-timing-function:cubic-bezier(.42,0,.58,1)} 75%, 100%{transform:translateX(130px)}}
+.fbg-wc-cer.wcx-has-gc .fbg-wc-podium{margin-top:2px}
+@media (max-height: 520px) and (orientation: landscape){
+  .fbg-wc-cer.wcx-has-gc{grid-template-columns:auto 1fr; grid-template-areas:'card pod' 'card catch' 'card note' 'card row'; column-gap:16px}
+  .fbg-wc-cer.wcx-has-gc .wcx-gc{grid-area:card; width:clamp(140px, calc((100vh - 96px) * .739), 220px); margin:0}
+}
+/* reduced motion: simple fades, nothing slams, spins, swings or shimmers */
+.fbg-root.rm .wcx .wcx-in *, .fbg-root.rm .wcx-gc-in *{animation:none !important}
+.fbg-root.rm .wcx-cb .wcx-in{animation:wcx-rm-fade 1.4s linear both}
+.fbg-root.rm .wcx-rush .wcx-in{animation:wcx-rm-fade 1.9s linear both}
+.fbg-root.rm .wcx-bd .wcx-in{animation:wcx-fade-in .2s linear both} .fbg-root.rm .wcx-bd.out .wcx-in{animation:wcx-rm-out .26s linear both}
+.fbg-root.rm .wcx-gc-in{animation:wcx-fade-in .4s linear both}
+.fbg-root.rm .wcx-gc-sh{transform:translateX(-130px)}
+@keyframes wcx-rm-fade{0%{opacity:0} 10%, 85%{opacity:1} 100%{opacity:0}}
+@keyframes wcx-rm-out{0%{opacity:1} 100%{opacity:0}}

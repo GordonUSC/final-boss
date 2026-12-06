@@ -5808,6 +5808,110 @@ Object.assign(Game.prototype, {
     }).catch(() => stop());   // the SVG medal and the CSS steps stay
   },
 });
+// ================================================================ World Champions UI animations, native (wc-anim, 12/6)
+// Gordon skipped Rive (the free plan watermarks the .riv), so the four designs in worlds-boss-rush-20261205/rive-src are rebuilt here in CSS and SVG,
+// with the same look and timing: the CATCH-BACK burst (1.4 s), the BURDEN ring (the last 5 s of Foam Burden, driven by the game's own count), the
+// OPENING RUSH sting (1.9 s) and the GOLD-MEDAL reveal card (1.6 s, then an idle shimmer). In play each overlay sits in the band between the HUD and
+// the far court line and scales to fit it, so the court and the players stay clear. Reduced motion gets plain fades. Sin City never calls these.
+function wcxStar(n, r0, r1, cx = 50, cy = 50) {
+  let d = '';
+  for (let i = 0; i < n * 2; i++) { const a = Math.PI * i / n - Math.PI / 2, r = i % 2 ? r1 : r0; d += (i ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1); }
+  return d + 'Z';
+}
+// text fit for the bold expanded face (about 0.74 em a character): the base size, or smaller so the line fits the width
+function wcxFit(s, w, base) { return Math.min(base, w / (Math.max(1, s.length) * 0.74)).toFixed(1); }
+Object.assign(Game.prototype, {
+  wcxLayout() {
+    // the free band above the court: from under the HUD's middle block down to the chest height of a player on the far back line (stage pixels),
+    // so no player stands under an overlay. A short band (landscape phone) gets the row layout, a tall one (portrait) the stacked layout.
+    const rr = this.$.stage.getBoundingClientRect(), mid = this.root.querySelector('.fbg-mid');
+    const mb = mid ? mid.getBoundingClientRect().bottom - rr.top : this.H * 0.12;
+    const far = Math.min(this.toScreen(0, 0, -HZ).y - 14, this.toScreen(0, 1.1, -HZ + 0.6).y - 8);
+    const top = Math.max(4, mb - 4), bot = Math.max(top + 44, far);
+    return { top, h: bot - top, cy: (top + bot) / 2, row: bot - top < 124 && this.W > 560 };
+  },
+  wcxPlace(el, L, w, h) {
+    const s = Math.max(0.5, Math.min(1.15, L.h / h, (this.W - 16) / w));
+    el.style.cssText = `width:${w}px;height:${h}px;left:${(this.W / 2).toFixed(1)}px;top:${L.cy.toFixed(1)}px;transform:translate(-50%,-50%) scale(${s.toFixed(3)})`;
+  },
+  wcxClaim(ms, label) {
+    // take the one-banner slot through the banners' own gate (so the World Champions banner rules still apply), then hold it for this overlay
+    this._wcBrushUntil = 0; this.wcBrushGate(label, '', '', 0.2, ms / 1000); this._wcBrushUntil = performance.now() + ms;
+    if (this._brush && this._brush.isConnected) { const o = this._brush; o.classList.add('out'); setTimeout(() => o.remove(), 170); }
+  },
+  // 1. CATCH-BACK burst: Team USA's catch brings #N back in
+  wcxCatchBack(num, chain) {
+    if (!WC.on || this.dead || !this.$.world) return;
+    this.wcxClaim(1150, 'CATCH!');
+    if (this._wcxCB) this._wcxCB.remove();
+    const L = this.wcxLayout(), el = document.createElement('div');
+    el.className = 'wcx wcx-cb ' + (L.row ? 'row' : 'col'); el.setAttribute('aria-hidden', 'true');
+    const st = (c, n, k) => `<i class="wcx-st ${c}"><svg viewBox="0 0 100 100"><path d="${wcxStar(n, 50, 50 * k)}"/></svg></i>`;
+    el.innerHTML = `<div class="wcx-in">${st('g', 16, 0.55)}${st('r', 12, 0.62)}<i class="wcx-ring"></i>
+      <div class="wcx-pg"><div class="wcx-pl"><b>CATCH!</b>${chain >= 2 ? `<em>CHAIN x${chain}</em>` : ''}</div><div class="wcx-tag">#${esc(String(num))} IS BACK IN</div></div></div>`;
+    this.wcxPlace(el, L, L.row ? 470 : 300, L.row ? 72 : 180);
+    this.$.world.appendChild(el); this._wcxCB = el;
+    setTimeout(() => { el.remove(); if (this._wcxCB === el) this._wcxCB = null; }, 1450);
+    this.say('Catch! Number ' + num + ' is back in.'); this.qaLog('wcx', { k: 'catchBack', num });
+  },
+  // 2. BURDEN ring: shown for the last 5 s of Foam Burden (WDBF Foam 15.3.3), in place of the Burden pill and the big countdown disc
+  wcxBurden(n, t) {
+    if (!WC.on || !this.$.world) return;
+    let el = this._wcxBD;
+    if (!this.wcxRingOn || !el || !el.isConnected) {
+      if (el) el.remove(); clearTimeout(this._wcxBDT);
+      const L = this.wcxLayout(), who = t === 0 ? 'THROW IT!' : (this.opp.short || 'THEY') + ' MUST THROW';
+      el = document.createElement('div'); el.className = 'wcx wcx-bd t' + t + ' ' + (L.row ? 'row' : 'col'); el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = `<div class="wcx-in"><div class="wcx-rg"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="41.2"/><circle class="arc" cx="50" cy="50" r="41.2" pathLength="100" stroke-dasharray="100 100"/></svg>
+        <div class="wcx-disc">${L.row ? '' : '<span class="wcx-bl">BURDEN</span>'}<b class="wcx-dg">5</b></div></div>
+        <div class="wcx-who">${L.row ? `<small>${t === 0 ? 'USA' : esc(this.opp.short || '')} BURDEN</small>` : ''}<span style="font-size:${wcxFit(who, L.row ? 140 : 160, L.row ? 16 : 14)}px">${esc(who)}</span></div></div>`;
+      this.wcxPlace(el, L, L.row ? 220 : 170, L.row ? 64 : 150);
+      this.$.world.appendChild(el); this._wcxBD = el; this._wcxArc = el.querySelector('.arc'); this.wcxRingOn = true;
+      this.root.classList.add('cd-on');   // the Burden pill hides and tips hold off, as for the countdown disc
+    }
+    el.classList.toggle('hot', n <= 2); el.classList.toggle('last', n <= 1);
+    const dg = el.querySelector('.wcx-dg'); dg.textContent = String(n); dg.className = 'wcx-dg'; void dg.offsetWidth; dg.className = 'wcx-dg pop' + (n <= 1 ? ' p3' : n <= 2 ? ' p2' : '');
+    this.qaLog('wcx', { k: 'burden', n, team: t });
+  },
+  wcxBurdenArc(f) { if (this.wcxRingOn && this._wcxArc) this._wcxArc.style.strokeDasharray = (Math.max(0, Math.min(1, f)) * 100).toFixed(2) + ' 100'; },
+  wcxBurdenEnd(expired) {
+    const el = this._wcxBD; if (!this.wcxRingOn) return;
+    this.wcxRingOn = false; this.root.classList.remove('cd-on'); if (!el) return;
+    if (expired) { el.classList.add('hot', 'last', 'bang'); const dg = el.querySelector('.wcx-dg'); dg.textContent = '!'; dg.className = 'wcx-dg'; if (this._wcxArc) this._wcxArc.style.strokeDasharray = '0 100'; }
+    el.classList.add('out'); clearTimeout(this._wcxBDT);
+    this._wcxBDT = setTimeout(() => { el.remove(); if (this._wcxBD === el) { this._wcxBD = null; this._wcxArc = null; } }, expired ? 720 : 280);
+    this.qaLog('wcx', { k: 'burdenEnd', expired: !!expired });
+  },
+  // 3. OPENING RUSH sting: Foam 6 balls ("3 BALLS EACH · ON YOUR RIGHT"), Cloth 5 ("5 BALLS · CROSS THE ATTACK LINE")
+  wcxRush(sub, nb) {
+    if (!WC.on || this.dead || !this.$.world) return;
+    this.wcxClaim(1750, 'OPENING RUSH!');
+    if (this._wcxRS) this._wcxRS.remove();
+    const L = this.wcxLayout(), el = document.createElement('div'), n = WC.fmt === 'cloth' ? 5 : 6;
+    el.className = 'wcx wcx-rush ' + (L.row ? 'row' : 'col') + (nb ? ' nb' : ''); el.setAttribute('aria-hidden', 'true');
+    let balls = ''; for (let i = 0; i < n; i++) balls += `<i class="b" style="--i:${i};--f:${((i - (n - 1) / 2) / ((n - 1) / 2)).toFixed(3)}"></i>`;
+    el.innerHTML = `<div class="wcx-in"><i class="wcx-sl r"></i><i class="wcx-sl t"></i><b class="wcx-ti">OPENING RUSH!</b>
+      <div class="wcx-balls"><i class="ln"></i>${balls}</div><div class="wcx-sub"><span style="font-size:${wcxFit(sub, L.row ? 296 : 330, 16)}px">${esc(sub)}</span></div></div>`;
+    this.wcxPlace(el, L, L.row ? 700 : 440, L.row ? 64 : 196);
+    this.$.world.appendChild(el); this._wcxRS = el;
+    setTimeout(() => { el.remove(); if (this._wcxRS === el) this._wcxRS = null; }, 1950);
+    this.say('Opening rush. ' + sub.replace(/ · /g, ', ')); this.qaLog('wcx', { k: 'rush', balls: n });
+  },
+  // 4. GOLD-MEDAL reveal card for the ceremony (360 x 480 Rive artboard, card 340 x 460; every size below is in card units, --u = 1/340 of its width)
+  wcxGoldCardHTML(divName) {
+    const team = 'TEAM USA', det = divName + ' · BANGKOK 2026';
+    const strap = (a, c) => `<g transform="translate(${a * 30} -150) rotate(${a * 19.5})"><rect x="-20" y="-75" width="14" height="150" fill="${c[0]}"/><rect x="-6" y="-75" width="12" height="150" fill="#fff"/><rect x="6" y="-75" width="14" height="150" fill="${c[1]}"/></g>`;
+    const medal = `<svg class="wcx-gc-ms" viewBox="-100 -240 200 330" aria-hidden="true"><defs><radialGradient id="wcxGd" gradientUnits="userSpaceOnUse" cx="-28" cy="-30" r="147"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".45" stop-color="#E2BE5E"/><stop offset="1" stop-color="#A87C22"/></radialGradient><clipPath id="wcxGc"><circle r="71"/></clipPath></defs>
+      ${strap(-1, ['#0A2240', '#B31942'])}${strap(1, ['#B31942', '#0A2240'])}<ellipse cy="-80" rx="15" ry="12" fill="none" stroke="#D8B35A" stroke-width="6"/>
+      <circle r="75" fill="url(#wcxGd)" stroke="#B8902F" stroke-width="8"/><circle r="58" fill="none" stroke="#F3D98A" stroke-width="3"/>
+      <path d="${wcxStar(5, 37, 16.6, -2, -5)}" fill="#FBE39A"/><path d="${wcxStar(5, 37, 16.6, 0, -2)}" fill="#B8902F"/>
+      <g clip-path="url(#wcxGc)"><g transform="rotate(28.6)"><rect class="wcx-gc-sh" x="-13" y="-115" width="26" height="230" fill="#fff" fill-opacity=".6"/></g></g></svg>`;
+    return `<div class="wcx-gc" role="img" aria-label="Gold medal. World champions, ${esc(team)}, ${esc(det)}."><div class="wcx-gc-in">
+      <svg class="wcx-gc-rays" viewBox="0 0 520 520" aria-hidden="true"><path d="${wcxStar(18, 260, 41.6, 260, 260)}"/></svg><i class="wcx-gc-glow"></i>
+      <div class="wcx-gc-m">${medal}</div>
+      <b class="wcx-gc-t">WORLD CHAMPIONS</b><span class="wcx-gc-team" style="--fs:${wcxFit(team, 310, 30)}">${esc(team)}</span><span class="wcx-gc-d" style="--fs:${wcxFit(det, 300, 15)}">${esc(det)}</span></div></div>`;
+  },
+});
 
 function drawPalm(c, w, h) {
   c.fillStyle = '#fff'; c.strokeStyle = '#fff';
