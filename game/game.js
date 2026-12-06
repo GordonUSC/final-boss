@@ -30,7 +30,17 @@ const TUNE = {
   catchClean: 10, catchBobble: 16, catchLate: 3, catchCool: 24,
   hsNormal: 5, hsPower: 8, hsKO: 12, koSlowS: 0.4,   // hit stop: plain out 5, power out 8, game-winning out 12 plus 0.4 s at half speed (MOVES.md impact stack)
   clock: 90, fever: 30, shot: 8,
-  turnF: 10, duckAfter: 16, duckMax: 30,
+  turnF: 10, duckAfter: 8, duckAfterUser: 16, duckMax: 30,   // a held catch becomes a duck after 8 ticks (MOVES.md); the human keeps 16 so a slow tap stays a catch
+};
+// MOVE TIMING from WDBF Worlds 2024 footage (worlds-boss-rush-20261205/footage/MOVES.md), in 60 Hz ticks.
+// duckRise and the hit fold apply in every mode. The rest is World Champions only, and only for AI athletes where it would lock the human's controls.
+const MV = {
+  duckRise: 20,                                       // ease back up out of a duck (every mode)
+  ai: { wind: 14, rec: 18, pWind: 14, pRec: 28 },     // World Champions AI throws telegraph and follow through (the human keeps TUNE)
+  cloth: { rel: 4, rec: 24, pRec: 32 },               // cloth AI: one-handed palm grip, longer arm action and deeper finish
+  pump: 24, pumpCock: 10, pumpPush: 16,               // pump fake: cock, forward push with the ball kept (the sell), back to hold
+  hitstun: 30, admitAt: 22, walkOff: 2.2,             // hit: fold, arm up to admit the out, walk off
+  block: 30, catch: 20, land: 14, scoop: 12,          // AI athletes; the human keeps 12 / 14 / 6 so nothing they press waits on a tail
 };
 const AI_LEVEL = { easy: { c: 0.15, p: 0.10, r: 20 }, normal: { c: 0.40, p: 0.35, r: 12 }, hard: { c: 0.65, p: 0.70, r: 8 } };
 
@@ -1742,9 +1752,9 @@ class Game {
     const gait = this.updateCourtGait(a);
     let P;
     switch (s) {
-      case 'idle': P = a.role === 'outline' ? this.poseBench(a) : (a.hasBall ? this.poseHold(a) : this.poseIdle(a)); k = 0.25; break;
+      case 'idle': P = a.role === 'outline' ? this.poseBench(a) : (a.hasBall ? this.poseHold(a) : this.poseIdle(a)); k = a.riseF > 0 ? 0.15 : 0.25; break;
       case 'block': P = this.poseCatch(a); k = a.st < 4 ? 0.9 : 0.3; break;
-      case 'walk': P = this.poseWalk(a); k = 0.3; break;
+      case 'walk': P = this.poseWalk(a); k = a.riseF > 0 ? 0.15 : 0.3; break;
       case 'run': P = this.poseRun(a); k = 0.45; break;
       case 'squat': P = this.poseSquat(a); k = 0.6; break;
       case 'air': P = this.poseAir(a); k = 0.35; break;
@@ -1755,8 +1765,8 @@ class Game {
       case 'catchready': P = this.poseCatchReady(a); k = 0.6; break;
       case 'catch': P = this.poseCatch(a); k = t < 4 ? 0.9 : 0.3; break;
       case 'bobble': P = this.poseBobble(a); k = 0.5; break;
-      case 'duck': P = this.poseDuck(a); k = 0.5; break;
-      case 'hitstun': P = this.poseHit(a); k = t < 3 ? 0.9 : 0.25; break;
+      case 'duck': P = this.poseDuck(a); k = 0.6; break;
+      case 'hitstun': P = this.poseHit(a); k = t < 6 ? 0.6 : 0.3; break;
       case 'knock': P = this.poseKnock(a); k = 0.4; break;
       case 'down': P = this.poseDown(a); k = 0.4; break;
       case 'getup': P = this.poseGetup(a); k = 0.3; break;
@@ -1774,6 +1784,7 @@ class Game {
       default: P = this.poseIdle(a);
     }
     if (gait) this.styleCourtGait(a, P, gait);
+    if (a.riseF > 0) a.riseF--;
     a.setExpr(exprFor(a, this));
     a.tgt = P; this.blend(a, k); this.place(a);
   }
@@ -1839,8 +1850,22 @@ class Game {
   poseCatchReady(a) { const p = this.bp(a); p.sh = [-1.45, 0.45, -1.45, 0.45]; p.el = [-0.35, -0.35]; p.kn = [0.6, 0.6]; p.hp = [-0.4, -0.4]; p.lean = 0.28; p.hipY = -0.07; p.head = 0.15; return p; }
   poseCatch(a) { const p = this.bp(a); const f = Math.min(1, a.st / 5); p.sh = [-0.85, -0.1, -0.85, -0.1]; p.el = [-1.9, -1.9]; p.lean = -0.3 * (1 - f) + 0.1; p.kn = [0.7, 0.7]; p.hp = [-0.3, -0.3]; p.sq = a.st < 3 ? 0.88 : 1; p.hipY = -0.05; return p; }
   poseBobble(a) { const p = this.bp(a); const w = Math.sin(a.st * 0.9); p.sh = [-1.9 + w * 0.6, 0.4, -1.9 - w * 0.6, 0.4]; p.el = [-0.6, -0.6]; p.lean = -0.1; p.head = -0.25; p.kn = [0.5, 0.5]; return p; }
-  poseDuck(a) { const p = this.bp(a); p.hipY = -0.42; p.kn = [1.9, 1.9]; p.hp = [-1.4, -1.4]; p.lean = 0.75; p.sh = [-2.4, 0.6, -2.4, 0.6]; p.el = [-1.9, -1.9]; p.head = 0.4; return p; }
-  poseHit(a) { const p = this.bp(a); const f = Math.min(1, a.st / 10); p.lean = -0.55 * (1 - f * 0.6); p.head = -0.5 * (1 - f); p.sh = [-1.6, 0.9, -1.4, 0.9]; p.el = [-0.3, -0.5]; p.kn = [0.5, 0.2]; p.hp = [0.25, -0.3]; p.sq = a.st < 3 ? 0.9 : 1; return p; }
+  poseDuck(a) { const p = this.bp(a); p.hipY = -0.42; p.kn = [1.9, 1.9]; p.hp = [-1.4, -1.4]; p.lean = 0.75; p.sh = [-2.4, 0.6, -2.4, 0.6]; p.el = [-1.9, -1.9]; p.head = 0.4;
+    if (WC.on && WC.fmt === 'cloth') { p.hipY = -0.48; p.lean = 1.15; p.head = 0.7; p.hp = [-1.6, -1.6]; }   // cloth ducks fold to about 90 deg, head below the hips (MOVES.md)
+    return p; }
+  poseHit(a) {
+    // a clean hit FOLDS FORWARD into a crouch within about 5 ticks, head down, arms tucked (MOVES.md); it is not a recoil back
+    const p = this.bp(a); const f = Math.min(1, a.st / 5), e = 1 - (1 - f) * (1 - f);
+    p.lean = 0.6 * e; p.head = 0.45 * e; p.hipY = -0.3 * e; p.kn = [1.3 * e + 0.2, 1.1 * e + 0.2]; p.hp = [-1.0 * e, -0.75 * e];
+    p.sh = [-0.9, 0.3, -0.75, 0.3]; p.el = [-1.7, -1.6]; p.sq = a.st < 3 ? 0.9 : 1;
+    if (WC.on && a.state === 'hitstun' && a.st >= MV.admitAt) {
+      // stand and raise one arm straight up: "I'm out"
+      const u = Math.min(1, (a.st - MV.admitAt) / 5), v = 1 - u;
+      p.lean = 0.6 * v + 0.08; p.head = 0.45 * v - 0.15 * u; p.hipY = -0.3 * v; p.kn = [1.5 * v + 0.15, 1.3 * v + 0.15]; p.hp = [-1.0 * v - 0.1, -0.75 * v - 0.1];
+      p.sh = [-0.9 * v - 0.2 * u, 0.3, -0.75 * v - 2.95 * u, 0.3 * v + 0.1]; p.el = [-1.7 * v - 0.4 * u, -1.6 * v - 0.05 * u];
+    }
+    return p;
+  }
   poseKnock(a) { const p = this.bp(a); p.lean = -1.0; p.roll = -Math.min(1.45, a.st * 0.09); p.sh = [-2.6, 1.1, -2.2, 1.0]; p.el = [-0.2, -0.3]; p.hp = [-0.8, 0.2]; p.kn = [0.9, 0.3]; p.head = -0.4; return p; }
   poseDown(a) { const p = this.bp(a); p.roll = -1.5; p.lean = 0; p.sh = [-2.9, 1.0, -2.9, 1.1]; p.el = [-0.2, -0.2]; p.hp = [-0.1, 0.1]; p.kn = [0.2, 0.4]; p.hipY = -0.62; const b = a.st < 8 ? Math.sin(a.st / 8 * Math.PI) * 0.12 : 0; p.hipY += b; return p; }
   poseGetup(a) { const p = this.bp(a); const f = Math.min(1, a.st / 16); p.roll = -1.5 * (1 - f); p.hipY = -0.62 * (1 - f) - 0.1 * Math.sin(f * Math.PI); p.lean = 0.6 * Math.sin(f * Math.PI); p.kn = [1.4 * (1 - f) + 0.3, 1.2 * (1 - f) + 0.3]; p.hp = [-1.1 * (1 - f), -0.8 * (1 - f)]; p.sh = [0.3, 0.3, 0.3, 0.3]; return p; }
@@ -3233,11 +3258,11 @@ class Game {
     if (it.catch && a.catchCool === 0 && st !== 'air') { a.catchF = this.wf || 0; a.set('catchready'); a.catchHeld = 0; }
     if (a.state === 'catchready') {
       a.catchHeld = it.catchHeld ? a.catchHeld + 1 : 0;
-      if (a.catchHeld > TUNE.duckAfter && !a.held) a.set('duck');
+      if (a.catchHeld > (a === this.user ? TUNE.duckAfterUser : TUNE.duckAfter) && !a.held) a.set('duck');
       else if (a.st >= 16) { if (it.catchHeld && !a.held) a.set('duck'); else { a.set('idle'); a.catchCool = TUNE.catchCool; } }
       else return;
     }
-    if (a.state === 'duck') { if (!it.catchHeld || a.st >= TUNE.duckMax) { a.set('idle'); a.catchCool = 8; } else return; }
+    if (a.state === 'duck') { if (!it.catchHeld || a.st >= TUNE.duckMax) { a.set('idle'); a.catchCool = 8; a.riseF = MV.duckRise; } else return; }
     if (a.held && (it.throw || it.pass) && a.oob === 0) { this.beginThrow(a, it); return; }
     const ground = a.h <= 0.0001;
     if (it.jump && ground && (a.state === 'idle' || a.state === 'walk' || a.state === 'run')) { a.airSteps = a.state === 'run' ? Math.max(1, a.steps) : 0; a.set('squat'); this.sfx.step(); return; }
