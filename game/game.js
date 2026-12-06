@@ -110,6 +110,12 @@ const FB_STRENGTH = {
   FIORE: { catch: 0.93, comp: 0.92, aware: 0.8, arch: 'clutch catcher' }, // US Women's National Team; "among the tournament's best clutch catchers"
   REED: { power: 0.85, aware: 0.78, comp: 0.75, arch: 'strong arm' },  // "Strong arms... combined with the smarts and experience"
   KRAMER: { acc: 0.93, arch: 'command' },                             // former pro pitcher: accuracy and command
+  // game variations Gordon asked for (12/6 "just try some variations for final boss"): play styles only, not claims about anyone
+  BELLAMY: { aware: 0.88, comp: 0.88, catch: 0.74, arch: 'captain' },     // calls the plays, reads the floor
+  HAWKINS: { foot: 0.9, aware: 0.8, arch: 'dodger' },                    // slippery: the last one you can hit
+  'BELLAMY III': { foot: 0.88, power: 0.8, arch: 'rusher' },             // first to the line at the rush
+  BENEDETTO: { catch: 0.82, comp: 0.84, aware: 0.76, arch: 'blocker' },  // steady hands, shields teammates
+  YOU: { aware: 0.74, catch: 0.72, acc: 0.72, power: 0.7, foot: 0.72, comp: 0.72, arch: 'all-rounder' },
 };
 // opponents are fictional, so their profiles can vary freely; the GLITCH KING stays the strongest player on the floor
 const OPP_STYLES = {
