@@ -1779,6 +1779,8 @@ class Sfx {
       const t = C.currentTime;
       if (this.mus) { const o = this.mus; o.g.gain.setTargetAtTime(0, t, 0.35); try { o.s.stop(t + 2); } catch (e) { } this.mus = null; }
       this.musName = key; this.buf = this.buf || {};
+      // keep only the current theme decoded (~41 MB PCM each); the fading source still holds its own buffer until it stops
+      for (const k in this.buf) if (k.startsWith('theme_') && k !== key) delete this.buf[k];
       const T = THEMES[id];
       const go = (b) => { if (this.musName !== key || !this.on) return; const s = C.createBufferSource(), g = C.createGain(); s.buffer = b; s.loop = true;
         // loop points sit on bar lines (seconds, measured on the encoded files) so MP3 padding never leaves a gap
