@@ -2051,6 +2051,14 @@ class Game {
     x = Math.max(70, Math.min((this.W || 400) - 70, x));
     const el = document.createElement('div'); el.className = 'fbg-pop ' + cls; el.textContent = text; el.style.left = x + 'px'; el.style.top = y + 'px'; if (dur !== 0.9) el.style.animationDuration = dur + 's';
     this.$.world.appendChild(el); { const hw = el.offsetWidth / 2 + 8; if (x - hw < 0) el.style.left = hw + 'px'; else if (x + hw > this.W) el.style.left = (this.W - hw) + 'px'; } setTimeout(() => el.remove(), dur * 1000 + 50);
+    if (WC.on && this.$.ctl && !this.$.ctl.hidden) {
+      // World Champions: a pop never sits behind the Burden / Advantage pill; it steps to the side of it (live QA 12/6)
+      const wr = this.$.world.getBoundingClientRect(), c = this.$.ctl.getBoundingClientRect(), e = el.getBoundingClientRect();
+      if (c.width && !(e.right < c.left - 4 || e.left > c.right + 4 || e.bottom < c.top - 4 || e.top > c.bottom + 4)) {
+        const hw = e.width / 2 + 10, cx = (c.left + c.right) / 2 - wr.left, nx = (x < cx ? c.left - wr.left - hw : c.right - wr.left + hw);
+        el.style.left = Math.max(hw, Math.min((this.W || 400) - hw, nx)) + 'px';
+      }
+    }
     if (/big/.test(cls)) this.say(text);
   }
   say(t) { this.$.sr.textContent = t; }
@@ -3948,6 +3956,9 @@ class Game {
     }
   }
   layoutQueue(team) {
+    // World Champions (FORMATIONS.md s6, the real Worlds placement): the queue stands about 1.3 m outside the far sideline in a short file from the
+    // team's own back corner forward, clear of the touch buttons; Sin City keeps its line
+    if (WC.on) { this.queue[team].forEach((a, i) => { const s = a.side; a.qx = s * (HX - 0.4 - i * 0.75); a.qz = -(HZ + 1.3); }); return; }
     this.queue[team].forEach((a, i) => { const s = a.side; a.qx = s * (HX - 0.5 - i * 0.95); a.qz = -(HZ + 1.0); });
   }
 
