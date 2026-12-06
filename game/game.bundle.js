@@ -4291,7 +4291,8 @@ class Game {
     for (const a of this.all) if (a.active && a.root.visible) {
       // where the player is and where a knockback carries them in the next 8 ticks, so a fast flight never leaves the frame before the lens follows
       const sc = a.scale || 1, lead = (v) => Math.max(-1.5, Math.min(1.5, (v || 0) * 8 * DT)), x2 = a.x + lead(a.vx), z2 = a.z + lead(a.vz);   // vx, vz are m/s
-      t[0] = Math.min(t[0], a.x - 0.8, x2 - 0.8); t[1] = Math.max(t[1], a.x + 0.8, x2 + 0.8); t[2] = Math.min(t[2], a.z - 0.8, z2 - 0.8); t[3] = Math.max(t[3], a.z + 0.8, z2 + 0.8); t[4] = Math.max(t[4], 2.7 * sc + (a.h || 0));
+      const pd = (a.state === 'down' || a.state === 'hitstun' || (a.h || 0) > 0.3 ? 1.9 : 0.8) * sc;   // a player laid out on the floor is a body length long
+      t[0] = Math.min(t[0], a.x - pd, x2 - pd); t[1] = Math.max(t[1], a.x + pd, x2 + pd); t[2] = Math.min(t[2], a.z - pd, z2 - pd); t[3] = Math.max(t[3], a.z + pd, z2 + pd); t[4] = Math.max(t[4], 2.7 * sc + (a.h || 0));
     }
     for (const b of this.balls) if (b.state === 'flight') { t[0] = Math.min(t[0], b.x - 0.4); t[1] = Math.max(t[1], b.x + 0.4); t[2] = Math.min(t[2], b.z - 0.4); t[3] = Math.max(t[3], b.z + 0.4); t[4] = Math.max(t[4], (b.h || 0) + 0.5); }
     const E = this.camE && rf ? this.camE : (this.camE = t.slice()), k = 1 - Math.pow(0.96, rf || 1);
@@ -4299,6 +4300,28 @@ class Game {
     const P = this._camP || (this._camP = []); P.length = 0;
     for (const x of [E[0], E[1]]) for (const z of [E[2], E[3]]) for (const y of [0, E[4]]) P.push(x, y, z);
     return P;
+  }
+  // insets in stage pixels that the TV views keep the court out of: the top HUD band (score, banners, the playbook card), the joystick,
+  // the thumb-button stack and the dash meter. Each obstacle is cut from whichever side of the usable rectangle loses the least area. Measured from the live DOM, refreshed twice a second
+  camSafe() {
+    if (this._camSafe && this.frame - this._camSafeF < 10 && this._camSafeW === this.W && this._camSafeH === this.H) return this._camSafe;
+    // insets only grow while the stage keeps its size (the dash meter widens with its hint, banners come and go), so the lens never pumps
+    const keep = this._camSafe && this._camSafeW === this.W && this._camSafeH === this.H ? this._camSafe : null;
+    const W = this.W, H = this.H, st = this.$.stage.getBoundingClientRect(), U = { x0: 0, y0: 0, x1: W, y1: H }, G = 6;
+    const box = (els) => { let r = null; for (const e of els) { if (!e || e.closest('[hidden]')) continue; const b = e.getBoundingClientRect(); if (!b.width || !b.height || getComputedStyle(e).visibility === 'hidden') continue;
+      const q = { x0: b.left - st.left - G, y0: b.top - st.top - G, x1: b.right - st.left + G, y1: b.bottom - st.top + G }; r = r ? { x0: Math.min(r.x0, q.x0), y0: Math.min(r.y0, q.y0), x1: Math.max(r.x1, q.x1), y1: Math.max(r.y1, q.y1) } : q; } return r; };
+    const q = (sel) => [...this.root.querySelectorAll(sel)];
+    // the top band: the HUD bar and the playbook card always cut from the top (banners and pops live there)
+    const top = box([...q('.fbg-hud'), ...q('.fbg-coach')]); if (top && top.y1 > 0 && top.y0 < H * 0.5) U.y0 = Math.max(U.y0, top.y1);
+    for (const r of [box(q('.fbg-stick')), box(q('.fbg-tb')), box([...q('.fbg-meter'), ...q('.fbg-mhint')])]) {
+      if (!r || r.x1 <= U.x0 || r.x0 >= U.x1 || r.y1 <= U.y0 || r.y0 >= U.y1) continue;
+      const opts = [{ x0: r.x1 }, { x1: r.x0 }, { y1: r.y0 }, { y0: r.y1 }].map(o => Object.assign({}, U, o)).filter(o => o.x1 - o.x0 > W * 0.3 && o.y1 - o.y0 > H * 0.3);
+      if (!opts.length) continue;
+      opts.sort((a, b) => (b.x1 - b.x0) * (b.y1 - b.y0) - (a.x1 - a.x0) * (a.y1 - a.y0)); Object.assign(U, opts[0]);
+    }
+    this._camSafeF = this.frame; this._camSafeW = W; this._camSafeH = H;
+    const S = { l: U.x0, r: W - U.x1, t: U.y0, b: H - U.y1 }; if (keep) for (const k in S) S[k] = Math.max(S[k], keep[k]);
+    return (this._camSafe = S);
   }
   // closest camera along a fixed look direction (yaw, pitch) that keeps every point inside the frame margins [l, r, b, t] (fractions of half the frame)
   camFit(yaw, pitch, fov, aspect, M, P, out) {
@@ -4321,7 +4344,9 @@ class Game {
   // banners take the top of the stage and the controls sit below it
   camPose(m, rf, out) {
     const aspect = this.W / this.H, tall = aspect < 1, s = this.user ? this.user.side : -1, P = this.camPts(rf), end = s < 0 ? Math.PI / 2 : -Math.PI / 2;
-    const M = tall ? [0.03, 0.03, 0.1, 0.46] : [0.04, 0.04, 0.14, 0.32];
+    // the usable frame: the stage minus the HUD band, the joystick and the thumb buttons (camSafe), plus a small pad; Courtside wide gets more
+    const S = this.camSafe(), hw = this.W / 2, hh = this.H / 2, pad = m === 'courtside' && !tall ? 0.07 : 0.03;
+    const M = [S.l / hw + pad, S.r / hw + pad, S.b / hh + pad, S.t / hh + pad];
     // broadcast: the Worlds end camera sits 21.5 m behind the end line and 7.2 m up (FORMATIONS.md 7). Here the arena is shallower, so the
     // lens comes inside, about 10 to 14 m behind your end line, 5 to 7 m up, wider, centered on the long axis with your team nearest
     if (m === 'broadcast') return this.camFit(end, (tall ? 26 : 17) * DEG, tall ? 60 : 34, aspect, M, P, out);
@@ -4332,7 +4357,7 @@ class Game {
     // tall: a three-quarter angle from the corner of your end line and the near side line; wide: along the near side line
     const want = tall ? end + s * (30 + 10 * Math.max(-1, Math.min(1, fx * -s / HX_FULL))) * DEG : Math.max(-1, Math.min(1, fx / HX_FULL)) * 16 * DEG;
     if (this.camYaw == null || !rf) this.camYaw = want; else this.camYaw += (want - this.camYaw) * (1 - Math.pow(0.97, rf));
-    return this.camFit(this.camYaw, (tall ? 17 : 13) * DEG, tall ? 64 : 46, aspect, M, P, out);
+    return this.camFit(this.camYaw, (tall ? 17 : 15) * DEG, tall ? 64 : 58, aspect, M, P, out);
   }
   // called from render() after the game camera is placed: swap in the chosen view, blending 0.4 s from where the lens was (a hard cut under reduced motion)
   camTV(nowMs, rf, sx, sy) {
