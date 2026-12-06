@@ -76,6 +76,17 @@ const CHAR_GS = 1.14;
 const VK = CHAR / CHAR_GS;
 // Regulation ball (WDBF Foam and Cloth, about 0.18 to 0.21 m across): radius and resting centre height.
 const BALL_R = 0.1;
+// Ball feel per format (Gordon 12/6: "assess if the cloth bounce and foam bounce should be the same or different"). Measured on the
+// 60 fps Euros 2025 men's finals (footage/BALL-FEEL.md): e = floor restitution, cut = slowest floor impact (m/s) that still bounces,
+// roll = ground speed kept per frame while the ball is on the floor, drag = air speed kept per frame in loose flight (no measurable
+// difference in the footage, so 1 for both).
+// Sin City keeps the 12/6 feel (e 0.625, Gordon's +25%). World Champions scales the measured ratio between Foam and Cloth onto that baseline.
+const BALLF = {
+  sin: { e: 0.625, cut: 1.5, roll: 0.94, drag: 1 },
+  foam: { e: 0.625, cut: 1.5, roll: 0.94, drag: 1 },     // real Foam e 0.70 (19 sequences): Foam stays on Gordon's baseline
+  cloth: { e: 0.70, cut: 1.2, roll: 0.955, drag: 1 },     // real Cloth e 0.78 (33 sequences), 11% livelier than Foam: 0.625 x 0.78 / 0.70; bounces longer, rolls a little farther
+};
+function ballF() { return (WC.on && BALLF[WC.fmt]) || BALLF.sin; }
 const TUNE = {
   walk: 3.2, run: 6.5, stepF: 7, powMin: 4, powMax: 7, feverMin: 3, feverMax: 8,
   airF: 40, airPowA: 14, airPowB: 24,
@@ -1703,8 +1714,8 @@ class Sfx {
     this.beds[1].g.gain.setTargetAtTime(Math.min(0.85, up * (0.25 + 0.75 * e)), t, 0.35);
   }
   throw(p) { if (this.smp('throw', p ? 0.95 : 0.6, p ? 0.82 : 1 + Math.random() * 0.12)) { if (p) this.tone('sawtooth', 220, 880, 0.4, 0.04); } else this._throw(p); }
-  hit(p) { if (this.any(p ? 'k_power' : 'k_hit', p ? 1 : 0.8, p ? 0.9 : 1)) { this.smp('hit', p ? 0.9 : 0.55, p ? 0.85 : 1.05); } else this._hit(p); }
-  catch() { if (!this.smp('catch', 0.95, 0.97 + Math.random() * 0.08)) this._catch(); }
+  hit(p) { const fs = this.fmtSnd('hit'); if (fs) { this.smp(fs, p ? 1 : 0.8, (p ? 0.9 : 1) * (0.96 + Math.random() * 0.08)); return; } if (this.any(p ? 'k_power' : 'k_hit', p ? 1 : 0.8, p ? 0.9 : 1)) { this.smp('hit', p ? 0.9 : 0.55, p ? 0.85 : 1.05); } else this._hit(p); }
+  catch() { const fs = this.fmtSnd('catch'); if (fs) { this.smp(fs, 0.95, 0.97 + Math.random() * 0.08); return; } if (!this.smp('catch', 0.95, 0.97 + Math.random() * 0.08)) this._catch(); }
   crowd(big) { if (!this.smp('crowd_roar', big ? 0.9 : 0.5)) this._crowd(big); }
   step() { if (!this.any('k_step', 0.22, 1.1)) this._step(); }
   buzz() { if (!this.smp('buzzer', 0.75)) this._buzz(); }
@@ -1714,7 +1725,11 @@ class Sfx {
   chant() { if (!this.smp(!WC.on && SC.team === 'finalboss' && this.buf && this.buf.crowd_fb_chant && Math.random() < 0.5 ? 'crowd_fb_chant' : 'crowd_chant', 0.8)) this._chant(); }   // the crowd chants FINAL BOSS only for FINAL BOSS
   whistle() { this.smp('whistle', 0.35, 1 + Math.random() * 0.05); }
   squeak() { const t = this.ctx ? this.ctx.currentTime : 0; if (t - (this.lastSq || 0) < 0.25) return; this.lastSq = t; this.smp('squeak', 0.4, 0.9 + Math.random() * 0.25); }
-  bounce(k) { const t = this.ctx ? this.ctx.currentTime : 0; if (t - (this.lastBn || 0) < 0.05) return; this.lastBn = t; if (!this.any('k_bounce', 0.25 + 0.5 * k, 1.15)) this.smp('bounce', 0.3 + 0.5 * k); }
+  // World Champions: Foam and Cloth balls sound different (footage/BALL-FEEL.md); Sin City keeps its sounds. fmtSnd returns the loaded
+  // format sample for a ball event, or null (Sin City, or the file not loaded yet: the old sound plays).
+  fmtSnd(n) { const f = WC.on && WC.fmt, k = 'ball_' + f + '_' + n; return f && this.buf && this.buf[k] ? k : null; }
+  bounce(k) { const t = this.ctx ? this.ctx.currentTime : 0; if (t - (this.lastBn || 0) < 0.05) return; this.lastBn = t; const fs = this.fmtSnd('bounce'); if (fs) { this.smp(fs, (0.3 + 0.6 * k) * (WC.fmt === 'cloth' ? 0.8 : 1), 0.95 + Math.random() * 0.1 + 0.08 * (1 - k)); return; } if (!this.any('k_bounce', 0.25 + 0.5 * k, 1.15)) this.smp('bounce', 0.3 + 0.5 * k); }
+  block() { const fs = this.fmtSnd('block'); if (fs) { this.smp(fs, 0.9, 0.96 + Math.random() * 0.08); return; } this.hit(false); }
   stinger() { this.smp('ui_select', 0.8); }
   ui(n) { this.smp('ui_' + n, n === 'move' ? 0.45 : 0.8); }
   bigHit() { this.smp('big_hit', 0.85); }
@@ -4571,8 +4586,9 @@ class Game {
       this.placeBallMesh(B); return;
     }
     // loose (dead) ball
-    B.vh -= GRAV * DT; B.x += B.vx * DT; B.z += B.vz * DT; B.h += B.vh * DT;
-    if (B.h <= BALL_R) { B.h = BALL_R; if (Math.abs(B.vh) > 1.5) { this.sfx.bounce(Math.min(1, Math.abs(B.vh) / 7)); B.vh = -B.vh * 0.625; /* Gordon 12/6: about 25% more bounce (was 0.5) */ } else B.vh = 0; B.vx *= 0.94; B.vz *= 0.94; }
+    const BF = ballF();   // per-format ball feel (Sin City: e 0.625, Gordon 12/6 +25%)
+    B.vh -= GRAV * DT; if (BF.drag < 1 && B.h > BALL_R + 0.02) { B.vx *= BF.drag; B.vz *= BF.drag; } B.x += B.vx * DT; B.z += B.vz * DT; B.h += B.vh * DT;
+    if (B.h <= BALL_R) { B.h = BALL_R; if (Math.abs(B.vh) > BF.cut) { this.sfx.bounce(Math.min(1, Math.abs(B.vh) / 7)); B.vh = -B.vh * BF.e; } else B.vh = 0; B.vx *= BF.roll; B.vz *= BF.roll; }
     if (Math.abs(B.x) > 12) { B.x = Math.sign(B.x) * 12; B.vx = -B.vx * 0.5; }
     if (Math.abs(B.z) > HZ + 1.7) { B.z = Math.sign(B.z) * (HZ + 1.7); B.vz = -B.vz * 0.5; }
     const slow = Math.hypot(B.vx, B.vz) < 0.35 && B.h <= BALL_R + 0.01;
@@ -4711,7 +4727,7 @@ class Game {
     const loft = timed || this.ruleRandom() < 0.45; B.vh = loft ? 6.5 : 3; B.grav = GRAV;
     B.state = 'flight'; B.live = true; B.pending = null; B.deflected = true; B.defSide = f.side; B.type = 'normal'; B.power = false;
     B.target = this.nearestFoe(B); this.noticeThrow(B);
-    f.set('block'); this.hitstop = 4; this.spark(B.x, B.h, B.z, 1.2); this.pop(f, f.held2 ? 'DOUBLE BLOCK!' : 'BLOCK!', f.team === 0 ? 'gold' : 'lime'); this.sfx.hit(false); if (f.held2) this.awStat('twoBlock');
+    f.set('block'); this.hitstop = 4; this.spark(B.x, B.h, B.z, 1.2); this.pop(f, f.held2 ? 'DOUBLE BLOCK!' : 'BLOCK!', f.team === 0 ? 'gold' : 'lime'); this.sfx.block(); if (f.held2) this.awStat('twoBlock');
     if (f.team === 0) { this.stats.blocks++; this.addScore(60); }
   }
   doCatch(f, B, clean) {
@@ -6522,7 +6538,8 @@ Object.assign(Game.prototype, {
     this.applyMode('fb');
     this.wcChrome(true);
     for (const n of ['wc_champ', 'wc_win', 'wc_point', 'wc_rush', 'wc_noblock', 'wc_final', 'vo_handup', 'crowd_handup', 'crowd_catch_build',
-      'wc_burden_count', 'wc_catch_back', 'wc_gold_fanfare', 'wc_roar', 'wc_chant_usa']) this.sfx.loadOne(n, this.sfx.base + n + '.mp3');   // assets-v2 (ElevenLabs, the same David arena voice)
+      'wc_burden_count', 'wc_catch_back', 'wc_gold_fanfare', 'wc_roar', 'wc_chant_usa',
+      ...['bounce', 'hit', 'catch', 'block'].map(k => 'ball_' + D.fmt + '_' + k)]) this.sfx.loadOne(n, this.sfx.base + n + '.mp3');   // assets-v2 (ElevenLabs, the same David arena voice)
   },
   wcExit() {
     if (!WC.on) return;

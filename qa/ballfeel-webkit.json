@@ -1,0 +1,122 @@
+{
+ "390x844 foam": {
+  "requests": [
+   "ball_foam_block.mp3",
+   "ball_foam_bounce.mp3",
+   "ball_foam_catch.mp3",
+   "ball_foam_hit.mp3"
+  ],
+  "played": [
+   "ball_foam_bounce",
+   "ball_foam_hit",
+   "ball_foam_hit",
+   "ball_foam_catch",
+   "ball_foam_block"
+  ],
+  "apex_m": [
+   0.699,
+   0.253,
+   0.088,
+   0.022
+  ],
+  "e_first": 0.607,
+  "e_ratios": [
+   0.602,
+   0.588,
+   0.502
+  ],
+  "bounces": 4,
+  "roll_m_4s": 2.42
+ },
+ "390x844 cloth": {
+  "requests": [
+   "ball_cloth_block.mp3",
+   "ball_cloth_bounce.mp3",
+   "ball_cloth_catch.mp3",
+   "ball_cloth_hit.mp3"
+  ],
+  "played": [
+   "ball_cloth_bounce",
+   "ball_cloth_hit",
+   "ball_cloth_hit",
+   "ball_cloth_catch",
+   "ball_cloth_block"
+  ],
+  "apex_m": [
+   0.883,
+   0.373,
+   0.172,
+   0.079,
+   0.033
+  ],
+  "e_first": 0.682,
+  "e_ratios": [
+   0.65,
+   0.679,
+   0.679,
+   0.644
+  ],
+  "bounces": 5,
+  "roll_m_4s": 3.1
+ },
+ "844x390 foam": {
+  "requests": [
+   "ball_foam_block.mp3",
+   "ball_foam_bounce.mp3",
+   "ball_foam_catch.mp3",
+   "ball_foam_hit.mp3"
+  ],
+  "played": [
+   "ball_foam_bounce",
+   "ball_foam_hit",
+   "ball_foam_hit",
+   "ball_foam_catch",
+   "ball_foam_block"
+  ],
+  "apex_m": [
+   0.699,
+   0.253,
+   0.088,
+   0.022
+  ],
+  "e_first": 0.607,
+  "e_ratios": [
+   0.602,
+   0.588,
+   0.502
+  ],
+  "bounces": 4,
+  "roll_m_4s": 2.42
+ },
+ "844x390 cloth": {
+  "requests": [
+   "ball_cloth_block.mp3",
+   "ball_cloth_bounce.mp3",
+   "ball_cloth_catch.mp3",
+   "ball_cloth_hit.mp3"
+  ],
+  "played": [
+   "ball_cloth_bounce",
+   "ball_cloth_hit",
+   "ball_cloth_hit",
+   "ball_cloth_catch",
+   "ball_cloth_block"
+  ],
+  "apex_m": [
+   0.883,
+   0.373,
+   0.172,
+   0.079,
+   0.033
+  ],
+  "e_first": 0.682,
+  "e_ratios": [
+   0.65,
+   0.679,
+   0.679,
+   0.644
+  ],
+  "bounces": 5,
+  "roll_m_4s": 3.1
+ }
+}
