@@ -1047,13 +1047,20 @@ const FACE_WHITE_UV = [3 / FACE_W, 1 - 3 / FACE_H];
 const RIM_U = { color: { value: new THREE.Color('#9a6bff') }, strength: { value: 0.75 }, warm: { value: new THREE.Color('#ffb070') } };
 // per-team rim light: the home side keeps the arena's warm rim, the Glitches get a cool lime edge, so the two teams separate at a glance
 const RIM_T1 = { color: { value: new THREE.Color('#b6ff5a') }, strength: { value: 0.8 } };
+// soft shoulder tone curve (soft-look 12/6): linear through the mid-tones, so faces, kits and court keep their color and saturation
+// (ACES in r159 greyed the maple and the kits, and there is no AgX yet), then a smooth exponential roll-off above 0.8 on the brightest channel,
+// hue-preserving, easing very hot values toward white. Faces stay in the mid-tones; nothing clips to white plastic.
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',
+  'vec3 CustomToneMapping( vec3 color ) { color *= toneMappingExposure; float m = max( color.r, max( color.g, color.b ) ); const float k = 0.8;\n' +
+  ' if ( m > k ) { float n = k + ( 1.0 - k ) * ( 1.0 - exp( -( m - k ) / ( 1.0 - k ) ) ); color *= n / m; color = mix( color, vec3( n ), 0.35 * smoothstep( 1.2, 3.5, m ) ); }\n' +
+  ' return color; }');
 function rimify(m, U = RIM_U) {
   m.onBeforeCompile = (s) => {
     s.uniforms.rimColor = U.color; s.uniforms.rimStrength = U.strength;
     s.fragmentShader = 'uniform vec3 rimColor; uniform float rimStrength;\n' + s.fragmentShader.replace('#include <opaque_fragment>',
-      'float rimF = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 2.4);\noutgoingLight += rimColor * rimF * rimStrength;\n#include <opaque_fragment>');
+      'float rimF = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 3.0);\noutgoingLight += rimColor * rimF * rimStrength;\noutgoingLight += diffuseColor.rgb * vec3(1.0, 0.62, 0.46) * 0.15;\n#include <opaque_fragment>');
   };
-  m.customProgramCacheKey = () => 'rim1';
+  m.customProgramCacheKey = () => 'rim2';
   return m;
 }
 let FABRIC = null;
@@ -1192,8 +1199,8 @@ class Athlete {
     this.jerseyTex = canvasTex(512, JERSEY_H, () => { });
     this.faceTex = canvasTex(FACE_W, FACE_H, () => { });
     this.mats = {
-      torso: rimify(new THREE.MeshStandardMaterial({ map: this.jerseyTex, vertexColors: true, roughness: 0.72, normalMap: fabricNormal(), normalScale: new THREE.Vector2(0.35, 0.35) }), team === 1 ? RIM_T1 : RIM_U),
-      head: rimify(new THREE.MeshStandardMaterial({ map: this.faceTex, vertexColors: true, roughness: 0.55 }), team === 1 ? RIM_T1 : RIM_U),
+      torso: rimify(new THREE.MeshStandardMaterial({ map: this.jerseyTex, vertexColors: true, roughness: 0.74, metalness: 0, normalMap: fabricNormal(), normalScale: new THREE.Vector2(0.3, 0.3) }), team === 1 ? RIM_T1 : RIM_U),
+      head: rimify(new THREE.MeshStandardMaterial({ map: this.faceTex, vertexColors: true, roughness: 0.62, metalness: 0 }), team === 1 ? RIM_T1 : RIM_U),
       limb: team === 1 ? game.limbMat1 : game.limbMat,
     };
     const mk = (parts, mat, parent, white) => { const geo = mergeParts(parts, white || WHITE_UV); const m = new THREE.Mesh(geo, mat); m.castShadow = true; parent.add(m); this.geos.push(geo); return m; };
@@ -1323,7 +1330,12 @@ class Athlete {
   set(state) { this.state = state; this.st = 0; }
 }
 
-const GAZE = { yaw: 1.2, up: 0.35, down: 0.45, ease: 0.14, body: 0.28 };   // head and torso look-at limits (rad); body takes 28% of the turn
+// gaze (soft-look 12/6, STYLE-BIBLE Motion: "heads lead a look by up to about 35 degrees, then shoulders follow, then feet"):
+// head: up to 0.6 rad of neck yaw, +0.25 / -0.3 pitch; past `lead` the torso takes 45% of the extra (up to 0.45); past head + torso the feet
+// re-plant (visual only, never while holding a ball). One critically damped spring per axis (w rad/s), so looks ease in with a little lag and settle.
+// rigid long hair hangs past the shoulders, so those heads turn less on the neck and the shoulders take more (no hair through the body)
+const HANG_HS = new Set(['long', 'locs', 'braids']);
+const GAZE = { head: 0.6, up: 0.25, down: 0.3, lead: 0.35, torsoK: 0.45, torso: 0.45, feet: 0.6, w: 6.5, wOff: 11, feetEase: 0.045, neck: 0.66 };
 const NOI = { mx: 0, mz: 0, dash: 0, holdRun: false, throw: false, catch: false, catchHeld: false, jump: false, pass: false };
 const DODGE_HIT = { lean: { r: 0.62, top: 1.7 }, dive: { r: 0.95, top: 0.62 }, spin: { r: 0.8, top: 1.9 }, matador: { r: 0.5, top: 1.75 }, getup: { r: 1, top: 0.9 } };
 const DODGES = new Set(['lean', 'dive', 'spin', 'matador']);
@@ -1708,13 +1720,15 @@ class Game {
     } catch (e) { this.root.classList.add('no-webgl'); this.dead = true; return false; }
     const R = this.renderer;
     R.outputColorSpace = THREE.SRGBColorSpace;
+    // filmic tone mapping (STYLE-BIBLE Light): highlights roll off instead of clipping to white plastic; exposure is set per look in softLook()
+    R.toneMapping = THREE.CustomToneMapping; R.toneMappingExposure = 1;
     R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.5, 220);
     this.view = { cx: 0, d: 20, tz: -1.8, fov: 34, wide: true, punch: 0, px: 0, pz: 0 };
     this.camMode = this.camLoad(); this.camX = 0; this.camBasis = null;
-    this.limbMat = rimify(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0 }));
-    this.limbMat1 = rimify(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0 }), RIM_T1);
+    this.limbMat = rimify(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.68, metalness: 0 }));
+    this.limbMat1 = rimify(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.68, metalness: 0 }), RIM_T1);
     const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
     this.qMode = this.opts.quality || 'auto';
     this.tier = this.qMode === 'auto' ? (coarse ? 'med' : 'high') : this.qMode;
@@ -1956,6 +1970,22 @@ class Game {
     if (this.kit) { this.paintCourt(); this.paintRibbon(); }
     if (this.drawBanner) this.drawBanner();
     if (this.wcDress) this.wcDress(WC.on);   // World Champions: the Bangkok stands (CROWD-SPEC); Sin City restores itself above
+    this.softLook();
+  }
+  // soft-look 12/6 (STYLE-BIBLE Light: "a warm, high three-quarter key, a soft cool fill at about half the key, a gentle rim; filmic tone
+  // mapping with faces in the mid-tones"). Runs last in applyMode, after wcDress, so each look's mood stays: WC Bangkok warm ivory and gold,
+  // Sin City sunset pink and pool aqua (neon stays on the signs, off the skin), Vice City night pink and cyan.
+  softLook() {
+    const wc = WC.on, vc = this.mode === 'vc';
+    const L = wc ? { exp: 1.0, key: ['#FFEBD2', 1.9], fill: ['#DCE8F2', 0.95], sky: '#FFF1DC', gnd: '#2E4A48', hemi: 1.35, rl: ['#FFD28A', 0.55], rr: ['#9FDCD5', 0.6], rimU: ['#FFD9A8', 0.42], rimT: 0.5 }
+      : vc ? { exp: 1.0, key: ['#ffe6f0', 1.85], fill: ['#d6dcff', 0.9], sky: '#e2c8ff', gnd: '#1f4a68', hemi: 1.3, rl: ['#ff3fa1', 1.1], rr: ['#3ff0ff', 1.05], rimU: ['#ffb3dd', 0.45], rimT: 0.5 }
+      : { exp: 1.0, key: ['#ffeedd', 1.9], fill: ['#d8e6ff', 0.95], sky: '#eef2ff', gnd: '#34303c', hemi: 1.4, rl: ['#ff9a6a', 0.6], rr: ['#8fd0f0', 0.75], rimU: ['#ffc2a0', 0.42], rimT: 0.5 };
+    this.renderer.toneMappingExposure = L.exp;
+    this.key.color.set(L.key[0]); this.key.intensity = L.key[1];
+    this.fill.color.set(L.fill[0]); this.fill.intensity = L.fill[1];
+    this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.gnd); this.hemi.intensity = L.hemi;
+    this.rimL.color.set(L.rl[0]); this.rimL.intensity = L.rl[1]; this.rimR.color.set(L.rr[0]); this.rimR.intensity = L.rr[1];
+    RIM_U.color.value.set(L.rimU[0]); RIM_U.strength.value = L.rimU[1]; RIM_T1.strength.value = L.rimT;
   }
   bindInput() {
     const map = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', j: 'throw', J: 'throw', ' ': 'throw', u: 'sprint', U: 'sprint', k: 'catch', K: 'catch', l: 'jump', L: 'jump', Shift: 'pass', e: 'pass', E: 'pass', q: 'switch', Q: 'switch', c: 'call', C: 'call', Escape: 'pause', p: 'pause', P: 'pause', Enter: 'enter', '1': 'rock', '2': 'paper', '3': 'scissors', f: 'fs', F: 'fs', m: 'menu', M: 'menu', v: 'cam', V: 'cam' };
@@ -2340,21 +2370,40 @@ class Game {
     if (n) { a.gzP = { x: cx / n, y: 1.3, z: cz / n }; a.gzWhy = 'center'; }
   }
   gazeAim(a) {
-    if (a.gzI == null) a.gzI = (this._gzN = ((this._gzN || 0) + 1)) % 3;
+    if (a.gzI == null) { a.gzI = (this._gzN = ((this._gzN || 0) + 1)) % 3; a.gzSeed = (a.gzI * 97 + (this._gzN * 61)) % 360; }
     if ((this.frame + a.gzI) % 3 === 0) this.gazePick(a);
     const s = a.state, still = a.role === 'outline' || s === 'idle' || s === 'walk' || s === 'catchready' || s === 'block';
     const w = still ? 1 : (s === 'run' ? 0.5 : 0);   // throws, catches, hits and falls own the head and torso
     let gy = 0, gp = 0;
-    const T = a.gzB ? { x: a.gzB.x, y: a.gzB.h, z: a.gzB.z } : a.gzP;
-    if (T && w > 0) {
+    // look at the holder's chest, not the ball in their hand; a free or flying ball is looked at directly
+    const B = a.gzB, hd = B && B.state === 'held' && B.holder;
+    const T = hd ? { x: hd.x, y: hd.h + 1.2 * (hd.scale || 1), z: hd.z } : (B ? { x: B.x, y: B.h, z: B.z } : a.gzP);
+    // an occasional glance back to center (about 0.6 s every 4 to 7 s, staggered per player), only when nothing is coming
+    const per = 240 + (a.gzSeed % 180), ph = (this.frame + a.gzSeed * 7) % per, glance = still && ph < 36 && a.gzWhy !== 'flight' && a.gzWhy !== 'pickup' && !(B && B.holder && (B.holder.state === 'windup' || B.holder.state === 'pwind'));
+    if (T && w > 0 && !glance) {
       const dx = T.x - a.x, dz = T.z - a.z, d = Math.hypot(dx, dz);
       if (d > 0.25) {
         let r = Math.atan2(dx, dz) - (a.yaw + (a.pose.flip || 0)); r = ((r % 6.2832) + 9.4248) % 6.2832 - 3.1416;
-        gy = Math.max(-GAZE.yaw, Math.min(GAZE.yaw, r)) * w;
+        const reach = GAZE.head + GAZE.torso + (a.held ? 0 : GAZE.feet);
+        gy = Math.max(-reach, Math.min(reach, r)) * w;
         gp = Math.max(-GAZE.down, Math.min(GAZE.up, Math.atan2(T.y - 1.55 * (a.scale || 1) - a.h, d))) * w;
       }
     }
-    a.gzY = (a.gzY || 0) + (gy - (a.gzY || 0)) * GAZE.ease; a.gzPt = (a.gzPt || 0) + (gp - (a.gzPt || 0)) * GAZE.ease;
+    // relaxed settling: a slow, tiny drift (no saccades) so a held look is alive, not locked
+    const tt = this.frame / 60 + a.gzSeed;
+    if (w > 0) { gy += 0.035 * Math.sin(tt * 0.61) * w; gp += 0.02 * Math.sin(tt * 0.47 + 1.3) * w; }
+    const om = w > 0 ? GAZE.w : GAZE.wOff, k = om * om * DT, c = 2 * om * DT;
+    a.gzVY = (a.gzVY || 0) + (gy - (a.gzY || 0)) * k - (a.gzVY || 0) * c; a.gzY = (a.gzY || 0) + a.gzVY * DT;
+    a.gzVP = (a.gzVP || 0) + (gp - (a.gzPt || 0)) * k - (a.gzVP || 0) * c; a.gzPt = (a.gzPt || 0) + a.gzVP * DT;
+    if (a.gzHang == null) a.gzHang = !!(a.look && HANG_HS.has(a.look.hs));
+    const hl = a.gzHang ? 0.32 : GAZE.head, ld = a.gzHang ? 0.22 : GAZE.lead, tk = a.gzHang ? 0.6 : GAZE.torsoK;
+    a.gzPt = Math.max(-GAZE.down, Math.min(a.gzHang ? 0 : GAZE.up, a.gzPt));
+    // split the look: head first, then shoulders, then feet
+    const Y = a.gzY, sg = Math.sign(Y), ay = Math.abs(Y);
+    const tor = sg * Math.min(GAZE.torso, Math.max(0, ay - ld) * tk);
+    const over = Y - tor, fT = (still && !a.held) ? Math.sign(over) * Math.min(GAZE.feet, Math.max(0, Math.abs(over) - hl)) : 0;
+    a.gzF = (a.gzF || 0) + (fT - (a.gzF || 0)) * (fT === 0 && !still ? 0.25 : GAZE.feetEase);
+    a.gzT = tor; a.gzH = Math.max(-hl, Math.min(hl, Y - tor - a.gzF));
   }
   blend(a, k) {
     const c = a.pose, t = a.tgt;
@@ -2371,15 +2420,15 @@ class Game {
     a.lifeOff = (a.lifeOff || 0) + ((a.lifeOffT || 0) - (a.lifeOff || 0)) * 0.12; a.lifeOffT = 0;   // idle side step (visual only)
     const lo = a.lifeOff, ly = a.yaw + p.flip;
     a.root.position.set(a.x + lo * Math.cos(ly), a.h, a.z - lo * Math.sin(ly));
-    a.root.rotation.set(0, a.yaw + p.flip, 0);
+    a.root.rotation.set(0, a.yaw + p.flip + (a.gzF || 0), 0);   // gzF: the feet re-plant for a look past head + shoulders (visual only)
     a.hips.position.y = 0.96 + p.hipY;
     a.body.rotation.set(p.roll, 0, 0);
     a.bodyY = p.roll ? -p.roll * 0.12 : 0; a.body.position.set(0, a.bodyY, 0);
     const sq = p.sq * (a.popScale ?? 1); const sx = (a.popScale ?? 1) / Math.sqrt(Math.max(0.3, p.sq));
     a.body.scale.set(sx, sq, sx);
-    const gb = a.gzY * GAZE.body;
-    a.torso.rotation.set(p.lean, p.twist + gb, p.side);
-    a.headG.rotation.set(-p.head * 0.6 - p.lean * 0.3 - a.gzPt, -p.twist * 0.4 + a.gzY - gb, 0);
+    a.torso.rotation.set(p.lean, p.twist + (a.gzT || 0), p.side);
+    // the neck never turns the head past the shoulder line (GAZE.neck), whatever the pose and the look add up to
+    a.headG.rotation.set(-p.head * 0.6 - p.lean * 0.3 - a.gzPt, Math.max(-(a.gzHang ? 0.36 : GAZE.neck), Math.min(a.gzHang ? 0.36 : GAZE.neck, -p.twist * 0.4 + (a.gzH || 0))), 0);
     // arms: index 0 = left (x -), 1 = right
     a.arm[0].sh.rotation.set(p.sh[0], 0, -p.sh[1]); a.arm[1].sh.rotation.set(p.sh[2], 0, p.sh[3]);
     a.arm[0].el.rotation.x = p.el[0]; a.arm[1].el.rotation.x = p.el[1];
@@ -5139,7 +5188,7 @@ class Game {
     const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
     this.post.bright = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, th: { value: 0.9 } }, vertexShader: vs, fragmentShader: 'uniform sampler2D t; uniform float th; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(th, th + 0.25, l), 1.0); }', depthTest: false });
     this.post.blur = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, dir: { value: new THREE.Vector2() } }, vertexShader: vs, fragmentShader: 'uniform sampler2D t; uniform vec2 dir; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb * 0.227; c += texture2D(t, vUv + dir * 1.385).rgb * 0.316; c += texture2D(t, vUv - dir * 1.385).rgb * 0.316; c += texture2D(t, vUv + dir * 3.23).rgb * 0.07; c += texture2D(t, vUv - dir * 3.23).rgb * 0.07; gl_FragColor = vec4(c, 1.0); }', depthTest: false });
-    this.post.comp = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, bl: { value: null }, k: { value: 0.75 } }, vertexShader: vs, fragmentShader: 'uniform sampler2D t; uniform sampler2D bl; uniform float k; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb + texture2D(bl, vUv).rgb * k; gl_FragColor = vec4(c, 1.0);\n#include <colorspace_fragment>\n}', depthTest: false });
+    this.post.comp = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, bl: { value: null }, k: { value: 0.75 } }, vertexShader: vs, fragmentShader: 'uniform sampler2D t; uniform sampler2D bl; uniform float k; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb + texture2D(bl, vUv).rgb * k; gl_FragColor = vec4(c, 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}', depthTest: false });
     this.post.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.post.comp); this.post.scene.add(this.post.quad);
   }
   sizePost() {
