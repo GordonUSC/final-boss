@@ -52,8 +52,8 @@ const WC_AI = {
   burdenLast: 0.5,                        // Foam: if that attack has not gone by 0.5 s left, any AI holder throws at once (the Burden never expires on the AI)
   volleyP: { foam: 0.45, cloth: 0.55 },    // chance an attack is a volley of every holder (else the stepper throws alone); Foam: 2 to 3 balls 0.25 to 0.5 s apart (Euros 2025: 55% of attacks)
   counterP: { foam: 0.35, cloth: 0.2 },   // a loaded team answers the other side's attack within about 1 s (Foam counters are a main mechanic)
-  foamSpeed: 0.95,                        // Foam AI throw speed between AI players (a touch slower keeps sets at 60 s+ with the big throwers walking up)
-  foamSpeedYou: 1.2,                      // Foam AI throws at the player come in 20% faster (playability: the bot check sat at 0.64 to 0.71 without it)
+  foamSpeed: 0.9,                         // Foam AI throw speed between AI players (slower keeps sets at 60 s+ with the big throwers walking up close)
+  foamSpeedYou: 1.3,                      // Foam AI throws at the player come in 20% faster (playability: the bot check sat at 0.64 to 0.71 without it)
   catchMul: 0.3,                          // World Champions catch chance (catches stay the signature, but earned)
   depth: 7.5, depthRand: 1.0,             // non-holders wait deep: 7.5 to 8.5 m (TARGETING.md 5.3: median 8.1 m)
   holdDepth: [4.5, 3.0],                  // holders live about 2 m in front of them: 4.5 to 7.5 m (median 6.0)
@@ -3921,6 +3921,7 @@ class Game {
     if (ai.plan && ai.plan.k === 'hold') {
       // patience and the last ball: hold, reposition, block if they throw; re-decide every so often
       if (ai.t > ai.plan.until) { ai.plan = null; return it; }
+      if (!WC.on && this.bigWalk(a, it, 5.2)) return it;   // Sin City: a big thrower uses the hold to walk up
       const h = ai.home || [a.side * 5.5, 0]; const tx = a.side * Math.max(5.2, Math.abs(h[0])), tz = h[1]; const d = Math.hypot(tx - a.x, tz - a.z); if (d > 0.5) { it.mx = (tx - a.x) / d * 0.6; it.mz = (tz - a.z) / d * 0.6; }
       return it;
     }
@@ -3957,12 +3958,12 @@ class Game {
     if (P.k === 'sync') {
       const S = P.s;
       if (!S.target || S.target.role !== 'in' || this.frame > S.at + 30) { ai.plan = null; a.syncTarget = null; return it; }
-      { const G = a.ai.big; if (this.frame >= S.at && G && G.close && G.ball === a.held && !G.th && a.x * a.side > this.aiLimit(a) + 0.8 && this.frame < (S.at0 || (S.at0 = S.at)) + 75) S.at = this.frame + 1; }   // an unthreatened big thrower takes up to 1.25 s more to get close
+      { const G = a.ai.big; if (this.frame >= S.at && G && G.close && G.ball === a.held && !G.th && a.x * a.side > this.aiLimit(a) + 0.8 && this.frame < (S.at0 || (S.at0 = S.at)) + 150 && !(WC.on && WC.fmt === 'foam' && this.ctlTeam === a.team && this.ctlT >= WC.R.burden - 2.0)) S.at = this.frame + 1; }   // never inside the last 2 s of a Foam Burden; an unthreatened big thrower takes up to 1.25 s more to get close
       if (this.frame >= S.at) { a.syncTarget = S.target; a.tac2Vid = S.vid || 0; it.throw = true; ai.plan = null; return it; }
       if (this.bigWalk(a, it, 4.5)) return it;   // Gordon 12/6: an unthreatened big thrower walks up as close as legal, a threatened one backs off
       const tx = a.side * (WC.on ? (S.rd != null ? S.rd : 3.6) : ATK + 0.9); if (Math.abs(tx - a.x) > 0.3) it.mx = Math.sign(tx - a.x) * (WC.on && S.sp ? S.sp : 0.7); return it;   // World Champions: the push walks up at the measured pace
     }
-    if (P.k === 'throw' && ai.t < ai.delay + 90 && this.bigWalk(a, it, 4.2) && (a.ai.big.th ? ai.t < ai.delay : a.x * a.side > this.aiLimit(a) + 0.8)) return it;   // a big thrower takes the time to walk up (or backs off when threatened)
+    if (P.k === 'throw' && ai.t < ai.delay + 150 && this.bigWalk(a, it, 4.2) && (a.ai.big.th ? ai.t < ai.delay : a.x * a.side > this.aiLimit(a) + 0.8)) return it;   // a big thrower takes the time to walk up (or backs off when threatened)
     if (ai.t < ai.delay) { const tx = a.side * 4.2; if (Math.abs(tx - a.x) > 0.6) it.mx = Math.sign(tx - a.x) * 0.5; return it; }
     if (P.k === 'pass') { const m = P.to && P.to.role === 'in' && P.to !== a && !P.to.held ? [P.to] : this.inPlayers(a.team).filter(x => x !== a && !x.held && Math.abs(x.x) > ATK); if (m.length) { a.passTarget = m[(Math.random() * m.length) | 0]; it.pass = true; } else it.throw = true; ai.plan = null; return it; }
     if (P.k === 'throw') { it.throw = true; ai.plan = null; return it; }
@@ -4365,11 +4366,11 @@ class Game {
     }
     return null;
   }
-  aiLimit(a) { return WC.on && WC.fmt === 'cloth' ? -1.2 : 0.6; }   // the closest legal release: just behind the center line (Foam, Sin City); in the Cloth neutral zone, short of the far zone line
+  aiLimit(a) { return WC.on && WC.fmt === 'cloth' ? -1.3 : 0.6; }   // the closest legal release: just behind the center line (Foam, Sin City); in the Cloth neutral zone, short of the far zone line
   bigWalk(a, it, safe) {
     if (!this.aiPlays(a) || !a.held || !this.aiBig(a)) return false;
     const B = a.ai.big || (a.ai.big = {});
-    if (B.ball !== a.held) { B.ball = a.held; B.close = Math.random() < 0.65; B.chk = 0; B.th = null; B.hes = 0; }   // "often": about 2 of 3 throws
+    if (B.ball !== a.held) { B.ball = a.held; B.close = Math.random() < (WC.on ? 0.8 : 0.85); B.chk = 0; B.th = null; B.hes = 0; }   // "often": about 2 of 3 throws
     if (!B.close) return false;
     if (this.frame >= B.chk) {   // re-read the threat every 0.2 to 0.3 s
       B.chk = this.frame + 12 + ((Math.random() * 6) | 0); const th = this.aiThreat(a);
@@ -4377,8 +4378,8 @@ class Game {
       B.th = th; if (th) { a.ai.bigT = th; a.ai.bigTF = this.frame; }
     }
     if (this.frame < B.hes) return true;
-    const tx = a.side * (B.th ? Math.max(Math.abs(a.x) + 0.6, safe) : this.aiLimit(a));
-    if (Math.abs(tx - a.x) > 0.25) it.mx = Math.sign(tx - a.x) * (B.th ? 0.6 : 0.7);
+    const tx = a.side * (B.th ? Math.max(a.x * a.side + 0.6, safe) : this.aiLimit(a));
+    if (Math.abs(tx - a.x) > 0.25) it.mx = Math.sign(tx - a.x) * (B.th ? 0.6 : 0.85);   // a purposeful walk up (about 2.7 m/s), a slower backpedal
     return true;
   }
   tgtScore(m, f) {
@@ -7095,7 +7096,12 @@ Object.assign(Game.prototype, {
     if (!go && this.liveCount(t) <= 2 && WC.fmt === 'foam') go = false;   // Foam's last two hold their blocking balls and throw on the Burden call (Euros 2025: 30 to 90 s endgames)
     else if (!go && this.liveCount(t) <= 2) go = this.frame > S.since + 30 && foes.some(f => Math.abs(f.x) < (H.some(m => wcRole(m) === 'CLOSER') ? 4 : 5) && !f.locked());   // a CLOSER waits for a foe inside 4 m   // the last two hoard, deep: only a foe who steps in gets a ball
     else if (!go) go = this.frame >= S.fireAt || (H.length >= TAC2_MAJ() && this.frame >= S.since + A.loadedMin[WC.fmt]);
+    if (go && !(forced && WC.fmt === 'cloth') && this.liveCount(t) > 2) {
+      const bg = H.find(m => m.ai.big && m.ai.big.close && m.ai.big.ball === m.held && !m.ai.big.th && m.x * m.side > this.aiLimit(m) + 0.8);
+      if (bg && (WC.fmt !== 'foam' || this.ctlTeam !== t || this.ctlT < R.burden - 2.6) && this.frame < (S.waitT || (S.waitT = this.frame)) + 150) go = false;   // wait for the big thrower to get close
+    }
     if (!go) return;
+    S.waitT = 0;
     const all = [S.stepper].concat(H.filter(m => m !== S.stepper).sort((p, q) => lead(p) - lead(q)));
     let M = all;
     if (forced && WC.fmt === 'cloth') M = M.slice(0, Math.max(1, this.wcPlayN.n - this.wcPlayN.throws));   // Cloth: play exactly the n balls called
@@ -7135,6 +7141,7 @@ Object.assign(Game.prototype, {
     if (P && (P.k === 'sync' || P.k === 'pass' || P.k === 'throw' || P.k === 'decoy')) return null;   // the attack (or a called pass) goes through the normal flow
     if (P) a.ai.plan = null;
     { const pm = this.postMove(a, it); if (pm) return pm; }
+    if (this.liveCount(a.team) > 2 && this.bigWalk(a, it, 5)) return it;   // a big thrower starts walking up right after the pickup (Gordon 12/6)
     const S = this.wcV && this.wcV[a.team], h = a.ai.wcHome || [a.side * 7, a.z];
     if (a.ai.wcHD == null || a.ai.wcHDf !== WC.fmt) { a.ai.wcHDf = WC.fmt; a.ai.wcHD = WC.fmt === 'cloth' ? WC_AI.clothHold[0] + Math.random() * WC_AI.clothHold[1] : WC_AI.holdDepth[0] + Math.random() * WC_AI.holdDepth[1]; }
     const hd = wcRole(a) === 'BLOCKER' ? 7.5 + (a.ai.wcHD - 4.5) / 3 : Math.min(Math.abs(h[0]), a.ai.wcHD);   // holders live about 2 m in front of the line; the BLOCKER holds deep (7.5 to 8.5 m) and blocks
