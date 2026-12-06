@@ -7656,7 +7656,7 @@ Object.assign(Game.prototype, {
     if (wc) { if (this.opts.worlds) this.root.classList.add('wc-home'); this.root.style.setProperty('--wc-arena', `url('${this.base}assets/art/wc/arena-empty.jpg')`); this.sfx.music('music_weekend'); }
     else this.sfx.music('music_menu');
     const art = wc ? this.base + 'assets/art/wc/keyart-' + ((window.innerHeight || 0) > (window.innerWidth || 0) ? '9x16' : '16x9') + '.jpg' : '';
-    this.$.card.innerHTML = `<div class="fbg-ftue-home${wc ? ' wc' : ''}"${art ? ` style="--ftue-art:url('${art}')"` : ''}>
+    this.$.card.innerHTML = `<div class="fbg-ftue-home${wc ? ' wc' : ''}"${art ? ` style="background-image:linear-gradient(180deg, rgba(14,11,22,.1), rgba(14,11,22,.92) 72%), url('${art}')"` : ''}>
       <h2>${wc ? 'WORLD <em>CHAMPIONSHIPS</em>' : 'BOSS <em>RUSH</em>'}</h2>
       <p>${wc ? 'Play dodgeball for Team USA in Bangkok.' : 'Dodgeball, Sin City style.'} Never played? Perfect. We'll show you as you go.</p>
       <button class="fbg-btn fbg-ftue-play" type="button" aria-label="Play now${wc ? ' as Team USA' : ''}">PLAY</button>
@@ -7693,7 +7693,11 @@ Object.assign(Game.prototype, {
   ftueCheer(head, sub, big) {
     // a success lands in several ways at once: banner, crowd, a sign wiggle, a haptic tick; the banner never sits on the prompt lane
     const f = this.ftue; if (f) f.lastGood = this.wf || 0;
-    this.brushShow(head, sub || '', big ? 'ftue-win' : 'ftue-good', big ? 0.3 : 0.24, big ? 1.9 : 1.3);
+    // its own lane (never on top of the GO overlay or another banner): a replaced cheer fades out first
+    let el = this.root.querySelector('.fbg-ftue-cheer'); if (!el) { el = document.createElement('div'); el.className = 'fbg-ftue-cheer'; el.setAttribute('aria-hidden', 'true'); this.$.stage.appendChild(el); }
+    el.className = 'fbg-ftue-cheer' + (big ? ' big' : ''); el.innerHTML = `<b>${esc(head)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`; void el.offsetWidth; el.classList.add('on');
+    clearTimeout(this._ftueCheerT); this._ftueCheerT = setTimeout(() => el.classList.remove('on'), big ? 1900 : 1300);
+    this.say(head + (sub ? '. ' + sub : ''));
     this.sfx.roar(big ? 0.9 : 0.45); this.cheer('*go'); this.haptic(big ? [20, 30, 40] : 14);
     if (this.signs) for (const sg of this.signs) if (Math.random() < (big ? 0.6 : 0.25)) sg.wig = 1;
   },
@@ -7753,7 +7757,7 @@ Object.assign(Game.prototype, {
     // teammates' outs are your team's success too
     if (this.stats.kos > f.kos0) { const n = this.stats.kos - f.kos0; f.kos0 = this.stats.kos; if ((this.wf || 0) - f.lastGood > 90 && n) this.ftueCheer('TEAM HIT!', "That's your team"); }
     // never 10 s without something good: a real cheer for real hustle
-    if ((this.wf || 0) - f.lastGood > 540) { f.praise = (f.praise || 0) + 1; this.ftueCheer(FTUE_PRAISE[f.praise % FTUE_PRAISE.length], ''); }
+    if ((this.wf || 0) - f.lastGood > 420) { f.praise = (f.praise || 0) + 1; this.ftueCheer(FTUE_PRAISE[f.praise % FTUE_PRAISE.length], ''); }
     // the rotate suggestion comes gently, once, after the first catch, as a tip (never a wall) in portrait
     if (!f.rotTip && f.catches > 0 && this.mobile && (window.innerHeight || 0) > (window.innerWidth || 0) * 1.05) { f.rotTip = true; this.pop(u, 'TIP: TURN SIDEWAYS FOR THE WHOLE COURT', 'tiny'); }
   },
@@ -7791,7 +7795,7 @@ Object.assign(Game.prototype, {
   },
   ftueUserOut() {
     const F = this.ftue; if (!F || !F.on) return;
-    this.brushShow("YOU'RE OUT", 'It happens to everyone. A catch brings you back', 'ftue-good', 0.24, 1.6);
+    this.ftueCheer("YOU'RE OUT", 'It happens to everyone. A catch brings you back');
     if (F.lob) { F.lob.ftueLob = false; F.lob.syncTarget = null; F.lob = null; }
   },
   ftueEnd() {

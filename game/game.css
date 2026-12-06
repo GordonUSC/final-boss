@@ -1341,7 +1341,7 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 .fbg-root.is-narrow .fbg-callw button{padding:0 8px}
 /* wc-ftue: the first run. One big PLAY; one prompt lane; the named control pulses with a ring (shape, not color alone); reduced motion keeps a still ring */
 .fbg-ftue-home{display:grid; gap:14px; justify-items:center; text-align:center; padding:28px 18px 22px; max-width:520px; margin:0 auto}
-.fbg-ftue-home.wc{background:linear-gradient(180deg, rgba(14,11,22,.2), rgba(14,11,22,.9) 70%), var(--ftue-art) 50% 30%/cover no-repeat; min-height:min(78vh,560px); align-content:end; border-radius:4px}
+.fbg-ftue-home.wc{background-position:50% 30%; background-size:cover; background-repeat:no-repeat; min-height:min(78vh,560px); align-content:end; border-radius:4px}
 .fbg-ftue-home h2{margin:0}
 .fbg-ftue-home p{margin:0; max-width:32ch; font-size:17px; line-height:1.4; color:#fff; background:rgba(10,6,18,.72); padding:8px 12px}
 .fbg-card .fbg-ftue-home .fbg-btn.fbg-ftue-play{min-width:min(280px,80vw); min-height:72px; padding:14px 28px; font-size:34px; letter-spacing:.08em; animation:fbg-ftue-breathe 1.6s ease-in-out infinite}
@@ -1362,3 +1362,13 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 .fbg-brush.ftue-win b{color:var(--fbg-gold)}
 .fbg-ftue-res{background:rgba(255,200,61,.14); box-shadow:inset 4px 0 0 var(--fbg-gold); padding:8px 12px; color:#fff}
 .fbg-ftue-rot{color:var(--fbg-ash); font-size:13px}
+/* wc-ftue cheers: their own lane between the HUD and the prompt; reduced motion fades only */
+.fbg-ftue-cheer{position:absolute; left:50%; top:30%; transform:translate(-50%,0) scale(.85); z-index:7; display:grid; justify-items:center; gap:2px; text-align:center; pointer-events:none; opacity:0; transition:opacity .18s, transform .22s cubic-bezier(.3,1.6,.5,1)}
+.fbg-ftue-cheer b{font:700 clamp(30px,8vw,52px)/1 var(--fbg-disp); letter-spacing:.04em; color:#fff; text-shadow:0 3px 0 #000, 0 0 18px rgba(0,0,0,.6)}
+.fbg-ftue-cheer.big b{color:var(--fbg-gold); font-size:clamp(40px,11vw,72px)}
+.fbg-ftue-cheer span{font:600 15px/1.2 var(--fbg-ui); color:#fff; background:rgba(12,6,18,.85); padding:3px 10px}
+.fbg-ftue-cheer.on{opacity:1; transform:translate(-50%,0) scale(1)}
+.fbg-root.rm .fbg-ftue-cheer{transition:opacity .18s; transform:translate(-50%,0)}
+@media (orientation: landscape){ .fbg-root.is-mobile .fbg-ftue-cheer{top:22%} }
+/* the dash-power meter is an advanced move: hidden in the first match */
+.fbg-root.ftue-on .fbg-meter{display:none !important}
