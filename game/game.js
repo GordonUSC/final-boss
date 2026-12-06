@@ -6409,7 +6409,7 @@ Object.assign(Game.prototype, {
   },
   wcStartMatch() {
     this.root.classList.remove('wc-home');
-    WCF.hide(); this.wcFactIntro = !this.wcFactGap && this.opts.wcFacts !== false; this.wcFactGap = false; this.wcFactDue = false;   // wc-facts: no board card this transition, so the intro gets one
+    WCF.hide(true); this.wcFactIntro = !this.wcFactGap && this.opts.wcFacts !== false; this.wcFactGap = false; this.wcFactDue = false;   // wc-facts: no board card this transition, so the intro gets one
     const T = this.wcT, n = this.wcNext(T); if (!n) return this.wcShowBoard();
     if (!WC.on || WC.div !== T.div || WC.nat !== T.nat) this.wcEnter(T.div, T.nat);
     this.wcSheetClose(true); this.wkView = false; this.$.card.classList.remove('is-wk');
@@ -6677,7 +6677,7 @@ Object.assign(Game.prototype, {
     this.balls.forEach((b, i) => { this.resetBall(b); b.z = zs[i][0]; b.rushTeam = zs[i][1]; });
   },
   wcBrief() {
-    WCF.hide();   // wc-facts: the fun fact never shares the screen with the rules brief or play
+    WCF.hide(true);   // wc-facts: removed outright (not faded) before the rules brief, lineup and play, on every path
     const S = this.wcS, R = WC.R, touch = this.root.classList.contains('has-touch');
     this.phase = 'brief'; this.briefT = 0; this.briefGo = false;
     if (S.setNo > 1 && !S.final && !S.tb) this.sfx.vo('vo_next', 1);
@@ -6704,6 +6704,7 @@ Object.assign(Game.prototype, {
     try { go.focus({ preventScroll: true }); } catch (e) { }
   },
   wcAfterBrief() {
+    WCF.hide(true);
     this.$.vs.hidden = true; this.wcPlaceRush(); this.rpsWinner = 0;
     this.phase = 'lineup'; this.lineT = 0;
     this.popCenter('LINE UP', 'big', 0.45, 0.75); this.sfx.vo('vo_ready', 2);
@@ -7103,15 +7104,17 @@ const WCF = {
   loop: () => {
     const S = WCF; S.raf = 0; if (!S.el) return;
     const g = S.g, ok = g && !g.dead && WC.on && (S.where === 'board' ? (g.phase === 'title' && g.wkView) || g.phase === 'result' : g.phase === 'intro');
-    if (!ok) return S.hide();
+    if (!ok) return S.hide(true);   // the phase moved on: gone now, never a fading card over the brief or lineup
     if (!(g.rm)) { const t = (performance.now() - S.t0) / 1000; S.el.querySelectorAll('canvas[data-n]').forEach(c => S.flagDraw(c, t)); }
     S.raf = requestAnimationFrame(S.loop);
   },
   hide(now) {
+    if (now) this.purge();
     const el = this.el; if (!el) return; this.el = null; if (this.raf) { cancelAnimationFrame(this.raf); this.raf = 0; }
     if (now) { el.remove(); return; }
     el.classList.add('wcf-out'); setTimeout(() => el.remove(), 380);
   },
+  purge() { document.querySelectorAll('.wcf').forEach(e => { if (e !== this.el) e.remove(); }); },   // every card still fading out, too
   // the next match's intro waits for an open fact card, up to about 5.5 s more (game ticks, so headless sims never stall); tap ends it sooner
   hold() { if (!this.el || this.where !== 'intro') return false; return ++this.holdN < 330; },
 };

@@ -50,10 +50,18 @@ with sync_playwright() as p:
     check(pg.evaluate("() => document.querySelectorAll('.wcf:not(.wcf-out)').length") == 1, 'board re-render added a second card')
     # 3. play the next match: the card leaves before the brief and never shows in play
     r = pg.evaluate("""() => { const g = FBGame._game(); g.wcStartMatch(); const bad = []; let briefSeen = false;
-      for (let i = 0; i < 4000 && g.phase !== 'play'; i++) { if (g.phase === 'brief') { briefSeen = true; if (document.querySelector('.wcf:not(.wcf-out)')) bad.push('brief'); g.briefGo = true; } g.tick(); if (['lineup', 'play'].includes(g.phase) && document.querySelector('.wcf:not(.wcf-out)')) bad.push(g.phase); }
-      for (let i = 0; i < 200; i++) { g.tick(); if (document.querySelector('.wcf:not(.wcf-out)')) bad.push('play'); }
+      for (let i = 0; i < 4000 && g.phase !== 'play'; i++) { if (g.phase === 'brief') { briefSeen = true; if (document.querySelector('.wcf-card')) bad.push('brief'); g.briefGo = true; } g.tick(); if (['lineup', 'play'].includes(g.phase) && document.querySelector('.wcf-card')) bad.push(g.phase); }
+      for (let i = 0; i < 200; i++) { g.tick(); if (document.querySelector('.wcf-card')) bad.push('play'); }
       return { bad, phase: g.phase, briefSeen }; }""")
     check(r['phase'] == 'play' and not r['bad'], f'card during brief/lineup/play: {r}')
+    # 3b. fast paths: Next fact then PLAY at once (old card mid-fade), and an intro card skipped straight to the brief: no .wcf-card in brief, lineup or play
+    pg.evaluate("() => FBGame._game().wcShowBoard()")
+    r = pg.evaluate("""() => { const g = FBGame._game(); const T = g.wcT; T.done = null; g.wcFactDue = true; g.wcShowBoard(); const nx = document.querySelector('.wcf .wcf-next'); if (nx) nx.click(); const bad = [];
+      const run = () => { for (let i = 0; i < 4000 && g.phase !== 'play'; i++) { if (g.phase === 'brief') { if (document.querySelector('.wcf-card')) bad.push('brief'); g.briefGo = true; } g.tick(); if (['lineup', 'play'].includes(g.phase) && document.querySelector('.wcf-card')) bad.push(g.phase); } };
+      g.over = true; g.wcStartMatch(); run();
+      g.wcFactGap = false; g.over = true; g.wcStartMatch(); const had = !!document.querySelector('.wcf-card'); const c = document.querySelector('.wcf .wcf-text'); if (c) c.click(); g.introT = 160; g.tick(); if (g.phase !== 'intro' && document.querySelector('.wcf-card')) bad.push('fast-skip ' + g.phase); run();
+      return { bad, had, phase: g.phase }; }""")
+    check(not r['bad'] and r['phase'] == 'play', f'fast paths left a card: {r}')
     ctx.close()
     # 4. first match of a run: intro card, then the brief still comes (hold capped)
     ctx, pg, errs2 = boot(b, 390, 844)
