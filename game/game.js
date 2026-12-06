@@ -16,12 +16,39 @@ const TRAIL_N = 14;               // ball ribbon trail length in ticks
 // court half extents: 18 m long; COURT_W is the one tunable width (Gordon 2026-10-26: "feel a little bit wider"; was 9 m)
 const COURT_W = 10.4;
 // HX is the back line; World Champions Women's Foam moves it 1 m in (WDBF Foam Rules 2026, 1.2.2.1) and restores HX_FULL on leaving
-const HX_FULL = 9, HZ = COURT_W / 2;
+const HX_FULL = 9, HZ_FULL = COURT_W / 2;
 let HX = HX_FULL;
+// World Champions plays on the real 9 m width (WDBF 2026, 18 x 9 m); Sin City keeps COURT_W. The camera frames HZ_FULL either way.
+let HZ = HZ_FULL;
+const WC_COURT_W = 9;
+// World Champions AI pacing (TUNE LOOP 2026-12-05, footage/tune/ITERATIONS.md): hold, build up, then fire a volley; one deep line plus a stepper
+const WC_AI = {
+  holdMin: { foam: 480, cloth: 720 }, holdRand: 300,   // frames a team holds before it fires (Foam 8 to 13 s, Cloth 12 to 17 s; Cloth's Advantage call forces it sooner)
+  firstMin: 30, firstRand: 360,           // the first attack of a set: 0.5 to 6.5 s after the rush, so the first out is never scripted
+  playNRand: 170,                         // Cloth: the n called balls go in the first 3 s of the 5 s Play-N window, not on the whistle, unless the Burden or Advantage clock forces it
+  loadedMin: { foam: 180, cloth: 1e9 },   // Foam, holding a majority of the balls: fire after 3 s (Cloth's Advantage call does this job)
+  burdenLeft: 3,                          // Foam: fire when the Burden count is down to 3 s
+  volleyP: { foam: 0.17, cloth: 0.6 },    // chance an attack is a volley of every holder (else the stepper throws alone)
+  counterP: 0.2,                          // a loaded team answers the other side's attack within about 1 s
+  foamSpeed: 1.12,                        // Foam AI throws come in 12% faster (Foam is the dodge-first, faster format)
+  catchMul: 0.3,                          // World Champions catch chance (catches stay the signature, but earned)
+  depth: 7.0, depthRand: 0.9,             // the deep line: 7.0 to 7.9 m from the center line
+  step: { foam: 4.6, cloth: 5.2 },        // the stepper's spot while the team holds
+  rushStep: 7.0,                          // players who do not rush crouch-step up to 7 m
+  width: [0, 0, 6.7, 4.4, 6.1, 7.0, 7.4], // line width (m, of 9) by players alive: narrower as players go out, a wide split at 2
+};
 const OUTX = 10.25;                // back outfield lane x
-const SIDEZ = HZ + 0.85;           // side outfield lane z
+const SIDEZ = HZ_FULL + 0.85;           // side outfield lane z
 const GRAV = 22;
-const CHAR = 1.14;               // chunky Kunio-style scale, tuned so 16 athletes read at once
+// True to scale (Gordon 12/5; measured from the Worlds footage; PC reference d3374d1): 1 world unit = 1 m, court 18 m long.
+// CHAR 0.816 puts the average standing athlete at 1.85 m (was 1.14, about 2.56 m).
+const CHAR = 0.816;
+// Gameplay footprint stays tuned at the old 1.14 (hit radius and the player ring); everything vertical is body-relative and follows the body.
+const CHAR_GS = 1.14;
+// Throw arcs scale with the body (gravity on normal and moon throws, the hook's lift, the zig's aim height, passes), so hit and headshot rates hold.
+const VK = CHAR / CHAR_GS;
+// Regulation ball (WDBF Foam and Cloth, about 0.18 to 0.21 m across): radius and resting centre height.
+const BALL_R = 0.1;
 const TUNE = {
   walk: 3.2, run: 6.5, stepF: 7, powMin: 4, powMax: 7, feverMin: 3, feverMax: 8,
   airF: 40, airPowA: 14, airPowB: 24,
@@ -758,7 +785,7 @@ function geos() {
   GEO.shoe = new THREE.BoxGeometry(0.16, 0.1, 0.3); GEO.shoe.translate(0, -0.37, 0.05);
   GEO.crown = (() => { const g = new THREE.CylinderGeometry(0.2, 0.17, 0.16, 5, 1, true); return g; })();
   GEO.cape = (() => { const g = new THREE.PlaneGeometry(0.62, 0.95, 4, 6); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); const k = 1 + (0.475 - y) * 0.45; p.setX(i, p.getX(i) * k); p.setZ(i, -Math.pow(p.getX(i) * 1.4, 2) * 0.25 - (0.475 - y) * 0.05); } g.translate(0, -0.47, 0); g.computeVertexNormals(); return g; })();
-  GEO.ball = new THREE.SphereGeometry(0.22, 24, 16);
+  GEO.ball = new THREE.SphereGeometry(BALL_R, 24, 16);
   GEO.plane = new THREE.PlaneGeometry(1, 1);
   GEO.ok = true; return GEO;
 }
@@ -963,6 +990,7 @@ class Athlete {
     if (def.skin && (!APPEAR[def.key] || def.open)) L.skin = def.skin;
     this.look = L;
     this.scale = CHAR * L.ht * (this.boss ? 1.22 : 1);
+    this.gs = CHAR_GS * L.ht * (this.boss ? 1.22 : 1);   // gameplay footprint (hit radius, player ring), unchanged by the true-scale body
     this.shots = def.shots || SHOTS_BY[def.key] || ['comet', 'moon'];
     const G = hifiGeos();
     this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body);
@@ -1516,7 +1544,7 @@ class Game {
     // wide screens keep a 16:9 safe frame: on 21:9 or 32:9 the court depth sets the distance, so nothing is cropped top or bottom
     if (v.wide && aspect > 16 / 9) v.d = Math.max(v.d, halfW / (Math.tan(v.fov / 2 * DEG) * (16 / 9)));
     v.tz = v.wide ? -2.3 : -1.4;
-    v.d *= 1 + 0.7 * (HZ - 4.5) / 4.5; v.tz += v.wide ? 0.55 * (HZ - 4.5) : -2.2;   // re-frame for the wider court (COURT_W): pull back and center the extra width
+    v.d *= 1 + 0.7 * (HZ_FULL - 4.5) / 4.5; v.tz += v.wide ? 0.55 * (HZ_FULL - 4.5) : -2.2;   // re-frame for the wider court (COURT_W): pull back and center the extra width
     // desktop HUD type scale: the HUD was drawn for a ~600 px tall stage; in full window it grows with the screen (1080p about 1.45x, 1440p about 1.9x)
     const z = this.full ? Math.max(1, Math.min(2.4, H / 745)) : 1;
     this.root.style.setProperty('--fbg-z', z.toFixed(3));
@@ -2008,7 +2036,16 @@ class Game {
   poseLean(a) { const p = this.bp(a); p.lean = -0.55; p.twist = 0.35 * (a.leanDir || 1); p.sh = [-1.9, 0.7, -1.9, 0.7]; p.el = [-0.5, -0.5]; p.kn = [0.8, 0.4]; p.hp = [-0.2, 0.3]; p.hipY = -0.08; p.head = 0.3; return p; }
   poseTeeter(a) { const p = this.bp(a); const t = a.st * 0.55; p.lean = -0.35 + Math.sin(t * 0.5) * 0.1; p.sh = [-2.2 + Math.sin(t) * 0.9, 0.9, -2.2 - Math.sin(t) * 0.9, 0.9]; p.el = [-0.4, -0.4]; p.kn = [0.35, 0.15]; p.hp = [-0.2, 0.25]; p.head = 0.2; return p; }
   poseKO(a) { const p = this.bp(a); p.sh = [-2.2, 1.3, -2.2, 1.3]; p.el = [-0.3, -0.3]; p.kn = [0.6, 0.2]; p.hp = [-0.2, 0.2]; p.lean = -0.2; p.flip = a.st * 0.12; return p; }
-  poseBench(a) { const p = this.bp(a); const t = (this.frame + a.num.length * 23) * 0.06; p.hipY = -0.16; p.kn = [0.7, 0.7]; p.hp = [-0.6, -0.6]; p.lean = 0.45; p.sh = [-0.7, 0.1, -0.7, 0.1]; p.el = [-0.5, -0.5]; p.head = -0.2 + Math.sin(t) * 0.05; return p; }
+  poseBench(a) {
+    // out and waiting (Gordon 12/6: "when players get out they face the court from the sidelines"): standing, watching, a small bounce and a clap
+    // now and then; arms up when a teammate makes a catch (cheerT). Reduced motion: still.
+    const p = this.bp(a), t = (this.frame + a.num.length * 23) * 0.06, mv = this.rm ? 0 : 1;
+    if (a.cheerT > 0) { a.cheerT--; p.sh = [-2.6, 0.35, -2.6, 0.35]; p.el = [-0.15, -0.15]; p.hipY = Math.abs(Math.sin(t * 3)) * 0.06 * mv; p.kn = [0.2, 0.2]; p.head = 0.1; return p; }
+    p.hipY = -0.05 + Math.abs(Math.sin(t * 1.6)) * 0.03 * mv; p.kn = [0.35, 0.35]; p.hp = [-0.2, -0.2]; p.lean = 0.15; p.head = Math.sin(t) * 0.05 * mv;
+    if (mv && Math.floor(t / 4 + a.num.length) % 3 === 0) { const c = 0.05 + 0.28 * Math.abs(Math.sin(t * 7)); p.sh = [-1.0, c, -1.0, c]; p.el = [-1.2, -1.2]; }
+    else { p.sh = [-0.45, 0.15, -0.45, 0.15]; p.el = [-0.6, -0.6]; }
+    return p;
+  }
   blend(a, k) {
     const c = a.pose, t = a.tgt;
     for (const key of ['lean', 'twist', 'side', 'head', 'hipY', 'sq', 'roll', 'flip']) c[key] += (t[key] - c[key]) * k;
@@ -2348,7 +2385,7 @@ class Game {
     const tex = ballTex();
     for (let i = 0; i < RULES.balls; i++) {
       const mat = toon('#ffffff', tex);
-      const mesh = part(geos().ball, mat, this.scene, [0, 0.22, 0]);
+      const mesh = part(geos().ball, mat, this.scene, [0, BALL_R, 0]);
       const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.tex.glow, color: '#ff8a5a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
       glow.renderOrder = 4; this.scene.add(glow);
       const shadow = new THREE.Mesh(GEO.plane, this.shadowMat); shadow.rotation.x = -Math.PI / 2; shadow.renderOrder = 1; this.scene.add(shadow);
@@ -2396,7 +2433,7 @@ class Game {
   resetBall(b) {
     if (b.pop || b.pending) this.settleBall(b);
     if (b.hist) b.hist.length = 0;
-    Object.assign(b, { state: 'rest', x: 0, z: 0, h: 0.22, vx: 0, vz: 0, vh: 0, holder: null, thrower: null, team: -1, live: false, crossed: false, cleared: true, rushTeam: -1,
+    Object.assign(b, { state: 'rest', x: 0, z: 0, h: BALL_R, vx: 0, vz: 0, vh: 0, holder: null, thrower: null, team: -1, live: false, crossed: false, cleared: true, rushTeam: -1,
       type: 'normal', power: false, age: 0, hitSet: new Set(), target: null, pending: null, squash: 0, spin: b.spin || 0, trailC: '#ffffff', bounces: 0, claim: null, outF: 0, flash: 0, grav: 0, fromSide: 0, deflected: false, defSide: 0, forceHead: false, restF: 0, sig: null, curve: null, wob: 0, hard: false, pop: null, land: null });
     b.mesh.visible = b.shadow.visible = b.glow.visible = true;   // the post-match ceremony hides them
   }
@@ -3019,13 +3056,17 @@ class Game {
     if (this.reactIntent(a, it)) return it;
     if (a.held) return this.aiWithBall(a, it);
     if (ai.claimBall) { const b = ai.claimBall; const tx = b.state === 'rest' ? b.x + a.side * 0.35 : b.x; return this.seek(a, it, tx, b.z, true); }
-    if (this.phase === 'play' && this.rushT < RULES.rushF && !a.held && a.oob === 0) return this.seek(a, it, a.side * (HX - 0.45), a.z, false);
+    if (this.phase === 'play' && this.rushT < RULES.rushF && !a.held && a.oob === 0) {
+      if (WC.on) { this.seek(a, it, a.side * Math.min(HX - 0.45, WC_AI.rushStep), a.z, false); it.mx *= 0.45; it.mz *= 0.45; return it; }
+      return this.seek(a, it, a.side * (HX - 0.45), a.z, false);
+    }
     if (a.oob > 0) return this.seek(a, it, a.side * (HX - 0.8), Math.max(-3.5, Math.min(3.5, a.z)), false);
     // formation: drift around home, back off when the other side holds more balls
     const foeHeld = this.balls.filter(b => b.holder && b.holder.team !== a.team).length;
     const h = ai.home || [a.side * 5, 0];
     if (!ai.wander || ai.t % 100 === 0) ai.wander = [h[0] + (Math.random() - 0.5) * 2.2, Math.max(-(HZ - 0.6), Math.min(HZ - 0.6, h[1] + (Math.random() - 0.5) * 2.4))];
     let tx = ai.wander[0], tz = ai.wander[1];
+    if (WC.on && ai.wcHome) { if (ai.t % 100 === 1) ai.wdz = (Math.random() - 0.5) * 0.8; tx = ai.wcHome[0]; tz = Math.max(-(HZ - 0.6), Math.min(HZ - 0.6, ai.wcHome[1] + (ai.wdz || 0))); }   // drift sideways only
     if (foeHeld >= 3) tx = a.side * Math.max(Math.abs(tx), 6.2);
     const d = Math.hypot(tx - a.x, tz - a.z);
     if (d > 0.4) { it.mx = (tx - a.x) / d * 0.6; it.mz = (tz - a.z) / d * 0.6; }
@@ -3101,6 +3142,7 @@ class Game {
   }
   coachTick(t) {
     // the coach above the players: one plan per possession, by team style
+    if (WC.on) return this.wcCoach(t);
     if (this.rushT < RULES.rushF || this.phase !== 'play') return;
     const C = this.coach[t], T = this.tactic[t];
     const holders = this.inPlayers(t).filter(a => a.held && a.held.cleared && a.oob === 0), n = holders.length;
@@ -3180,13 +3222,14 @@ class Game {
     if (a.oob > 0) return this.seek(a, it, a.side * (HX - 0.9), Math.max(-3, Math.min(3, a.z)), false);
     { const nr = this.ninaHold(a, it); if (nr) return nr; }
     if (!b.cleared) return this.seek(a, it, a.side * (ATK + 1.2), Math.max(-(HZ - 0.7), Math.min(HZ - 0.7, a.z)), false);
+    if (WC.on) { const w = this.wcHold(a, it); if (w) return w; }
     const pressure = this.ctlTeam === a.team ? this.ctlT : 0;
     const foeHeld = this.balls.filter(x => x.holder && x.holder.team !== a.team).length;
     if (ai.plan == null && this.liveCount(a.team) === 1 && foeHeld > 0 && pressure < RULES.control * 0.5) { ai.plan = { k: 'bait' }; ai.t = 0; ai.delay = 0; }
     if (ai.plan == null && this.trySync(a)) ai.t = 0;
     if (ai.plan == null) {
       const C = this.coach[a.team], T = this.tactic[a.team], mine = this.balls.filter(x => x.holder && x.holder.team === a.team).length;
-      const forced = this.ctlTeam === a.team || this.liveCount(a.team) <= 2 || (this.clock < 20 && !this.ot) || foeHeld === 0 && mine >= 3;
+      const forced = this.ctlTeam === a.team || (!WC.on && this.liveCount(a.team) <= 2) || (this.clock < 20 && !this.ot) || foeHeld === 0 && mine >= 3;
       if (!forced && mine === 1 && C.lastHold && foeHeld > 0) { ai.plan = { k: 'hold', until: ai.t + 45 }; this.awStat('plan_lastHold'); }
       else if (!forced && C.patient && mine < 3) { ai.plan = { k: 'hold', until: ai.t + 45 }; }
       else if (C.flankLeft > 0 && mine <= 2) {
@@ -3223,7 +3266,7 @@ class Game {
       const S = P.s;
       if (!S.target || S.target.role !== 'in' || this.frame > S.at + 30) { ai.plan = null; a.syncTarget = null; return it; }
       if (this.frame >= S.at) { a.syncTarget = S.target; a.tac2Vid = S.vid || 0; it.throw = true; ai.plan = null; return it; }
-      const tx = a.side * (ATK + 0.9); if (Math.abs(tx - a.x) > 0.4) it.mx = Math.sign(tx - a.x) * 0.7; return it;
+      const tx = a.side * (WC.on ? 3.6 : ATK + 0.9); if (Math.abs(tx - a.x) > 0.4) it.mx = Math.sign(tx - a.x) * 0.7; return it;
     }
     if (ai.t < ai.delay) { const tx = a.side * 4.2; if (Math.abs(tx - a.x) > 0.6) it.mx = Math.sign(tx - a.x) * 0.5; return it; }
     if (P.k === 'pass') { const m = P.to && P.to.role === 'in' && P.to !== a && !P.to.held ? [P.to] : this.inPlayers(a.team).filter(x => x !== a && !x.held && Math.abs(x.x) > ATK); if (m.length) { a.passTarget = m[(Math.random() * m.length) | 0]; it.pass = true; } else it.throw = true; ai.plan = null; return it; }
@@ -3286,7 +3329,7 @@ class Game {
         // no-sting balls are very catchable: catch first at chest height, then duck high balls, else sidestep
         const chest = hImp > 0.6 * sc && hImp < 1.5 * sc;
         let pc = (chest ? 0.4 + 0.55 * r.catch : 0.12 + 0.3 * r.catch) * (1 + this.abil('catchWindow', a.team)); if (trick) pc *= 0.55; if (heavy) pc *= 0.7; if (last) pc *= 0.7;
-        pc *= this.abCatchMul(a, hImp, sc); if (B.hard) pc *= 0.6; pc *= this.tac2CatchMul(B);
+        pc *= this.abCatchMul(a, hImp, sc); if (B.hard) pc *= 0.6; pc *= this.tac2CatchMul(B); if (WC.on && (th !== this.user || this.simAll)) pc *= WC_AI.catchMul;   // AI vs AI only: the player's throws still meet elite hands
         if (Math.random() < pc || this.abHighCatch(a, hImp, sc)) kind = 'catch';
         else kind = this.pickEvade(a, hImp, sc, impactF - (this.wf || 0) - delay);
       }
@@ -3376,7 +3419,12 @@ class Game {
   control(a, it) {
     a.st++;
     if (a.catchCool > 0) a.catchCool--;
-    if (a.role === 'outline') { this.walkTo(a, a.qx, a.qz, WC.on ? MV.walkOff : 3.6); return; }   // World Champions: walk off at a real 2.2 m/s
+    if (a.role === 'outline') {
+      this.walkTo(a, a.qx, a.qz, WC.on ? MV.walkOff : 3.6);   // World Champions: walk off at a real 2.2 m/s
+      // Gordon 12/6: out players face the court from the sideline. Once in place, turn (smoothly) toward center court
+      if (a.state === 'idle') { const want = Math.atan2(-a.x, -a.z), d = ((want - a.yaw) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI; a.yaw += Math.max(-0.2, Math.min(0.2, d)); }
+      return;
+    }
     if (a.role === 'returning') {
       a.backF++;
       const tx = a.side * 6.2, tz = -HZ + 1.0;
@@ -3435,7 +3483,7 @@ class Game {
     const dx = tx - a.x, dz = tz - a.z, d = Math.hypot(dx, dz);
     if (a.state === 'ko' || a.state === 'knock' || a.state === 'down' || a.state === 'hitstun') { this.koStep(a); return; }
     if (d > 0.08) { const s = Math.min(sp * DT, d); a.x += dx / d * s; a.z += dz / d * s; if (a.state !== 'walk') a.set('walk'); a.yaw = Math.atan2(dx, dz); }
-    else if (a.state !== 'idle') { a.set('idle'); a.yaw = a.role === 'outline' ? (a.team === 0 ? 150 * DEG : -150 * DEG) : a.yaw; }
+    else if (a.state !== 'idle') { a.set('idle'); }   // out players turn toward the court in control() (Gordon 12/6)
   }
   beginThrow(a, it) {
     const inAir = a.state === 'air';
@@ -3547,7 +3595,7 @@ class Game {
     const T = this.tac2State(), tac = this.tactic && this.tactic[team]; if (!tac || this.rushT < RULES.rushF) return;
     const foeHeld = this.balls.filter(b => b.holder && b.holder.team !== team).length, mine = this.inPlayers(team).filter(m => m.held && m.held.cleared).length;
     const caller = this.inPlayers(team).find(m => this.aiPlays(m)); if (!caller) return;
-    if (this.frame > T.counterUntil[team] && foeHeld >= 2 && mine >= 1 && Math.random() < 0.18 * tac.calls) this.tac2DoCall(team, 'counter', caller);
+    if (!WC.on && this.frame > T.counterUntil[team] && foeHeld >= 2 && mine >= 1 && Math.random() < 0.18 * tac.calls) this.tac2DoCall(team, 'counter', caller);
     else if (!T.cover && this.liveCount(team) === 2 && mine >= 1 && Math.random() < 0.12 * tac.calls) {
       const free = this.inPlayers(team).find(m => !m.held && this.aiPlays(m)); if (free) this.tac2DoCall(team, 'cover', free);
     }
@@ -3616,7 +3664,7 @@ class Game {
     if (B.type === 'pass') {
       const t = a.passTarget; B.target = t;
       const d = Math.hypot(t.x - B.x, t.z - B.z); const eta = Math.max(0.35, d / TUNE.vPass);
-      B.vx = (t.x - B.x) / eta; B.vz = (t.z - B.z) / eta; B.vh = ((t.h + 1.2) - B.h) / eta + 0.5 * 12 * eta; B.grav = 12;
+      B.vx = (t.x - B.x) / eta; B.vz = (t.z - B.z) / eta; B.vh = ((t.h + 1.2 * VK) - B.h) / eta + 0.5 * 12 * eta; B.grav = 12;
       a.passTarget = null; this.sfx.throw(false); return;
     }
     if (!B.cleared) {
@@ -3631,23 +3679,23 @@ class Game {
     // a power arm's ball is heavier: faster, louder, a wider trail
     B.heavy = cpu && rt.power >= 0.84;
     const sBoost = this.abil('throwSpeed', a.team); if (sBoost) this.abilityTell(a, 'throwSpeed');
-    const spd = ({ normal: TUNE.vNormal, dash: TUNE.vDash, jump: TUNE.vJump, comet: 23, hook: 20, hop: 20, moon: 13, zig: 19 }[B.type] || 14) * (cpu ? 0.9 + 0.22 * rt.power : 1) * (1 + sBoost) * ((a.sig && a.sig.k.speed) || 1) * this.abPow(a);
+    const spd = ({ normal: TUNE.vNormal, dash: TUNE.vDash, jump: TUNE.vJump, comet: 23, hook: 20, hop: 20, moon: 13, zig: 19 }[B.type] || 14) * (cpu ? 0.9 + 0.22 * rt.power : 1) * (1 + sBoost) * ((a.sig && a.sig.k.speed) || 1) * this.abPow(a) * (cpu && WC.on && WC.fmt === 'foam' ? WC_AI.foamSpeed : 1);
     let tx = t ? t.x : a.x - a.side * 9, tz = t ? t.z : a.z;
     if (t) { const d0 = Math.hypot(tx - B.x, tz - B.z); const eta0 = d0 / spd; tx += t.vx * eta0 * 0.6; tz += t.vz * eta0 * 0.6; }
     if (cpu && t) tz += (Math.random() - 0.5) * 1.5 * (1 - rt.acc) / this.abAccM(a);   // accuracy: command players hit their spot
     if (a.xAim && t) { const ux = tx - B.x, uz = tz - B.z, L = Math.hypot(ux, uz) || 1, o = a.xAim.side * 0.3 * t.scale; tx += -uz / L * o; tz += ux / L * o; }   // SMALL X: left or right shoulder (or shin)
     const dx = tx - B.x, dz = tz - B.z, d = Math.hypot(dx, dz) || 1, eta = d / spd;
-    B.vx = dx / d * spd; B.vz = dz / d * spd; B.grav = 6;
+    B.vx = dx / d * spd; B.vz = dz / d * spd; B.grav = 6 * VK;
     // "Hit hips and legs. Never aim at a head": CPU throwers aim between the knees and the hips
     const aimH = (a.xAim && a.xAim.h) || (a.sig && a.sig.k.aim) || (cpu ? 0.5 + Math.random() * 0.42 + (Math.random() - 0.5) * 0.5 * (1 - rt.acc) : 0.9);
     const th = (B.forceHead ? 1.78 : aimH) * (t ? t.scale : 1);
     if (cpu && B.type !== 'pass') { this.awStat('aiThrows'); this.awStat('throw_' + a.arch); if (this.balls.filter(x => x.holder && x.holder.team === a.team).length === 0 && this.balls.filter(x => x.state === 'flight' && x.team === a.team && x !== B).length === 0) this.awStat('oneBallThrow' + a.team); B.fakeShot = !!a.fakeShot; a.fakeShot = false; if (B.fakeShot) this.awStat('fakeShots'); if (aimH < 1.1) this.awStat('belowChest'); if (B.sync) this.awStat('syncBalls'); }
     B.vh = (th - B.h) / eta + 0.5 * B.grav * eta;
-    if (B.type === 'hook') { const ang = (Math.random() < 0.5 ? -1 : 1) * 0.5; const c = Math.cos(ang), s = Math.sin(ang); const vx = B.vx * c - B.vz * s, vz = B.vx * s + B.vz * c; B.vx = vx; B.vz = vz; B.vh = 0.3; B.grav = 0; }
+    if (B.type === 'hook') { const ang = (Math.random() < 0.5 ? -1 : 1) * 0.5; const c = Math.cos(ang), s = Math.sin(ang); const vx = B.vx * c - B.vz * s, vz = B.vx * s + B.vz * c; B.vx = vx; B.vz = vz; B.vh = 0.3 * VK; B.grav = 0; }
     if (B.type === 'comet') { B.vh = (1.0 * (t ? t.scale : 1) - B.h) / eta; B.grav = 0; }
     if (B.type === 'hop') { B.vh = -6; B.grav = 20; }
-    if (B.type === 'moon') { const e = Math.max(0.9, eta); B.vx = dx / e; B.vz = dz / e; B.grav = 18; B.vh = ((t ? t.scale * 1.15 : 1.2) - B.h) / e + 0.5 * B.grav * e; }
-    if (B.type === 'zig') { B.zigBase = { vx: B.vx, vz: B.vz }; B.vh = (1.0 - B.h) / eta; B.grav = 0; }
+    if (B.type === 'moon') { const e = Math.max(0.9, eta); B.vx = dx / e; B.vz = dz / e; B.grav = 18 * VK; B.vh = ((t ? t.scale * 1.15 : 1.2 * VK) - B.h) / e + 0.5 * B.grav * e; }
+    if (B.type === 'zig') { B.zigBase = { vx: B.vx, vz: B.vz }; B.vh = (1.0 * VK - B.h) / eta; B.grav = 0; }
     B.trailC = B.power ? ({ comet: '#ffc83d', hook: '#ff6b4a', hop: '#7ff3ff', moon: '#c9a0ff', zig: OPPC.sig }[B.type] || '#ffffff') : (B.heavy ? (a.team === 0 ? '#ffc83d' : OPPC.sig) : '#ffffff');
     this.sfx.throw(B.power || B.heavy);
     if (B.power) { this.pop(a, SHOT_NAME[B.type] || 'POWER!', a.team === 0 ? 'gold' : 'lime'); B.flash = 6; }
@@ -3740,13 +3788,13 @@ class Game {
       // live once it crosses the center line; a deflection that comes back over is dead
       if (!B.crossed && B.x * B.fromSide < 0) { B.crossed = true; if (B.type !== 'pass') B.live = true; }
       if (B.deflected && B.x * B.defSide < 0) this.killBall(B, 'over');
-      if (B.type === 'hop' && B.h <= 0.22) { B.h = 0.22; B.vh = 3.2 + B.bounces * 0.6; B.bounces++; B.vx *= 1.12; B.vz *= 1.12; this.dustAt(B.x, B.z, 2); }
+      if (B.type === 'hop' && B.h <= BALL_R) { B.h = BALL_R; B.vh = 3.2 + B.bounces * 0.6; B.bounces++; B.vx *= 1.12; B.vz *= 1.12; this.dustAt(B.x, B.z, 2); }
       if ((B.power || B.type === 'dash' || B.heavy || B.pop || B.sig) && B.live) this.trail(B);
       if ((B.power || B.heavy) && B.live && B.age % 4 === 0 && !this.rm) this.spawnSprite({ tex: B.team === 0 ? this.tex.crown : (this.tex.t1 || this.tex.pixel), x: B.x, y: B.h, z: B.z, s: 0.26, s1: 0.1, life: 14, color: B.team === 0 ? '#ffc83d' : OPPC.sig, alpha: 0.9 });
       if (B.type === 'pass') {
-        const t = B.target; if (t && t.role === 'in' && !t.held && Math.hypot(t.x - B.x, t.z - B.z) < 0.7 && Math.abs((t.h + 1.2) - B.h) < 1.3) { this.give(t, B); t.set('catch'); B.squash = 1; this.sfx.catch(); this.abOnPass(B.thrower || t, t); return; }
+        const t = B.target; if (t && t.role === 'in' && !t.held && Math.hypot(t.x - B.x, t.z - B.z) < 0.7 && Math.abs((t.h + 1.2 * VK) - B.h) < 1.3) { this.give(t, B); t.set('catch'); B.squash = 1; this.sfx.catch(); this.abOnPass(B.thrower || t, t); return; }
       }
-      if (B.type !== 'hop' && B.h <= 0.22) { B.h = 0.22; this.killBall(B, 'floor'); this.dustAt(B.x, B.z, 2); return; }
+      if (B.type !== 'hop' && B.h <= BALL_R) { B.h = BALL_R; this.killBall(B, 'floor'); this.dustAt(B.x, B.z, 2); return; }
       if (B.type === 'hop' && B.bounces > 5) { this.killBall(B, 'floor'); return; }
       if (Math.abs(B.x) > 12.3 || Math.abs(B.z) > HZ + 2.1) {
         if (!B.deflected) { this.killBall(B, 'wall'); return; }
@@ -3758,10 +3806,10 @@ class Game {
     }
     // loose (dead) ball
     B.vh -= GRAV * DT; B.x += B.vx * DT; B.z += B.vz * DT; B.h += B.vh * DT;
-    if (B.h <= 0.22) { B.h = 0.22; if (Math.abs(B.vh) > 1.5) { this.sfx.bounce(Math.min(1, Math.abs(B.vh) / 7)); B.vh = -B.vh * 0.5; } else B.vh = 0; B.vx *= 0.94; B.vz *= 0.94; }
+    if (B.h <= BALL_R) { B.h = BALL_R; if (Math.abs(B.vh) > 1.5) { this.sfx.bounce(Math.min(1, Math.abs(B.vh) / 7)); B.vh = -B.vh * 0.5; } else B.vh = 0; B.vx *= 0.94; B.vz *= 0.94; }
     if (Math.abs(B.x) > 12) { B.x = Math.sign(B.x) * 12; B.vx = -B.vx * 0.5; }
     if (Math.abs(B.z) > HZ + 1.7) { B.z = Math.sign(B.z) * (HZ + 1.7); B.vz = -B.vz * 0.5; }
-    const slow = Math.hypot(B.vx, B.vz) < 0.35 && B.h <= 0.23;
+    const slow = Math.hypot(B.vx, B.vz) < 0.35 && B.h <= BALL_R + 0.01;
     if (slow) B.restF++; else B.restF = 0;
     // shaggers return balls that rolled out a side line, or sat out the back too long
     if (B.restF > 40 && Math.abs(B.z) > HZ + 0.15) this.shag(B);
@@ -3803,7 +3851,7 @@ class Game {
         if (f.state === 'knock' || f.state === 'down' || f.state === 'ko' || f.state === 'hitstun') continue;
         // evading a ball you saw: the better the footwork, the smaller the target (beginner about 1.06x, elite about 0.76x)
         const dh = DODGE_HIT[f.state], fr = f.ai && f.ai.react, ev = fr && fr.aware && fr.B === B && fr.kind !== 'catch' && fr.kind !== 'block' && fr.kind !== 'freeze';
-        const r = (0.4 * f.scale + 0.22) * (dh ? dh.r : 1) * (ev ? 1.3 - 0.6 * (f.rt || FB_BASE).foot : 1);
+        const r = (0.4 * f.gs + 0.22) * (dh ? dh.r : 1) * (ev ? 1.3 - 0.6 * (f.rt || FB_BASE).foot : 1);
         if (Math.hypot(f.x - B.x, f.z - B.z) > r) continue;
         const top = (f.state === 'duck' ? 1.0 : (dh ? dh.top : 1.98)) * f.scale + f.h, bot = f.h - 0.1;
         if (B.h > top + 0.12 || B.h < bot) continue;
@@ -3893,6 +3941,7 @@ class Game {
     // every team catch the stats count is one event (a save is recorded as the save); WebKit sim 10/27 found one catch with no event
     const cev = f.team === 0 && !save ? this.mev('catch', f, { you: f === this.user, out: thrower && thrower.role === 'in' ? thrower.name : '' }) : null;   // dot 10/27: name an out only if the thrower was in play
     if (f.team === 0) { this.stats.catches++; this.addScore(clean ? 150 : 90); } else this.breakCombo();
+    for (const m of this.queue[f.team] || []) m.cheerT = 45;   // the teammates waiting outside the sideline throw their arms up
     if (thrower && thrower.role === 'in') { this.quietPop = save ? thrower : null; this.eliminate(thrower, 'caught'); this.quietPop = null; }
     this.addMomentum(f.team, 0.12);
     // the first teammate in the outline comes back in
@@ -3932,7 +3981,7 @@ class Game {
     this.hitstop = Math.max(this.hitstop, this.rm ? 2 : 7); this.sfx.smp('deflect_pop', 0.9); this.spark(B.x, B.h, B.z, 1.4);
     this.pop(f, 'LIVE!', 'small ' + (f.team === 0 ? 'gold sh0' : 'lime sh1'));
     // landing spot: where the ball comes down, so players and people can read it
-    const tl = (B.vh + Math.sqrt(B.vh * B.vh + 2 * GRAV * Math.max(0, B.h - 0.22))) / GRAV; B.land = { x: B.x + B.vx * tl, z: B.z + B.vz * tl, f: (this.wf || 0) + Math.round(tl * 60) };
+    const tl = (B.vh + Math.sqrt(B.vh * B.vh + 2 * GRAV * Math.max(0, B.h - BALL_R))) / GRAV; B.land = { x: B.x + B.vx * tl, z: B.z + B.vz * tl, f: (this.wf || 0) + Math.round(tl * 60) };
     this.awStat('popups');
     // touch players: control jumps to the nearest teammate under a falling pop-up, so a save is one CATCH tap away (dot 10/26)
     if (f.team === 0 && !this.simAll && this.root.classList.contains('has-touch') && this.user) { const c = this.inPlayers(0).filter(m => m !== f && !m.held && m.state !== 'stagger').sort((p, q) => Math.hypot(p.x - B.land.x, p.z - B.land.z) - Math.hypot(q.x - B.land.x, q.z - B.land.z))[0]; if (c && c !== this.user && Math.hypot(c.x - B.land.x, c.z - B.land.z) < 3.4 && Math.hypot(c.x - B.land.x, c.z - B.land.z) + 0.6 < Math.hypot(this.user.x - B.land.x, this.user.z - B.land.z)) { this.user = c; this.pop(c, 'YOU: SAVE IT', 'small gold sh0'); } }
@@ -4202,7 +4251,7 @@ class Game {
     if (B.state === 'flight' && B.type === 'comet') { sx = 1.45; sy = 0.62; } else if (B.state === 'flight' && sp > 15) { sx = 1.18; sy = 0.86; }
     if (B.squash > 0.05) { sx *= 1 + B.squash * 0.35; sy *= 1 - B.squash * 0.35; }
     m.scale.set(sx, sy, sx); if (B.state === 'flight' && sp > 0.1) m.rotation.y = -Math.atan2(B.vz, B.vx);
-    const r = 0.62 * (1 - Math.min((B.h - 0.22) / 3, 0.6));
+    const r = 0.62 * (BALL_R / 0.22) * (1 - Math.min((B.h - BALL_R) / 3, 0.6));
     B.shadow.position.set(B.x, 0.014, B.z); B.shadow.scale.set(r, r * 0.6, 1);
     const g = B.glow.material; B.glow.position.copy(m.position);
     if (B.state === 'flight' && B.live) { g.opacity = B.power ? 0.9 : 0.55; g.color.set(B.power ? B.trailC : '#ffffff'); B.glow.scale.setScalar(B.power ? 1.9 + Math.sin(this.frame) * 0.2 : 1.1); }
@@ -4395,7 +4444,7 @@ class Game {
       a.ring.visible = holder && !you && a.root.visible;   // the player you control gets the rainbow star instead (updateUserStar)
       if (a.ring.visible) {
         const pulse = you ? 1 + 0.08 * Math.sin(this.frame * 0.2) : 1;
-        const s = (you ? 1.5 : 1.15) * a.scale * pulse; a.ring.scale.set(s, s * 0.62, 1); a.ring.position.set(a.x, 0.02, a.z);
+        const s = (you ? 1.5 : 1.15) * a.gs * pulse; a.ring.scale.set(s, s * 0.62, 1); a.ring.position.set(a.x, 0.02, a.z);
         a.ring.material.color.set(you ? '#ffc83d' : (a.team === 0 ? '#ffffff' : OPPC.sig)); a.ring.material.opacity = you ? 0.95 : 0.7;
       }
     }
@@ -4921,7 +4970,7 @@ Object.assign(Game.prototype, {
   abRelease1(a, B, t) {
     if (a.team !== 1) { if (a.boaSoft) a.boaSoft = false; return; }
     const S = a.sig; a.sig = null; a.windMul = 0;
-    if (a.boaSoft) { a.boaSoft = false; const sp = 0.85; B.vx *= sp; B.vz *= sp; const tt = t ? Math.hypot(t.x - B.x, t.z - B.z) / Math.hypot(B.vx, B.vz) : 0.6; B.grav = 6; B.vh = (0.4 * (t ? t.scale : 1) - B.h) / tt + 0.5 * B.grav * tt; }
+    if (a.boaSoft) { a.boaSoft = false; const sp = 0.85; B.vx *= sp; B.vz *= sp; const tt = t ? Math.hypot(t.x - B.x, t.z - B.z) / Math.hypot(B.vx, B.vz) : 0.6; B.grav = 6 * VK; B.vh = (0.4 * (t ? t.scale : 1) - B.h) / tt + 0.5 * B.grav * tt; }
     if (a.answer) a.answer = false;
     if (a.bloom > 0) a.bloom--;
     if (!S) return;
@@ -5386,7 +5435,7 @@ Object.assign(Game.prototype, {
     if (!this.uStar) this.buildUserStar();
     const a = this.user, on = !!(a && a.role === 'in' && a.root.visible && this.phase !== 'title' && this.phase !== 'handshake');
     this.uStar.visible = this.uArrow.visible = on; if (!on) return;
-    const s = 1.8 * a.scale;   // about 1.2x the old player ring
+    const s = 1.8 * a.gs;   // about 1.2x the old player ring (gameplay footprint, not the visual body)
     if (!this.rm) this.uSpin += 0.25 * 2 * Math.PI / 60;   // a slow quarter turn per second, never a flash; static with reduced motion
     this.uStar.position.set(a.x, 0.021, a.z); this.uStar.scale.set(s, s, 1); this.uStar.rotation.set(-Math.PI / 2, 0, this.uSpin);
     const fx = Math.sin(a.yaw), fz = Math.cos(a.yaw), d = 0.62 * s, as = 0.62 * s;
@@ -5556,7 +5605,7 @@ Object.assign(Game.prototype, {
   // ---- the rush: plan who rushes and where the balls go; protect the balls in game 1; a one-ball play from game 2 only if our rushers were faster
   ninaRushStart() {
     this.rushFirst = [null, null]; this.rushOne = [null, null];
-    this.rushPlay = [0, 1].map(t => this.gameNo > 1 && !this.ot && (this.rushWins || [0, 0])[t] > (this.rushWins || [0, 0])[1 - t]);
+    this.rushPlay = [0, 1].map(t => !WC.on && this.gameNo > 1 && !this.ot && (this.rushWins || [0, 0])[t] > (this.rushWins || [0, 0])[1 - t]);
     if (this.rushPlay[0]) this.coachSay('ONE-BALL PLAY');
     this.qaLog('rushPlan', { play: this.rushPlay.slice(), wins: (this.rushWins || [0, 0]).slice(), game: this.gameNo });
   },
@@ -5596,7 +5645,7 @@ Object.assign(Game.prototype, {
     if (!WC.on) { WC.saved = Object.assign({}, RULES); this.wcPrevLook = this.look; this.wcPrevMode = this.mode; }
     else Object.assign(RULES, WC.saved);   // switching divisions: start from the Sin City snapshot again
     WC.on = true; WC.div = div; WC.fmt = D.fmt; WC.R = R; WC.home = { name: 'USA', full: 'UNITED STATES' };
-    Object.assign(RULES, R.engine); ATK = R.atk; HX = HX_FULL - (D.backIn || 0);
+    Object.assign(RULES, R.engine); ATK = R.atk; HX = HX_FULL - (D.backIn || 0); HZ = WC_COURT_W / 2; this.wcCourtLines();
     this.wkMatch = null; this.quickOppId = null;
     this.wcSetHome(wcHomeDefs(div));
     this.rebuildBalls();
@@ -5609,7 +5658,7 @@ Object.assign(Game.prototype, {
   wcExit() {
     if (!WC.on) return;
     this.sfx.wcChant(false); this.wcChantOn = false;
-    Object.assign(RULES, WC.saved); WC.on = false; WC.home = null; WC.div = WC.fmt = WC.R = null; ATK = 3; HX = HX_FULL;
+    Object.assign(RULES, WC.saved); WC.on = false; WC.home = null; WC.div = WC.fmt = WC.R = null; ATK = 3; HX = HX_FULL; HZ = HZ_FULL; this.wcCourtLines();
     this.wcMatch = null; this.wcS = null; this.noBlock = false;
     this.wcSetHome(ROSTER);
     this.rebuildBalls();
@@ -5922,6 +5971,75 @@ Object.assign(Game.prototype, {
     }
     if (P && P.throws >= P.n) { this.ctlT = 0; this.wcPlayN = null; this.lastCtlSec = -1; this.ctlCountdown(0); return; }
     if (P && this.ctlT >= R.advantage + R.playN) this.wcPlayNOut(t);
+  },
+  wcCourtLines() {
+    if (!this.lineStrips) return;
+    const [c, l, r] = this.lineStrips; c.scale.y = 2 * HZ + 0.1; l.position.z = -HZ; r.position.z = HZ;
+  },
+  wcCoach(t) {
+    // TUNE LOOP: hold, build up, then fire. One deep line plus a stepper; a volley sends each ball at a different player, far diagonal first
+    if (this.phase !== 'play') return;
+    const V = this.wcV || (this.wcV = [{}, {}]); if (V[t].game !== this.gameNo || V[t].frame0 > this.frame) V[t] = { game: this.gameNo, since: 0, fireAt: 0, frame0: this.frame, first: true };
+    const S = V[t], A = WC_AI, R = WC.R, live = this.inPlayers(t), n = live.length;
+    if (this.frame % 15 === 0 && n) {
+      const W = A.width[Math.min(6, n)], order = live.slice().sort((p, q) => (p.ai.wcZ != null ? p.ai.wcZ : p.z) - (q.ai.wcZ != null ? q.ai.wcZ : q.z));
+      order.forEach((m, i) => {
+        const z = n === 1 ? Math.sin(this.frame * 0.006) * 2.2 : -W / 2 + i * W / (n - 1);
+        if (m.ai.wcD == null) m.ai.wcD = A.depth + Math.random() * A.depthRand;
+        m.ai.wcZ = z; m.ai.wcHome = [m.side * Math.min(HX - 0.4, m.ai.wcD), Math.max(-(HZ - 0.5), Math.min(HZ - 0.5, z))];
+      });
+    }
+    if (this.rushT < RULES.rushF) return;
+    const H = live.filter(m => m.held && m.held.cleared && m.oob === 0 && this.aiPlays(m) && !m.rushCarry);
+    if (!H.length) { S.since = 0; S.stepper = null; return; }
+    if (!S.since) { S.since = this.frame; S.fireAt = this.frame + (S.first ? A.firstMin + Math.random() * A.firstRand : A.holdMin[WC.fmt] + Math.random() * A.holdRand); S.stepper = null; }
+    if (!S.stepper || !H.includes(S.stepper)) S.stepper = H.slice().sort((p, q) => Math.abs(p.x) - Math.abs(q.x))[0];
+    if (H.some(m => m.ai.plan && (m.ai.plan.k === 'sync' || m.ai.plan.k === 'throw'))) return;   // an attack is already on its way
+    const foes = this.inPlayers(1 - t).filter(f => f.oob === 0); if (!foes.length) return;
+    const forced = WC.fmt === 'foam' ? (this.ctlTeam === t && this.ctlT >= R.burden - A.burdenLeft) : !!(this.wcPlayN && this.wcPlayN.team === t);
+    if (forced && WC.fmt === 'cloth' && !S.playAt) S.playAt = this.frame + Math.random() * A.playNRand;
+    let go = forced && (WC.fmt === 'foam' || this.frame >= S.playAt);
+    if (!go && this.liveCount(t) <= 2) go = this.frame > S.since + 30 && foes.some(f => Math.abs(f.x) < 5 && !f.locked());   // the last two hoard, deep: only a foe who steps in gets a ball
+    else if (!go) go = this.frame >= S.fireAt || (H.length >= TAC2_MAJ() && this.frame >= S.since + A.loadedMin[WC.fmt]);
+    if (!go) return;
+    const all = [S.stepper].concat(H.filter(m => m !== S.stepper).sort((p, q) => Math.abs(p.x) - Math.abs(q.x)));
+    let M = all;
+    if (forced && WC.fmt === 'cloth') M = M.slice(0, Math.max(1, this.wcPlayN.n - this.wcPlayN.throws));   // Cloth: play exactly the n balls called
+    else if (Math.random() >= A.volleyP[WC.fmt]) M = M.slice(0, 1);   // one Foam attempt resets the Burden
+    const few = this.liveCount(t) <= 2, used = new Set(), at = this.frame + (few ? 6 : 24 + ((Math.random() * 18) | 0));
+    for (let i = 0; i < M.length; i++) { const m = M[i];
+      let best = null, bs = -1e9;
+      for (const f of foes) {
+        if (used.has(f) && used.size < foes.length) continue;
+        const fv = f.facingVec(), away = fv[0] * (m.x - f.x) + fv[1] * (m.z - f.z) < 0;   // far diagonal first, then whoever is not looking, never a set catcher
+        const s = Math.abs(f.z - m.z) + (away ? 2 : 0) + (f.state === 'catchready' ? -2.5 : 0) + (f.held ? -1 : 0) + (f.locked() ? 1.5 : 0) + (Math.abs(f.x) < ATK + 1.5 ? 1.5 : 0) + Math.random() * 1.5;
+        if (s > bs) { bs = s; best = f; }
+      }
+      if (i === 0 && M.length === 1 && best === this.user && !this.simAll && all.length > 1) M = all;   // never a lone ball at the player: the whole volley goes, each ball at a different target, released within 0.2 s
+      used.add(best); m.rushCarry = false;
+      m.ai.plan = { k: 'sync', s: { at: at + (i ? 2 + ((Math.random() * 10) | 0) : 0), target: best, team: t } }; m.ai.t = 0;
+    }
+    this.awStat('wcAttack_' + M.length); S.since = 0; S.stepper = null; S.first = false; S.playAt = 0;
+    // the other side, if loaded, answers the attack within about a second
+    const O = V[1 - t]; if (O.since && this.frame - O.since > 40 && Math.random() < A.counterP) O.fireAt = Math.min(O.fireAt, this.frame + 40 + Math.random() * 30);
+  },
+  wcHold(a, it) {
+    // a World Champions holder waits for the team's call: deep in the line (the stepper a little forward), pump-faking now and then
+    const P = a.ai.plan;
+    if (P && (P.k === 'sync' || P.k === 'pass' || P.k === 'throw')) return null;   // the attack (or a called pass) goes through the normal flow
+    if (P) a.ai.plan = null;
+    const S = this.wcV && this.wcV[a.team], h = a.ai.wcHome || [a.side * 7, a.z];
+    const tx = S && S.stepper === a ? a.side * WC_AI.step[WC.fmt] : h[0], tz = h[1], d = Math.hypot(tx - a.x, tz - a.z);
+    if (d > 0.35) { it.mx = (tx - a.x) / d * 0.6; it.mz = (tz - a.z) / d * 0.6; }
+    if (!a.locked() && this.frame >= (a.ai.wcPump || 0)) {
+      const first = !a.ai.wcPump; a.ai.wcPump = this.frame + 60 + ((Math.random() * 90) | 0);
+      if (!first && S && S.since && this.frame < S.fireAt - 40 && Math.random() < 0.6) {
+        a.set('pump'); this.awStat('wcPump');
+        const foes = this.inPlayers(1 - a.team).filter(f => f.oob === 0), f = foes[(Math.random() * foes.length) | 0];
+        if (f) { a.yaw = Math.atan2(f.x - a.x, f.z - a.z); if (this.aiPlays(f) && !f.locked() && !f.ai.react && this.viewOf(f, a.x, a.z) === 1 && Math.random() < 0.4 * (f.rt || FB_BASE).aware) { f.ai.react = { fake: true, B: { state: 'flight' }, aware: true, kind: 'dodge', at: (this.wf || 0) + 1, impactF: (this.wf || 0) + 16 }; this.awStat('fakeBaited'); } }
+      }
+    }
+    return it;
   },
   wcCount(n, t) {
     // Burden felt (DESIGN-ASSESSMENT #4, WDBF Foam 15.3.3, the last 5 s counted out loud): a heartbeat each count (existing step samples, pitched
@@ -6676,7 +6794,7 @@ const API = {
   state() { return G ? G.snapshot() : null; },
   roster: ROSTER.map(r => ({ name: r.key, num: r.num })),
   rules: RULES,
-  get court() { return { HX, HZ, ATK, width: COURT_W }; },
+  get court() { return { HX, HZ, ATK, width: 2 * HZ }; },
   stage(name) { return G && !G.dead ? G.stage(name) : false; },
   destroy() { if (G) { G.destroy(); G = null; } },
   _game() { return G; },
