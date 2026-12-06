@@ -1015,6 +1015,8 @@ function guessEdition() {
 }
 function readSnd() { try { return localStorage.getItem('fbg-sound'); } catch (e) { return null; } }
 function saveSnd(v) { try { localStorage.setItem('fbg-sound', v ? 'on' : 'off'); } catch (e) { } }
+// camera views (pause menu, V key; saved as fbg-cam). Game is the original camera and the default
+const CAM_VIEWS = ['game', 'broadcast', 'sideline', 'courtside'], CAM_NAMES = { game: 'Game', broadcast: 'Broadcast', sideline: 'Sideline', courtside: 'Courtside' };
 
 // ---------------------------------------------------------------- audio
 // World Champions swaps the lines that name FINAL BOSS or THE GLITCHES (transcribed 12/5) for its own ElevenLabs calls, or silence
@@ -1381,6 +1383,7 @@ class Game {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.5, 220);
     this.view = { cx: 0, d: 20, tz: -1.8, fov: 34, wide: true, punch: 0, px: 0, pz: 0 };
+    this.camMode = this.camLoad(); this.camX = 0; this.camBasis = null;
     this.limbMat = rimify(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0 }));
     this.limbMat1 = rimify(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0 }), RIM_T1);
     const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
@@ -1624,13 +1627,14 @@ class Game {
     if (this.drawBanner) this.drawBanner();
   }
   bindInput() {
-    const map = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', j: 'throw', J: 'throw', ' ': 'throw', u: 'sprint', U: 'sprint', k: 'catch', K: 'catch', l: 'jump', L: 'jump', Shift: 'pass', e: 'pass', E: 'pass', q: 'switch', Q: 'switch', c: 'call', C: 'call', Escape: 'pause', p: 'pause', P: 'pause', Enter: 'enter', '1': 'rock', '2': 'paper', '3': 'scissors', f: 'fs', F: 'fs', m: 'menu', M: 'menu' };
+    const map = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', j: 'throw', J: 'throw', ' ': 'throw', u: 'sprint', U: 'sprint', k: 'catch', K: 'catch', l: 'jump', L: 'jump', Shift: 'pass', e: 'pass', E: 'pass', q: 'switch', Q: 'switch', c: 'call', C: 'call', Escape: 'pause', p: 'pause', P: 'pause', Enter: 'enter', '1': 'rock', '2': 'paper', '3': 'scissors', f: 'fs', F: 'fs', m: 'menu', M: 'menu', v: 'cam', V: 'cam' };
     this.onKeyDown = (e) => {
       const k = map[e.key]; if (!k) return;
       const inGame = this.phase !== 'title' && this.phase !== 'result';
       const focusOK = this.root.contains(document.activeElement) || document.activeElement === document.body;
       if (!this.visible || !focusOK) return;
       if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+      if (k === 'cam') { if (inGame && this.phase !== 'handshake') { e.preventDefault(); if (!e.repeat) this.camCycle(); } return; }
       if (k === 'fs' || k === 'menu') {
         if (!this.native) return; e.preventDefault(); if (e.repeat) return;
         if (k === 'fs') this.toggleFullscreen(); else if (inGame && this.phase !== 'handshake') { this.paused ? this.resume() : this.pause('menu'); }
@@ -1650,6 +1654,11 @@ class Game {
           if (this.lastTap.dir === dir && this.frame - this.lastTap.f <= 14) this.edge.dash = dir;
           this.lastTap = { dir, f: this.frame };
         }
+        if (k === 'up' || k === 'down') {   // TV cameras: a double tap along the screen's up/down axis is a dash too (userIntentCam)
+          const dir = k === 'up' ? -1 : 1, L = this.lastTapV || { dir: 0, f: -99 };
+          if (L.dir === dir && this.frame - L.f <= 14) this.edge.dashV = dir;
+          this.lastTapV = { dir, f: this.frame };
+        }
       }
       this.keys[k] = true;
     };
@@ -1665,6 +1674,7 @@ class Game {
       this.touch.mx = Math.abs(dx) > 10 ? Math.max(-1, Math.min(1, dx / R)) : 0; this.touch.mz = Math.abs(dy) > 10 ? Math.max(-1, Math.min(1, dy / R)) : 0;
       const fr = d / R;
       if (fr > 0.85 && Math.abs(dx) > Math.abs(dy) * 1.2) { if (!this.touch.run) { this.touch.run = true; this.edge.dash = dx < 0 ? -1 : 1; } } else if (fr < 0.6) this.touch.run = false;
+      if (fr > 0.85 && Math.abs(dy) > Math.abs(dx) * 1.2) { if (!this.touch.runV) { this.touch.runV = true; this.edge.dashV = dy < 0 ? -1 : 1; } } else if (fr < 0.6) this.touch.runV = false;
     };
     zone.addEventListener('pointerdown', (e) => {
       sid = e.pointerId; try { zone.setPointerCapture(sid); } catch (er) { }
@@ -1677,7 +1687,7 @@ class Game {
       move(e); e.preventDefault();
     });
     zone.addEventListener('pointermove', (e) => { if (e.pointerId === sid) move(e); });
-    const up = (e) => { if (e.pointerId !== sid) return; sid = null; this.touch.mx = 0; this.touch.mz = 0; this.touch.run = false; this.$.knob.style.transform = ''; const st = this.$.stick; st.classList.remove('free'); st.style.left = st.style.bottom = st.style.margin = ''; };
+    const up = (e) => { if (e.pointerId !== sid) return; sid = null; this.touch.mx = 0; this.touch.mz = 0; this.touch.run = false; this.touch.runV = false; this.$.knob.style.transform = ''; const st = this.$.stick; st.classList.remove('free'); st.style.left = st.style.bottom = st.style.margin = ''; };
     zone.addEventListener('pointerup', up); zone.addEventListener('pointercancel', up);
     this.root.querySelectorAll('.fbg-tb').forEach(b => {
       const k = b.dataset.b;
@@ -1706,6 +1716,7 @@ class Game {
     document.addEventListener('contextmenu', this.onGuardCtx, true);
   }
   userIntent() {
+    if (this.camBasis) return this.userIntentCam();
     const k = this.keys, t = this.touch, e = this.edge;
     // P0e: holding Dash (U, or the DASH button) sprints toward the center line; double-tap and the pad flick still work
     const fwd = this.user ? -this.user.side : 1, sprint = !!(k.sprint || t.btn.sprint);
@@ -1714,6 +1725,20 @@ class Game {
     let mz = (k.down ? 1 : 0) - (k.up ? 1 : 0) + t.mz;
     mx = Math.max(-1, Math.min(1, mx)); mz = Math.max(-1, Math.min(1, mz));
     const it = { mx, mz, dash: e.dash || (e.sprint ? fwd : 0), holdRun: (k.left || k.right || t.run || sprint), throw: !!e.throw, catch: !!e.catch, catchHeld: !!(k.catch || t.btn.catch), jump: !!e.jump, pass: !!e.pass, sw: !!e.switch, call: !!e.call };
+    this.edge = {};
+    return it;
+  }
+  // TV cameras: the stick and keys are screen-relative (up on the stick moves up the screen), turned onto the floor through the live camera
+  userIntentCam() {
+    const k = this.keys, t = this.touch, e = this.edge, B = this.camBasis, cl = (v) => Math.max(-1, Math.min(1, v));
+    const fwd = this.user ? -this.user.side : 1, sprint = !!(k.sprint || t.btn.sprint);
+    const sx = cl((k.right ? 1 : 0) - (k.left ? 1 : 0) + t.mx), sy = cl((k.down ? 1 : 0) - (k.up ? 1 : 0) + t.mz);
+    let mx = cl(sx * B.rx - sy * B.fx), mz = cl(sx * B.rz - sy * B.fz);
+    if (sprint && !(mx * fwd > 0.3)) mx = (this.user && this.user.x * this.user.side < 1.0 && this.rushT >= RULES.rushF) ? 0 : fwd;
+    const dwx = (e.dash || 0) * B.rx - (e.dashV || 0) * B.fx, xAxisIsSide = Math.abs(B.rx) >= Math.abs(B.fx);
+    const dash = Math.abs(dwx) > 0.5 ? Math.sign(dwx) : (e.sprint ? fwd : 0);
+    const holdRun = (xAxisIsSide ? (k.left || k.right || t.run) : (k.up || k.down || t.runV)) || sprint;
+    const it = { mx, mz, dash, holdRun, throw: !!e.throw, catch: !!e.catch, catchHeld: !!(k.catch || t.btn.catch), jump: !!e.jump, pass: !!e.pass, sw: !!e.switch, call: !!e.call };
     this.edge = {};
     return it;
   }
@@ -2444,8 +2469,9 @@ class Game {
     const timeout = !auto && !this.timeoutUsed, menu = auto === 'menu';
     if (timeout) { this.timeoutUsed = true; this.timeoutT = RULES.timeout * 60; }
     else this.timeoutT = 0;
-    this.$.card.innerHTML = `<h2>${timeout ? 'TIME <em>OUT</em>' : menu ? '<em>MENU</em>' : 'PAUSED'}</h2><p class="fbg-to">${timeout ? 'Your one 30 second time out. Play resumes on its own at 0.' : menu ? 'The clock is stopped. Your time out is saved for when you need it.' : (auto ? 'The game paused while it was off screen.' : 'Your time out is used, so this is a plain pause.')}</p>${this.settingsHTML()}<div class="fbg-row"><button class="fbg-btn fbg-res-go" type="button">RESUME</button><button class="fbg-btn ghost fbg-restart" type="button">RESTART</button>${WC.on ? '<button class="fbg-btn ghost fbg-wc-exit" type="button">Exit to divisions</button>' : ''}<button class="fbg-btn ghost fbg-snd" type="button">${this.sfx.on ? 'Sound on' : 'Sound off'}</button></div>${this.edChip()}`;
+    this.$.card.innerHTML = `<h2>${timeout ? 'TIME <em>OUT</em>' : menu ? '<em>MENU</em>' : 'PAUSED'}</h2><p class="fbg-to">${timeout ? 'Your one 30 second time out. Play resumes on its own at 0.' : menu ? 'The clock is stopped. Your time out is saved for when you need it.' : (auto ? 'The game paused while it was off screen.' : 'Your time out is used, so this is a plain pause.')}</p>${this.camRowHTML()}${this.settingsHTML()}<div class="fbg-row"><button class="fbg-btn fbg-res-go" type="button">RESUME</button><button class="fbg-btn ghost fbg-restart" type="button">RESTART</button>${WC.on ? '<button class="fbg-btn ghost fbg-wc-exit" type="button">Exit to divisions</button>' : ''}<button class="fbg-btn ghost fbg-snd" type="button">${this.sfx.on ? 'Sound on' : 'Sound off'}</button></div>${this.edChip()}`;
     this.syncMenu(); this.bindEdChip('pause');
+    this.$.card.querySelectorAll('[data-cam]').forEach(b => b.addEventListener('click', () => this.camSet(b.dataset.cam)));
     this.$.card.querySelector('.fbg-res-go').addEventListener('click', () => this.resume());
     this.$.card.querySelector('.fbg-restart').addEventListener('click', () => this.start());
     const wx = this.$.card.querySelector('.fbg-wc-exit');   // World Champions: leave the match (not recorded) and go back to the division picker
@@ -4068,6 +4094,98 @@ class Game {
       if (this._kSt !== st) { this._kSt = st; if (this.$.keys) this.$.keys.className = 'fbg-keys ' + st; this.root.classList.toggle('k-hold', live && !!u.held); this.root.classList.toggle('k-inc', !!(live && this._kInc)); }
     }
   }
+  // ------------------------------------------------ camera choice (Gordon 12/05: "give additional Dodgeball Live broadcast camera options, based on the youtubes")
+  // game: the original camera above, untouched. broadcast: the Worlds livestream end camera, behind your own end line down the court's length.
+  // sideline: a high, centered TV wide shot. courtside: low and close with a slow drift after the ball. Every view but game is fitted each
+  // frame so the whole court (read at runtime from HX_FULL and HZ), the outline queue and every player stay inside the HUD-safe frame.
+  camLoad() { try { const v = localStorage.getItem('fbg-cam'); return CAM_VIEWS.includes(v) ? v : 'game'; } catch (e) { return 'game'; } }
+  camSave() { try { localStorage.setItem('fbg-cam', this.camMode); } catch (e) { } }
+  camSet(m, instant) {
+    if (!CAM_VIEWS.includes(m) || m === this.camMode) return;
+    const c = this.camera;
+    this.camFrom = { p: c.position.clone(), q: c.quaternion.clone(), fov: c.fov };
+    this.camX = instant || this.rm ? 0 : 1; this.camT0 = performance.now();
+    this.camMode = m; this.camYaw = null; this.camE = null; this.camSave();
+    if (m === 'game' && !this.camX) this.camRestore();
+    const c2 = this.$ && this.$.card; if (c2) c2.querySelectorAll('[data-cam]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cam === m)));
+    if (this.phase === 'play' || this.paused) this.say('Camera: ' + CAM_NAMES[m]);
+  }
+  camCycle() { this.camSet(CAM_VIEWS[(CAM_VIEWS.indexOf(this.camMode) + 1) % CAM_VIEWS.length]); }
+  camRowHTML() { return `<div class="fbg-set fbg-cam"><div class="fbg-seg" role="group" aria-label="Camera"><span>Camera${this.native || !(window.matchMedia && matchMedia('(pointer: coarse)').matches) ? ' <span class="fbg-kbd">V</span>' : ''}</span>${CAM_VIEWS.map(m => `<button type="button" class="fbg-sb" data-cam="${m}" aria-pressed="${this.camMode === m}">${CAM_NAMES[m]}</button>`).join('')}</div></div>`; }
+  camRestore() { const v = this.view; this.camera.fov = v.fov; this.camera.aspect = this.W / this.H; this.camera.updateProjectionMatrix(); this.camBasis = null; if (this.shafts) { this.shafts.forEach(o => o.visible = true); this.haze.visible = true; } }
+  // the box every TV view keeps in frame: the court (HX_FULL, HZ read now, so a narrower court reframes itself) at head height, the outline
+  // queue 1 m off the far side line, and every live player and ball in flight. It grows at once and shrinks slowly, so the lens never bobs
+  camPts(rf) {
+    const X = HX_FULL + 0.6, t = [-X, X, -(HZ + 1.9), HZ + 0.6, 2.6];
+    for (const a of this.all) if (a.active && a.root.visible) {
+      // where the player is and where a knockback carries them in the next 8 ticks, so a fast flight never leaves the frame before the lens follows
+      const sc = a.scale || 1, lead = (v) => Math.max(-1.5, Math.min(1.5, (v || 0) * 8 * DT)), x2 = a.x + lead(a.vx), z2 = a.z + lead(a.vz);   // vx, vz are m/s
+      t[0] = Math.min(t[0], a.x - 0.8, x2 - 0.8); t[1] = Math.max(t[1], a.x + 0.8, x2 + 0.8); t[2] = Math.min(t[2], a.z - 0.8, z2 - 0.8); t[3] = Math.max(t[3], a.z + 0.8, z2 + 0.8); t[4] = Math.max(t[4], 2.7 * sc + (a.h || 0));
+    }
+    for (const b of this.balls) if (b.state === 'flight') { t[0] = Math.min(t[0], b.x - 0.4); t[1] = Math.max(t[1], b.x + 0.4); t[2] = Math.min(t[2], b.z - 0.4); t[3] = Math.max(t[3], b.z + 0.4); t[4] = Math.max(t[4], (b.h || 0) + 0.5); }
+    const E = this.camE && rf ? this.camE : (this.camE = t.slice()), k = 1 - Math.pow(0.96, rf || 1);
+    for (let i = 0; i < 5; i++) { const grow = (i === 0 || i === 2) ? t[i] < E[i] : t[i] > E[i]; E[i] = grow ? t[i] : E[i] + (t[i] - E[i]) * k; }
+    const P = this._camP || (this._camP = []); P.length = 0;
+    for (const x of [E[0], E[1]]) for (const z of [E[2], E[3]]) for (const y of [0, E[4]]) P.push(x, y, z);
+    return P;
+  }
+  // closest camera along a fixed look direction (yaw, pitch) that keeps every point inside the frame margins [l, r, b, t] (fractions of half the frame)
+  camFit(yaw, pitch, fov, aspect, M, P, out) {
+    const f = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+    const r = new THREE.Vector3().crossVectors(f, new THREE.Vector3(0, 1, 0)).normalize(), u = new THREE.Vector3().crossVectors(r, f);
+    const ty = Math.tan(fov / 2 * DEG), tx = ty * aspect;
+    const lx = -tx * (1 - M[0]), hx = tx * (1 - M[1]), ly = -ty * (1 - M[2]), hy = ty * (1 - M[3]);
+    let A1 = -1e9, A2 = 1e9, B1 = -1e9, B2 = 1e9;
+    for (let i = 0; i < P.length; i += 3) {
+      const x = P[i], y = P[i + 1], z = P[i + 2], a = r.x * x + r.y * y + r.z * z, b = u.x * x + u.y * y + u.z * z, w = f.x * x + f.y * y + f.z * z;
+      A1 = Math.max(A1, a - hx * w); A2 = Math.min(A2, a - lx * w); B1 = Math.max(B1, b - hy * w); B2 = Math.min(B2, b - ly * w);
+    }
+    const cw = Math.min((A2 - A1) / (hx - lx), (B2 - B1) / (hy - ly));
+    const ca = ((A1 + hx * cw) + (A2 + lx * cw)) / 2, cb = ((B1 + hy * cw) + (B2 + ly * cw)) / 2;
+    out.p.set(0, 0, 0).addScaledVector(r, ca).addScaledVector(u, cb).addScaledVector(f, cw);
+    out.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(r, u, f.clone().negate())); out.fov = fov;
+    return out;
+  }
+  // the pose of a TV view this frame. Margins [left, right, bottom, top] keep the court clear of the HUD: in a tall frame the score and
+  // banners take the top of the stage and the controls sit below it
+  camPose(m, rf, out) {
+    const aspect = this.W / this.H, tall = aspect < 1, s = this.user ? this.user.side : -1, P = this.camPts(rf), end = s < 0 ? Math.PI / 2 : -Math.PI / 2;
+    const M = tall ? [0.03, 0.03, 0.1, 0.46] : [0.04, 0.04, 0.14, 0.32];
+    // broadcast: the Worlds end camera sits 21.5 m behind the end line and 7.2 m up (FORMATIONS.md 7). Here the arena is shallower, so the
+    // lens comes inside, about 10 to 14 m behind your end line, 5 to 7 m up, wider, centered on the long axis with your team nearest
+    if (m === 'broadcast') return this.camFit(end, (tall ? 26 : 17) * DEG, tall ? 60 : 34, aspect, M, P, out);
+    if (m === 'sideline') return this.camFit(0, (tall ? 55 : 42) * DEG, tall ? 30 : 28, aspect, M, P, out);
+    // courtside: low and wide; the yaw drifts after the ball in flight, else the controlled player, so the play swings toward the lens
+    const fl = this.balls.find(b => b.state === 'flight' && b.live), u = this.user;
+    const fx = fl ? fl.x : u ? u.x : 0, fz = fl ? fl.z : u ? u.z : 0;
+    // tall: a three-quarter angle from the corner of your end line and the near side line; wide: along the near side line
+    const want = tall ? end + s * (30 + 10 * Math.max(-1, Math.min(1, fx * -s / HX_FULL))) * DEG : Math.max(-1, Math.min(1, fx / HX_FULL)) * 16 * DEG;
+    if (this.camYaw == null || !rf) this.camYaw = want; else this.camYaw += (want - this.camYaw) * (1 - Math.pow(0.97, rf));
+    return this.camFit(this.camYaw, (tall ? 17 : 13) * DEG, tall ? 64 : 46, aspect, M, P, out);
+  }
+  // called from render() after the game camera is placed: swap in the chosen view, blending 0.4 s from where the lens was (a hard cut under reduced motion)
+  camTV(nowMs, rf, sx, sy) {
+    const c = this.camera, m = this.camMode, P = this._camPose || (this._camPose = { p: new THREE.Vector3(), q: new THREE.Quaternion(), fov: 34 });
+    if (m === 'game') { P.p.copy(c.position); P.q.copy(c.quaternion); P.fov = this.view.fov; }
+    else { this.camPose(m, rf, P); P.p.x += sx; P.p.y += sy; }
+    let k = 1;
+    if (this.camX) { const t = Math.min(1, (nowMs - this.camT0) / 400); k = t * t * (3 - 2 * t); if (t >= 1) this.camX = 0; }
+    if (k < 1 && this.camFrom) { c.position.copy(this.camFrom.p).lerp(P.p, k); c.quaternion.copy(this.camFrom.q).slerp(P.q, k); c.fov = this.camFrom.fov + (P.fov - this.camFrom.fov) * k; }
+    else { c.position.copy(P.p); c.quaternion.copy(P.q); c.fov = P.fov; }
+    c.aspect = this.W / this.H; c.updateProjectionMatrix(); c.updateMatrixWorld();
+    if (m === 'game' && !this.camX) { this.camRestore(); return; }
+    // the light shafts and haze are cards tilted for the game camera; from the TV angles they would hang over the court, so they rest
+    if (this.shafts) { this.shafts.forEach(o => o.visible = false); this.haze.visible = false; }
+    // screen-relative movement: the floor directions that move the controlled player straight right and straight up on screen, measured at
+    // the player (perspective bends them away from the frame's center)
+    const u = this.user, ux = u ? u.x : 0, uz = u ? u.z : 0, V = this._camV || (this._camV = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]);
+    V[0].set(ux, 0, uz).project(c); V[1].set(ux + 0.5, 0, uz).project(c); V[2].set(ux, 0, uz + 0.5).project(c);
+    const ax = (V[1].x - V[0].x) * this.W, ay = -(V[1].y - V[0].y) * this.H, bx = (V[2].x - V[0].x) * this.W, by = -(V[2].y - V[0].y) * this.H, det = ax * by - bx * ay;
+    if (Math.abs(det) < 1e-9) return;
+    // inverse of [[ax, bx], [ay, by]]: screen right (1, 0) and screen up (0, -1) back to the floor
+    let rx = by / det, rz = -ay / det, fx = bx / det, fz = -ax / det; const rl = Math.hypot(rx, rz) || 1, fL = Math.hypot(fx, fz) || 1;
+    this.camBasis = { rx: rx / rl, rz: rz / rl, fx: fx / fL, fz: fz / fL };
+  }
   render() {
     if (!this.renderer) return;
     const v = this.view;
@@ -4093,6 +4211,7 @@ class Game {
     if (v.punch > 0) { v.punch = Math.max(0, v.punch - rf); const t = v.punch / 26; const e = Math.sin(Math.min(1, (1 - t) * 3) * Math.PI / 2) * Math.min(1, t * 2.2); d *= 1 - 0.3 * e * Math.min(1.3, v.pk || 1); tX += (v.px - tX) * 0.35 * e; tZ += (v.pz - tZ) * 0.35 * e; }
     const T = new THREE.Vector3(tX + sx, sy, tZ);
     this.camera.position.set(T.x, T.y + SINP * d, T.z + COSP * d); this.camera.lookAt(T); if (roll) this.camera.rotateZ(roll);
+    if (this.camMode !== 'game' || this.camX) this.camTV(nowMs, rf, sx, sy);
     if (this.backdrop) { this.backdrop.position.x = v.cx * 0.3; if (this.standsG) this.standsG.position.x = v.cx * 0.3; }
     this.crowdT.value = this.frame / 60; this.crowdTick();
     if (this.mode === 'vc') { const t = this.frame / 60; this.caustics[0].material.map.offset.set(t * 0.02, t * 0.013); this.caustics[1].material.map.offset.set(-t * 0.017, t * 0.021); }
