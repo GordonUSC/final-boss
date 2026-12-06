@@ -3020,8 +3020,8 @@ class Game {
     if (a.role === 'returning') {
       a.backF++;
       const tx = a.side * 6.2, tz = -HZ + 1.0;
-      this.walkTo(a, tx, tz, 4.5);
-      if (Math.abs(a.x - tx) < 0.35 && Math.abs(a.z - tz) < 0.35 || a.backF > RULES.back * 60) { a.role = 'in'; a.set('idle'); a.vx = a.vz = 0; this.pop(a, 'IN!', 'small gold'); this.renderLive(); }
+      this.walkTo(a, tx, tz, a.sprintBack ? 7 : 4.5);   // World Champions: a caught-back teammate sprints in
+      if (Math.abs(a.x - tx) < 0.35 && Math.abs(a.z - tz) < 0.35 || a.backF > RULES.back * 60) { a.role = 'in'; a.sprintBack = false; a.set('idle'); a.vx = a.vz = 0; this.pop(a, 'IN!', 'small gold'); this.renderLive(); }
       return;
     }
     if (a.role === 'gone' || a.state === 'ko') { this.koStep(a); return; }
@@ -3539,7 +3539,15 @@ class Game {
     let back = null;
     if (q.length) {
       const r = q.shift(); back = r; r.role = 'returning'; r.backF = 0; r.h = 0; r.vh = r.vx = r.vz = 0; r.popScale = 1; r.knock = null; r.shake = 0; r.set('walk');
-      if (!save) this.popBrush('CATCH!', `${WC.on ? r.name : r.name + ' ' + r.num} BACK IN`, f.team === 0 ? '' : 'lime');
+      if (WC.on) {
+        // World Champions catch-back beat (DESIGN-ASSESSMENT #3, WDBF Foam 22 to 23): a short hit-stop, the catcher flashes, the teammate SPRINTS in
+        // from the queue tagged "#N BACK IN", and consecutive Team USA catch-backs count a CHAIN with a rising catch pitch
+        this.hitstop = this.rm ? 2 : 5; r.sprintBack = true; this.pop(r, '#' + r.num + ' BACK IN', 'small ' + (f.team === 0 ? 'gold sh0' : 'lime sh1'));
+        const ch = f.team === 0 ? (this.wcChain = (this.wcChain || 0) + 1) : 0;
+        if (!save) this.popBrush(ch >= 2 ? 'CHAIN x' + ch : 'CATCH!', `#${r.num} BACK IN`, f.team === 0 ? '' : 'lime');
+        if (ch >= 2) { this.sfx.smp('catch', 0.5, Math.min(1.6, 1 + 0.12 * (ch - 1)), 0.08); this.sfx.roar(Math.min(1, 0.35 + 0.15 * ch)); }
+        this.qaLog('catchBack', { team: f.team, num: r.num, chain: ch });
+      } else if (!save) this.popBrush('CATCH!', `${r.name} ${r.num} BACK IN`, f.team === 0 ? '' : 'lime');
       if (f.team === 0) this.stats.backIn++;
       this.layoutQueue(f.team);
     } else if (save) { /* the sequence below says it */ } else if (f.team === 0) this.popBrush(clean ? 'CATCH!' : 'BOBBLE!', thrower ? `${thrower.name} OUT` : '', ''); else this.pop(f, 'CATCH!', 'lime');
@@ -3628,6 +3636,7 @@ class Game {
     // the outline slot is reserved at elimination (FIFO), whatever each exit animation takes; a catch can return a player still leaving
     a.outOrder = ++this.outSequence; this.queue[a.team].push(a); this.layoutQueue(a.team);
     a.role = 'gone'; a.oob = 0; a.ai.press = -1; a.ai.claimBall = null; this.sfx.whistle();
+    if (WC.on && a.team === 0) this.wcChain = 0;   // a Team USA out ends the catch-back chain
     dir = dir || -a.side;
     if (why === 'power') { a.knock = {}; a.vx = dir * 7; a.vz = (Math.random() - 0.5) * 2; a.vh = 6; a.h = 0.05; a.set('knock'); }
     else if (why === 'hit') { a.knock = { dx: dir * 0.8, dz: 0 }; a.set('hitstun'); }
@@ -5301,7 +5310,7 @@ Object.assign(Game.prototype, {
   // ---------------------------------------------------------------- the rules engine (WDBF 2026), called from rules(), gameOver(), gameOverTick()
   wcMatchReset() { this.wcS = { setNo: 0, final: false, tb: false, matchOver: false, nbStart: false, nbSet: false, played: [] }; this.wcLastThrowT = -1; this.wcPlayN = null; this.noBlock = false; },
   wcSetup() {
-    const S = this.wcS || (this.wcMatchReset(), this.wcS), R = WC.R; S.setNo++;
+    const S = this.wcS || (this.wcMatchReset(), this.wcS), R = WC.R; S.setNo++; this.wcChain = 0;
     this.setClock = S.tb ? (R.tiebreak || R.setClock) : (S.final ? R.finalSet : R.setClock);
     this.noBlock = !!S.nbStart; S.nbStart = false; S.nbSet = false; this.sudden = false; this.wcPlayN = null; this.wcLastThrowT = -1;
   },
