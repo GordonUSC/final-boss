@@ -1332,3 +1332,10 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 .fbg-root.is-mobile.is-wide .fbg-sc-as .fbg-wc-asb{min-height:34px; padding:4px 10px 4px 6px}
 .fbg-root.is-mobile.is-wide .fbg-sc-as .fbg-sc-cr{width:22px; height:22px}
 .fbg-root.is-mobile.is-wide .fbg-card:has(> .fbg-sc-as){position:relative}
+
+/* wc33 (Gordon 12/6): the call UI sits in the top band under the HUD (placed by tac2WheelPlace), never over the controls; its calls are 44 px tap targets */
+.fbg-callw{bottom:auto; top:0; max-width:calc(100% - 16px); width:max-content; pointer-events:auto; padding:5px; gap:5px; touch-action:none}
+.fbg-callw button{min-height:44px; min-width:44px; padding:0 12px; border:0; border-radius:6px; background:rgba(246,231,200,.1); color:inherit; font:inherit; letter-spacing:inherit; white-space:nowrap; opacity:.8; cursor:pointer}
+.fbg-callw button.on{opacity:1; background:var(--fbg-gold,#f2c14e); color:#14101c}
+.fbg-root.is-narrow .fbg-callw{font-size:11px}
+.fbg-root.is-narrow .fbg-callw button{padding:0 8px}

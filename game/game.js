@@ -1726,6 +1726,7 @@ class Game {
     return true;
   }
   resize() {
+    if (WC.on) requestAnimationFrame(() => this.hudNamesFit());
     const w = this.root.clientWidth;
     // small landscape phones (iPhone SE 667x375) keep the wide 16:9 layout: narrow means a narrow AND tall view, not every view under 700 px
     const narrow = w < 700 && !((window.innerWidth || 0) > (window.innerHeight || 0) * 1.2);
@@ -3938,8 +3939,29 @@ class Game {
   tac2Wheel(i) {
     const T = this.tac2State();
     if (!T.wheelEl) { const el = document.createElement('div'); el.className = 'fbg-callw'; el.setAttribute('aria-live', 'polite'); el.hidden = true; (this.$.stage || this.root).appendChild(el); T.wheelEl = el; }
-    const el = T.wheelEl; if (i == null) { el.hidden = true; return; }
-    el.innerHTML = TAC2_CALLS.map((c, k) => `<span class="${k === i ? 'on' : ''}">${c.label}</span>`).join(''); el.hidden = false;
+    const el = T.wheelEl; if (i == null) { el.hidden = true; this.tac2WheelAway(false); return; }
+    el.innerHTML = TAC2_CALLS.map((c, k) => `<button type="button" data-i="${k}" class="${k === i ? 'on' : ''}">${c.label}</button>`).join(''); el.hidden = false;
+    if (!el._wired) { el._wired = true; el.addEventListener('pointerdown', (e) => { const b = e.target.closest('button[data-i]'); if (!b) return; e.preventDefault(); e.stopPropagation(); this.tac2Choose(+b.dataset.i); }); }
+    this.tac2WheelPlace(el); this.tac2WheelAway(true);
+  }
+  // the call UI never covers a control (Gordon 12/6, "the call screen covers the controls in broadcast"): it sits in the top band just under the
+  // HUD (camSafe's top cut, the same HUD rectangles the TV views keep clear) and steps down only if a control would still be under it
+  tac2WheelPlace(el) {
+    const S = this.camSafe ? this.camSafe() : { t: this.H * 0.12 };
+    el.style.top = Math.round(S.t + 4) + 'px'; el.style.bottom = 'auto';
+    const ctl = [...this.root.querySelectorAll('.fbg-touch .fbg-tb, .fbg-stick')].filter(e => !e.closest('[hidden]') && getComputedStyle(e).display !== 'none').map(e => e.getBoundingClientRect()).filter(r => r.width && r.height);
+    const G = 8, hits = () => { const w = el.getBoundingClientRect(); return ctl.some(r => r.left - G < w.right && r.right + G > w.left && r.top - G < w.bottom && r.bottom + G > w.top); };   // at least 8 px of air to every control
+    for (let k = 0; k < 12 && hits(); k++) el.style.top = Math.round(parseFloat(el.style.top) + 24) + 'px';
+  }
+  tac2Choose(k) {
+    const T = this.tac2State(), c = TAC2_CALLS[k]; if (!c || this.phase !== 'play' || !this.user || this.user.role !== 'in') { T.call = null; this.tac2Wheel(null); return; }
+    T.call = null; this.tac2Wheel(null); this.tac2DoCall(0, c.id, this.user);
+  }
+  // tap-away (a tap on the court, not on a control or the call UI) closes it without a call
+  tac2WheelAway(on) {
+    if (!this._tac2Away) this._tac2Away = (e) => { const T = this.tac2State(); if (!T.call) return; const t = e.target; if (t.closest && (t.closest('.fbg-callw') || t.closest('.fbg-touch .fbg-tb') || t.closest('.fbg-stickzone'))) return; T.call = null; this.tac2Wheel(null); };
+    if (on && !this._tac2AwayOn) { this._tac2AwayOn = true; this.root.addEventListener('pointerdown', this._tac2Away, true); }
+    else if (!on && this._tac2AwayOn) { this._tac2AwayOn = false; this.root.removeEventListener('pointerdown', this._tac2Away, true); }
   }
   tac2DoCall(team, id, caller) {
     const T = this.tac2State(), mates = this.inPlayers(team).filter(m => m !== caller && this.aiPlays(m));
@@ -5394,7 +5416,7 @@ Object.assign(Game.prototype, {
     OPPC.sig = o.sig || '#a6f23a'; OPPC.dark = o.dark || '#17131f'; OPPC.id = o.id || 'glitches';
     const r = this.root.style; r.setProperty('--fbg-lime', OPPC.sig); r.setProperty('--fbg-oppdk', OPPC.dark);
     if (glitch || !W.emblem) r.removeProperty('--sh-pixel'); else r.setProperty('--sh-pixel', svgURI(W.emblem));
-    const tn = this.root.querySelector('.fbg-team.r .fbg-tname'); if (tn) tn.innerHTML = `<span>${esc(o.name)}</span><span class="fbg-crest g">${W.crest || CREST_GL}</span>`;
+    const tn = this.root.querySelector('.fbg-team.r .fbg-tname'); if (tn) { tn.innerHTML = `<span>${esc(o.name)}</span><span class="fbg-crest g">${W.crest || CREST_GL}</span>`; this.hudNamesFit(); }
     const bs = this.$.boss && this.$.boss.querySelector('span'); if (bs) bs.textContent = glitch ? 'GLITCH KING' : (this.boss.stage || this.boss.name);
     this.$.boss.classList.toggle('wk', !glitch);
     // the team's emblem as a white sprite texture (confetti, trails, catch rings) so the opponent's cues carry its SHAPE as well as its color
@@ -6174,11 +6196,24 @@ Object.assign(Game.prototype, {
     el.innerHTML = `<b>${esc(head)}</b><span>${esc(line)}</span>`; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
     clearTimeout(this.wcTeachT); this.wcTeachT = setTimeout(() => { el.classList.remove('on'); const q = (this.wcTeachQ || []).shift(); if (q && WC.on && this.phase === 'play') setTimeout(() => this.wcTeach(q[0], q[1], q[2]), 400); }, 3000);   // tips fade after 3 s, the next waits its turn this.say(head + '. ' + line); this.qaLog('teach', { key });
   },
+  // World Champions HUD names follow ONE rule for both sides (Gordon 12/6: "IRL" against "NEW ZEALAND"): full names when both fit, else both codes
+  hudNamesFit() {
+    if (!WC.on) return;
+    const L = this.root.querySelector('.fbg-team.l .fbg-tname > span:last-child'), R = this.root.querySelector('.fbg-team.r .fbg-tname > span:first-child'); if (!L || !R) return;
+    const nat = (name) => Object.values(WC_NAT).find(N => N.short === name || N.name === name || N.code === name);
+    const me = WC_NAT[ME()], op = nat(this.opp && this.opp.name) || nat(R.dataset.full || R.textContent);
+    if (!me || !op) return;
+    L.dataset.full = me.short; R.dataset.full = op.short; L.textContent = me.short; R.textContent = op.short;
+    const mid = this.root.querySelector('.fbg-mid'), M = mid && mid.getBoundingClientRect();
+    const over = (span) => { const tn = span.parentElement, team = tn.closest('.fbg-team'); if (tn.scrollWidth > tn.clientWidth + 1 || span.scrollWidth > span.clientWidth + 1) return true;
+      const r = team.getBoundingClientRect(); return !!(M && M.width && r.width && r.left < M.right && r.right > M.left && r.top < M.bottom && r.bottom > M.top); };
+    if (over(L) || over(R)) { L.textContent = me.code; R.textContent = op.code; }
+  },
   wcChrome(on) {
     // HUD name and crest, the coach card, the crowd's signs and the marquee follow the mode
     const tn = this.root.querySelector('.fbg-team.l .fbg-tname');
     const me = ME(), MN = WC_NAT[me];
-    if (tn && on) tn.innerHTML = `<span class="fbg-crest">${wcTeam(me, WC.div).crest}</span><span>${esc(MN.code)}</span>`;   // off: scChrome
+    if (tn && on) { tn.innerHTML = `<span class="fbg-crest">${wcTeam(me, WC.div).crest}</span><span>${esc(MN.short)}</span>`; this.hudNamesFit(); }   // off: scChrome
     // the bench card: NINA FIORE PLAYBOOK is Team USA's (approved name); any other nation reads PLAYBOOK
     const cl = this.root.querySelector('.fbg-coach > span'); if (cl) cl.textContent = on ? (me === 'usa' ? 'NINA FIORE PLAYBOOK' : 'PLAYBOOK') : (this.opts.worlds ? 'NINA FIORE PLAYBOOK' : 'COACH FIORE');
     this.root.classList.toggle('wc-on', on);
