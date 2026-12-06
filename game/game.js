@@ -1599,8 +1599,8 @@ function guessEdition() {
   const big = Math.min(screen.width || 0, screen.height || 0) >= 700 && Math.max(screen.width || 0, screen.height || 0) >= 1000;
   return fine && !coarse && big ? 'pc' : 'mobile';
 }
-function readSnd() { try { return localStorage.getItem('fbg-sound'); } catch (e) { return null; } }
-function saveSnd(v) { try { localStorage.setItem('fbg-sound', v ? 'on' : 'off'); } catch (e) { } }
+function readSnd() { try { return localStorage.getItem('fbg-sound2'); } catch (e) { return null; } }
+function saveSnd(v) { try { localStorage.setItem('fbg-sound2', v ? 'on' : 'off'); } catch (e) { } }
 // camera views (pause menu, V key; saved as fbg-cam). Game is the original camera and the default
 const CAM_VIEWS = ['game', 'broadcast', 'sideline', 'courtside'], CAM_NAMES = { game: 'Game', broadcast: 'Broadcast', sideline: 'Sideline', courtside: 'Courtside' };
 
@@ -1764,7 +1764,7 @@ class Sfx {
 // ---------------------------------------------------------------- the game
 class Game {
   constructor(el, opts) {
-    this.opts = Object.assign({ mode: 'fb', difficulty: 'normal', sound: false, look: null, control: 'BELLAMY', basePath: BASE }, opts || {});
+    this.opts = Object.assign({ mode: 'fb', difficulty: 'normal', sound: true, look: null, control: 'BELLAMY', basePath: BASE }, opts || {});
     this.base = this.opts.basePath;
     this.el = el;
     this.rm = this.opts.reducedMotion != null ? !!this.opts.reducedMotion : !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
