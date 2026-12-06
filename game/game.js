@@ -167,23 +167,30 @@ const WC_NAT = {
   hun: { name: 'HUNGARY', short: 'HUNGARY', code: 'HUN', colors: ['#CE2939', '#FFFFFF', '#477050', '#5a0f18'], sig: '#ff5a68', dark: '#5a0f18' },
   cze: { name: 'CZECHIA', short: 'CZECHIA', code: 'CZE', colors: ['#FFFFFF', '#D7141A', '#11457E', '#11457E'], sig: '#5a9bff', dark: '#0b2c55' },
   sui: { name: 'SWITZERLAND', short: 'SWITZERLAND', code: 'SUI', colors: ['#DA291C', '#FFFFFF', '#FFFFFF', '#6a0e08'], sig: '#ff5a4d', dark: '#5a0a06' },
+  ven: { name: 'VENEZUELA', short: 'VENEZUELA', code: 'VEN', colors: ['#FFCC00', '#00247D', '#CF142B', '#00247D'], sig: '#ffd84a', dark: '#001a5a' },
+  ksa: { name: 'SAUDI ARABIA', short: 'SAUDI ARABIA', code: 'KSA', colors: ['#006C35', '#FFFFFF', '#FFFFFF', '#00401f'], sig: '#2fd27a', dark: '#00401f' },
+  rsa: { name: 'SOUTH AFRICA', short: 'S. AFRICA', code: 'RSA', colors: ['#007749', '#FFB81C', '#E03C31', '#001489'], sig: '#ffb81c', dark: '#003d26' },
   lux: { name: 'LUXEMBOURG', short: 'LUXEMBOURG', code: 'LUX', colors: ['#EF3340', '#FFFFFF', '#00A1DE', '#00445f'], sig: '#4cc6ff', dark: '#00445f' },
 };
 // Team USA's real 2026 pools (US-ROSTERS.md section 8, each row sourced there; Men's Cloth from section 9, the USA Dodgeball schedule graphic, in match order).
 // backIn: Women's Foam back lines sit 1 m in, a 17 m court (WDBF Foam Rules 2026, 1.2.2.1; not in the Cloth rules).
+// holder: the 2024 champion when it is Team USA (Men's Foam). Then the gold match is a WDBF historical favourite in Foam that is in the 2026 field
+// (Canada; RESEARCH.md: WDBF's historical favourites in Foam are the US, Malaysia and Canada; Malaysia is not confirmed for 2026), and the copy says Team USA defends the title.
 // gender: 'm' or 'f' for a single-gender division (every player that gender); mixed: true is coed (WC_COED). Knockout opponents are a game draw from nations confirmed in the
 // 2026 field: the real Bangkok bracket is decided in Bangkok. The gold medal match is the 2024 champion of that division (Wikipedia, Graz 2024).
 const WC_DIVS = {
-  mf: { id: 'mf', name: 'MIXED FOAM', fmt: 'foam', mixed: true, pool: ['usa', 'civ', 'mex', 'eng', 'ger', 'wal'], poolName: 'GROUP C', gold: 'can', ko: ['aus', 'nzl', 'jpn', 'tha', 'fra', 'ned', 'swe', 'esp'] },
+  xf: { id: 'xf', name: 'MEN\'S FOAM', fmt: 'foam', mixed: false, gender: 'm', holder: 'usa', pool: ['usa', 'mex', 'aut', 'tpe', 'ven', 'ksa'], poolName: 'GROUP D', gold: 'can', ko: ['aus', 'nzl', 'jpn', 'tha', 'fra', 'ned', 'swe', 'esp'] },
   wf: { id: 'wf', name: 'WOMEN\'S FOAM', fmt: 'foam', mixed: false, gender: 'f', backIn: 1, pool: ['usa', 'arg', 'mex', 'aut', 'tpe', 'irl'], poolName: 'POOL', gold: 'can', ko: ['aus', 'nzl', 'jpn', 'tha', 'fra', 'ned', 'swe', 'esp'] },
-  mc: { id: 'mc', name: 'MIXED CLOTH', fmt: 'cloth', mixed: true, pool: ['usa', 'arg', 'can', 'sco', 'ger'], poolName: 'POOL', gold: 'aut', ko: ['aus', 'fra', 'ned', 'swe', 'esp', 'ita', 'jpn', 'tha'] },
+  mf: { id: 'mf', name: 'MIXED FOAM', fmt: 'foam', mixed: true, pool: ['usa', 'civ', 'mex', 'eng', 'ger', 'wal'], poolName: 'GROUP C', gold: 'can', ko: ['aus', 'nzl', 'jpn', 'tha', 'fra', 'ned', 'swe', 'esp'] },
   xc: { id: 'xc', name: 'MEN\'S CLOTH', fmt: 'cloth', mixed: false, gender: 'm', pool: ['usa', 'hun', 'cze', 'ger', 'sui', 'lux'], poolName: 'POOL', gold: 'aut', ko: ['aus', 'fra', 'ned', 'swe', 'esp', 'ita', 'jpn', 'tha'] },
+  wcl: { id: 'wcl', name: 'WOMEN\'S CLOTH', fmt: 'cloth', mixed: false, gender: 'f', pool: ['usa', 'arg', 'ita', 'mex', 'esp', 'rsa'], poolName: 'POOL', gold: 'aut', ko: ['aus', 'fra', 'ned', 'swe', 'esp', 'ita', 'jpn', 'tha'] },
+  mc: { id: 'mc', name: 'MIXED CLOTH', fmt: 'cloth', mixed: true, pool: ['usa', 'arg', 'can', 'sco', 'ger'], poolName: 'POOL', gold: 'aut', ko: ['aus', 'fra', 'ned', 'swe', 'esp', 'ita', 'jpn', 'tha'] },
 };
 // strength-only lines, each from the research (no invented weaknesses, ever). Nations with no sourced result get a true, neutral line.
 const WC_FACT = {
-  usa: { mf: '2024 silver medalists in Mixed Foam.', wf: '2024 silver medalists in Women\'s Foam. Four all-time Women\'s Foam titles.', mc: '2022 bronze medalists in Mixed Cloth.', xc: '2024 silver medalists in Men\'s Cloth, beaten by Austria in the final. 2022 bronze.' },
-  can: { mf: 'Defending world champions: 2024 Mixed Foam gold.', wf: 'Defending world champions: 2024 Women\'s Foam gold, and going for a three-peat.', mc: 'In Team USA\'s Mixed Cloth pool. Canada won 2024 Mixed Foam and Women\'s Foam gold.' },
-  aut: { mc: 'Defending world champions: Austria won all three Cloth golds at Graz 2024.', xc: 'Defending world champions: Austria beat Team USA in the 2024 Men\'s Cloth final.', wf: 'In Team USA\'s Women\'s Foam pool. Austria swept the 2024 Cloth golds.' },
+  usa: { mf: '2024 silver medalists in Mixed Foam.', wf: '2024 silver medalists in Women\'s Foam. Four all-time Women\'s Foam titles.', mc: '2022 bronze medalists in Mixed Cloth.', xc: '2024 silver medalists in Men\'s Cloth, beaten by Austria in the final. 2022 bronze.', xf: 'Defending world champions: Men\'s Foam gold in 2022 and 2024.' },
+  can: { mf: 'Defending world champions: 2024 Mixed Foam gold.', wf: 'Defending world champions: 2024 Women\'s Foam gold, and going for a three-peat.', mc: 'In Team USA\'s Mixed Cloth pool. Canada won 2024 Mixed Foam and Women\'s Foam gold.', xf: 'A WDBF historical favourite in Foam. Canada won 2024 Mixed Foam and Women\'s Foam gold.' },
+  aut: { mc: 'Defending world champions: Austria won all three Cloth golds at Graz 2024.', xc: 'Defending world champions: Austria beat Team USA in the 2024 Men\'s Cloth final.', wcl: 'Defending world champions: Austria won all three Cloth golds at Graz 2024.', xf: 'In Team USA\'s Men\'s Foam pool. Austria swept the 2024 Cloth golds.', wf: 'In Team USA\'s Women\'s Foam pool. Austria swept the 2024 Cloth golds.' },
   aus: { mc: 'A WDBF historical favourite in Cloth.' },
   tha: { all: 'The host nation. Bangkok, December 7 to 12.' },
 };
@@ -5206,7 +5213,8 @@ Object.assign(Game.prototype, {
     } else if (n.stage === 'qf') { if (res === 'W') T.ko.step = 1; else T.done = { medal: null, place: 5, why: `${nm(n.opp)} won the quarterfinal.` }; }
     else if (n.stage === 'sf') { if (res === 'W') T.ko.step = 2; else T.ko.step = 'bronze'; }
     else if (n.stage === 'bronze') T.done = res === 'W' ? { medal: 'bronze', place: 3, why: 'Bronze for Team USA.' } : { medal: null, place: 4, why: `${nm(n.opp)} took bronze. Fourth in the world.` };
-    else if (n.stage === 'gold') T.done = res === 'W' ? { medal: 'gold', place: 1, why: `Team USA beat ${nm(n.opp)}, the defending champions, for gold.` } : { medal: 'silver', place: 2, why: `Silver. ${nm(n.opp)} keep the title, for now.` };
+    else if (n.stage === 'gold') T.done = WC_DIVS[T.div].holder === 'usa' ? (res === 'W' ? { medal: 'gold', place: 1, why: `Team USA beat ${nm(n.opp)} for gold. Title defended.` } : { medal: 'silver', place: 2, why: `Silver. ${nm(n.opp)} take the title, for now.` })
+      : (res === 'W' ? { medal: 'gold', place: 1, why: `Team USA beat ${nm(n.opp)}, the defending champions, for gold.` } : { medal: 'silver', place: 2, why: `Silver. ${nm(n.opp)} keep the title, for now.` });
     wcSave(T);
   },
   wcShowBoard(pick) {
@@ -5220,7 +5228,7 @@ Object.assign(Game.prototype, {
     const rulesOf = (D) => (D.fmt === 'foam' ? ['6 balls', '3 m activation', '10 s Burden', 'set = 1 pt', 'No-Blocking at 3:00'] : ['5 balls', '5.5 m attack line', 'Advantage 5 + 5 s', 'set = 2 pts', '90 s final set']).concat(D.backIn ? ['17 m court'] : []);
     let body = '';
     if (!T) {
-      body = `<section class="fbg-wc-divs"><h3>PICK YOUR DIVISION</h3><div class="fbg-wc-dgrid">${Object.values(WC_DIVS).map(D => `<button type="button" class="fbg-wc-div" data-div="${D.id}"><b>${D.name}</b><span class="fbg-wc-crests">${D.pool.map(id => `<span class="fbg-wk-cr" title="${esc(WC_NAT[id].name)}">${wcTeam(id, D.id).crest}</span>`).join('')}</span><small>${D.pool.map(id => WC_NAT[id].short).join(' · ')}</small><span class="fbg-wc-chips">${rulesOf(D).map(chip).join('')}</span><em>Gold medal match: ${esc(WC_NAT[D.gold].name)}, the 2024 champions</em></button>`).join('')}</div>
+      body = `<section class="fbg-wc-divs"><h3>PICK YOUR DIVISION</h3><div class="fbg-wc-dgrid">${Object.values(WC_DIVS).map(D => `<button type="button" class="fbg-wc-div" data-div="${D.id}"><b>${D.name}</b><span class="fbg-wc-crests">${D.pool.map(id => `<span class="fbg-wk-cr" title="${esc(WC_NAT[id].name)}">${wcTeam(id, D.id).crest}</span>`).join('')}</span><small>${D.pool.map(id => WC_NAT[id].short).join(' · ')}</small><span class="fbg-wc-chips">${rulesOf(D).map(chip).join('')}</span><em>${D.holder === 'usa' ? 'Team USA defends the title' : `Gold medal match: ${esc(WC_NAT[D.gold].name)}, the 2024 champions`}</em></button>`).join('')}</div>
         <p class="fbg-wk-note">Team USA's real Bangkok pools. Mixed teams are coed; Men's and Women's sides are all men or all women, as in the real divisions. Numbers only, no real athlete names.</p></section>`;
     } else {
       const D = WC_DIVS[T.div], n = this.wcNext(T), st = this.wcStand(T);
@@ -5473,7 +5481,7 @@ Object.assign(Game.prototype, {
     this.$.vs.innerHTML = `<div class="fbg-vsp l"><small>${esc(D.name)}</small><h3>UNITED STATES</h3><p class="fbg-vswho">${esc(wcLine('usa', WC.div, true))}</p><ul class="two">${t0.map(a => `<li${a === this.user ? ' class="me"' : ''}><span>#${a.num}</span>${role(a)}</li>`).join('')}</ul></div>
       <div class="fbg-vsp r${n && n.stage === 'gold' ? ' gold' : ''}"><small>${esc(n ? n.label : 'BANGKOK 2026')}</small><h3>${esc(this.opp.name)}</h3><p class="fbg-vswho">${esc(nid ? wcLine(nid, WC.div, n && n.stage === 'pool') : '')}</p><ul class="two">${t1.map(a => `<li>${role(a)}<span>#${a.num}</span></li>`).join('')}</ul></div><div class="fbg-vsx">VS</div>`;
     this.$.vs.hidden = false;
-    if (n && n.stage === 'gold') setTimeout(() => { if (this.phase === 'intro') { this.popBrush('GOLD MEDAL MATCH', 'THE DEFENDING CHAMPIONS', 'gold', 0.3, 1.6); this.sfx.roar(0.8); } }, 700);
+    if (n && n.stage === 'gold') setTimeout(() => { if (this.phase === 'intro') { this.popBrush('GOLD MEDAL MATCH', WC_DIVS[WC.div].holder === 'usa' ? 'DEFEND THE TITLE' : 'THE DEFENDING CHAMPIONS', 'gold', 0.3, 1.6); this.sfx.roar(0.8); } }, 700);
   },
   // ---------------------------------------------------------------- results and the gold medal moment
   wcShowResults() {

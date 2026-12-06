@@ -861,7 +861,7 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 .fbg-wc .fbg-wk-h{border-bottom-color:#B31942; box-shadow:0 2px 0 #0A3161}
 .fbg-wc-divs{padding:14px 20px 16px}
 .fbg-wc-divs h3{font:900 15px/1 Archivo,'Arial Black',sans-serif; font-stretch:125%; color:var(--fbg-pg); margin:0 0 10px}
-.fbg-wc-dgrid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px}
+.fbg-wc-dgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
 .fbg-wc-div{all:unset; box-sizing:border-box; cursor:pointer; display:grid; gap:6px; align-content:start; padding:12px; background:#18141F; box-shadow:inset 0 0 0 2px #2A2233; transition:transform .12s, box-shadow .12s; color:var(--fbg-cream)}
 .fbg-wc-div:hover, .fbg-wc-div:focus-visible{transform:translateY(-2px); box-shadow:inset 0 0 0 2px var(--fbg-pg), 0 6px 0 #0A3161}
 .fbg-wc-div:active{transform:translateY(1px) scale(.99)}
@@ -880,7 +880,8 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 .fbg-root.is-mobile.is-wide .fbg-wc-div{padding:8px}
 .fbg-root.is-mobile.is-wide .fbg-wc-div b{font-size:16px}
 .fbg-root.is-mobile.is-wide .fbg-wc-div small{display:none}
-.fbg-root.is-mobile.is-wide .fbg-wc-dgrid{grid-template-columns:repeat(4,1fr); gap:8px}   /* four divisions in one row on a landscape phone */
+.fbg-root.is-mobile.is-wide .fbg-wc-dgrid{grid-template-columns:repeat(3,1fr); gap:6px}   /* six divisions: Foam row, Cloth row on a landscape phone */
+.fbg-root.is-mobile.is-wide .fbg-wc-div{gap:3px}
 .fbg-root.is-mobile.is-wide .fbg-wc-div .fbg-wc-chips{display:none}
 .fbg-root.is-mobile.is-wide .fbg-wc-div b{font-size:14px}
 .fbg-root.is-narrow .fbg-wc-done .fbg-wk-crest svg.fbg-wc-medal{width:64px; height:90px}

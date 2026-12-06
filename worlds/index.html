@@ -20,12 +20,12 @@
 <!-- STYLE: Boss Rush World Championships, its own link | WHY: Gordon 12/5 21:21 "a separate link and experience just for World Championships mode"; opens straight into the division picker, type only, no federation or event marks, no links into Sin City | ALT: Boss Rush play/ (World Champions button on its title) -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>World Championships, Bangkok 2026 | Boss Rush</title>
-<meta name="description" content="Play Team USA at the 2026 Dodgeball World Championships in Bangkok: Union Hall, December 7 to 12, 45 nations, 159 teams. Pick Mixed Foam, Women's Foam, Mixed Cloth or Men's Cloth and play under the 2026 world rules.">
+<meta name="description" content="Play Team USA at the 2026 Dodgeball World Championships in Bangkok: Union Hall, December 7 to 12, 45 nations, 159 teams. Pick any of the six divisions, Men's, Women's or Mixed, Foam or Cloth, and play under the 2026 world rules.">
 <meta name="theme-color" content="#0E0B16">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:title" content="World Championships, Bangkok 2026 | Boss Rush">
-<meta property="og:description" content="Play Team USA in Bangkok, December 7 to 12: four divisions, real pools, the 2026 world rules. In your browser.">
+<meta property="og:description" content="Play Team USA in Bangkok, December 7 to 12: six divisions, real pools, the 2026 world rules. In your browser.">
 <meta property="og:url" content="https://gordonusc.github.io/final-boss/worlds/">
 <meta name="twitter:card" content="summary">
 <link rel="icon" type="image/png" sizes="32x32" href="../play/icon-32.png">
@@ -59,7 +59,7 @@
 <script>
 (function () {
   var boot = document.getElementById('boot'), mount = document.getElementById('game');
-  var s = document.createElement('script'); s.src = '../game/game.bundle.js?v=wc4-20261205';
+  var s = document.createElement('script'); s.src = '../game/game.bundle.js?v=wc5-20261205';
   var fail = function (msg) { document.getElementById('boot-p').textContent = msg; };
   var t = setTimeout(function () { if (!window.FBGame) fail('The arena is taking a while. Check your connection, then reload.'); }, 12000);
   s.onerror = function () { clearTimeout(t); fail('The arena could not load. Reload to try again.'); };
