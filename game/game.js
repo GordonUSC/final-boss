@@ -40,7 +40,15 @@ const WC_AI = {
 const OUTX = 10.25;                // back outfield lane x
 const SIDEZ = HZ_FULL + 0.85;           // side outfield lane z
 const GRAV = 22;
-const CHAR = 1.14;               // chunky Kunio-style scale, tuned so 16 athletes read at once
+// True to scale (Gordon 12/5; measured from the Worlds footage; PC reference d3374d1): 1 world unit = 1 m, court 18 m long.
+// CHAR 0.816 puts the average standing athlete at 1.85 m (was 1.14, about 2.56 m).
+const CHAR = 0.816;
+// Gameplay footprint stays tuned at the old 1.14 (hit radius and the player ring); everything vertical is body-relative and follows the body.
+const CHAR_GS = 1.14;
+// Throw arcs scale with the body (gravity on normal and moon throws, the hook's lift, the zig's aim height, passes), so hit and headshot rates hold.
+const VK = CHAR / CHAR_GS;
+// Regulation ball (WDBF Foam and Cloth, about 0.18 to 0.21 m across): radius and resting centre height.
+const BALL_R = 0.1;
 const TUNE = {
   walk: 3.2, run: 6.5, stepF: 7, powMin: 4, powMax: 7, feverMin: 3, feverMax: 8,
   airF: 40, airPowA: 14, airPowB: 24,
@@ -777,7 +785,7 @@ function geos() {
   GEO.shoe = new THREE.BoxGeometry(0.16, 0.1, 0.3); GEO.shoe.translate(0, -0.37, 0.05);
   GEO.crown = (() => { const g = new THREE.CylinderGeometry(0.2, 0.17, 0.16, 5, 1, true); return g; })();
   GEO.cape = (() => { const g = new THREE.PlaneGeometry(0.62, 0.95, 4, 6); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); const k = 1 + (0.475 - y) * 0.45; p.setX(i, p.getX(i) * k); p.setZ(i, -Math.pow(p.getX(i) * 1.4, 2) * 0.25 - (0.475 - y) * 0.05); } g.translate(0, -0.47, 0); g.computeVertexNormals(); return g; })();
-  GEO.ball = new THREE.SphereGeometry(0.22, 24, 16);
+  GEO.ball = new THREE.SphereGeometry(BALL_R, 24, 16);
   GEO.plane = new THREE.PlaneGeometry(1, 1);
   GEO.ok = true; return GEO;
 }
@@ -982,6 +990,7 @@ class Athlete {
     if (def.skin && (!APPEAR[def.key] || def.open)) L.skin = def.skin;
     this.look = L;
     this.scale = CHAR * L.ht * (this.boss ? 1.22 : 1);
+    this.gs = CHAR_GS * L.ht * (this.boss ? 1.22 : 1);   // gameplay footprint (hit radius, player ring), unchanged by the true-scale body
     this.shots = def.shots || SHOTS_BY[def.key] || ['comet', 'moon'];
     const G = hifiGeos();
     this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body);
@@ -2367,7 +2376,7 @@ class Game {
     const tex = ballTex();
     for (let i = 0; i < RULES.balls; i++) {
       const mat = toon('#ffffff', tex);
-      const mesh = part(geos().ball, mat, this.scene, [0, 0.22, 0]);
+      const mesh = part(geos().ball, mat, this.scene, [0, BALL_R, 0]);
       const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.tex.glow, color: '#ff8a5a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
       glow.renderOrder = 4; this.scene.add(glow);
       const shadow = new THREE.Mesh(GEO.plane, this.shadowMat); shadow.rotation.x = -Math.PI / 2; shadow.renderOrder = 1; this.scene.add(shadow);
@@ -2415,7 +2424,7 @@ class Game {
   resetBall(b) {
     if (b.pop || b.pending) this.settleBall(b);
     if (b.hist) b.hist.length = 0;
-    Object.assign(b, { state: 'rest', x: 0, z: 0, h: 0.22, vx: 0, vz: 0, vh: 0, holder: null, thrower: null, team: -1, live: false, crossed: false, cleared: true, rushTeam: -1,
+    Object.assign(b, { state: 'rest', x: 0, z: 0, h: BALL_R, vx: 0, vz: 0, vh: 0, holder: null, thrower: null, team: -1, live: false, crossed: false, cleared: true, rushTeam: -1,
       type: 'normal', power: false, age: 0, hitSet: new Set(), target: null, pending: null, squash: 0, spin: b.spin || 0, trailC: '#ffffff', bounces: 0, claim: null, outF: 0, flash: 0, grav: 0, fromSide: 0, deflected: false, defSide: 0, forceHead: false, restF: 0, sig: null, curve: null, wob: 0, hard: false, pop: null, land: null });
     b.mesh.visible = b.shadow.visible = b.glow.visible = true;   // the post-match ceremony hides them
   }
@@ -3646,7 +3655,7 @@ class Game {
     if (B.type === 'pass') {
       const t = a.passTarget; B.target = t;
       const d = Math.hypot(t.x - B.x, t.z - B.z); const eta = Math.max(0.35, d / TUNE.vPass);
-      B.vx = (t.x - B.x) / eta; B.vz = (t.z - B.z) / eta; B.vh = ((t.h + 1.2) - B.h) / eta + 0.5 * 12 * eta; B.grav = 12;
+      B.vx = (t.x - B.x) / eta; B.vz = (t.z - B.z) / eta; B.vh = ((t.h + 1.2 * VK) - B.h) / eta + 0.5 * 12 * eta; B.grav = 12;
       a.passTarget = null; this.sfx.throw(false); return;
     }
     if (!B.cleared) {
@@ -3667,17 +3676,17 @@ class Game {
     if (cpu && t) tz += (Math.random() - 0.5) * 1.5 * (1 - rt.acc) / this.abAccM(a);   // accuracy: command players hit their spot
     if (a.xAim && t) { const ux = tx - B.x, uz = tz - B.z, L = Math.hypot(ux, uz) || 1, o = a.xAim.side * 0.3 * t.scale; tx += -uz / L * o; tz += ux / L * o; }   // SMALL X: left or right shoulder (or shin)
     const dx = tx - B.x, dz = tz - B.z, d = Math.hypot(dx, dz) || 1, eta = d / spd;
-    B.vx = dx / d * spd; B.vz = dz / d * spd; B.grav = 6;
+    B.vx = dx / d * spd; B.vz = dz / d * spd; B.grav = 6 * VK;
     // "Hit hips and legs. Never aim at a head": CPU throwers aim between the knees and the hips
     const aimH = (a.xAim && a.xAim.h) || (a.sig && a.sig.k.aim) || (cpu ? 0.5 + Math.random() * 0.42 + (Math.random() - 0.5) * 0.5 * (1 - rt.acc) : 0.9);
     const th = (B.forceHead ? 1.78 : aimH) * (t ? t.scale : 1);
     if (cpu && B.type !== 'pass') { this.awStat('aiThrows'); this.awStat('throw_' + a.arch); if (this.balls.filter(x => x.holder && x.holder.team === a.team).length === 0 && this.balls.filter(x => x.state === 'flight' && x.team === a.team && x !== B).length === 0) this.awStat('oneBallThrow' + a.team); B.fakeShot = !!a.fakeShot; a.fakeShot = false; if (B.fakeShot) this.awStat('fakeShots'); if (aimH < 1.1) this.awStat('belowChest'); if (B.sync) this.awStat('syncBalls'); }
     B.vh = (th - B.h) / eta + 0.5 * B.grav * eta;
-    if (B.type === 'hook') { const ang = (Math.random() < 0.5 ? -1 : 1) * 0.5; const c = Math.cos(ang), s = Math.sin(ang); const vx = B.vx * c - B.vz * s, vz = B.vx * s + B.vz * c; B.vx = vx; B.vz = vz; B.vh = 0.3; B.grav = 0; }
+    if (B.type === 'hook') { const ang = (Math.random() < 0.5 ? -1 : 1) * 0.5; const c = Math.cos(ang), s = Math.sin(ang); const vx = B.vx * c - B.vz * s, vz = B.vx * s + B.vz * c; B.vx = vx; B.vz = vz; B.vh = 0.3 * VK; B.grav = 0; }
     if (B.type === 'comet') { B.vh = (1.0 * (t ? t.scale : 1) - B.h) / eta; B.grav = 0; }
     if (B.type === 'hop') { B.vh = -6; B.grav = 20; }
-    if (B.type === 'moon') { const e = Math.max(0.9, eta); B.vx = dx / e; B.vz = dz / e; B.grav = 18; B.vh = ((t ? t.scale * 1.15 : 1.2) - B.h) / e + 0.5 * B.grav * e; }
-    if (B.type === 'zig') { B.zigBase = { vx: B.vx, vz: B.vz }; B.vh = (1.0 - B.h) / eta; B.grav = 0; }
+    if (B.type === 'moon') { const e = Math.max(0.9, eta); B.vx = dx / e; B.vz = dz / e; B.grav = 18 * VK; B.vh = ((t ? t.scale * 1.15 : 1.2 * VK) - B.h) / e + 0.5 * B.grav * e; }
+    if (B.type === 'zig') { B.zigBase = { vx: B.vx, vz: B.vz }; B.vh = (1.0 * VK - B.h) / eta; B.grav = 0; }
     B.trailC = B.power ? ({ comet: '#ffc83d', hook: '#ff6b4a', hop: '#7ff3ff', moon: '#c9a0ff', zig: OPPC.sig }[B.type] || '#ffffff') : (B.heavy ? (a.team === 0 ? '#ffc83d' : OPPC.sig) : '#ffffff');
     this.sfx.throw(B.power || B.heavy);
     if (B.power) { this.pop(a, SHOT_NAME[B.type] || 'POWER!', a.team === 0 ? 'gold' : 'lime'); B.flash = 6; }
@@ -3770,13 +3779,13 @@ class Game {
       // live once it crosses the center line; a deflection that comes back over is dead
       if (!B.crossed && B.x * B.fromSide < 0) { B.crossed = true; if (B.type !== 'pass') B.live = true; }
       if (B.deflected && B.x * B.defSide < 0) this.killBall(B, 'over');
-      if (B.type === 'hop' && B.h <= 0.22) { B.h = 0.22; B.vh = 3.2 + B.bounces * 0.6; B.bounces++; B.vx *= 1.12; B.vz *= 1.12; this.dustAt(B.x, B.z, 2); }
+      if (B.type === 'hop' && B.h <= BALL_R) { B.h = BALL_R; B.vh = 3.2 + B.bounces * 0.6; B.bounces++; B.vx *= 1.12; B.vz *= 1.12; this.dustAt(B.x, B.z, 2); }
       if ((B.power || B.type === 'dash' || B.heavy || B.pop || B.sig) && B.live) this.trail(B);
       if ((B.power || B.heavy) && B.live && B.age % 4 === 0 && !this.rm) this.spawnSprite({ tex: B.team === 0 ? this.tex.crown : (this.tex.t1 || this.tex.pixel), x: B.x, y: B.h, z: B.z, s: 0.26, s1: 0.1, life: 14, color: B.team === 0 ? '#ffc83d' : OPPC.sig, alpha: 0.9 });
       if (B.type === 'pass') {
-        const t = B.target; if (t && t.role === 'in' && !t.held && Math.hypot(t.x - B.x, t.z - B.z) < 0.7 && Math.abs((t.h + 1.2) - B.h) < 1.3) { this.give(t, B); t.set('catch'); B.squash = 1; this.sfx.catch(); this.abOnPass(B.thrower || t, t); return; }
+        const t = B.target; if (t && t.role === 'in' && !t.held && Math.hypot(t.x - B.x, t.z - B.z) < 0.7 && Math.abs((t.h + 1.2 * VK) - B.h) < 1.3) { this.give(t, B); t.set('catch'); B.squash = 1; this.sfx.catch(); this.abOnPass(B.thrower || t, t); return; }
       }
-      if (B.type !== 'hop' && B.h <= 0.22) { B.h = 0.22; this.killBall(B, 'floor'); this.dustAt(B.x, B.z, 2); return; }
+      if (B.type !== 'hop' && B.h <= BALL_R) { B.h = BALL_R; this.killBall(B, 'floor'); this.dustAt(B.x, B.z, 2); return; }
       if (B.type === 'hop' && B.bounces > 5) { this.killBall(B, 'floor'); return; }
       if (Math.abs(B.x) > 12.3 || Math.abs(B.z) > HZ + 2.1) {
         if (!B.deflected) { this.killBall(B, 'wall'); return; }
@@ -3788,10 +3797,10 @@ class Game {
     }
     // loose (dead) ball
     B.vh -= GRAV * DT; B.x += B.vx * DT; B.z += B.vz * DT; B.h += B.vh * DT;
-    if (B.h <= 0.22) { B.h = 0.22; if (Math.abs(B.vh) > 1.5) { this.sfx.bounce(Math.min(1, Math.abs(B.vh) / 7)); B.vh = -B.vh * 0.5; } else B.vh = 0; B.vx *= 0.94; B.vz *= 0.94; }
+    if (B.h <= BALL_R) { B.h = BALL_R; if (Math.abs(B.vh) > 1.5) { this.sfx.bounce(Math.min(1, Math.abs(B.vh) / 7)); B.vh = -B.vh * 0.5; } else B.vh = 0; B.vx *= 0.94; B.vz *= 0.94; }
     if (Math.abs(B.x) > 12) { B.x = Math.sign(B.x) * 12; B.vx = -B.vx * 0.5; }
     if (Math.abs(B.z) > HZ + 1.7) { B.z = Math.sign(B.z) * (HZ + 1.7); B.vz = -B.vz * 0.5; }
-    const slow = Math.hypot(B.vx, B.vz) < 0.35 && B.h <= 0.23;
+    const slow = Math.hypot(B.vx, B.vz) < 0.35 && B.h <= BALL_R + 0.01;
     if (slow) B.restF++; else B.restF = 0;
     // shaggers return balls that rolled out a side line, or sat out the back too long
     if (B.restF > 40 && Math.abs(B.z) > HZ + 0.15) this.shag(B);
@@ -3833,7 +3842,7 @@ class Game {
         if (f.state === 'knock' || f.state === 'down' || f.state === 'ko' || f.state === 'hitstun') continue;
         // evading a ball you saw: the better the footwork, the smaller the target (beginner about 1.06x, elite about 0.76x)
         const dh = DODGE_HIT[f.state], fr = f.ai && f.ai.react, ev = fr && fr.aware && fr.B === B && fr.kind !== 'catch' && fr.kind !== 'block' && fr.kind !== 'freeze';
-        const r = (0.4 * f.scale + 0.22) * (dh ? dh.r : 1) * (ev ? 1.3 - 0.6 * (f.rt || FB_BASE).foot : 1);
+        const r = (0.4 * f.gs + 0.22) * (dh ? dh.r : 1) * (ev ? 1.3 - 0.6 * (f.rt || FB_BASE).foot : 1);
         if (Math.hypot(f.x - B.x, f.z - B.z) > r) continue;
         const top = (f.state === 'duck' ? 1.0 : (dh ? dh.top : 1.98)) * f.scale + f.h, bot = f.h - 0.1;
         if (B.h > top + 0.12 || B.h < bot) continue;
@@ -3963,7 +3972,7 @@ class Game {
     this.hitstop = Math.max(this.hitstop, this.rm ? 2 : 7); this.sfx.smp('deflect_pop', 0.9); this.spark(B.x, B.h, B.z, 1.4);
     this.pop(f, 'LIVE!', 'small ' + (f.team === 0 ? 'gold sh0' : 'lime sh1'));
     // landing spot: where the ball comes down, so players and people can read it
-    const tl = (B.vh + Math.sqrt(B.vh * B.vh + 2 * GRAV * Math.max(0, B.h - 0.22))) / GRAV; B.land = { x: B.x + B.vx * tl, z: B.z + B.vz * tl, f: (this.wf || 0) + Math.round(tl * 60) };
+    const tl = (B.vh + Math.sqrt(B.vh * B.vh + 2 * GRAV * Math.max(0, B.h - BALL_R))) / GRAV; B.land = { x: B.x + B.vx * tl, z: B.z + B.vz * tl, f: (this.wf || 0) + Math.round(tl * 60) };
     this.awStat('popups');
     // touch players: control jumps to the nearest teammate under a falling pop-up, so a save is one CATCH tap away (dot 10/26)
     if (f.team === 0 && !this.simAll && this.root.classList.contains('has-touch') && this.user) { const c = this.inPlayers(0).filter(m => m !== f && !m.held && m.state !== 'stagger').sort((p, q) => Math.hypot(p.x - B.land.x, p.z - B.land.z) - Math.hypot(q.x - B.land.x, q.z - B.land.z))[0]; if (c && c !== this.user && Math.hypot(c.x - B.land.x, c.z - B.land.z) < 3.4 && Math.hypot(c.x - B.land.x, c.z - B.land.z) + 0.6 < Math.hypot(this.user.x - B.land.x, this.user.z - B.land.z)) { this.user = c; this.pop(c, 'YOU: SAVE IT', 'small gold sh0'); } }
@@ -4233,7 +4242,7 @@ class Game {
     if (B.state === 'flight' && B.type === 'comet') { sx = 1.45; sy = 0.62; } else if (B.state === 'flight' && sp > 15) { sx = 1.18; sy = 0.86; }
     if (B.squash > 0.05) { sx *= 1 + B.squash * 0.35; sy *= 1 - B.squash * 0.35; }
     m.scale.set(sx, sy, sx); if (B.state === 'flight' && sp > 0.1) m.rotation.y = -Math.atan2(B.vz, B.vx);
-    const r = 0.62 * (1 - Math.min((B.h - 0.22) / 3, 0.6));
+    const r = 0.62 * (BALL_R / 0.22) * (1 - Math.min((B.h - BALL_R) / 3, 0.6));
     B.shadow.position.set(B.x, 0.014, B.z); B.shadow.scale.set(r, r * 0.6, 1);
     const g = B.glow.material; B.glow.position.copy(m.position);
     if (B.state === 'flight' && B.live) { g.opacity = B.power ? 0.9 : 0.55; g.color.set(B.power ? B.trailC : '#ffffff'); B.glow.scale.setScalar(B.power ? 1.9 + Math.sin(this.frame) * 0.2 : 1.1); }
@@ -4426,7 +4435,7 @@ class Game {
       a.ring.visible = holder && !you && a.root.visible;   // the player you control gets the rainbow star instead (updateUserStar)
       if (a.ring.visible) {
         const pulse = you ? 1 + 0.08 * Math.sin(this.frame * 0.2) : 1;
-        const s = (you ? 1.5 : 1.15) * a.scale * pulse; a.ring.scale.set(s, s * 0.62, 1); a.ring.position.set(a.x, 0.02, a.z);
+        const s = (you ? 1.5 : 1.15) * a.gs * pulse; a.ring.scale.set(s, s * 0.62, 1); a.ring.position.set(a.x, 0.02, a.z);
         a.ring.material.color.set(you ? '#ffc83d' : (a.team === 0 ? '#ffffff' : OPPC.sig)); a.ring.material.opacity = you ? 0.95 : 0.7;
       }
     }
@@ -4951,7 +4960,7 @@ Object.assign(Game.prototype, {
   abRelease1(a, B, t) {
     if (a.team !== 1) { if (a.boaSoft) a.boaSoft = false; return; }
     const S = a.sig; a.sig = null; a.windMul = 0;
-    if (a.boaSoft) { a.boaSoft = false; const sp = 0.85; B.vx *= sp; B.vz *= sp; const tt = t ? Math.hypot(t.x - B.x, t.z - B.z) / Math.hypot(B.vx, B.vz) : 0.6; B.grav = 6; B.vh = (0.4 * (t ? t.scale : 1) - B.h) / tt + 0.5 * B.grav * tt; }
+    if (a.boaSoft) { a.boaSoft = false; const sp = 0.85; B.vx *= sp; B.vz *= sp; const tt = t ? Math.hypot(t.x - B.x, t.z - B.z) / Math.hypot(B.vx, B.vz) : 0.6; B.grav = 6 * VK; B.vh = (0.4 * (t ? t.scale : 1) - B.h) / tt + 0.5 * B.grav * tt; }
     if (a.answer) a.answer = false;
     if (a.bloom > 0) a.bloom--;
     if (!S) return;
@@ -5415,7 +5424,7 @@ Object.assign(Game.prototype, {
     if (!this.uStar) this.buildUserStar();
     const a = this.user, on = !!(a && a.role === 'in' && a.root.visible && this.phase !== 'title' && this.phase !== 'handshake');
     this.uStar.visible = this.uArrow.visible = on; if (!on) return;
-    const s = 1.8 * a.scale;   // about 1.2x the old player ring
+    const s = 1.8 * a.gs;   // about 1.2x the old player ring (gameplay footprint, not the visual body)
     if (!this.rm) this.uSpin += 0.25 * 2 * Math.PI / 60;   // a slow quarter turn per second, never a flash; static with reduced motion
     this.uStar.position.set(a.x, 0.021, a.z); this.uStar.scale.set(s, s, 1); this.uStar.rotation.set(-Math.PI / 2, 0, this.uSpin);
     const fx = Math.sin(a.yaw), fz = Math.cos(a.yaw), d = 0.62 * s, as = 0.62 * s;
