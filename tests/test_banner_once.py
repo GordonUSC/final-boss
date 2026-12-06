@@ -45,7 +45,7 @@ def run(pg, label):
 with sync_playwright() as p:
     b = p.webkit.launch()
     ctx = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True)
-    ctx.add_init_script("try{localStorage.removeItem('fbg-worlds-v1');sessionStorage.setItem('fbg-tall','1');sessionStorage.setItem('fbg-tut-catch','1');}catch(e){}")
+    ctx.add_init_script("try{localStorage.removeItem('fbg-worlds-v1');localStorage.setItem('fbg-ftue','done');sessionStorage.setItem('fbg-tall','1');sessionStorage.setItem('fbg-tut-catch','1');}catch(e){}")
     pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(B + 'worlds/'); pg.wait_for_function('window.FBGame && FBGame._game && FBGame._game()', timeout=60000); pg.wait_for_timeout(800)
     pg.tap('.fbg-wc-div[data-div="mf"]'); pg.wait_for_timeout(300); pg.tap('.fbg-wc-go'); pg.wait_for_timeout(200)
