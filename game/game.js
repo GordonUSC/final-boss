@@ -221,6 +221,29 @@ function wcRealNext(div) {
   const live = L.find(m => now >= m.t && now < m.t + 70 * 60000); if (live) return Object.assign({ live: true }, live);
   return L.find(m => m.t > now) || null;
 }
+// PAST CHAMPIONS (WDBF World Championships history page, cross-checked with Wikipedia; RESEARCH.md s8). Golds only; before 2022 Men's and Women's (Foam).
+const WC_HIST = [
+  [2012, 'Kuala Lumpur, Malaysia', [['Men', 'Hong Kong'], ['Women', 'Canada-USA hybrid team']]],
+  [2013, 'Queenstown, New Zealand', [['Men', 'Canada'], ['Women', 'Canada']]],
+  [2014, 'Hong Kong', [['Men', 'Canada'], ['Women', 'USA']]],
+  [2015, 'Las Vegas, USA', [['Men', 'USA'], ['Women', 'USA']]],
+  [2016, 'Melbourne, Australia', [['Men', 'Canada'], ['Women', 'Malaysia']]],
+  [2017, 'Toronto, Canada', [['Men', 'Malaysia'], ['Women', 'Malaysia']]],
+  [2018, 'Los Angeles, USA', [['Men', 'Malaysia'], ['Women', 'USA']]],
+  [2019, 'Cancun, Mexico', [['Men', 'USA'], ['Women', 'USA']]],
+  [2022, 'Edmonton, Canada', [['Men\'s Foam', 'Malaysia'], ['Women\'s Foam', 'Canada'], ['Mixed Foam', 'Canada'], ['Men\'s Cloth', 'Great Britain'], ['Women\'s Cloth', 'Austria'], ['Mixed Cloth', 'Austria']]],
+  [2024, 'Graz, Austria', [['Men\'s Foam', 'USA'], ['Women\'s Foam', 'Canada'], ['Mixed Foam', 'Canada'], ['Men\'s Cloth', 'Austria'], ['Women\'s Cloth', 'Austria'], ['Mixed Cloth', 'Austria']]],
+  [2026, 'Bangkok, Thailand', null],
+];
+const WC_HIST_CARDS = [
+  ['FIRST WORLDS', 'Kuala Lumpur 2012. Hong Kong won the first men\'s title.'],
+  ['FIRST DOUBLE GOLD', 'Canada, Queenstown 2013.'],
+  ['TWO SWEEPS', 'Team USA won both golds twice: Las Vegas 2015 and Cancun 2019.'],
+  ['CLOTH IS AUSTRIA\'S', 'Austria has won 5 of the 6 Cloth golds ever played. Great Britain took 2022 Men\'s Cloth.'],
+  ['MIXED FOAM', 'Canada has won both Mixed Foam titles (2022, 2024).'],
+  ['GRAZ 2024', '123 teams from 35 countries. Team USA reached four finals and won Men\'s Foam.'],
+  ['BANGKOK 2026', 'Union Hall, December 7 to 12: 159 teams, 45 nations, 13 debuts. The first Worlds in mainland Southeast Asia since Kuala Lumpur 2012.'],
+];
 // story: the division's storyline, nation-level only, each from US-ROSTERS.md s6 / RESEARCH.md (no athletes, no invented stats).
 // gender: 'm' or 'f' for a single-gender division (every player that gender); mixed: true is coed (WC_COED). Knockout opponents are a game draw from nations confirmed in the
 // 2026 field: the real Bangkok bracket is decided in Bangkok. The gold medal match is the 2024 champion of that division (Wikipedia, Graz 2024).
@@ -5508,7 +5531,7 @@ Object.assign(Game.prototype, {
       // TODAY IN BANGKOK: Team USA's next real match (or the one on now), from the Hub schedule, by this device's clock
       const nx = wcRealNext(), dn = (id) => WC_DIVS[id] ? WC_DIVS[id].name : id;
       const today = `<section class="fbg-wc-today${nx && nx.live ? ' live' : ''}"><h3>TODAY IN BANGKOK</h3>${nx ? `<p><b>${nx.live ? 'ON NOW' : 'NEXT'}</b> ${esc(nx.label)} · Team USA ${esc(dn(nx.div))} vs ${esc(WC_NAT[nx.opp].name)} · Court ${nx.court}${nx.stream && /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(nx.stream) ? ` <a class="fbg-wc-watch" href="${esc(nx.stream)}" target="_blank" rel="noopener">WATCH LIVE</a>` : ''}</p>` : `<p>Pool play is done. <a href="${WC_HUB}" target="_blank" rel="noopener">See live results</a></p>`}<small>Schedule: Dodgeball Hub. <a href="${WC_HUB}/schedule" target="_blank" rel="noopener">Full schedule</a></small></section>`;
-      body = `${today}<section class="fbg-wc-divs"><h3>PICK YOUR DIVISION</h3><div class="fbg-wc-dgrid">${Object.values(WC_DIVS).map(D => `<button type="button" class="fbg-wc-div" data-div="${D.id}"><b>${D.name}</b><span class="fbg-wc-crests">${D.pool.map(id => `<span class="fbg-wk-cr" title="${esc(WC_NAT[id].name)}">${wcTeam(id, D.id).crest}</span>`).join('')}</span><small>${D.pool.map(id => WC_NAT[id].short).join(' · ')}</small><span class="fbg-wc-chips">${rulesOf(D).map(chip).join('')}</span><em class="fbg-wc-story">${esc(D.story)}</em>${(() => { const m = wcRealNext(D.id); return m ? `<small class="fbg-wc-real">${m.live ? 'On now' : 'Real next'}: vs ${esc(WC_NAT[m.opp].short)}, ${esc(m.label)}, Court ${m.court}</small>` : ''; })()}</button>`).join('')}</div>
+      body = `${today}<section class="fbg-wc-divs"><h3>PICK YOUR DIVISION <button type="button" class="fbg-btn ghost fbg-wc-histb">Past champions</button></h3><div class="fbg-wc-dgrid">${Object.values(WC_DIVS).map(D => `<button type="button" class="fbg-wc-div" data-div="${D.id}"><b>${D.name}</b><span class="fbg-wc-crests">${D.pool.map(id => `<span class="fbg-wk-cr" title="${esc(WC_NAT[id].name)}">${wcTeam(id, D.id).crest}</span>`).join('')}</span><small>${D.pool.map(id => WC_NAT[id].short).join(' · ')}</small><span class="fbg-wc-chips">${rulesOf(D).map(chip).join('')}</span><em class="fbg-wc-story">${esc(D.story)}</em>${(() => { const m = wcRealNext(D.id); return m ? `<small class="fbg-wc-real">${m.live ? 'On now' : 'Real next'}: vs ${esc(WC_NAT[m.opp].short)}, ${esc(m.label)}, Court ${m.court}</small>` : ''; })()}</button>`).join('')}</div>
         <p class="fbg-wk-note">Team USA's real Bangkok pools. Teams play in their real divisions. Numbers only, no real athlete names.</p></section>`;
     } else {
       const D = WC_DIVS[T.div], n = this.wcNext(T), st = this.wcStand(T);
@@ -5539,6 +5562,7 @@ Object.assign(Game.prototype, {
     if (q('.fbg-wc-sim')) q('.fbg-wc-sim').addEventListener('click', () => this.wcSimMatch());
     if (q('.fbg-wc-again')) q('.fbg-wc-again').addEventListener('click', () => { this.wcT = this.wcNew(T.div); wcSave(this.wcT); this.wcShowBoard(); });
     if (q('.fbg-wc-pick')) q('.fbg-wc-pick').addEventListener('click', () => this.wcShowBoard(true));
+    if (q('.fbg-wc-histb')) q('.fbg-wc-histb').addEventListener('click', () => { this.sfx.ui('select'); this.wcShowHistory(); });
     if (q('.wc-reveal') && T && !T.goldSeen) { T.goldSeen = true; wcSave(T); setTimeout(() => { this.sfx.whistle(); this.sfx.roar(0.5); }, 450); }   // the gold opponent, revealed once
     this.checkRotate();   // the board is a menu: never leave the turn-sideways card over it
     this.$.card.querySelectorAll('.fbg-wc-back').forEach(b => b.addEventListener('click', () => { this.wkView = false; this.$.card.classList.remove('is-wk'); this.showTitle(); }));
@@ -5823,6 +5847,16 @@ Object.assign(Game.prototype, {
     const b = this.$.card.querySelector('.fbg-go'); b.addEventListener('click', () => { if (this.wcCerStop) this.wcCerStop(); this.$.card.classList.remove('is-cer'); this.wcMatch = null; this.wcCeremonyDone = false; this.wcShowBoard(); });
     try { b.focus({ preventScroll: true }); } catch (e) { }
     this.qaLog('ceremony', { medal });
+  },
+  wcShowHistory() {
+    // PAST CHAMPIONS: every World Championships with its host city and golds, then the history cards (all from WDBF's own history page)
+    const ed = WC_HIST.map(([y, city, g], i) => `<li${g ? '' : ' class="now"'}><b>${y}</b><span>${esc(city)}${y === 2026 ? ' · Union Hall, Dec 7 to 12' : ''}</span><small>${g ? g.map(([d, w]) => `${esc(d)}: <i>${esc(w)}</i>`).join(' · ') : 'This year. Pick a division and play it.'}</small></li>`).join('');
+    const cards = WC_HIST_CARDS.map(([h, t]) => `<div class="fbg-wc-hcard"><b>${esc(h)}</b><span>${esc(t)}</span></div>`).join('');
+    this.$.card.innerHTML = `<div class="fbg-wk fbg-wc fbg-wc-hist"><header class="fbg-wk-h"><h2>PAST <em>CHAMPIONS</em></h2><p>Eleven World Championships, 2012 to 2026 (none in 2020 or 2021). Golds per division. Source: World Dodgeball Federation.</p></header>
+      <ol class="fbg-wc-ed">${ed}</ol><div class="fbg-wc-hcards">${cards}</div>
+      <div class="fbg-row fbg-wk-row"><button class="fbg-btn fbg-wc-histback" type="button">Back to divisions</button></div></div>`;
+    this.$.card.querySelector('.fbg-wc-histback').addEventListener('click', () => { this.sfx.ui('back'); this.wcShowBoard(true); });
+    try { this.$.card.querySelector('.fbg-wc-histback').focus({ preventScroll: true }); } catch (e) { }
   },
   wcCer3D(medal) {
     // assets-v2 GLBs, fetched now (World Champions only). Steps heights .68 / 1 / .49 match the GLB podium tops, so the nation labels sit on them.
