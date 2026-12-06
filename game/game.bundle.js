@@ -398,7 +398,7 @@ const WC_KITS = {
   eng: '#FFFFFF|#FFFFFF|#0B1F4B|#CE1124|#0B1F4B|#FFFFFF|#0B1F4B|plain|#CE1124|#FFFFFF|#CE1124',
   ger: '#FFFFFF|#FFFFFF|#141414|#DD0000|#141414|#FFFFFF|#141414|band|#141414|#FFCE00|#141414',
   wal: '#C8102E|#C8102E|#FFFFFF|#00AD36|#FFFFFF|#6A0018|#FFFFFF|plain|#FFFFFF|#C8102E|#00AD36',
-  arg: '#FFFFFF|#75AADB|#75AADB|#F6B40E|#0A2240|#FFFFFF|#0A2240|stripes|#0A2240|#75AADB|#0A2240',
+  arg: '#75AADB|#75AADB|#FFFFFF|#F6B40E|#0A2240|#FFFFFF|#0A2240|stripes|#0A2240|#75AADB|#0A2240',   // sky blue body with white stripes (was white with sky stripes, which clashed with USA white)
   sco: '#0B1F4B|#0B1F4B|#FFFFFF|#005EB8|#FFFFFF|#050E26|#FFFFFF|sash|#FFFFFF|#0B1F4B|#0B1F4B',
   tpe: '#0B3D91|#0B3D91|#FFFFFF|#E30A17|#FFFFFF|#06204D|#FFFFFF|plain|#FFFFFF|#0B3D91|#0B3D91',
   irl: '#169B62|#169B62|#FFFFFF|#FF883E|#FFFFFF|#0A4A2E|#FFFFFF|plain|#FFFFFF|#169B62|#169B62',
@@ -420,7 +420,7 @@ const WC_KITS = {
   lux: '#00A1DE|#00A1DE|#EF3340|#FFFFFF|#FFFFFF|#00445F|#FFFFFF|plain|#FFFFFF|#EF3340|#00A1DE',
 };
 // pattern color: the band/hoop/stripes/sash/chevron paint (JERSEYS.md s2 notes): Germany and Italy and Thailand get a thin flag band, the rest use trim
-const WC_PAT = { ger: ['#141414', '#DD0000', '#FFCE00'], ita: ['#009246', '#FFFFFF', '#CE2B37'], tha: ['#A51931', '#FFFFFF', '#A51931'], hun: ['#FFFFFF', '#477050'], mex: ['#CE1126', '#FFFFFF'], sco: ['#FFFFFF'], cze: ['#11457E'], civ: ['#009E60'], arg: ['#75AADB'], can: ['#F1E9D2', '#B3202A'], aut: ['#FFFFFF'] };
+const WC_PAT = { ger: ['#141414', '#DD0000', '#FFCE00'], ita: ['#009246', '#FFFFFF', '#CE2B37'], tha: ['#A51931', '#FFFFFF', '#A51931'], hun: ['#FFFFFF', '#477050'], mex: ['#CE1126', '#FFFFFF'], sco: ['#FFFFFF'], cze: ['#11457E'], civ: ['#009E60'], arg: ['#FFFFFF'], can: ['#F1E9D2', '#B3202A'], aut: ['#FFFFFF'] };
 function wcKit(id, which) {
   // which: 'home' (default), 'away', or 'playoff' (Team USA's navy knockout kit, his Primary / Playoff system)
   const r = (WC_KITS[id] || WC_KITS.usa).split('|'), N = WC_NAT[id] || WC_NAT.usa;
