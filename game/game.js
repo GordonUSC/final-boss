@@ -6297,12 +6297,16 @@ Object.assign(Game.prototype, {
     // so no player stands under an overlay. A short band (landscape phone) gets the row layout, a tall one (portrait) the stacked layout.
     const rr = this.$.stage.getBoundingClientRect(), mid = this.root.querySelector('.fbg-mid');
     const mb = mid ? mid.getBoundingClientRect().bottom - rr.top : this.H * 0.12;
-    const far = Math.min(this.toScreen(0, 0, -HZ).y - 14, this.toScreen(0, 1.1, -HZ + 0.6).y - 8);
+    // the court's highest point on screen, from all four corners: Game looks across the court (the far side line is on top), Broadcast looks
+    // down its length (an end line is on top); wc19 measured only the -HZ side line, which is mid-screen in Broadcast
+    let far = 1e9; for (const sx of [-1, 1]) for (const sz of [-1, 1]) far = Math.min(far, this.toScreen(sx * HX, 0, sz * HZ).y - 14, this.toScreen(sx * (HX - 0.6), 1.1, sz * (HZ - 0.6)).y - 8);
     const top = Math.max(4, mb - 4), bot = Math.max(top + 44, far);
     return { top, h: bot - top, cy: (top + bot) / 2, row: bot - top < 124 && this.W > 560 };
   },
-  wcxPlace(el, L, w, h) {
-    const s = Math.max(0.5, Math.min(1.15, L.h / h, (this.W - 16) / w));
+  wcxPlace(el, L, w, h, bleed = 0) {
+    // bleed: how far the overlay's spinning stars and exit pop reach past its box (they must stay in the band too)
+    // landscape (row): smaller and no wider than 72% of the stage, so the sting and the burst stay in the band above the far court line (wc16)
+    const s = Math.max(0.5, Math.min(L.row ? 0.8 : 1.15, L.h / (h + bleed), (this.W - 16) / w, L.row ? this.W * 0.72 / w : 9));
     el.style.cssText = `width:${w}px;height:${h}px;left:${(this.W / 2).toFixed(1)}px;top:${L.cy.toFixed(1)}px;transform:translate(-50%,-50%) scale(${s.toFixed(3)})`;
   },
   wcxClaim(ms, label) {
@@ -6320,7 +6324,7 @@ Object.assign(Game.prototype, {
     const st = (c, n, k) => `<i class="wcx-st ${c}"><svg viewBox="0 0 100 100"><path d="${wcxStar(n, 50, 50 * k)}"/></svg></i>`;
     el.innerHTML = `<div class="wcx-in">${st('g', 16, 0.55)}${st('r', 12, 0.62)}<i class="wcx-ring"></i>
       <div class="wcx-pg"><div class="wcx-pl"><b>CATCH!</b>${chain >= 2 ? `<em>CHAIN x${chain}</em>` : ''}</div><div class="wcx-tag">#${esc(String(num))} IS BACK IN</div></div></div>`;
-    this.wcxPlace(el, L, L.row ? 470 : 300, L.row ? 72 : 180);
+    this.wcxPlace(el, L, L.row ? 470 : 300, L.row ? 72 : 180, L.row ? 28 : 110);
     this.$.world.appendChild(el); this._wcxCB = el;
     setTimeout(() => { el.remove(); if (this._wcxCB === el) this._wcxCB = null; }, 1450);
     this.say('Catch! Number ' + num + ' is back in.'); this.qaLog('wcx', { k: 'catchBack', num });

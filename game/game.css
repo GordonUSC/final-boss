@@ -1044,6 +1044,9 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 @keyframes wcx-cb-out{0%, 81%{opacity:1; transform:none; animation-timing-function:cubic-bezier(.42,0,1,1)} 100%{opacity:0; transform:scale(1.08)}}
 @keyframes wcx-cb-slam{0%{transform:scale(.2) rotate(-20deg)} 100%{transform:rotate(var(--rot))}}
 @keyframes wcx-cb-ring{0%{transform:scale(.3); opacity:1} 100%{transform:scale(1.65); opacity:0}}
+/* wc16: in the stacked (portrait) burst the ring's shock wave stops at 1.25x, inside the band above the far court line (it reached the court at 1.65x) */
+.wcx-cb.col .wcx-ring{animation-name:wcx-cb-ring-c}
+@keyframes wcx-cb-ring-c{0%{transform:scale(.3); opacity:1} 100%{transform:scale(1.25); opacity:0}}
 @keyframes wcx-unroll{0%{transform:scaleX(0)} 100%{transform:none}}
 @keyframes wcx-pop{0%{transform:scale(0)} 100%{transform:none}}
 @keyframes wcx-spin-l{to{transform:rotate(-34deg)}}
