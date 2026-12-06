@@ -182,17 +182,22 @@ const WC_NAT = {
 const WC_DIVS = {
   xf: { id: 'xf', name: 'MEN\'S FOAM', fmt: 'foam', mixed: false, gender: 'm', holder: 'usa', pool: ['usa', 'mex', 'aut', 'tpe', 'ven', 'ksa'], poolName: 'GROUP D', gold: 'can', ko: ['aus', 'nzl', 'jpn', 'tha', 'fra', 'ned', 'swe', 'esp'], story: 'Defend the title: Team USA won Men\'s Foam gold in 2024, and the men\'s title in 2015 and 2019.' },
   wf: { id: 'wf', name: 'WOMEN\'S FOAM', fmt: 'foam', mixed: false, gender: 'f', backIn: 1, pool: ['usa', 'arg', 'mex', 'aut', 'tpe', 'irl'], poolName: 'POOL', gold: 'can', ko: ['aus', 'nzl', 'jpn', 'tha', 'fra', 'ned', 'swe', 'esp'], story: 'Canada is going for a Women\'s Foam three-peat. Team USA took silver in 2024.' },
-  mf: { id: 'mf', name: 'MIXED FOAM', fmt: 'foam', mixed: true, pool: ['usa', 'civ', 'mex', 'eng', 'ger', 'wal'], poolName: 'GROUP C', gold: 'can', ko: ['aus', 'nzl', 'jpn', 'tha', 'fra', 'ned', 'swe', 'esp'], story: 'Team USA took Mixed Foam silver in 2024. Go one better.' },
+  mf: { id: 'mf', name: 'MIXED FOAM', fmt: 'foam', mixed: true, pool: ['usa', 'civ', 'mex', 'eng', 'ger', 'wal'], poolName: 'GROUP C', gold: 'can', ko: ['aus', 'nzl', 'jpn', 'tha', 'fra', 'ned', 'swe', 'esp'], story: 'Canada has won every Mixed Foam title (2022, 2024). Team USA: bronze, then silver. Gold is next.' },
   xc: { id: 'xc', name: 'MEN\'S CLOTH', fmt: 'cloth', mixed: false, gender: 'm', pool: ['usa', 'hun', 'cze', 'ger', 'sui', 'lux'], poolName: 'POOL', gold: 'aut', ko: ['aus', 'fra', 'ned', 'swe', 'esp', 'ita', 'jpn', 'tha'], story: 'Rematch: Austria beat Team USA in the 2024 Men\'s Cloth final.' },
   wcl: { id: 'wcl', name: 'WOMEN\'S CLOTH', fmt: 'cloth', mixed: false, gender: 'f', pool: ['usa', 'arg', 'ita', 'mex', 'esp', 'rsa'], poolName: 'POOL', gold: 'aut', ko: ['aus', 'fra', 'ned', 'swe', 'esp', 'ita', 'jpn', 'tha'], story: 'Austria swept all three 2024 Cloth golds, Women\'s Cloth included.' },
-  mc: { id: 'mc', name: 'MIXED CLOTH', fmt: 'cloth', mixed: true, pool: ['usa', 'arg', 'can', 'sco', 'ger'], poolName: 'POOL', gold: 'aut', ko: ['aus', 'fra', 'ned', 'swe', 'esp', 'ita', 'jpn', 'tha'], story: 'Team USA took Mixed Cloth bronze in 2022. Austria swept the 2024 Cloth golds.' },
+  mc: { id: 'mc', name: 'MIXED CLOTH', fmt: 'cloth', mixed: true, pool: ['usa', 'arg', 'can', 'sco', 'ger'], poolName: 'POOL', gold: 'aut', ko: ['aus', 'fra', 'ned', 'swe', 'esp', 'ita', 'jpn', 'tha'], story: 'Austria has won every Mixed Cloth title (2022, 2024). Team USA took bronze in 2022.' },
 };
 // strength-only lines, each from the research (no invented weaknesses, ever). Nations with no sourced result get a true, neutral line.
 const WC_FACT = {
   usa: { mf: '2024 silver medalists in Mixed Foam.', wf: '2024 silver medalists in Women\'s Foam. Four all-time Women\'s Foam titles.', mc: '2022 bronze medalists in Mixed Cloth.', xc: '2024 silver medalists in Men\'s Cloth, beaten by Austria in the final. 2022 bronze.', xf: 'Defending world champions: Men\'s Foam gold in 2024.' },
   can: { mf: 'Defending world champions: 2024 Mixed Foam gold.', wf: 'Defending world champions: 2024 Women\'s Foam gold, and going for a three-peat.', mc: 'In Team USA\'s Mixed Cloth pool. Canada won 2024 Mixed Foam and Women\'s Foam gold.', xf: 'A WDBF historical favorite in Foam. Canada won 2024 Mixed Foam and Women\'s Foam gold.' },
   aut: { mc: 'Defending world champions: Austria won all three Cloth golds at Graz 2024.', xc: 'Defending world champions: Austria beat Team USA in the 2024 Men\'s Cloth final.', wcl: 'Defending world champions: Austria won all three Cloth golds at Graz 2024.', xf: 'In Team USA\'s Men\'s Foam pool. Austria swept the 2024 Cloth golds.', wf: 'In Team USA\'s Women\'s Foam pool. Austria swept the 2024 Cloth golds.' },
-  aus: { mc: 'A WDBF historical favorite in Cloth.' },
+  aus: { mc: 'A WDBF historical favorite in Cloth.', all: 'Hosted Worlds in Melbourne, 2016.' },
+  // WDBF history page (RESEARCH.md s8), for nations that had only the generic line
+  eng: { all: '2024 medalists: Mixed Cloth silver, Women\'s Cloth bronze.' },
+  mex: { all: 'Hosted Worlds in Cancun, 2019.' },
+  arg: { all: 'Made its Worlds debut in Los Angeles, 2018.' },
+  cze: { xc: '5th in Men\'s Cloth at its first Worlds, Graz 2024.' },
   tha: { all: 'The host nation. Bangkok, December 7 to 12.' },
 };
 function wcFact(id, div) { const f = WC_FACT[id]; if (f) return f[div] || f.all || null; return null; }
