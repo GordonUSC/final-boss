@@ -594,35 +594,32 @@ const WC_KITS = {
   aut: '#E4002B|#E4002B|#FFFFFF|#FFFFFF|#FFFFFF|#8A0018|#141414|plain|#FFFFFF|#E4002B|#E4002B',   // source: 'photo 2024' (JERSEYS.md s8): red, black shorts, white numbers, no hoop; away white
   mex: '#006847|#006847|#FFFFFF|#CE1126|#FFFFFF|#003D29|#CE1126|sash|#FFFFFF|#141414|#141414',   // source: 'photo 2024' (JERSEYS.md s8): green, red shorts; away white, black numbers and shorts
   civ: '#F77F00|#F77F00|#009E60|#FFFFFF|#FFFFFF|#7A3E00|#FFFFFF|chevron|#FFFFFF|#F77F00|#009E60',
-  eng: '#FFFFFF|#FFFFFF|#0B1F4B|#CE1124|#0B1F4B|#FFFFFF|#0B1F4B|plain|#CE1124|#FFFFFF|#CE1124',
+  eng: '#FFFFFF|#CE1124|#CE1124|#CE1124|#0B1F4B|#FFFFFF|#0B1F4B|plain|#CE1124|#FFFFFF|#141414',   // source: 'photo 2024' (JERSEYS.md s8 pass 2): Foam home white with red sleeves and trim (Cloth home in WC_KITS_FMT); away red with black shorts
   ger: '#FFFFFF|#FFFFFF|#141414|#DD0000|#141414|#FFFFFF|#141414|band|#141414|#FFCE00|#141414',
   wal: '#C8102E|#C8102E|#FFFFFF|#00AD36|#FFFFFF|#6A0018|#FFFFFF|plain|#FFFFFF|#C8102E|#00AD36',
-  arg: '#75AADB|#75AADB|#FFFFFF|#F6B40E|#0A2240|#FFFFFF|#0A2240|stripes|#0A2240|#75AADB|#0A2240',   // sky blue body with white stripes (was white with sky stripes, which clashed with USA white)
+  arg: '#FFFFFF|#FFFFFF|#75AADB|#75AADB|#0A2240|#75AADB|#0A2240|plain|#75AADB|#0A2240|#0A2240',   // source: 'photo 2024' (JERSEYS.md s8 pass 2): home white with light-blue trim; sky blue away (worn vs USA white)
   sco: '#0B1F4B|#0B1F4B|#FFFFFF|#005EB8|#FFFFFF|#050E26|#FFFFFF|sash|#FFFFFF|#0B1F4B|#0B1F4B',
   tpe: '#0B3D91|#0B3D91|#FFFFFF|#E30A17|#FFFFFF|#06204D|#FFFFFF|plain|#FFFFFF|#0B3D91|#0B3D91',
-  irl: '#169B62|#169B62|#FFFFFF|#FF883E|#FFFFFF|#0A4A2E|#FFFFFF|plain|#FFFFFF|#169B62|#169B62',
-  aus: '#00843D|#FFCD00|#FFCD00|#FFFFFF|#FFCD00|#00401E|#00843D|plain|#FFCD00|#00843D|#00843D',
+  irl: '#169B62|#169B62|#FFFFFF|#FF883E|#FFFFFF|#0A4A2E|#FFFFFF|plain|#FFFFFF|#169B62|#169B62|#FF883E',   // source: 'photo 2024' (JERSEYS.md s8 pass 2): green home; away white with green numbers and shorts, orange accents
+  aus: '#F2A900|#F2A900|#00843D|#00843D|#141414|#FFFFFF|#141414|plain|#00843D|#F2A900|#00843D',   // source: 'photo 2024' (JERSEYS.md s8 pass 2): gold with black shorts; green is the away
   nzl: '#111111|#111111|#CC142B|#CC142B|#FFFFFF|#000000|#111111|plain|#FFFFFF|#111111|#111111',   // source: 'photo 2024' (JERSEYS.md s8): black with red trim
   jpn: '#1B3F8B|#1B3F8B|#FFFFFF|#BC002D|#FFFFFF|#0D2050|#FFFFFF|plain|#FFFFFF|#1B3F8B|#1B3F8B',
   tha: '#1E3A8A|#1E3A8A|#A51931|#FFFFFF|#FFFFFF|#0F1D45|#1E3A8A|band|#FFFFFF|#A51931|#1E3A8A',
   fra: '#002395|#002395|#ED2939|#ED2939|#FFFFFF|#001150|#002395|panels|#FFFFFF|#002395|#002395',   // source: 'photo 2024' (JERSEYS.md s8): navy with red side panels, white numbers
   ned: '#FF7F00|#FF7F00|#21468B|#FFFFFF|#21468B|#FFFFFF|#21468B|plain|#21468B|#FF7F00|#21468B',
-  swe: '#FECC00|#FECC00|#006AA7|#FFFFFF|#006AA7|#FFFFFF|#006AA7|plain|#006AA7|#FECC00|#006AA7',
+  swe: '#141414|#141414|#FECC00|#FECC00|#FECC00|#000000|#FECC00|plain|#FECC00|#006AA7|#006AA7',   // source: 'photo 2024' (JERSEYS.md s8 pass 2): black with yellow numbers and shorts; the yellow kit is the away
   esp: '#F1BF00|#C60B1E|#C60B1E|#C60B1E|#C60B1E|#FFFFFF|#C60B1E|plain|#C60B1E|#F1BF00|#C60B1E',   // source: 'photo 2024' (JERSEYS.md s8): yellow, red sleeves and shorts; away red
-  ita: '#0066B3|#0066B3|#FFFFFF|#009246|#FFFFFF|#003A66|#FFFFFF|band|#FFFFFF|#0066B3|#0066B3',
+  ita: '#2F86D6|#2F86D6|#FFFFFF|#009246|#FFFFFF|#003A66|#FFFFFF|band|#FFFFFF|#2F86D6|#2F86D6',   // source: 'photo 2024' (JERSEYS.md s8 pass 2): azzurri, a touch lighter
   hun: '#CE2939|#CE2939|#FFFFFF|#477050|#FFFFFF|#5A0F18|#FFFFFF|hoop|#FFFFFF|#CE2939|#477050',
   cze: '#D7141A|#D7141A|#FFFFFF|#11457E|#FFFFFF|#6A0A0D|#11457E|chevron|#FFFFFF|#11457E|#11457E',
   sui: '#DA291C|#DA291C|#FFFFFF|#FFFFFF|#FFFFFF|#6A0E08|#FFFFFF|plain|#FFFFFF|#DA291C|#DA291C',
   ven: '#7A1F2B|#7A1F2B|#FFCC00|#00247D|#FFFFFF|#3A0A12|#7A1F2B|plain|#FFFFFF|#7A1F2B|#7A1F2B',
   ksa: '#FFFFFF|#FFFFFF|#006C35|#006C35|#006C35|#FFFFFF|#006C35|plain|#006C35|#FFFFFF|#006C35',
   rsa: '#007749|#FFB81C|#FFB81C|#FFFFFF|#FFB81C|#003D26|#007749|plain|#FFB81C|#007749|#007749',
-  // not yet WC_NAT nations (kits ready for when they join the game): source: 'photo 2024' (JERSEYS.md s8)
-  hkg: '#1E5BC6|#1E5BC6|#FFFFFF|#FFFFFF|#FFFFFF|#0E2E66|#1E5BC6|plain|#FFFFFF|#1E5BC6|#1E5BC6',
-  nir: '#141414|#141414|#0B6B3A|#0B6B3A|#FFFFFF|#000000|#141414|plain|#FFFFFF|#0B6B3A|#141414',
   lux: '#00A1DE|#00A1DE|#EF3340|#FFFFFF|#FFFFFF|#00445F|#FFFFFF|plain|#FFFFFF|#EF3340|#00A1DE',
   // the rest of the 2026 field, DERIVED from each flag (12/6, play as any nation)
   npl: '#DC143C|#DC143C|#003893|#FFFFFF|#FFFFFF|#5A0818|#003893|plain|#FFFFFF|#DC143C|#003893',
-  hkg: '#DE2910|#DE2910|#FFFFFF|#FFFFFF|#FFFFFF|#6A1005|#FFFFFF|plain|#FFFFFF|#DE2910|#DE2910',
+  hkg: '#1E5BC6|#1E5BC6|#FFFFFF|#FFFFFF|#FFFFFF|#0E2E66|#1E5BC6|plain|#FFFFFF|#1E5BC6|#1E5BC6',   // source: 'photo 2024' (JERSEYS.md s8): royal blue, white numbers; away white
   sgp: '#EF3340|#EF3340|#FFFFFF|#FFFFFF|#FFFFFF|#6A0A12|#FFFFFF|band|#FFFFFF|#EF3340|#EF3340',
   mas: '#010066|#010066|#FFCC00|#CC0001|#FFCC00|#000033|#010066|stripes|#FFCC00|#010066|#010066',
   bru: '#F7E017|#F7E017|#141414|#FFFFFF|#141414|#FFFFFF|#141414|sash|#141414|#F7E017|#141414',
@@ -634,16 +631,18 @@ const WC_KITS = {
   bfa: '#009E49|#009E49|#EF2B2D|#FCD116|#FFFFFF|#004a22|#EF2B2D|band|#EF2B2D|#FFFFFF|#009E49',
   pol: '#FFFFFF|#FFFFFF|#DC143C|#DC143C|#DC143C|#FFFFFF|#DC143C|band|#DC143C|#FFFFFF|#FFFFFF',
   bel: '#C8102E|#C8102E|#FDDA24|#141414|#FDDA24|#5A0812|#141414|band|#141414|#FDDA24|#141414',
-  nir: '#00843D|#00843D|#FFFFFF|#FFFFFF|#FFFFFF|#00401E|#FFFFFF|plain|#FFFFFF|#00843D|#00843D',
+  nir: '#141414|#141414|#0B6B3A|#0B6B3A|#FFFFFF|#000000|#141414|plain|#FFFFFF|#0B6B3A|#141414',   // source: 'photo 2024' (JERSEYS.md s8): black with dark green
   por: '#C8102E|#C8102E|#006600|#FFE000|#FFFFFF|#5A0812|#006600|band|#FFFFFF|#C8102E|#006600',
 };
+// a home kit that differs by format (photo 2024): England plays Cloth in red with black shorts (away white)
+const WC_KITS_FMT = { eng: { cloth: '#CE1124|#CE1124|#FFFFFF|#FFFFFF|#FFFFFF|#6A0010|#141414|plain|#FFFFFF|#CE1124|#141414' } };   // source: 'photo 2024' (JERSEYS.md s8 pass 2)
 // pattern color: the band/hoop/stripes/sash/chevron paint (JERSEYS.md s2 notes): Germany and Italy and Thailand get a thin flag band, the rest use trim
 const WC_PAT = { egy: ['#FFFFFF', '#141414'], ind: ['#FF9933', '#FFFFFF', '#138808'], bel: ['#141414', '#FDDA24', '#C8102E'], bfa: ['#EF2B2D', '#FCD116'], ger: ['#141414', '#DD0000', '#FFCE00'], ita: ['#009246', '#FFFFFF', '#CE2B37'], tha: ['#A51931', '#FFFFFF', '#A51931'], hun: ['#FFFFFF', '#477050'], mex: ['#CE1126', '#FFFFFF'], sco: ['#FFFFFF'], cze: ['#11457E'], civ: ['#009E60'], arg: ['#FFFFFF'], can: ['#F1E9D2', '#B3202A'], aut: ['#FFFFFF'] };
 function wcKit(id, which) {
   // which: 'home' (default), 'away', or 'playoff' (Team USA's navy knockout kit, his Primary / Playoff system)
-  const N = WC_NAT[id] || WC_NAT.usa, fc = N.colors, r = (WC_KITS[id] || (WC_NAT[id] ? [fc[0], fc[0], fc[1], fc[2], fc[1], fc[3], fc[1], 'plain', fc[1], fc[0], fc[0]].join('|') : WC_KITS.usa)).split('|');   // a nation with no kit row: flag-derived
+  const N = WC_NAT[id] || WC_NAT.usa, fc = N.colors, r = ((WC.fmt && WC_KITS_FMT[id] && WC_KITS_FMT[id][WC.fmt]) || WC_KITS[id] || (WC_NAT[id] ? [fc[0], fc[0], fc[1], fc[2], fc[1], fc[3], fc[1], 'plain', fc[1], fc[0], fc[0]].join('|') : WC_KITS.usa)).split('|');   // a nation with no kit row: flag-derived
   let k;
-  if (which === 'away' || which === 'playoff') { const b = r[7] ? r[8] : r[0], n = r[9], sh = r[10]; k = { base: b, sleeve: b, trim: n, accent: id === 'usa' ? '#B31942' : n, num: n, outline: lum(b) > 0.5 ? shade(n, -0.35) : '#120818', shorts: sh, pattern: 'plain' }; }
+  if (which === 'away' || which === 'playoff') { const b = r[7] ? r[8] : r[0], n = r[9], sh = r[10]; k = { base: b, sleeve: b, trim: n, accent: r[11] || (id === 'usa' ? '#B31942' : n), num: n, outline: lum(b) > 0.5 ? shade(n, -0.35) : '#120818', shorts: sh, pattern: 'plain' }; }
   else k = { base: r[0], sleeve: r[1], trim: r[2], accent: r[3], num: r[4], outline: r[5], shorts: r[6], pattern: r[7] };
   k.extra = k.trim; k.all = [k.base, k.trim, k.accent, k.num];
   k.wc = { id, code: N.code, flag: N.colors.slice(0, 3), pc: (which === 'away' || which === 'playoff') ? [k.num] : (WC_PAT[id] || [k.trim]), bkk: id === 'usa', which: which || 'home', derived: id !== 'usa' && id !== 'can' };   // "BKK 26" over the heart: Team USA only
@@ -6981,9 +6980,9 @@ const WCC = {
   host: [[0, 5], [1, 5], [2, 5], [3, 5]],
   vol: ['#0F5C5E', '#D8B35A'],
 };
-// the rest of the 2026 field (12/6), stripes and simple shapes only like the rest (no emblems, no text): Hong Kong, China plain red; Nepal as bands;
+// the rest of the 2026 field (12/6): stripes and simple shapes, plus simple emblems that are not text (WCC.emb; Malaysia's crescent in the crowd shader, mode 17); Nepal as bands;
 // Northern Ireland has no stripes-only flag, so its fans wave the sporting green and white (kit bands, like AUS, NZL and RSA)
-Object.assign(WCC.flags, { npl: [2, '#003893', '#DC143C'], hkg: [5, '#DE2910'], sgp: [4, '#EF3340', '#FFFFFF'], mas: [10, '#CC0001', '#FFFFFF', '#010066'], bru: [5, '#F7E017'],
+Object.assign(WCC.flags, { npl: [2, '#003893', '#DC143C'], hkg: [5, '#DE2910'], sgp: [4, '#EF3340', '#FFFFFF'], mas: [17, '#CC0001', '#FFFFFF', '#010066'], bru: [5, '#F7E017'],
   egy: [1, '#CE1126', '#FFFFFF', '#141414'], pur: [12, '#ED0000', '#FFFFFF', '#0050F0'], ind: [1, '#FF9933', '#FFFFFF', '#138808'], col: [1, '#FCD116', '#003893', '#CE1126'],
   pak: [0, '#FFFFFF', '#01411C', '#01411C'], bfa: [4, '#EF2B2D', '#009E49'], pol: [4, '#FFFFFF', '#DC143C'], bel: [0, '#141414', '#FDDA24', '#EF3340'], por: [0, '#006600', '#FF0000', '#FF0000'] });
 function wcFlagPaint(c, id, w, h) {
@@ -6993,7 +6992,7 @@ function wcFlagPaint(c, id, w, h) {
   const F = id && WCC.flags[id], k = id && WC_NAT[id] ? WC_NAT[id].colors : ['#0F5C5E', '#D8B35A', '#0F5C5E'];
   const f = (col, x, y, ww, hh) => { c.fillStyle = col; c.fillRect(x * w, y * h, ww * w + 0.5, hh * h + 0.5); };
   if (!F) { f(k[0], 0, 0, 1, 1 / 3); f(k[1], 0, 1 / 3, 1, 1 / 3); f(k[2], 0, 2 / 3, 1, 1 / 3); return; }
-  const [m0, a, b, d] = F, m = m0 === 13 || m0 === 16 ? 0 : (m0 === 15 ? 11 : m0);
+  const [m0, a, b, d] = F, m = m0 === 13 || m0 === 16 ? 0 : (m0 === 15 ? 11 : (m0 === 17 ? 10 : m0));
   if (m0 === 13) { f(a, 0, 0, 0.25, 1); f(b, 0.25, 0, 0.5, 1); f(a, 0.75, 0, 0.25, 1); }
   else if (m0 === 14) { f(a, 0, 0, 1, 1 / 3); f(b, 0, 1 / 3, 1, 1 / 3); f(a, 0, 2 / 3, 1, 1 / 3); }
   else if (m === 0) { f(a, 0, 0, 1 / 3, 1); f(b, 1 / 3, 0, 1 / 3, 1); f(d, 2 / 3, 0, 1 / 3, 1); }
@@ -7012,6 +7011,7 @@ function wcFlagPaint(c, id, w, h) {
   const E = WCC.emb[id]; if (E) E(c, w, h);
 }
 // ---- simple flag emblems (Gordon 12/6: geometric shapes that are not text are fine; Saudi Arabia stays plain green)
+function f2(c, col, x, y, w, h) { c.fillStyle = col; c.fillRect(x, y, w, h); }
 function wcfStar(c, cx, cy, n, R, r, rot = -Math.PI / 2) { c.beginPath(); for (let i = 0; i < n * 2; i++) { const q = i % 2 ? r : R, t = rot + i * Math.PI / n; c.lineTo(cx + Math.cos(t) * q, cy + Math.sin(t) * q); } c.closePath(); c.fill(); }
 const WCF_LEAF = [[0, -1], [0.14, -0.74], [0.32, -0.82], [0.26, -0.36], [0.52, -0.62], [0.58, -0.47], [0.86, -0.53], [0.75, -0.28], [0.92, -0.18], [0.48, 0.17], [0.56, 0.35], [0.08, 0.27], [0.1, 0.72], [0.035, 0.72]];
 function wcfLeaf(c, cx, cy, s) { const P = WCF_LEAF.concat(WCF_LEAF.slice().reverse().map(([x, y]) => [-x, y])); c.beginPath(); P.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](cx + x * s, cy + y * s)); c.closePath(); c.fill(); }
@@ -7028,6 +7028,11 @@ WCC.emb = {
   arg: (c, w, h) => wcfSun(c, w / 2, h / 2, h * 0.075, 16, '#F6B40E', 1.9),
   tpe: (c, w, h) => { const cx = w * 0.25, cy = h * 0.25, r = h * 0.09; c.fillStyle = '#FFFFFF'; wcfStar(c, cx, cy, 12, r * 1.9, r * 1.15, 0); c.fillStyle = '#0B3D91'; c.beginPath(); c.arc(cx, cy, r * 1.15, 0, 7); c.fill(); c.fillStyle = '#FFFFFF'; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill(); },
   ven: (c, w, h) => { c.fillStyle = '#FFFFFF'; for (let i = 0; i < 8; i++) { const t = Math.PI * (1.1 + 0.8 * i / 7); wcfStar(c, w / 2 + Math.cos(t) * h * 0.24, h * 0.62 + Math.sin(t) * h * 0.24, 5, h * 0.035, h * 0.014); } },
+  sgp: (c, w, h) => { const r = h * 0.15, cx = w * 0.17, cy = h * 0.25; c.fillStyle = '#FFFFFF'; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill(); c.fillStyle = '#EF3340'; c.beginPath(); c.arc(cx + r * 0.3, cy, r * 0.85, 0, 7); c.fill(); c.fillStyle = '#FFFFFF'; for (let i = 0; i < 5; i++) { const t = -Math.PI / 2 + i * 2 * Math.PI / 5; wcfStar(c, cx + r * 1.15 + Math.cos(t) * r * 0.55, cy + Math.sin(t) * r * 0.55, 5, r * 0.2, r * 0.08); } },
+  ind: (c, w, h) => { const r = h * 0.13, cx = w / 2, cy = h / 2; c.strokeStyle = '#000080'; c.lineWidth = Math.max(1, r * 0.12); c.beginPath(); c.arc(cx, cy, r, 0, 7); c.stroke(); c.beginPath(); for (let i = 0; i < 24; i++) { const t = i * Math.PI / 12; c.moveTo(cx, cy); c.lineTo(cx + Math.cos(t) * r, cy + Math.sin(t) * r); } c.lineWidth = Math.max(0.5, r * 0.05); c.stroke(); },
+  pak: (c, w, h) => { f2(c, '#FFFFFF', 0, 0, w * 0.25, h); const cx = w * 0.62, cy = h * 0.5, r = h * 0.28; c.fillStyle = '#FFFFFF'; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill(); c.fillStyle = '#01411C'; c.beginPath(); c.arc(cx + r * 0.25, cy - r * 0.18, r * 0.85, 0, 7); c.fill(); c.fillStyle = '#FFFFFF'; wcfStar(c, cx + r * 0.55, cy - r * 0.45, 5, r * 0.28, r * 0.11, -Math.PI / 2 - 0.6); },
+  bfa: (c, w, h) => { c.fillStyle = '#FCD116'; wcfStar(c, w / 2, h / 2, 5, h * 0.17, h * 0.07); },
+  pur: (c, w, h) => { for (let i = 0; i < 5; i++) f2(c, i % 2 ? '#FFFFFF' : '#ED0000', 0, i * h / 5, w, h / 5 + 0.5); c.fillStyle = '#0050F0'; c.beginPath(); c.moveTo(0, 0); c.lineTo(w * 0.45, h / 2); c.lineTo(0, h); c.fill(); c.fillStyle = '#FFFFFF'; wcfStar(c, w * 0.15, h / 2, 5, h * 0.12, h * 0.05); },
   mex: (c, w, h) => { const cx = w / 2, cy = h / 2, r = Math.min(w / 3, h) * 0.22; c.fillStyle = '#8C5A2B'; c.beginPath(); c.ellipse(cx, cy - r * 0.1, r * 0.8, r, 0, 0, 7); c.fill(); c.strokeStyle = '#006847'; c.lineWidth = r * 0.28; c.beginPath(); c.arc(cx, cy, r * 1.15, Math.PI * 0.15, Math.PI * 0.85); c.stroke(); },
 };
 const WCF_FULL = {
@@ -7208,6 +7213,7 @@ vec3 flagC(float u, float v) {
     return (u < 0.25 || u > 0.75 || leaf) ? vF1 : vF2; }
   if (md < 14.5) { if (length(vec2((u - 0.5) * 1.5, v - 0.5)) < 0.11) return vF3; return (v < 0.3333 || v > 0.6667) ? vF1 : vF2; }
   if (md < 15.5) { if (u < 0.5 && v < 0.5) { float d = length(vec2((u - 0.25) * 1.5, v - 0.25)); return d < 0.12 ? vF3 : vF2; } return vF1; }
+  if (md > 16.5) { if (u < 0.4 && v < 0.54) { vec2 q = vec2((u - 0.17) * 1.5, v - 0.27); return (length(q) < 0.15 && length(q - vec2(0.05, 0.0)) > 0.12) || length(q - vec2(0.2, 0.0)) < 0.06 ? vF2 : vF3; } return mod(floor(v * 7.0), 2.0) < 0.5 ? vF1 : vF2; }   // Malaysia: crescent and star in the canton
   float d = length(vec2((u - 0.5) * 1.5, v - 0.5)); if (u > 0.3333 && u < 0.6667 && d < 0.14 && d > 0.07) return vF1;
   return u < 0.3333 ? vF1 : (u < 0.6667 ? vF2 : vF3);
 }
