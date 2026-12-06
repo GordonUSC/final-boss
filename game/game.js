@@ -186,7 +186,7 @@ function tac2NonMale(t) { const ps = (t.players || []).concat(t.boss ? [t.boss] 
 // Sources: ~/work/worlds-dodgeball-20261205/RESEARCH.md, US-ROSTERS.md sections 6 to 8, WDBF Foam Rules 2026 and WDBF Cloth Rules 2026.
 // Public game: nations by name and flag colors only. No federation logos or marks, no athlete names (numbers only).
 const WC = { on: false, fmt: null, div: null, home: null, saved: null, nat: null };   // nat: the nation the player plays as (USA by default)
-function HOMEN() { return WC.on && WC.home ? WC.home.name : 'FINAL BOSS'; }
+function HOMEN() { return WC.on && WC.home ? WC.home.name : (typeof SC !== 'undefined' && SC.team !== 'finalboss' ? scName(SC.team) : 'FINAL BOSS'); }   // the home team's name (Sin City: the picked team)
 const WC_RULES = {
   // Foam (WDBF Foam Rules 2026): 6 balls, 3 designated per team on its right (11.1.1), activation line 3 m (1.2.4), Burden 10 s with the
   // last 5 counted out loud (15.3, 15.3.3), forfeit of held balls on a Burden violation (15.4.2), a set win = 1 point (8.1), sets up to
@@ -1443,7 +1443,7 @@ class Sfx {
   roar(l = 1) { if (WC.on && this.smp('wc_roar', 0.4 + 0.5 * l)) return; if (!this.smp('crowd_roar', 0.45 + 0.5 * l)) this._roar(l); }   // World Champions: the assets-v2 arena roar
   groan(l = 1) { if (!this.smp('crowd_groan', 0.35 + 0.55 * l)) this._groan(l); }
   ooh() { if (!this.smp('crowd_ooh', 0.75)) this._ooh(); }
-  chant() { if (!this.smp(!WC.on && this.buf && this.buf.crowd_fb_chant && Math.random() < 0.5 ? 'crowd_fb_chant' : 'crowd_chant', 0.8)) this._chant(); }   // the crowd chants FINAL BOSS only for FINAL BOSS
+  chant() { if (!this.smp(!WC.on && SC.team === 'finalboss' && this.buf && this.buf.crowd_fb_chant && Math.random() < 0.5 ? 'crowd_fb_chant' : 'crowd_chant', 0.8)) this._chant(); }   // the crowd chants FINAL BOSS only for FINAL BOSS
   whistle() { this.smp('whistle', 0.35, 1 + Math.random() * 0.05); }
   squeak() { const t = this.ctx ? this.ctx.currentTime : 0; if (t - (this.lastSq || 0) < 0.25) return; this.lastSq = t; this.smp('squeak', 0.4, 0.9 + Math.random() * 0.25); }
   bounce(k) { const t = this.ctx ? this.ctx.currentTime : 0; if (t - (this.lastBn || 0) < 0.05) return; this.lastBn = t; if (!this.any('k_bounce', 0.25 + 0.5 * k, 1.15)) this.smp('bounce', 0.3 + 0.5 * k); }
@@ -2603,7 +2603,7 @@ class Game {
     else S.groan(Math.min(1, -K[0] + 0.2));
     const VO = { tide: ['vo_tide', 3], opptide: ['vo_opptide', 3], clutch: ['vo_clutch', 3], lead: ['vo_lead', 3] }[kind];
     if (VO) this.sfx.vo(VO[0], VO[1]); else if (kind === 'catch' && Math.random() < 0.45) this.sfx.vo('vo_catch', 1);
-    if (kind === 'tide') { this.popBrush('THE TIDE TURNS!', 'THE CROWD IS ON ITS FEET', '', 0.3, 1.8); this.ref('FINAL BOSS fights back'); }
+    if (kind === 'tide') { this.popBrush('THE TIDE TURNS!', 'THE CROWD IS ON ITS FEET', '', 0.3, 1.8); this.ref(HOMEN() + ' fights back'); }
     if (kind === 'opptide') { this.popBrush('UH OH...', this.opp.name + ' ' + teamIs(this.opp.name) + ' COMING BACK', 'lime', 0.3, 1.6); }
     if (kind === 'clutch') this.popBrush('CLUTCH!', 'LAST ONE STANDING', '', 0.3, 1.6);
     if (big && K[0] > 0 && !this.rm) this.flash(0.12);
@@ -2746,7 +2746,7 @@ class Game {
     this.makeOppTeam(); this.all.push(...this.teams[1]);
     this.oppStyle = this.opts.oppStyle && OPP_STYLES[this.opts.oppStyle] ? this.opts.oppStyle : (this.opp.style && OPP_STYLES[this.opp.style] ? this.opp.style : 'glitches');
     this.assignRatings();
-    this.tactic = [TACTICS.finalboss, Object.assign({}, TACTICS[this.oppStyle] || TACTICS.glitches, this.opp.tactic || {})];
+    this.tactic = [this.scTactic(), Object.assign({}, TACTICS[this.oppStyle] || TACTICS.glitches, this.opp.tactic || {})];
     this.coach = [{}, {}];
     this.footTex = radialTex([[0, 'rgba(255,255,255,0)'], [0.5, 'rgba(255,255,255,0.08)'], [0.78, 'rgba(255,255,255,0.75)'], [0.9, 'rgba(255,255,255,0.25)'], [1, 'rgba(255,255,255,0)']]);
     this.ringTex = canvasTex(128, 128, (c) => { c.strokeStyle = '#fff'; c.lineWidth = 9; c.beginPath(); c.arc(64, 64, 50, 0, Math.PI * 2); c.stroke(); c.globalAlpha = 0.25; c.fillStyle = '#fff'; c.beginPath(); c.arc(64, 64, 46, 0, Math.PI * 2); c.fill(); });
@@ -2763,9 +2763,22 @@ class Game {
   }
   assignRatings() {
     const off = DIFF_OFF[this.opts.difficulty] || 0, st = OPP_STYLES[this.oppStyle] || OPP_STYLES.glitches;
-    for (const a of this.teams[0]) { const wr = WC.on && a.def && a.def.role ? WC_ROLES.find(r => r.role === a.def.role) : null; const s = wr ? Object.assign({ arch: wr.role.toLowerCase() }, wr.s) : (FB_STRENGTH[a.key] || {}); a.rt = Object.assign({}, FB_BASE, s); a.arch = s.arch || 'balanced'; delete a.rt.arch; }
+    const SW = !WC.on && !scFB() ? wkTeam(SC.team) : null;
+    if (SW) for (const a of this.teams[0]) {
+      // playing as a weekend team: that team's own ratings (teams.json, captain from brt), no round offset, no AI-only abilities on the human's side
+      const src = a.def && a.def.scCaptain ? SW.brt : SW.rt; a.rt = {};
+      for (const k in BOSS_RT) a.rt[k] = Math.min(clampR(src[k] + (a.def && a.def.scCaptain ? 0 : (hash01(a.key + k) - 0.5) * 0.12)), BOSS_RT[k] - 0.04);
+      a.arch = a.def && a.def.scCaptain ? 'captain' : (a.rt.power >= 0.84 ? 'power arm' : (a.rt.catch >= 0.7 ? 'catcher' : 'scrapper'));
+    }
+    if (!SW) for (const a of this.teams[0]) { const wr = WC.on && a.def && a.def.role ? WC_ROLES.find(r => r.role === a.def.role) : null; const s = wr ? Object.assign({ arch: wr.role.toLowerCase() }, wr.s) : (FB_STRENGTH[a.key] || {}); a.rt = Object.assign({}, FB_BASE, s); a.arch = s.arch || 'balanced'; delete a.rt.arch; }
     for (const a of this.teams[1]) {
       const W = this.opp.wk && this.opp.id !== 'glitches' ? this.opp.wk : null;
+      if (W && W.fb) {
+        // FINAL BOSS as an opponent: its real strength-forward profiles (FB_STRENGTH), a little under full strength, never above the GLITCH KING
+        const s0 = FB_STRENGTH[a.key] || {}; a.rt = {};
+        for (const k in BOSS_RT) a.rt[k] = Math.min(clampR((s0[k] != null ? s0[k] : FB_BASE[k]) - 0.05 + off * 0.5), BOSS_RT[k] - 0.04);
+        a.arch = s0.arch || 'all-rounder'; continue;
+      }
       if (W) {
         // weekend team: its own ratings (teams.json), a per-round offset (WK_OFF, tuned by simulation), never above the GLITCH KING
         const wo = (WK_OFF[W.rank] || 0) + off * 0.5, src = a.boss ? W.brt : W.rt; a.rt = {};
@@ -2858,14 +2871,14 @@ class Game {
   showVS() {
     const t0 = this.teams[0], t1 = this.teams[1];
     if (WC.on) return this.wcShowVS();
-    this.$.vs.innerHTML = `<div class="fbg-vsp l"><small>${esc(this.look.name || '')}</small><h3>FINAL BOSS</h3><ul class="two">${t0.map(a => `<li${a === this.user ? ' class="me"' : ''}><span>#${a.num}</span>${a.name}</li>`).join('')}</ul></div>
+    this.$.vs.innerHTML = `<div class="fbg-vsp l"><small>${esc(this.look.name || '')}</small><h3>${esc(HOMEN())}</h3><ul class="two">${t0.map(a => `<li${a === this.user ? ' class="me"' : ''}><span>#${a.num}</span>${a.name}</li>`).join('')}</ul></div>
       <div class="fbg-vsp r${!this.wkMatch && this.quickOppId ? ' qd' : ''}"><small>${this.wkMatch ? esc(this.wkMatch.label) : (this.quickOppId ? 'QUICK DRAW' : 'Boss team')}</small><h3>${this.opp.name}</h3>${!this.wkMatch && this.quickOppId ? `<p class="fbg-vswho">${esc((this.opp.wk && this.opp.wk.who) || (this.opp.id && this.opp.id !== 'glitches' ? '' : 'Scrappy and chaotic: big arms, wandering eyes.'))}</p>` : ''}<ul class="two">${t1.map(a => `<li>${a.name}<span>#${a.num}</span></li>`).join('')}</ul></div><div class="fbg-vsx">VS</div>`;
     this.$.vs.hidden = false;
-    if (this.opp.wk && this.opp.id !== 'glitches' && !this.opp.wk.nat) { const id = this.opp.id; setTimeout(() => { if (this.phase === 'intro' && this.opp.id === id) this.sfx.vo('intro_' + id + '_1', 4); }, 1400); }
+    if (this.opp.wk && this.opp.id !== 'glitches' && !this.opp.wk.nat && !this.opp.wk.fb) { const id = this.opp.id; setTimeout(() => { if (this.phase === 'intro' && this.opp.id === id) this.sfx.vo('intro_' + id + '_1', 4); }, 1400); }
   }
   startBrief() {
     if (this.gameNo % 2 === 1) this.preloadFact();
-    if (this.opp.wk && this.opp.id !== 'glitches' && !this.opp.wk.nat && this.gameNo === 3) this.sfx.vo('intro_' + this.opp.id + '_2', 2);
+    if (this.opp.wk && this.opp.id !== 'glitches' && !this.opp.wk.nat && !this.opp.wk.fb && this.gameNo === 3) this.sfx.vo('intro_' + this.opp.id + '_2', 2);
     if (this.factWanted()) { this.phase = 'brief'; this.$.vs.hidden = true; return this.startFact(); }
     if (WC.on) return this.wcBrief();   // a Fun Fabulous Fact instead of the rules flash on games 2, 4, 6
     // the rules card before every game: what to do on GO, how you get out, and the controls
@@ -2878,7 +2891,7 @@ class Game {
     const ctl = touch ? 'Left pad moves (flick to dash). <b>THROW</b>, <b>CATCH</b> (hold to duck), <b>JUMP</b>, <b>PASS</b>.'
       : '<span class="fbg-kbd">Arrows</span>/<span class="fbg-kbd">WASD</span> move, double-tap to dash. <span class="fbg-kbd">J</span>' + (this.native ? '/<span class="fbg-kbd">Left click</span>' : '') + ' throw, <span class="fbg-kbd">K</span>' + (this.native ? '/<span class="fbg-kbd">Right click</span>' : '') + ' catch (hold to duck), <span class="fbg-kbd">L</span> jump, <span class="fbg-kbd">Shift</span> or <span class="fbg-kbd">E</span> pass, <span class="fbg-kbd">Q</span> switch.';
     this.$.vs.innerHTML = `<div class="fbg-rps fbg-brief" role="dialog" aria-label="${title} rules"><h3>${title}</h3>
-      <p class="fbg-bwho">${this.lastCtl < 0 ? 'Ro-sham-bo decides who rushes the 3 balls. After that, the 3 balls alternate every game.' : (this.lastCtl === 1 ? 'FINAL BOSS rushes the 3 balls on its right this game. ' + this.opp.name + ' rush the 2 on theirs.' : '' + this.opp.name + ' rush the 3 balls on their right this game. FINAL BOSS rushes the 2 on its right.')}</p>
+      <p class="fbg-bwho">${this.lastCtl < 0 ? 'Ro-sham-bo decides who rushes the 3 balls. After that, the 3 balls alternate every game.' : (this.lastCtl === 1 ? HOMEN() + ' rushes the 3 balls on its right this game. ' + this.opp.name + ' rush the 2 on theirs.' : '' + this.opp.name + ' rush the 3 balls on their right this game. FINAL BOSS rushes the 2 on its right.')}</p>
       <p>Out by a live ball, a caught throw, or crossing the center or a side line. Clear the other team to win the game.</p>
       <ul class="fbg-rules">${rules.map(r => `<li>${ruleIcon(r[0])}<b>${r[1]}</b><span>${r[2]}</span></li>`).join('')}</ul>
       <p class="fbg-bctl">${ctl}</p>
@@ -2905,7 +2918,7 @@ class Game {
     const w = 1 - this.lastCtl; this.rpsWinner = w;
     this.$.vs.hidden = true; this.placeRushBalls(w);
     this.phase = 'lineup'; this.lineT = 0;
-    this.popCenter('READY', 'big', 0.45, 0.75); this.sfx.vo('vo_ready', 2); this.ref((w === 0 ? 'FINAL BOSS' : '' + this.opp.name + '') + ' has the 3 balls. Rush only your right'); this.showLanes(true);
+    this.popCenter('READY', 'big', 0.45, 0.75); this.sfx.vo('vo_ready', 2); this.ref((w === 0 ? HOMEN() : '' + this.opp.name + '') + ' has the 3 balls. Rush only your right'); this.showLanes(true);
   }
   startRPS() {
     this.sfx.vo('vo_rps', 2);
@@ -2933,7 +2946,7 @@ class Game {
       this.$.vs.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', +b.dataset.r === this.rpsPick));
       const w = this.rpsPick === this.rpsCPU ? -1 : ((this.rpsPick - this.rpsCPU + 3) % 3 === 1 ? 0 : 1);
       this.rpsWinner = w;
-      if (r) r.innerHTML = `You: <b>${names[this.rpsPick]}</b>. ${this.opp.short}: <b>${names[this.rpsCPU]}</b>. ${w < 0 ? 'Tie, go again.' : (w === 0 ? 'FINAL BOSS gets 3 balls.' : '' + this.opp.name + ' get 3 balls.')}`;
+      if (r) r.innerHTML = `You: <b>${names[this.rpsPick]}</b>. ${this.opp.short}: <b>${names[this.rpsCPU]}</b>. ${w < 0 ? 'Tie, go again.' : (w === 0 ? HOMEN() + ' gets 3 balls.' : '' + this.opp.name + ' get 3 balls.')}`;
       this.sfx.catch();
     }
     if (this.rpsCPU != null && this.rpsT - this.rpsDone > (this.rpsWinner < 0 ? 50 : 70)) {
@@ -3072,7 +3085,7 @@ class Game {
     if (this.pm && !this.pm.seen) return this.showPost();
     let wkLine = '';
     if (wk && w) {
-      wkLine = w.done ? (w.done.champion ? 'CHAMPIONS! FINAL BOSS wins the weekend.' : w.done.why) : (n ? 'Next: ' + n.label.toLowerCase().replace(/^\w/, c => c.toUpperCase()) + ' against ' + wkTeam(n.opp).name + '.' : '');
+      wkLine = w.done ? (w.done.champion ? 'CHAMPIONS! ' + HOMEN() + ' wins the weekend.' : w.done.why) : (n ? 'Next: ' + n.label.toLowerCase().replace(/^\w/, c => c.toUpperCase()) + ' against ' + wkTeam(n.opp).name + '.' : '');
       const sunN = w.fb.filter(x => x.day === 'sun').length;
       const vo = w.done ? (w.done.champion ? 'vo_wk_champ' : 'vo_wk_over') : (n && n.comeback ? 'vo_wk_comeback' : (w.sun && w.sun.reset && n && n.step === 4 ? 'vo_wk_reset' : (n && n.day === 'sun' && sunN === 0 ? 'vo_wk_through' : (n && n.step === 3 ? 'vo_wk_winners' : (n && n.step === 4 ? 'vo_wk_grand' : '')))));
       if (vo) { this.sfx.loadOne(vo, this.sfx.base + vo + '.mp3'); setTimeout(() => { if (this.phase === 'result' || this.phase === 'title') this.sfx.vo(vo, 4); }, 1300); }
@@ -3093,6 +3106,7 @@ class Game {
   showTitle() {
     if (this.opts.worlds) return this.wcShowBoard();   // worlds/ page (opts.worlds): the World Championships board is the home screen; Sin City never shows
     if (WC.on) this.wcExit();
+    if (!this.scInit) { this.scInit = true; const sv = scLoad(); if (sv !== SC.team) this.scApply(sv); else this.scChrome(); }   // the saved Sin City team (FINAL BOSS by default)
     this.phase = 'title'; this.wkView = false; this.$.card.classList.remove('is-wk');
     const touch = this.root.classList.contains('has-touch');
     const how = touch
@@ -3106,7 +3120,8 @@ class Game {
       ['head', 'No headshots', 'a standing headshot puts the thrower out'], ['clock', RULES.control + ' s control', TAC2_MAJ() + '+ on your side, held or loose. ' + (TAC2_MAJ() - 1) + ' resets it. At 0, all ' + RULES.balls + ' go over'], ['back', 'Back line only', 'leave only out the back, 10 s to return']];
     this.$.card.classList.remove('is-picker'); this.$.ov.classList.remove('picker');
     this.sfx.music('music_menu');
-    this.$.card.innerHTML = `${this.edChip()}
+    const sct = wkTeam(SC.team);
+    this.$.card.innerHTML = `${this.edChip()}<div class="fbg-wc-as fbg-sc-as"><span class="fbg-wc-as-l">Playing as</span><button type="button" class="fbg-wc-asb fbg-sc-asb" aria-haspopup="dialog" aria-label="Playing as ${esc(sct.name)}. Change team"><span class="fbg-sc-cr">${sct.crest}</span><b>${esc(sct.short)}</b><span aria-hidden="true">·</span><u>Change</u></button></div>
       <h2>BOSS <em>RUSH</em></h2>
       <p>Sin City style, arcade format: 8 on 8, ${RULES.balls} balls, no sting. Most games in 3 minutes wins.</p>
       <ul class="fbg-rules">${rules.map(r => `<li>${ruleIcon(r[0])}<b>${r[1]}</b><span>${r[2]}</span></li>`).join('')}</ul>
@@ -3117,9 +3132,10 @@ class Game {
       </details>
       <ol class="fbg-how">${how}</ol>
       <div class="fbg-lineup"><h3>PICK YOUR PLAYER</h3><div class="fbg-pool"></div></div>
-      ${this.settingsHTML()}<div class="fbg-row"><button class="fbg-btn fbg-go fbg-wkb" type="button">${(() => { const w = wkLoad(); return w && !w.done && w.fb.length ? 'CONTINUE WEEKEND' : 'SIN CITY WEEKEND'; })()}</button><button class="fbg-btn fbg-wcb" type="button">${(() => { const t = wcLoad(); return t && !t.done && t.me.length ? 'CONTINUE WORLDS' : 'WORLD CHAMPIONS'; })()}</button><button class="fbg-btn ghost fbg-quick" type="button">Quick match</button><button class="fbg-btn ghost fbg-staffb" type="button">Thank you, Staff</button><button class="fbg-btn ghost fbg-snd" type="button">${this.sfx.on ? 'Sound on' : 'Sound off'}</button></div>
+      ${this.settingsHTML()}<div class="fbg-row"><button class="fbg-btn fbg-go fbg-wkb" type="button">${(() => { const w = wkLoad(); return w && !w.done && w.fb.length && w.me === SC.team ? 'CONTINUE WEEKEND' : 'SIN CITY WEEKEND'; })()}</button><button class="fbg-btn fbg-wcb" type="button">${(() => { const t = wcLoad(); return t && !t.done && t.me.length ? 'CONTINUE WORLDS' : 'WORLD CHAMPIONS'; })()}</button><button class="fbg-btn ghost fbg-quick" type="button">Quick match</button><button class="fbg-btn ghost fbg-staffb" type="button">Thank you, Staff</button><button class="fbg-btn ghost fbg-snd" type="button">${this.sfx.on ? 'Sound on' : 'Sound off'}</button></div>
       <p class="fbg-wkp">World Champions: play as any nation at the Bangkok 2026 World Championships (Team USA by default), against real nations and the WDBF 2026 Foam and Cloth rules. Sin City Weekend: Saturday pools, then Sunday double elimination against 16 fabulous teams. Quick match: one match against a team drawn at random from all ${QUICK_POOL().length}.</p>`;
     this.renderPicker(); this.syncMenu(); this.bindEdChip('title');
+    { const cb = this.$.card.querySelector('.fbg-sc-asb'); if (cb) cb.addEventListener('click', () => { this.sfx.ui('select'); this.scTeamSheet(); }); }
     // Gordon 10/26: Sin City Weekend is the default; a quick match is one tap away
     this.$.card.querySelector('.fbg-wkb').addEventListener('click', () => { this.sfx.ui('select'); this.showBracket(); });
     this.$.card.querySelector('.fbg-quick').addEventListener('click', () => { this.wkMatch = null; this.quickDraw(); this.start(); });
@@ -3212,7 +3228,7 @@ class Game {
   }
   renderPicker() {
     const pool = this.$.card.querySelector('.fbg-pool'); if (!pool) return;
-    pool.innerHTML = ROSTER.map(r => { const nm = r.label || r.key; const sub = r.open ? (r.label === 'YOU' ? 'open slot' : '#' + r.num + ' new') : (r.key === 'FIORE' ? '#1 coach' : '#' + r.num); return `<button class="fbg-pick${nm.length > 9 ? ' long' : ''}${r.open ? ' open' : ''}" type="button" aria-pressed="${r.key === this.controlKey}" data-k="${r.key}">${esc(nm)}<small>${sub}${r.key === this.controlKey ? ' you' : ''}</small></button>`; }).join('');
+    pool.innerHTML = scHomeDefs(SC.team).map(r => { const nm = r.label || r.key; const sub = r.open ? (r.label === 'YOU' ? 'open slot' : '#' + r.num + ' new') : (r.key === 'FIORE' && scFB() ? '#1 coach' : (r.scCaptain ? '#' + r.num + ' captain' : '#' + r.num)); return `<button class="fbg-pick${nm.length > 9 ? ' long' : ''}${r.open ? ' open' : ''}" type="button" aria-pressed="${r.key === this.controlKey}" data-k="${r.key}">${esc(nm)}<small>${sub}${r.key === this.controlKey ? ' you' : ''}</small></button>`; }).join('');
     this.renderYouEditor();
     pool.querySelectorAll('.fbg-pick').forEach(b => b.addEventListener('click', () => {
       this.controlKey = b.dataset.k; this.user = this.teams[0].find(a => a.key === this.controlKey); this.renderPicker();
@@ -3457,14 +3473,16 @@ class Game {
     clearTimeout(this.coachTO); this.coachTO = setTimeout(() => el.classList.remove('on'), 2600);
     this.qaLog('coach', { label });
   }
-  smartTactic() {
+  scTactic() { return WC.on || scFB() ? TACTICS.finalboss : Object.assign({}, TACTICS.finalboss, (wkTeam(SC.team) || {}).w || {}); }   // a picked weekend team plays its own style
+  fbTeam() { return WC.on ? 0 : (scFB() ? 0 : (this.opp && this.opp.id === 'finalboss' ? 1 : -1)); }
+  smartTactic(t = 0) {
     // FINAL BOSS is the best-coached team: it reads the ball count, the clock, the score and how the other team plays
-    const o = this.tactic[1], foes = this.inPlayers(1), aw = foes.length ? foes.reduce((s, f) => s + (f.rt || FB_BASE).aware, 0) / foes.length : 0.6;
-    const behind = this.points[0] < this.points[1], late = !this.ot && this.clock < 60;
+    const o = this.tactic[1 - t], foes = this.inPlayers(1 - t), aw = foes.length ? foes.reduce((s, f) => s + (f.rt || FB_BASE).aware, 0) / foes.length : 0.6;
+    const behind = this.points[t] < this.points[1 - t], late = !this.ot && this.clock < 60;
     return Object.assign({}, TACTICS.finalboss, {
       patience: Math.max(0.05, 0.12 + 0.3 * (1 - o.patience) - (behind && late ? 0.2 : 0)),   // wait out an aggressive team a little; press when behind late
       fake: Math.min(0.9, aw),                                                          // fakes only bait players who watch
-      push: 0.8, flank: 0.6, calls: 0.5, lastBall: this.liveCount(0) <= 2 ? 0.4 : 0.9,
+      push: 0.8, flank: 0.6, calls: 0.5, lastBall: this.liveCount(t) <= 2 ? 0.4 : 0.9,
     });
   }
   coachTick(t) {
@@ -3474,7 +3492,7 @@ class Game {
     const C = this.coach[t], T = this.tactic[t];
     const holders = this.inPlayers(t).filter(a => a.held && a.held.cleared && a.oob === 0), n = holders.length;
     if (n !== C.n) {
-      if (t === 0) this.tactic[0] = this.smartTactic();
+      if (t === this.fbTeam()) this.tactic[t] = this.smartTactic(t);   // FINAL BOSS is the best-coached team, on either side
       if ((C.n || 0) === 0 && n >= 1) { C.patient = Math.random() < T.patience; C.lastHold = Math.random() < T.lastBall; C.flankLeft = Math.random() < T.flank ? 2 : 0; C.callAt = Math.random() < T.calls ? this.frame + 40 + ((Math.random() * 70) | 0) : 0; if (n === 1) this.awStat('oneBallPoss' + t); }
       if (n === 1 && (C.n || 0) > 1) this.awStat('oneBallPoss' + t);
       C.n = n; if (n === 0) C.flankLeft = 0;
@@ -4502,7 +4520,7 @@ class Game {
     if (!WC.on && maj >= 0) {
       this.ctlT += DT; const left = Math.max(0, Math.ceil(RULES.control - this.ctlT));
       if (left !== this.lastCtlSec) {
-        this.lastCtlSec = left; this.$.ctl.hidden = false; this.$.ctl.className = 'fbg-ctl t' + maj; this.$.ctl.innerHTML = `${maj === 0 ? 'FINAL BOSS' : '' + this.opp.short + ''} BALL CONTROL <b>${left}</b>`;
+        this.lastCtlSec = left; this.$.ctl.hidden = false; this.$.ctl.className = 'fbg-ctl t' + maj; this.$.ctl.innerHTML = `${maj === 0 ? esc(HOMEN()) : '' + this.opp.short + ''} BALL CONTROL <b>${left}</b>`;
         // 10 to 4 counts quietly on the HUD chip; 3, 2, 1 get the big brand numeral, the announcer and a rising tick
         if (left <= 3 && left > 0) this.ctlCountdown(left, maj);
       }
@@ -4575,7 +4593,7 @@ class Game {
     const after = this.points[0] - this.points[1];
     this.phase = 'gameover'; this.gameEndT = 0;
     if (WC.on) this.popBrush('SET!', (w === 0 ? WC.home.name : this.opp.short) + ' +' + WC.R.setWin + (WC.R.setWin > 1 ? ' POINTS' : ' POINT'), w === 0 ? '' : 'lime');
-    else this.popBrush('GAME!', w === 0 ? 'POINT FINAL BOSS' : 'POINT ' + this.opp.short, w === 0 ? '' : 'lime');
+    else this.popBrush('GAME!', w === 0 ? 'POINT ' + HOMEN() : 'POINT ' + this.opp.short, w === 0 ? '' : 'lime');
     if (before < 0 && after >= 0) { this.crowdReact('lead'); this.ref(after > 0 ? HOMEN() + ' takes the lead' : 'All square'); }
     else if (before > 0 && after <= 0) { this.crowdReact('opplead'); this.ref(after < 0 ? '' + this.opp.name + ' take the lead' : 'All square'); }
     else this.crowdReact(w === 0 ? 'gamewin' : 'gamelose');
@@ -4586,7 +4604,7 @@ class Game {
   timeUp() {
     this.popCenter('TIME! GAME VOID', 'big red'); this.sfx.buzz();
     const [p0, p1] = this.points;
-    if (p0 !== p1) return this.endMatch({ win: p0 > p1, time: true, msg: p0 > p1 ? `Time. FINAL BOSS takes the match, ${p0} games to ${p1}.` : `Time. ${this.opp.name} take it, ${p1} games to ${p0}.` });
+    if (p0 !== p1) return this.endMatch({ win: p0 > p1, time: true, msg: p0 > p1 ? `Time. ${HOMEN()} takes the match, ${p0} games to ${p1}.` : `Time. ${this.opp.name} take it, ${p1} games to ${p0}.` });
     // tied: overtime game, then sudden death
     this.ot = true; this.otClock = RULES.ot;
     this.phase = 'gameover'; this.gameEndT = 100; this.lastGameWinner = -1;
@@ -5080,8 +5098,8 @@ class Game {
       c.globalAlpha = 0.25; c.fillStyle = '#000'; for (let x = 0; x < w; x += 60) { c.beginPath(); c.moveTo(x, h); c.lineTo(x + 24, 0); c.lineTo(x + 38, 0); c.lineTo(x + 14, h); c.fill(); } c.globalAlpha = 1;
       c.textBaseline = 'middle'; c.textAlign = 'center'; c.font = font(54);
       const txt = (t, x, col, st) => { c.save(); c.translate(x, h / 2 + 3); c.transform(1, 0, -0.18, 1, 0, 0); c.lineWidth = 5; c.strokeStyle = st; c.strokeText(t, 0, 0); c.fillStyle = col; c.fillText(t, 0, 0); c.restore(); };
-      if (WC.on) { const tw = c.measureText(wcTeamName(ME())).width, mw = L * 0.86; if (tw > mw) c.font = font(Math.floor(54 * mw / tw)); }
-      txt(WC.on ? wcTeamName(ME()) : 'FINAL BOSS', L * 0.5, '#fff7e8', '#2a0a0a'); c.font = font(54); if (!WC.on) { crown(c, L * 0.18, h / 2 + 2, 16, '#ffc83d', '#3a1a00'); crown(c, L * 0.82, h / 2 + 2, 16, '#ffc83d', '#3a1a00'); }
+      { const tw = c.measureText(WC.on ? wcTeamName(ME()) : HOMEN()).width, mw = L * 0.86; if (tw > mw) c.font = font(Math.floor(54 * mw / tw)); }
+      txt(WC.on ? wcTeamName(ME()) : HOMEN(), L * 0.5, '#fff7e8', '#2a0a0a'); c.font = font(54); if (!WC.on && scFB()) { crown(c, L * 0.18, h / 2 + 2, 16, '#ffc83d', '#3a1a00'); crown(c, L * 0.82, h / 2 + 2, 16, '#ffc83d', '#3a1a00'); }
       c.font = font(40); txt(WC.on ? 'W O R L D S   2 0 2 6' : 'B O S S   R U S H', w / 2, vc ? '#7ff3ff' : '#d8d0e8', '#000');
       c.font = font(54); txt('' + this.opp.name + '', Rr + (w - Rr) * 0.5, vc ? '#7ff3ff' : shade(OPPC.sig, 0.35), '#0a1a02');
       for (const x of [Rr + (w - Rr) * 0.15, Rr + (w - Rr) * 0.85]) { if (OPPC.id === 'glitches') glitchGlyph(c, x, h / 2, 14, vc ? '#7ff3ff' : OPPC.sig); else if (this.tex.t1 && this.tex.t1.image) { c.save(); c.globalAlpha = 0.9; try { c.drawImage(this.tex.t1.image, x - 22, h / 2 - 22, 44, 44); } catch (e) { } c.restore(); } }
@@ -5164,16 +5182,40 @@ const FIORE_STEPS = [
 const JAKE_LINES = ['Big respect for every player. Let\'s keep it kind!', 'Win or lose, there\'s room for a fresh start.', 'Make room to celebrate each other.', 'Take a bow, take a breath, and bring kindness next round!'];
 const WK_KEY = 'fbg-weekend-v1';
 const SUN_ROUNDS = ['WINNERS ROUND 1', 'WINNERS QUARTERFINAL', 'WINNERS SEMIFINAL', 'WINNERS FINAL', 'GRAND FINAL'];
-function QUICK_POOL() { return ['glitches'].concat(WK_TEAMS.filter(t => tac2NonMale(t) >= 2).map(t => t.id)).filter(id => id !== 'finalboss'); }
+function QUICK_POOL() { return ['glitches'].concat(WK_TEAMS.filter(t => tac2NonMale(t) >= 2).map(t => t.id), SC.team === 'finalboss' ? [] : ['finalboss']).filter(id => id !== SC.team); }
+// ---- Sin City: play as any weekend team (Gordon 12/6: the same "Playing as" chip as World Champions; FINAL BOSS by default, zero taps).
+// The picked team is the home side: its roster, kit, crest, colors, signs and ratings (teams.json), never its AI-only abilities.
+// FINAL BOSS then joins the field as an opponent with its real roster (FIORE keeps her pixie). The Sin City RULES never change.
+const SC_KEY = 'fbg-sc-team-v1';
+const SC = { team: 'finalboss' };
+function scOK(id) { return id === 'finalboss' || WK_TEAMS.some(t => t.id === id); }
+function scLoad() { try { const v = localStorage.getItem(SC_KEY); return v && scOK(v) ? v : 'finalboss'; } catch (e) { return 'finalboss'; } }
+function scSave(id) { try { if (id === 'finalboss') localStorage.removeItem(SC_KEY); else localStorage.setItem(SC_KEY, id); } catch (e) { } }
+function scFB() { return SC.team === 'finalboss'; }
+// FINAL BOSS in the weekend team shape (as an opponent): the real roster, strength-forward lines only (FB_STRENGTH), no invented weakness.
+// The captain is BELLAMY (FB_STRENGTH: "calls the plays"); the open YOU slot does not travel.
+const FB_WK = { id: 'finalboss', fb: true, name: 'FINAL BOSS', short: 'FINAL BOSS', lvl: 'hard', rank: 13, pool: 'A', colors: LIGHTS_OUT.colors, sig: '#FFC93C', dark: '#14254F', shape: 'crown', crest: CREST_FB,
+  emblem: '<path d="M13 30V17l6 6 5-9 5 9 6-6v13z" fill="#FFC93C" stroke="#14254F" stroke-width="2" stroke-linejoin="round"/>',
+  who: 'Coach Nina Fiore\'s team, the best-coached team in the building.', scout: 'Reads the ball count, the clock and the score. Catches win games: expect them to answer every throw.',
+  weak: { stat: 'none', text: 'Captain BELLAMY calls the plays. No weakness on the board.' }, ab: [], signs: ['FINAL BOSS!', 'COACH NINA #1', 'CATCH = BACK IN'], taunt: '', w: TACTICS.finalboss,
+  get players() { return ROSTER.filter(r => !r.open && r.key !== 'BELLAMY').map(r => ({ key: r.key, num: r.num, skin: r.skin, build: r.build, shots: r.shots || SHOTS_BY[r.key] })); },
+  get boss() { const r = ROSTER.find(x => x.key === 'BELLAMY'); return { key: r.key, stage: 'CAPTAIN BELLAMY', num: r.num, skin: r.skin, build: r.build, shots: r.shots || SHOTS_BY[r.key] }; } };
+function scName(id) { return id === 'finalboss' ? 'FINAL BOSS' : ((wkTeam(id) || {}).short || 'FINAL BOSS'); }
+function scHomeDefs(id) {
+  // the home roster: FINAL BOSS's ROSTER, or the weekend team's captain and players (8, so nobody sits)
+  if (id === 'finalboss' || !wkTeam(id)) return ROSTER;
+  const t = wkTeam(id); return [t.boss].concat(t.players).map((p, i) => ({ key: p.key, num: p.num, skin: p.skin, build: p.build, shots: p.shots, look: p.look, role: p.role, label: p.key, scCaptain: i === 0 }));
+}
 function tac2Seeded(seed) { let x = (seed >>> 0) || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
-function wkTeam(id) { return id === 'glitches' ? GLITCHES_WK : (WK_TEAMS.find(t => t.id === id) || null); }
-function wkLoad() { try { const v = JSON.parse(localStorage.getItem(WK_KEY) || 'null'); return v && v.v === 1 && v.pools ? v : null; } catch (e) { return null; } }
+function wkTeam(id) { return id === 'glitches' ? GLITCHES_WK : (id === 'finalboss' ? FB_WK : (WK_TEAMS.find(t => t.id === id) || null)); }
+function wkLoad() { try { const v = JSON.parse(localStorage.getItem(WK_KEY) || 'null'); if (!(v && v.v === 1 && v.pools)) return null; if (!v.me) { v.me = 'finalboss'; v.mp = 'A'; } return v; } catch (e) { return null; } }   // runs from before the team chip are FINAL BOSS's
 function wkSave(w) { try { if (w) localStorage.setItem(WK_KEY, JSON.stringify(w)); else localStorage.removeItem(WK_KEY); } catch (e) { } }
 function seeded(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function wkPower(id) { if (id === 'finalboss') return 0.7; const t = wkTeam(id); if (!t || id === 'glitches') return 0.8; const r = t.rt; return (r.aware + r.catch + r.acc + r.power + r.foot + r.comp) / 6 + (WK_OFF[t.rank] || 0) + 0.004 * t.rank; }
 function oppFromWK(t) {
   // a weekend team becomes the engine's opponent shape; THE GLITCHES keep their visor, crown and phase two
   if (!t || t.id === 'glitches') return Object.assign({}, BOSS_TEAM, { id: 'glitches', wk: GLITCHES_WK, sig: '#a6f23a', dark: '#17131f', abilities: [], built: true });
+  if (t.id === 'finalboss') t = Object.assign({}, FB_WK, { wcKit: lightsOutKit(LIGHTS_OUT.colors, false), players: FB_WK.players, boss: FB_WK.boss });   // FINAL BOSS as an opponent: its Lights Out Day One kit
   return { id: t.id, wk: t, built: true, name: t.name, short: t.short, colors: t.colors, sig: t.sig, dark: t.dark, emblem: t.shape, style: null, tactic: null, abilities: [], visor: false, crown: false, p2: false,
     players: t.players.map(p => ({ key: p.key, num: p.num, skin: p.skin, build: p.build, shots: p.shots, look: p.look, role: p.role })),
     boss: { key: t.boss.key, stage: t.boss.stage, num: t.boss.num, skin: t.boss.skin, build: t.boss.build, shots: t.boss.shots, look: t.boss.look, role: t.boss.role } };
@@ -5297,7 +5339,7 @@ Object.assign(Game.prototype, {
     this.makeOppTeam(); for (const a of this.teams[1]) this.athleteExtras(a);
     this.all = this.teams[0].concat(this.teams[1]);
     this.oppStyle = 'glitches'; this.assignRatings();
-    this.tactic = [TACTICS.finalboss, Object.assign({}, TACTICS.glitches, this.opp.wk && this.opp.id !== 'glitches' ? this.opp.wk.w : {})];
+    this.tactic = [this.scTactic(), Object.assign({}, TACTICS.glitches, this.opp.wk && this.opp.id !== 'glitches' ? this.opp.wk.w : {})];
     this.applyOppLook(); this.applyLook(this.look); this.applyMode(this.mode);
     this.resetMatch(); if (this.phase === 'title') this.attract();
   },
@@ -5319,7 +5361,7 @@ Object.assign(Game.prototype, {
     RIM_T1.color.value.set(this.mode === 'vc' ? '#6ff3ff' : (glitch ? '#c8ff6a' : shade(OPPC.sig, 0.3)));
     this.buildAbilities();
     // lazy audio for this opponent: two intro calls and the ability tells
-    if (!glitch && !W.nat) { this.sfx.loadOne('intro_' + o.id + '_1', this.base + 'assets/weekend/audio/' + o.id + '-1.mp3'); this.sfx.loadOne('intro_' + o.id + '_2', this.base + 'assets/weekend/audio/' + o.id + '-2.mp3'); }
+    if (!glitch && !W.nat && !W.fb) { this.sfx.loadOne('intro_' + o.id + '_1', this.base + 'assets/weekend/audio/' + o.id + '-1.mp3'); this.sfx.loadOne('intro_' + o.id + '_2', this.base + 'assets/weekend/audio/' + o.id + '-2.mp3'); }
     for (const A of (W.ab || [])) this.sfx.loadOne(A.sfx, this.base + 'assets/audio/' + A.sfx + '.mp3');
     for (const n of ['crowd_fb_chant', 'crowd_handup', 'crowd_catch_build']) this.sfx.loadOne(n, this.sfx.base + n + '.mp3');
     if (this.signs) this.drawSigns();
@@ -5491,29 +5533,44 @@ Object.assign(Game.prototype, {
   },
   // ------------------------------------------------ Sin City Weekend: Saturday pools, Sunday double elimination, ending at THE GLITCHES
   wkNew() {
-    const seed = (Math.random() * 1e9) | 0, R = seeded(seed), P = WK_BRACKET.pools;
+    // the weekend from the picked team's side (me): it plays its own pool on Saturday (the seeded champions go straight to Sunday)
+    const seed = (Math.random() * 1e9) | 0, R = seeded(seed), P = WK_BRACKET.pools, me = SC.team;
     const pools = { A: ['finalboss'].concat(P.A), B: P.B.slice(), C: P.C.slice(), D: P.D.slice() }, games = {};
+    const mp = Object.keys(pools).find(k => pools[k].includes(me)) || 'seed';
     for (const p in pools) {
       games[p] = []; const ts = pools[p];
       for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) {
-        const a = ts[i], b = ts[j]; if (a === 'finalboss' || b === 'finalboss') continue;
+        const a = ts[i], b = ts[j]; if (a === me || b === me) continue;
         const pa = 1 / (1 + Math.exp(-(wkPower(a) - wkPower(b)) * 18)), aw = R() < pa, big = 2 + ((R() * 3) | 0), small = (R() * big) | 0;
         games[p].push({ a, b, w: aw ? a : b, s: aw ? [big, small] : [small, big] });
       }
     }
-    return { v: 1, seed, day: 'sat', pools, games, fb: [], sun: null, done: null };
+    const w = { v: 1, seed, me, mp, day: 'sat', pools, games, fb: [], sun: null, done: null };
+    if (mp === 'seed') this.wkSunday(w, null);   // the seeded team waits for Sunday: the pool winners come to it
+    return w;
+  },
+  wkSunday(w, st) {
+    // Sunday's path from the picked team's side: the other pools' winners, then the seeded champions, then THE GLITCHES;
+    // a loss sends it to Comeback Road against a runner-up (same shape as FINAL BOSS's original path: B1, C1, D1, seeded, GLITCHES)
+    st = st || {}; for (const p of ['A', 'B', 'C', 'D']) st[p] = st[p] || this.wkStand(w, p);
+    const others = ['A', 'B', 'C', 'D'].filter(p => p !== w.mp), seedMe = w.mp === 'seed';
+    const path = seedMe ? others.map(p => st[p][0].id).concat(['glitches']) : others.map(p => st[p][0].id).concat([WK_BRACKET.seeded, 'glitches']);
+    const mine = seedMe ? null : st[w.mp].slice(0, 2).map(r => r.id).find(id => id !== w.me);
+    const ru = seedMe ? others.map(p => st[p][1].id) : [st[others[1]][1].id, st[others[2]][1].id, mine, st[others[0]][1].id];
+    w.day = 'sun'; w.sun = { step: 0, losses: 0, reset: false, comeback: null, path, ru, poolPlace: seedMe ? 0 : st[w.mp].findIndex(r => r.id === w.me) + 1 };
   },
   wkStand(w, p) {
     const T = {}; for (const id of w.pools[p]) T[id] = { id, W: 0, L: 0, d: 0 };
     const add = (g) => { const [x, y] = g.s; T[g.a].d += x - y; T[g.b].d += y - x; if (g.w === g.a) { T[g.a].W++; T[g.b].L++; } else { T[g.b].W++; T[g.a].L++; } };
     for (const g of w.games[p]) add(g);
-    if (p === 'A') for (const r of w.fb.filter(r => r.day === 'sat')) add({ a: 'finalboss', b: r.opp, w: r.win ? 'finalboss' : r.opp, s: r.pts });
-    const h2h = (x, y) => { const gs = w.games[p].filter(g => (g.a === x && g.b === y) || (g.a === y && g.b === x)); if (p === 'A') for (const r of w.fb.filter(r => r.day === 'sat' && (r.opp === x || r.opp === y) && (x === 'finalboss' || y === 'finalboss'))) gs.push({ w: r.win ? 'finalboss' : r.opp }); return gs.length ? (gs[0].w === x ? -1 : 1) : 0; };
+    const me = w.me || 'finalboss', mp = w.mp || 'A';
+    if (p === mp) for (const r of w.fb.filter(r => r.day === 'sat')) add({ a: me, b: r.opp, w: r.win ? me : r.opp, s: r.pts });
+    const h2h = (x, y) => { const gs = w.games[p].filter(g => (g.a === x && g.b === y) || (g.a === y && g.b === x)); if (p === mp) for (const r of w.fb.filter(r => r.day === 'sat' && (r.opp === x || r.opp === y) && (x === me || y === me))) gs.push({ w: r.win ? me : r.opp }); return gs.length ? (gs[0].w === x ? -1 : 1) : 0; };
     return Object.values(T).sort((a, b) => b.W - a.W || b.d - a.d || h2h(a.id, b.id) || wkPower(b.id) - wkPower(a.id));
   },
   wkInfo(w) {
     w = w || this.wk; if (!w || w.done) return null;
-    if (w.day === 'sat') { const i = w.fb.length; return { day: 'sat', opp: w.pools.A[1 + i], label: `SATURDAY: POOL A, GAME ${i + 1} OF 3`, short: 'POOL A', i }; }
+    if (w.day === 'sat') { const i = w.fb.length, opps = w.pools[w.mp].filter(id => id !== w.me); return { day: 'sat', opp: opps[i], label: `SATURDAY: POOL ${w.mp}, GAME ${i + 1} OF ${opps.length}`, short: 'POOL ' + w.mp, i }; }
     const S = w.sun;
     if (S.comeback) return { day: 'sun', opp: S.comeback, label: 'SUNDAY: COMEBACK ROAD', short: 'COMEBACK ROAD', comeback: true };
     return { day: 'sun', opp: S.path[S.step], label: 'SUNDAY: ' + SUN_ROUNDS[S.step] + (S.reset ? ', BRACKET RESET' : ''), short: SUN_ROUNDS[S.step], step: S.step };
@@ -5522,19 +5579,16 @@ Object.assign(Game.prototype, {
     const w = this.wk, n = this.wkMatch; if (!w || !n || n.recorded) return; n.recorded = true;
     w.fb.push({ day: n.day, opp: n.opp, win: !!win, pts: pts.slice(), label: n.short });
     if (n.day === 'sat') {
-      if (w.fb.filter(r => r.day === 'sat').length >= 3) {
+      if (w.fb.filter(r => r.day === 'sat').length >= w.pools[w.mp].length - 1) {
         const st = {}; for (const p of ['A', 'B', 'C', 'D']) st[p] = this.wkStand(w, p);
-        const top = st.A.slice(0, 2).map(r => r.id), place = st.A.findIndex(r => r.id === 'finalboss') + 1;
-        if (!top.includes('finalboss')) { w.done = { champion: false, place, why: `FINAL BOSS finished ${ord(place)} in Pool A. Only the top 2 play on Sunday.` }; }
-        else {
-          const other = top.find(id => id !== 'finalboss');
-          w.day = 'sun'; w.sun = { step: 0, losses: 0, reset: false, comeback: null, path: [st.B[0].id, st.C[0].id, st.D[0].id, WK_BRACKET.seeded, 'glitches'], ru: [st.C[1].id, st.D[1].id, other, st.B[1].id], poolPlace: place };
-        }
+        const top = st[w.mp].slice(0, 2).map(r => r.id), place = st[w.mp].findIndex(r => r.id === w.me) + 1;
+        if (!top.includes(w.me)) { w.done = { champion: false, place, why: `${scName(w.me)} finished ${ord(place)} in Pool ${w.mp}. Only the top 2 play on Sunday.` }; }
+        else this.wkSunday(w, st);
       }
     } else {
       const S = w.sun;
-      if (S.comeback) { if (win) { S.comeback = null; S.step++; } else { S.losses++; w.done = { champion: false, place: [7, 5, 4, 3][Math.min(3, S.step)], why: 'Two Sunday losses end the weekend. FINAL BOSS fell on Comeback Road.' }; } }
-      else if (win) { if (S.step >= 4) w.done = { champion: true, place: 1, why: 'FINAL BOSS beat THE GLITCHES and the GLITCH KING.' }; else S.step++; }
+      if (S.comeback) { if (win) { S.comeback = null; S.step++; } else { S.losses++; w.done = { champion: false, place: [7, 5, 4, 3][Math.min(3, S.step)], why: `Two Sunday losses end the weekend. ${scName(w.me)} fell on Comeback Road.` }; } }
+      else if (win) { if (S.step >= 4) w.done = { champion: true, place: 1, why: `${scName(w.me)} beat THE GLITCHES and the GLITCH KING.` }; else S.step++; }
       else {
         S.losses++;
         if (S.step >= 4) { if (S.losses === 1) S.reset = true; else w.done = { champion: false, place: 2, why: 'The GLITCH KING keeps the crown, for now. Second place.' }; }
@@ -5544,29 +5598,30 @@ Object.assign(Game.prototype, {
     wkSave(w);
   },
   wkPoolHTML(w, p) {
-    const st = this.wkStand(w, p), name = (id) => id === 'finalboss' ? 'FINAL BOSS' : wkTeam(id).short;
-    const crest = (id) => id === 'finalboss' ? CREST_FB : wkTeam(id).crest;
-    return `<div class="fbg-wk-pool${p === 'A' ? ' mine' : ''}"><h4>POOL ${p}</h4><ol>${st.map((r, i) => `<li class="${r.id === 'finalboss' ? 'fb' : ''}${i < 2 ? ' adv' : ''}"><span class="fbg-wk-cr">${crest(r.id)}</span><b>${esc(name(r.id))}</b><i>${r.W} to ${r.L}</i></li>`).join('')}</ol></div>`;
+    const st = this.wkStand(w, p), name = (id) => wkTeam(id).short, crest = (id) => wkTeam(id).crest, me = w.me || 'finalboss';
+    return `<div class="fbg-wk-pool${p === (w.mp || 'A') ? ' mine' : ''}"><h4>POOL ${p}</h4><ol>${st.map((r, i) => `<li class="${r.id === me ? 'fb' : ''}${i < 2 ? ' adv' : ''}"><span class="fbg-wk-cr">${crest(r.id)}</span><b>${esc(name(r.id))}</b><i>${r.W} to ${r.L}</i></li>`).join('')}</ol></div>`;
   },
   showBracket() {
     // the weekend board: next opponent first (scouting, tells and counters), then Saturday pools and the Sunday path
     this.phase = 'title'; this.picking = false; this.wkView = true;
     if (!this.wk) this.wk = wkLoad();
+    if (this.wk && (this.wk.me || 'finalboss') !== SC.team) this.wk = null;   // a weekend belongs to the team that played it: a new pick starts a new weekend
     if (!this.wk) { this.wk = this.wkNew(); wkSave(this.wk); this.sfx.loadOne('vo_wk_welcome', this.sfx.base + 'vo_wk_welcome.mp3'); setTimeout(() => this.sfx.vo('vo_wk_welcome', 3), 600); }
     const w = this.wk, n = this.wkInfo(w), t = n ? wkTeam(n.opp) : null, art = this.base + 'assets/art/keyart-' + (this.native ? '1920' : '960') + '.jpg';
     this.sfx.music('music_weekend');
+    const oth = ['A', 'B', 'C', 'D'].filter(p => p !== w.mp);
     const sun = w.sun, round = (i) => { const id = sun ? sun.path[i] : (i === 3 ? WK_BRACKET.seeded : (i === 4 ? 'glitches' : null)), tm = id ? wkTeam(id) : null, res = sun ? w.fb.filter(r => r.day === 'sun' && r.opp === id) : [];
       const st = !sun ? 'tbd' : res.some(r => r.win) ? 'won' : (res.length ? 'lost' : (n && n.step === i && !n.comeback ? 'next' : (sun.step > i ? 'won' : 'up')));
-      return `<li class="${st}"><small>${SUN_ROUNDS[i]}</small><span class="fbg-wk-cr">${tm ? tm.crest : ''}</span><b>${tm ? esc(tm.short) : 'WINNER OF POOL ' + 'BCD'[i]}</b><em>${st === 'won' ? 'WON' : st === 'lost' ? 'LOST' : st === 'next' ? 'NEXT' : ''}</em></li>`; };
+      return `<li class="${st}"><small>${SUN_ROUNDS[i]}</small><span class="fbg-wk-cr">${tm ? tm.crest : ''}</span><b>${tm ? esc(tm.short) : 'WINNER OF POOL ' + oth[i]}</b><em>${st === 'won' ? 'WON' : st === 'lost' ? 'LOST' : st === 'next' ? 'NEXT' : ''}</em></li>`; };
     const crb = sun && (sun.comeback || w.fb.some(r => r.label === 'COMEBACK ROAD')) ? `<p class="fbg-wk-cb">Comeback Road: ${w.fb.filter(r => r.label === 'COMEBACK ROAD').map(r => `${esc(wkTeam(r.opp).short)} ${r.win ? 'won' : 'lost'}`).join(', ') || 'one more loss ends the weekend'}</p>` : '';
     let next = '';
     if (n && t) {
       const abl = t.ab.map(A => `<li><b>${esc(A.name)}</b><span>Tell: ${esc(A.tell)}</span><span>Counter: ${esc(A.counter)}</span></li>`).join('');
-      next = `<section class="fbg-wk-next"><div class="fbg-wk-crest">${t.id === 'glitches' ? `<span class="fbg-wk-svg">${CREST_GL}</span>` : `<img alt="${esc(t.name)} crest" src="${this.base}assets/weekend/crests/${t.id}-${this.native ? 512 : 256}.webp">`}</div>
+      next = `<section class="fbg-wk-next"><div class="fbg-wk-crest">${t.id === 'glitches' || t.fb ? `<span class="fbg-wk-svg">${t.fb ? CREST_FB : CREST_GL}</span>` : `<img alt="${esc(t.name)} crest" src="${this.base}assets/weekend/crests/${t.id}-${this.native ? 512 : 256}.webp">`}</div>
         <div class="fbg-wk-nt"><small>${n.label}</small><h3>${esc(t.name)}</h3><p>${esc(t.who)}</p><p class="fbg-wk-scout"><b>Scouting</b> ${esc(t.scout)}</p>${t.weak && t.weak.stat !== 'none' ? `<p class="fbg-wk-scout"><b>Weakness</b> ${esc(t.weak.text)}</p>` : `<p class="fbg-wk-scout"><b>Boss</b> ${esc(t.weak.text)}</p>`}
         ${abl ? `<details class="fbg-wk-ab"><summary>Abilities, tells and counters</summary><ul>${abl}</ul></details>` : ''}</div></section>`;
     } else if (w.done) {
-      next = `<section class="fbg-wk-next done${w.done.champion ? ' champ' : ''}"><div class="fbg-wk-crest"><img alt="" src="${this.base}assets/art/${w.done.champion ? 'trophy' : 'boss-ball'}-256.webp"></div><div class="fbg-wk-nt"><small>${w.done.champion ? 'SUNDAY: CHAMPIONS' : 'THE WEEKEND IS OVER'}</small><h3>${w.done.champion ? 'FINAL BOSS <em>WINS THE WEEKEND</em>' : 'FINAL BOSS: ' + ord(w.done.place) + ' PLACE'}</h3><p>${esc(w.done.why)}</p><p class="fbg-wk-scout">${w.fb.filter(r => r.win).length} wins, ${w.fb.filter(r => !r.win).length} losses this weekend. Hand up, walk it off, run it back.</p></div></section>`;
+      next = `<section class="fbg-wk-next done${w.done.champion ? ' champ' : ''}"><div class="fbg-wk-crest"><img alt="" src="${this.base}assets/art/${w.done.champion ? 'trophy' : 'boss-ball'}-256.webp"></div><div class="fbg-wk-nt"><small>${w.done.champion ? 'SUNDAY: CHAMPIONS' : 'THE WEEKEND IS OVER'}</small><h3>${w.done.champion ? esc(scName(w.me)) + ' <em>WINS THE WEEKEND</em>' : esc(scName(w.me)) + ': ' + ord(w.done.place) + ' PLACE'}</h3><p>${esc(w.done.why)}</p><p class="fbg-wk-scout">${w.fb.filter(r => r.win).length} wins, ${w.fb.filter(r => !r.win).length} losses this weekend. Hand up, walk it off, run it back.</p></div></section>`;
     }
     this.$.card.classList.remove('is-picker'); this.$.ov.classList.remove('picker'); this.$.card.classList.add('is-wk');
     this.$.card.innerHTML = `<div class="fbg-wk" style="--wk-art:url('${art}')">
@@ -5583,7 +5638,7 @@ Object.assign(Game.prototype, {
     q('.fbg-wk-back').addEventListener('click', () => { this.wkView = false; this.$.card.classList.remove('is-wk'); this.showTitle(); });
     this.$.ov.hidden = false;
     const go = q('.fbg-wk-go') || q('.fbg-wk-new'); try { go.focus({ preventScroll: true }); } catch (e) { }
-    if (t && t.id !== 'glitches') { this.sfx.loadOne('intro_' + t.id + '_1', this.base + 'assets/weekend/audio/' + t.id + '-1.mp3'); }
+    if (t && t.id !== 'glitches' && !t.fb) { this.sfx.loadOne('intro_' + t.id + '_1', this.base + 'assets/weekend/audio/' + t.id + '-1.mp3'); }
     if (sun && sun.step === 0 && !w.fb.some(r => r.day === 'sun') && !sun.said) { sun.said = true; wkSave(w); this.sfx.loadOne('vo_wk_sunday', this.sfx.base + 'vo_wk_sunday.mp3'); setTimeout(() => this.sfx.vo('vo_wk_sunday', 3), 700); }
   },
   startWeekendMatch() {
@@ -5657,7 +5712,7 @@ Object.assign(Game.prototype, {
     const ring = (text, r0, top) => { c.save(); c.translate(cx, cy); c.font = AF(900, 44); c.fillStyle = CREAM; c.textAlign = 'center'; c.textBaseline = 'middle'; const step = 0.105, a0 = (top ? -Math.PI / 2 : Math.PI / 2) - (text.length - 1) * step / 2 * (top ? 1 : -1);
       for (let i = 0; i < text.length; i++) { const a = a0 + i * step * (top ? 1 : -1); c.save(); c.rotate(a); c.translate(r0, 0); c.rotate(top ? Math.PI / 2 : -Math.PI / 2); c.fillText(text[i], 0, 0); c.restore(); } c.restore(); };
     if (this.chipBall && this.chipBall.complete && this.chipBall.naturalWidth) { const bw = 230, bh = bw * this.chipBall.naturalHeight / this.chipBall.naturalWidth; c.drawImage(this.chipBall, cx - bw / 2, cy - bh / 2 - 6, bw, bh); }
-    ring('FINAL BOSS', R - 132, true); ring('VEGAS ARCADE', R - 132, false);
+    ring(HOMEN().slice(0, 16), R - 132, true); ring('VEGAS ARCADE', R - 132, false);
     // headline stats
     const stat = (x, n, lab) => { c.textAlign = 'center'; c.fillStyle = GOLD; c.font = AF(900, 150); c.fillText(String(n), x, 840); c.fillStyle = CREAM; c.font = AF(800, 40); c.fillText(lab, x, 892); };
     c.textBaseline = 'alphabetic'; stat(300, s.saves || 0, 'SAVES'); stat(780, s.doubles || 0, 'DOUBLE OUTS');
@@ -6057,7 +6112,7 @@ Object.assign(Game.prototype, {
     this.sfx.wcChant(false); this.wcChantOn = false;
     Object.assign(RULES, WC.saved); WC.on = false; WC.home = null; WC.nat = null; WC.div = WC.fmt = WC.R = null; ATK = 3; HX = HX_FULL; HZ = HZ_FULL; this.wcCourtLines();
     this.wcMatch = null; this.wcS = null; this.noBlock = false;
-    this.wcSetHome(ROSTER);
+    this.wcSetHome(scHomeDefs(SC.team));
     this.rebuildBalls();
     this.setOpponent(null);
     this.applyLook(this.wcPrevLook || DEFAULT_LOOK); this.applyMode(this.wcPrevMode || 'fb');
@@ -6077,7 +6132,7 @@ Object.assign(Game.prototype, {
     // HUD name and crest, the coach card, the crowd's signs and the marquee follow the mode
     const tn = this.root.querySelector('.fbg-team.l .fbg-tname');
     const me = ME(), MN = WC_NAT[me];
-    if (tn) tn.innerHTML = on ? `<span class="fbg-crest">${wcTeam(me, WC.div).crest}</span><span>${esc(MN.code)}</span>` : `<span class="fbg-crest">${CREST_FB}</span><span>FINAL BOSS</span>`;
+    if (tn && on) tn.innerHTML = `<span class="fbg-crest">${wcTeam(me, WC.div).crest}</span><span>${esc(MN.code)}</span>`;   // off: scChrome
     // the bench card: NINA FIORE PLAYBOOK is Team USA's (approved name); any other nation reads PLAYBOOK
     const cl = this.root.querySelector('.fbg-coach > span'); if (cl) cl.textContent = on ? (me === 'usa' ? 'NINA FIORE PLAYBOOK' : 'PLAYBOOK') : (this.opts.worlds ? 'NINA FIORE PLAYBOOK' : 'COACH FIORE');
     this.root.classList.toggle('wc-on', on);
@@ -6093,6 +6148,67 @@ Object.assign(Game.prototype, {
     }
     if (this.ribbonTex) this.paintRibbon();
     this.paintCourt();
+    if (!on) this.scChrome();
+  },
+  // ---- Sin City: play as any weekend team (the "Playing as" chip on the title)
+  scApply(id) {
+    if (WC.on || !scOK(id)) return;
+    const was = SC.team, fb = id === 'finalboss', t = wkTeam(id); SC.team = id; scSave(id);
+    if (was === 'finalboss' && !fb) this.scFBLook = this.look;
+    if (this.opp && this.opp.id === id) this.setOpponent(null);   // you never play yourself
+    if (this.quickOppId === id) this.quickOppId = null;
+    this.applyLook(fb ? (this.scFBLook || DEFAULT_LOOK) : { id: 'sc-' + id, name: t.short, mode: this.mode, colors: t.colors });
+    this.wcSetHome(scHomeDefs(id));
+    this.tactic[0] = this.scTactic();
+    this.scChrome(); this.qaLog && this.qaLog('scTeam', { id });
+  },
+  scChrome() {
+    // the HUD name and crest, the bench card, the home crowd's signs and the ribbon follow the picked team
+    if (WC.on) return;
+    const id = SC.team, fb = id === 'finalboss', t = wkTeam(id);
+    const tn = this.root.querySelector('.fbg-team.l .fbg-tname'); if (tn) tn.innerHTML = `<span class="fbg-crest">${fb ? CREST_FB : t.crest}</span><span>${esc(HOMEN())}</span>`;
+    const cl = this.root.querySelector('.fbg-coach > span'); if (cl && !this.opts.worlds) cl.textContent = fb ? 'COACH FIORE' : 'PLAYBOOK';   // Coach Fiore coaches FINAL BOSS only
+    if (this.signs) {
+      const P = fb ? null : scHomeDefs(id), fbKeys = ROSTER.map(r => r.key);
+      this.signs.forEach((sg, i) => {
+        const d = SIGNS[i] || sg.def; let nd = d;
+        if (!fb) { const k = fbKeys.indexOf(d.who);
+          if (k >= 0) { const pl = P[k % P.length]; nd = Object.assign({}, d, { t: [pl.key + ' ' + pl.num, String(t.signs[k % t.signs.length] || t.short).toUpperCase()], who: pl.key }); }
+          else if (d.who === '*a1') nd = Object.assign({}, d, { t: [t.short] }); }
+        sg.def = nd;
+      });
+      ALLUDE_NOW = fb ? ALLUDE : ALLUDE.map(x => x.join(' ') === 'FINAL BOSS' ? [t.short] : x); MARQUEE_NOW = MARQUEE;
+      this.drawSigns(); this.drawBanner();
+    }
+    if (this.ribbonTex) this.paintRibbon();
+    this.paintCourt();
+  },
+  scTeamSheet() {
+    // the team sheet: all 17 Sin City teams as crest tiles, grouped by their weekend pool; one tap picks and closes.
+    // The same modal dialog as the nation sheet (focus in and kept in, Escape or the backdrop closes, focus back on the chip, contained scroll).
+    this.wcSheetClose(true);
+    const P = WK_BRACKET.pools, cur = SC.team, groups = [['POOL A', ['finalboss'].concat(P.A)], ['POOL B', P.B], ['POOL C', P.C], ['POOL D', P.D], ['SEEDED: THE DEFENDING CHAMPIONS', [WK_BRACKET.seeded]]];
+    const tile = (id) => { const t = wkTeam(id); return `<button type="button" class="fbg-wc-tile fbg-sc-tile${id === cur ? ' on' : ''}" data-team="${id}" aria-pressed="${id === cur}"><span class="fbg-sc-cr">${t.crest}</span><b>${esc(t.short)}</b><small>${id === 'finalboss' ? 'COACH NINA' : esc(t.lvl.toUpperCase())}</small></button>`; };
+    const w = wkLoad(), busy = w && !w.done && w.fb.length && w.me === cur;
+    const el = document.createElement('div'); el.className = 'fbg-wc-sheet fbg-sc-sheet';
+    el.innerHTML = `<div class="fbg-wc-sh-bg" data-close="1"></div><div class="fbg-wc-sh-in" role="dialog" aria-modal="true" aria-labelledby="fbg-sc-sh-h">
+      <header class="fbg-wc-sh-hd"><h3 id="fbg-sc-sh-h">PLAY AS <small>SIN CITY WEEKEND</small></h3><button type="button" class="fbg-btn ghost fbg-wc-sh-x" data-close="1">Close</button></header>
+      <div class="fbg-wc-sh-list">${groups.map((g, i) => `<section class="fbg-wc-sh-g${g[1].includes(cur) ? ' mine' : ''}" role="group" aria-labelledby="fbg-sc-sh-g${i}"><h4 id="fbg-sc-sh-g${i}">${esc(g[0])}</h4><div class="fbg-wc-tiles">${g[1].map(tile).join('')}</div></section>`).join('')}
+      <p class="fbg-wk-note">${busy ? 'A new team starts a new weekend. ' : ''}Your team plays with its own roster, kit and ratings; the rules never change. FINAL BOSS joins the field when you pick another team.</p></div></div>`;
+    this.root.appendChild(el); this.wcSheet = el;
+    el.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-close],.fbg-sc-tile'); if (!t) return;
+      if (t.dataset.close) return this.wcSheetClose();
+      this.sfx.ui('select'); this.wcSheetClose(true); if (t.dataset.team !== SC.team) { this.scApply(t.dataset.team); this.wk = null; }
+      this.showTitle(); const b = this.$.card.querySelector('.fbg-sc-asb'); try { b.focus({ preventScroll: true }); } catch (e2) { }
+    });
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return this.wcSheetClose(); }
+      if (e.key !== 'Tab') return;
+      const f = [...el.querySelectorAll('button')], i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    });
+    const first = el.querySelector('.fbg-sc-tile.on') || el.querySelector('.fbg-sc-tile'); try { first.focus(); } catch (e) { }
   },
   wcSetHome(defs) {
     // swap the whole home team (Team USA for World Champions, FINAL BOSS otherwise), like setOpponent does for the other side
@@ -6104,7 +6220,7 @@ Object.assign(Game.prototype, {
     this.teams[0] = defs.map(def => { const a = new Athlete(this, def, 0); a.drawKit(kit); return a; });
     for (const a of this.teams[0]) this.athleteExtras(a);
     this.all = this.teams[0].concat(this.teams[1]);
-    this.controlKey = WC.on ? defs[0].key : (rosterKey(this.opts.player) || rosterKey(this.opts.control) || 'BELLAMY');
+    this.controlKey = WC.on || defs !== ROSTER ? defs[0].key : (rosterKey(this.opts.player) || rosterKey(this.opts.control) || 'BELLAMY');
     this.assignRatings(); this.resetMatch();
   },
   rebuildBalls() {
