@@ -856,3 +856,69 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 .fbg-root.has-touch .fbg-touch > .fbg-tb.callb{display:flex; position:absolute; align-items:center; justify-content:center; left:calc(14px + var(--sl,0px)); bottom:calc(98px + var(--sb,0px)); width:58px; height:44px; padding:0; font:800 11px/1 var(--fbg-ui); letter-spacing:.04em; color:var(--fbg-cream); background:rgba(14,11,22,.72); box-shadow:inset 0 0 0 2px var(--fbg-cream); clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%); border-radius:0; z-index:2}
 .fbg-root.is-mobile.has-touch .fbg-touch > .fbg-tb.callb{left:auto; right:calc(172px + var(--sr)); bottom:calc(204px + var(--sb)); width:56px; height:40px; font-size:10px}
 .fbg-root.is-mobile.has-touch.is-narrow .fbg-touch > .fbg-tb.callb{right:calc(92px + var(--sr)); bottom:calc(232px + var(--sb))}
+
+/* ---- World Champions (Bangkok 2026): division picker, board, walkout roles, No-Blocking, the medal ceremony ---- */
+.fbg-wc .fbg-wk-h{border-bottom-color:#B31942; box-shadow:0 2px 0 #0A3161}
+.fbg-wc-divs{padding:14px 20px 16px}
+.fbg-wc-divs h3{font:900 15px/1 Archivo,'Arial Black',sans-serif; font-stretch:125%; color:var(--fbg-pg); margin:0 0 10px}
+.fbg-wc-dgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+.fbg-wc-div{all:unset; box-sizing:border-box; cursor:pointer; display:grid; gap:6px; align-content:start; padding:12px; background:#18141F; box-shadow:inset 0 0 0 2px #2A2233; transition:transform .12s, box-shadow .12s; color:var(--fbg-cream)}
+.fbg-wc-div:hover, .fbg-wc-div:focus-visible{transform:translateY(-2px); box-shadow:inset 0 0 0 2px var(--fbg-pg), 0 6px 0 #0A3161}
+.fbg-wc-div:active{transform:translateY(1px) scale(.99)}
+.fbg-wc-div b{font:900 20px/1 Archivo,'Arial Black',sans-serif; font-stretch:125%; color:var(--fbg-cream)}
+.fbg-wc-div small{font-size:12px; color:var(--fbg-ash); line-height:1.3}
+.fbg-wc-div em{font-style:normal; font-size:12px; color:var(--fbg-pg)}
+.fbg-wc-crests{display:flex; gap:3px; flex-wrap:wrap}
+.fbg-wc-chips{display:flex; gap:4px; flex-wrap:wrap}
+.fbg-wc-chip{font-style:normal; font:700 11px/1 var(--fbg-ui); padding:4px 6px; background:#0A3161; color:#fff; box-shadow:inset 0 -2px 0 #B31942}
+.fbg-wc-next.gold{background:radial-gradient(ellipse at 15% 40%,rgba(255,201,60,.22),transparent 60%)}
+.fbg-wc-next.gold small{color:#ffe27a}
+.fbg-wc-done .fbg-wk-crest svg.fbg-wc-medal{width:110px; height:150px}
+.fbg-wc-done.gold h3 em{color:#ffe27a}
+.fbg-root.is-narrow .fbg-wc-dgrid, .fbg-root.is-mobile:not(.is-wide) .fbg-wc-dgrid{grid-template-columns:1fr}
+.fbg-root.is-mobile.is-wide .fbg-wc-divs{padding:8px 14px}
+.fbg-root.is-mobile.is-wide .fbg-wc-div{padding:8px}
+.fbg-root.is-mobile.is-wide .fbg-wc-div b{font-size:16px}
+.fbg-root.is-mobile.is-wide .fbg-wc-div small{display:none}
+.fbg-root.is-narrow .fbg-wc-done .fbg-wk-crest svg.fbg-wc-medal{width:64px; height:90px}
+.fbg-vsp li em{font-style:normal; font-size:.62em; letter-spacing:.06em; color:var(--fbg-ash); vertical-align:middle}
+.fbg-vsp .fbg-vswho{margin:0; font:600 13px/1.25 var(--fbg-ui); color:var(--fbg-cream); max-width:34ch}
+.fbg-vsp.r.gold{background:linear-gradient(240deg,#6a4a08,#120818 85%)}
+.fbg-wc-brief h3 small{font:700 13px/1 var(--fbg-ui); color:var(--fbg-ash); margin-left:8px; letter-spacing:.04em}
+.fbg-sub.wc-nb{color:#ff6a5a; text-shadow:0 0 8px rgba(255,59,47,.5)}
+.fbg-root.wc-nb .fbg-clock{color:#ff6a5a}
+/* the medal moment: anticipation (rays and a held breath), the drop and swing, then the podium rises */
+.fbg-card.is-cer{background:radial-gradient(ellipse at 50% 30%,#1b2a55,#0c0612 70%); overflow:hidden}
+.fbg-wc-cer{position:relative; text-align:center; padding:10px 12px 14px}
+.fbg-wc-cer h2{position:relative; margin:4px 0 2px; animation:fbg-wc-pop .5s 1.15s cubic-bezier(.2,1.6,.4,1) both}
+.fbg-wc-cer.gold h2 em{color:#ffe27a; text-shadow:0 0 18px rgba(255,201,60,.6)}
+.fbg-wc-sub{position:relative; margin:0 0 8px; font:700 13px/1.2 var(--fbg-ui); letter-spacing:.08em; color:var(--fbg-cream); animation:fbg-wc-fade .4s 1.4s both}
+.fbg-wc-rays{position:absolute; left:50%; top:90px; width:520px; height:520px; margin:-260px 0 0 -260px; pointer-events:none; opacity:0;
+  background:repeating-conic-gradient(rgba(255,226,122,.16) 0 8deg, transparent 8deg 22deg); border-radius:50%; mask-image:radial-gradient(circle,#000 30%,transparent 70%); -webkit-mask-image:radial-gradient(circle,#000 30%,transparent 70%);
+  animation:fbg-wc-rays-in .6s .9s both, fbg-wc-spin 24s linear infinite}
+.fbg-wc-cer.silver .fbg-wc-rays{background:repeating-conic-gradient(rgba(220,228,240,.14) 0 8deg, transparent 8deg 22deg)}
+.fbg-wc-cer.bronze .fbg-wc-rays{background:repeating-conic-gradient(rgba(240,178,122,.14) 0 8deg, transparent 8deg 22deg)}
+.fbg-wc-mwrap{position:relative; height:150px; display:flex; justify-content:center}
+.fbg-wc-mwrap svg{width:106px; height:150px; transform-origin:50% 0; filter:drop-shadow(0 8px 10px rgba(0,0,0,.5)); animation:fbg-wc-drop .55s .35s cubic-bezier(.3,1.5,.5,1) both, fbg-wc-swing 2.4s 1s ease-in-out 2 alternate}
+.fbg-wc-podium{position:relative; display:flex; justify-content:center; align-items:flex-end; gap:6px; height:118px; margin:6px auto 8px; max-width:420px}
+.fbg-wc-pod{flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; font:700 13px/1 var(--fbg-ui); color:var(--fbg-cream)}
+.fbg-wc-pod i{display:block; width:100%; height:calc(var(--h) * 70px); transform-origin:50% 100%; animation:fbg-wc-rise .5s cubic-bezier(.2,1.3,.4,1) both}
+.fbg-wc-pod.g i{background:linear-gradient(#ffe27a,#c9921e); animation-delay:1.7s} .fbg-wc-pod.s i{background:linear-gradient(#f4f6fa,#9aa2b1); animation-delay:1.9s} .fbg-wc-pod.b i{background:linear-gradient(#f0b27a,#9a5a26); animation-delay:2.1s}
+.fbg-wc-pod .fbg-wk-cr svg{width:30px; height:30px}
+.fbg-wc-pod.us b{color:#ffe27a}
+.fbg-wc-pod > span, .fbg-wc-pod > b{animation:fbg-wc-fade .3s 2.2s both}
+.fbg-wc-note{position:relative; margin:0 auto 8px; max-width:52ch; font-size:13px; color:var(--fbg-cream); animation:fbg-wc-fade .4s 2.4s both}
+.fbg-wc-cer .fbg-row{justify-content:center; animation:fbg-wc-fade .3s 2.6s both}
+@keyframes fbg-wc-drop{0%{transform:translateY(-180px) rotate(-12deg); opacity:0} 60%{opacity:1} 100%{transform:none; opacity:1}}
+@keyframes fbg-wc-swing{from{transform:rotate(-4deg)} to{transform:rotate(4deg)}}
+@keyframes fbg-wc-pop{0%{transform:scale(.4); opacity:0} 100%{transform:none; opacity:1}}
+@keyframes fbg-wc-fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+@keyframes fbg-wc-rise{from{transform:scaleY(0)} to{transform:none}}
+@keyframes fbg-wc-rays-in{from{opacity:0; transform:scale(.6)} to{opacity:1; transform:none}}
+@keyframes fbg-wc-spin{to{rotate:360deg}}
+.fbg-root.is-mobile.is-wide .fbg-wc-mwrap{height:96px} .fbg-root.is-mobile.is-wide .fbg-wc-mwrap svg{width:68px; height:96px}
+.fbg-root.is-mobile.is-wide .fbg-wc-podium{height:84px} .fbg-root.is-mobile.is-wide .fbg-wc-pod i{height:calc(var(--h) * 44px)}
+@media (prefers-reduced-motion: reduce){ .fbg-wc-rays, .fbg-wc-mwrap svg, .fbg-wc-cer h2, .fbg-wc-pod i, .fbg-wc-pod > span, .fbg-wc-pod > b, .fbg-wc-note, .fbg-wc-sub, .fbg-wc-cer .fbg-row{animation:none !important; opacity:1} }
+.fbg-root.wc-on .fbg-vsp.r{background:linear-gradient(240deg,var(--fbg-oppdk),#120818 85%)}
+.fbg-root.wc-on .fbg-vsp.r.gold{background:linear-gradient(240deg,#7a5208,var(--fbg-oppdk) 45%,#120818 90%)}
+.fbg-wc-brief h3 small{text-shadow:none; transform:none; display:inline-block}
