@@ -881,6 +881,7 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 .fbg-wc-today{margin:10px 20px 0; padding:8px 12px; background:#0A3161; box-shadow:inset 4px 0 0 #B31942; color:#fff}
 .fbg-wc-today h3{margin:0 0 4px; font:900 13px/1 Archivo,'Arial Black',sans-serif; font-stretch:125%; color:var(--fbg-pg); letter-spacing:.04em}
 .fbg-wc-today p{margin:0; font:600 14px/1.3 var(--fbg-ui)} .fbg-wc-today p b{color:var(--fbg-pg); margin-right:4px}
+.fbg-wc-today a.fbg-wc-watch{display:inline-block; margin-left:6px; padding:2px 8px; background:#B31942; color:#fff; text-decoration:none; font-weight:700}
 .fbg-wc-today.live p b{color:#ff6b6b}
 .fbg-wc-today small{display:block; margin-top:3px; font:600 11px/1.2 var(--fbg-ui); color:#c9d3e6} .fbg-wc-today a{color:var(--fbg-pg); text-decoration:underline}
 .fbg-wc-div small.fbg-wc-real{display:block; color:#9fb4d8; font-size:11px}
