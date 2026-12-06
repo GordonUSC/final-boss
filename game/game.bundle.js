@@ -1620,6 +1620,10 @@ const CAM_VIEWS = ['game', 'broadcast', 'sideline', 'courtside'], CAM_NAMES = { 
 // ---------------------------------------------------------------- audio
 // World Champions swaps the lines that name FINAL BOSS or THE GLITCHES (transcribed 12/5) for its own ElevenLabs calls, or silence
 const WC_VO = { vo_win: 'wc_win', vo_lose: 'vo_handup', vo_point_fb: 'wc_point', vo_point_gl: null, vo_lead: null, vo_tide: null, vo_opptide: null, vo_boss: null, vo_phase2: null, vo_go: 'wc_rush', vo_headshot: null, vo_mo3: null, vo_mo4: null };   // vo_mo3/4 name FINAL BOSS and THE GLITCHES
+// rotating theme songs: file id -> loop start/end in seconds (bar lines); THEME_SLOTS maps the old loop names to a level
+const THEMES = { thai: { s: 4.0376, e: 116.0372 }, futurebass: { s: 18.0383, e: 107.6430 }, dnb: { s: 15.0399, e: 104.3485 }, popdance: { s: 0.5130, e: 101.1720 }, anthem: { s: 1.9275, e: 114.4286 } };
+const THEME_IDS = Object.keys(THEMES);
+const THEME_SLOTS = { music_menu: 1, music_match: 1, music_weekend: 0.55 };
 class Sfx {
   constructor() { this.on = false; this.ctx = null; }
   enable(v) { this.on = v; if (!v && this.mus) { try { this.mus.s.stop(); } catch (e) { } this.mus = null; this.musName = null; } if (v && !this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.master = this.ctx.createGain(); this.master.gain.value = 0.55; this.master.connect(this.ctx.destination); this.noiseBuf = this.makeNoise(); } catch (e) { this.on = false; } } if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); }
@@ -1755,12 +1759,36 @@ class Sfx {
       this.unlocked = true;
     } catch (e) { }
   }
+  // ---- rotating theme songs (Gordon 12/6): five ElevenLabs takes on one shared motif (worlds-boss-rush-20261205/music/MOTIF.md).
+  // One is picked at random per page load and plays wherever the menu, match or weekend loop used to; each new match after the
+  // first moves to a different one (never the same twice in a row). The old loops stay as the fallback if a theme fails to load.
+  themePick(avoid) { const ids = THEME_IDS.filter(k => k !== avoid); return ids[Math.floor(Math.random() * ids.length)] || THEME_IDS[0]; }
+  nextTheme() { this.theme = this.themePick(this.theme || null); return this.theme; }
   music(name) {
     // one music loop at a time (menu or match), streamed in only when sound is on; crossfades and ducks under the announcer
     this.wantMusic = name;
     if (!this.on || !this.ctx || !this.base) return;
     const C = this.ctx;
     if (!this.musBus) { this.musBus = C.createGain(); this.musBus.gain.value = 0.3; this.musBus.connect(this.master); }
+    const slot = name && THEME_SLOTS[name];
+    if (slot != null && this.themeBase && !(this.themeBad && this.themeBad[this.theme || ''])) {
+      if (!this.theme) this.theme = this.themePick(null);
+      const id = this.theme, key = 'theme_' + id;
+      this.musLvl = slot;   // the weekend and World Champions screens sat about 6 dB lower than menu and match; keep that balance
+      if (this.musName === key) { if (this.mus) this.mus.g.gain.setTargetAtTime(slot, C.currentTime, 0.6); return; }
+      const t = C.currentTime;
+      if (this.mus) { const o = this.mus; o.g.gain.setTargetAtTime(0, t, 0.35); try { o.s.stop(t + 2); } catch (e) { } this.mus = null; }
+      this.musName = key; this.buf = this.buf || {};
+      const T = THEMES[id];
+      const go = (b) => { if (this.musName !== key || !this.on) return; const s = C.createBufferSource(), g = C.createGain(); s.buffer = b; s.loop = true;
+        // loop points sit on bar lines (seconds, measured on the encoded files) so MP3 padding never leaves a gap
+        if (T && b.duration > T.e) { s.loopStart = T.s; s.loopEnd = T.e; }
+        g.gain.value = 0; s.connect(g); g.connect(this.musBus); s.start(); g.gain.setTargetAtTime(this.musLvl, C.currentTime, 0.5); this.mus = { s, g }; };
+      if (this.buf[key]) return go(this.buf[key]);
+      const bad = () => { this.themeBad = this.themeBad || {}; this.themeBad[id] = 1; if (this.musName === key) { this.musName = null; this.music(this.wantMusic); } };
+      fetch(this.themeBase + id + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(ab => { if (!ab) return bad(); C.decodeAudioData(ab, b => { this.buf[key] = b; go(b); }, bad); }).catch(bad);
+      return;
+    }
     if (this.musName === name) return;
     const t = C.currentTime;
     if (this.mus) { const o = this.mus; o.g.gain.setTargetAtTime(0, t, 0.25); try { o.s.stop(t + 1.5); } catch (e) { } this.mus = null; }
@@ -1787,13 +1815,13 @@ class Game {
     this.squad = ROSTER.map(r => r.key);
     this.opp = oppFrom(this.opts.opponent);   // data-driven opponent (teams.json); THE GLITCHES by default
     this.ruleRandom = Math.random;   // replaced only in deterministic rule tests
-    this.sfx = new Sfx(); this.sfx.base = this.base + 'assets/audio/';
+    this.sfx = new Sfx(); this.sfx.base = this.base + 'assets/audio/'; this.sfx.themeBase = this.base + 'assets/music/themes/';
     // QA ring buffer: countdown and announcer events with sim time, so automated playtests can measure timing
     this.qa = []; this.qaLog = (ev, o) => { this.qa.push(Object.assign({ ev, frame: this.frame, ctlT: +(this.ctlT || 0).toFixed(3), ms: Math.round(performance.now()) }, o || {})); if (this.qa.length > 80) this.qa.shift(); };
     this.sfx.onVo = (n) => this.qaLog('vo', { n });
     this.keys = {}; this.edge = {}; this.lastTap = { dir: 0, f: -99 };
     this.touch = { mx: 0, mz: 0, run: false, btn: {} };
-    this.frame = 0; this.phase = 'title'; this.paused = false; this.visible = true; this.hitstop = 0; this.slowS = 0;
+    this.matchesStarted = 0; this.frame = 0; this.phase = 'title'; this.paused = false; this.visible = true; this.hitstop = 0; this.slowS = 0;
     this.shakeAmp = 0; this.shakeF = 0; this.shakeMax = 1; this.fever = false;
     this.fx = []; this.queue = [[], []]; this.rushT = 999;
     this.stats = { hits: 0, catches: 0, power: 0, kos: 0, bestCombo: 0, headshots: 0, backIn: 0, blocks: 0 };
@@ -3235,7 +3263,7 @@ class Game {
     if (this.native && this.opts.autoFull !== false) this.setFull(true);
     this.phase = 'intro'; this.introT = 0;
     this.showVS();
-    this.sfx.stinger(); this.sfx.vo('vo_open', 3); this.sfx.music('music_match');
+    this.sfx.stinger(); this.sfx.vo('vo_open', 3); if (this.matchesStarted++) this.sfx.nextTheme(); this.sfx.music('music_match');
     this.$.stage.focus({ preventScroll: true });
     this.checkRotate();
   }
