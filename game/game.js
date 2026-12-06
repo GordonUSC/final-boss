@@ -4314,7 +4314,7 @@ class Game {
   // game: the original camera above, untouched. broadcast: the Worlds livestream end camera, behind your own end line down the court's length.
   // sideline: a high, centered TV wide shot. courtside: low and close with a slow drift after the ball. Every view but game is fitted each
   // frame so the whole court (read at runtime from HX_FULL and HZ), the outline queue and every player stay inside the HUD-safe frame.
-  camLoad() { try { const v = localStorage.getItem('fbg-cam'); return CAM_VIEWS.includes(v) ? v : 'game'; } catch (e) { return 'game'; } }
+  camLoad() { try { const v = localStorage.getItem('fbg-cam'); return CAM_VIEWS.includes(v) ? v : 'broadcast'; } catch (e) { return 'broadcast'; } }
   camSave() { try { localStorage.setItem('fbg-cam', this.camMode); } catch (e) { } }
   camSet(m, instant) {
     if (!CAM_VIEWS.includes(m) || m === this.camMode) return;
