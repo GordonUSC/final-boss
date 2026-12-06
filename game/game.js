@@ -2003,8 +2003,16 @@ class Game {
     this.applyTier(true);
     const aspect = W / H, v = this.view;
     v.wide = aspect >= 1.25;
-    v.fov = v.wide ? 21 : 30;   // wc52: a longer lens (was 27 wide, 40 tall) so the far side reads nearly as big as the near side
-    this._fitKey = null; this.fitGame(true);
+    v.fov = v.wide ? 21 : 40;   // wc52: a longer lens wide (was 27) so the far side reads nearly as big as the near side
+    this._fitKey = null;
+    if (v.wide) this.fitGame(true);
+    else {
+      // tall keeps the pre-wc52 game camera exactly (wc53, Gordon: portrait never gets farther away): fov 40, follow pan
+      v.dT = v.tzT = null; const halfW = 8.2;
+      v.d = halfW / (Math.tan(v.fov / 2 * DEG) * aspect); v.tz = -1.4;
+      v.d *= 1 + 0.7 * (HZ_FULL - 4.5) / 4.5; v.tz += -2.2;
+      const cb = this.root.querySelector('.fbg-touch > .fbg-tb.callb'); if (cb) cb.style.top = '';
+    }
     // desktop HUD type scale: the HUD was drawn for a ~600 px tall stage; in full window it grows with the screen (1080p about 1.45x, 1440p about 1.9x)
     const z = this.full ? Math.max(1, Math.min(2.4, H / 745)) : 1;
     this.root.style.setProperty('--fbg-z', z.toFixed(3));
@@ -5314,7 +5322,7 @@ class Game {
     // render-time step: shake and punch decay in seconds, so they last the same on 60, 120 and 144 Hz screens
     const nowMs = performance.now(), rf = Math.min(3, Math.max(0, (nowMs - (this._rt || nowMs)) / (1000 / 60))); this._rt = nowMs;
     v.cx += (tx - v.cx) * (1 - Math.pow(0.92, rf));
-    if (this.frame % 10 === 0 && this._fitF !== this.frame) { this._fitF = this.frame; this.fitGame(false, this.phase === 'play'); }
+    if (v.wide && this.frame % 10 === 0 && this._fitF !== this.frame) { this._fitF = this.frame; this.fitGame(false, this.phase === 'play'); }
     if (v.dT != null) { const k = 1 - Math.pow(v.dT > v.d ? 0.8 : 0.9, rf); v.d += (v.dT - v.d) * k; v.tz += (v.tzT - v.tz) * k; }
     let sx = 0, sy = 0, roll = 0;
     if (this.shakeF > 0) {
