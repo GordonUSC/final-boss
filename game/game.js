@@ -1540,7 +1540,7 @@ class Game {
     this.bindInput();
     this.resetMatch();
     this.showTitle();
-    if (this.wantPicker() && !this.opts.worlds) this.showPicker();
+    if (this.wantPicker() && !this.opts.worlds && !(this.edition === 'mobile' && this.ftueFirst())) this.showPicker();
     this.last = performance.now(); this.acc = 0;
     this.loop = this.loop.bind(this); this.raf = requestAnimationFrame(this.loop);
     if (document.fonts && document.fonts.load) {
@@ -2881,6 +2881,7 @@ class Game {
     if (this.lightsOutStale()) this.applyLook(this.look);   // Lights Out: Playoff kit on Sunday, Day One otherwise
     this.$.card.classList.remove('is-wk');
     this.sfx.enable(this.sfx.on);
+    this.ftueBegin();
     this.resetMatch();
     this.paused = false; this.$.ov.hidden = true; this.$.pause.textContent = 'Time out';
     if (this.native && this.opts.autoFull !== false) this.setFull(true);
@@ -2902,6 +2903,7 @@ class Game {
     if (this.gameNo % 2 === 1) this.preloadFact();
     if (this.opp.wk && this.opp.id !== 'glitches' && !this.opp.wk.nat && !this.opp.wk.fb && this.gameNo === 3) this.sfx.vo('intro_' + this.opp.id + '_2', 2);
     if (this.factWanted()) { this.phase = 'brief'; this.$.vs.hidden = true; return this.startFact(); }
+    if (this.ftueOn() && this.gameNo === 1 && (!WC.on || (this.wcS && this.wcS.setNo === 1))) { this.phase = 'brief'; this.$.vs.hidden = true; if (WC.on) return this.wcAfterBrief(); this.lastCtl = 0; return this.ftueSCLineup(); }   // wc-ftue: teach by doing, not by a rules card
     if (WC.on) return this.wcBrief();   // a Fun Fabulous Fact instead of the rules flash on games 2, 4, 6
     // the rules card before every game: what to do on GO, how you get out, and the controls
     this.phase = 'brief'; this.briefT = 0; this.briefGo = false;
@@ -3023,11 +3025,12 @@ class Game {
     const timeout = !auto && !this.timeoutUsed, menu = auto === 'menu';
     if (timeout) { this.timeoutUsed = true; this.timeoutT = RULES.timeout * 60; }
     else this.timeoutT = 0;
-    this.$.card.innerHTML = `<h2>${timeout ? 'TIME <em>OUT</em>' : menu ? '<em>MENU</em>' : 'PAUSED'}</h2><p class="fbg-to">${timeout ? 'Your one 30 second time out. Play resumes on its own at 0.' : menu ? 'The clock is stopped. Your time out is saved for when you need it.' : (auto ? 'The game paused while it was off screen.' : 'Your time out is used, so this is a plain pause.')}</p>${this.camRowHTML()}${this.settingsHTML()}<div class="fbg-row"><button class="fbg-btn fbg-res-go" type="button">RESUME</button><button class="fbg-btn ghost fbg-restart" type="button">RESTART</button>${WC.on ? '<button class="fbg-btn ghost fbg-wc-exit" type="button">Exit to divisions</button>' : ''}<button class="fbg-btn ghost fbg-snd" type="button">${this.sfx.on ? 'Sound on' : 'Sound off'}</button></div>${this.edChip()}`;
+    this.$.card.innerHTML = `<h2>${timeout ? 'TIME <em>OUT</em>' : menu ? '<em>MENU</em>' : 'PAUSED'}</h2><p class="fbg-to">${timeout ? 'Your one 30 second time out. Play resumes on its own at 0.' : menu ? 'The clock is stopped. Your time out is saved for when you need it.' : (auto ? 'The game paused while it was off screen.' : 'Your time out is used, so this is a plain pause.')}</p>${this.camRowHTML()}${this.settingsHTML()}<div class="fbg-row"><button class="fbg-btn fbg-res-go" type="button">RESUME</button><button class="fbg-btn ghost fbg-restart" type="button">RESTART</button>${WC.on ? '<button class="fbg-btn ghost fbg-wc-exit" type="button">Exit to divisions</button>' : ''}<button class="fbg-btn ghost fbg-ftue-replay" type="button">Replay tutorial</button><button class="fbg-btn ghost fbg-snd" type="button">${this.sfx.on ? 'Sound on' : 'Sound off'}</button></div>${this.edChip()}`;
     this.syncMenu(); this.bindEdChip('pause');
     this.$.card.querySelectorAll('[data-cam]').forEach(b => b.addEventListener('click', () => this.camSet(b.dataset.cam)));
     this.$.card.querySelector('.fbg-res-go').addEventListener('click', () => this.resume());
     this.$.card.querySelector('.fbg-restart').addEventListener('click', () => this.start());
+    this.$.card.querySelector('.fbg-ftue-replay').addEventListener('click', () => this.ftueReplayNow());
     const wx = this.$.card.querySelector('.fbg-wc-exit');   // World Champions: leave the match (not recorded) and go back to the division picker
     if (wx) wx.addEventListener('click', () => { this.sfx.ui('back'); this.paused = false; this.ctlCountdown(0); this.wcMatch = null; this.resetMatch(); this.wcShowBoard(true); });
     this.$.card.querySelector('.fbg-snd').addEventListener('click', () => this.toggleSound());
@@ -3041,7 +3044,7 @@ class Game {
   }
   resume() { if (!this.paused) return; const rot = this.root.querySelector('.fbg-rotate'); if (rot && !rot.hidden) return; this.paused = false; this.timeoutT = 0; this.$.ov.hidden = true; this.$.pause.textContent = this.timeoutUsed ? 'Pause' : 'Time out'; this.$.stage.focus({ preventScroll: true }); }
   endMatch(result) {
-    if (this.over) return; this.over = true; this.phase = 'handshake'; this.resultT = 0; this.result = result;
+    if (this.over) return; this.over = true; this.ftueEnd(); this.phase = 'handshake'; this.resultT = 0; this.result = result;
     this.paused = false; this.keys = {}; this.edge = {}; this.timeoutT = 0; this.hitstop = 0; this.slowS = 0;
     this.$.ov.hidden = true; this.$.vs.hidden = true; this.$.pause.textContent = 'View result';
     this.handshake = { stage: 'assemble', frame: 0, pairs: new Set(), lines: this.teams.map(t => t.filter(a => a.active)) };
@@ -3129,6 +3132,7 @@ class Game {
     if (this.opts.worlds) return this.wcShowBoard();   // worlds/ page (opts.worlds): the World Championships board is the home screen; Sin City never shows
     if (WC.on) this.wcExit();
     if (!this.scInit) { this.scInit = true; const sv = scLoad(); if (sv !== SC.team) this.scApply(sv); else this.scChrome(); }   // the saved Sin City team (FINAL BOSS by default)
+    if (this.ftueFirst() && !this.ftueBrowse && !this.ftueReplay) return this.ftueHome('sc');   // wc-ftue: first run, one big PLAY
     this.phase = 'title'; this.wkView = false; this.$.card.classList.remove('is-wk');
     const touch = this.root.classList.contains('has-touch');
     const how = touch
@@ -3243,7 +3247,7 @@ class Game {
     const el = this.root.querySelector('.fbg-rotate'); if (!el) return;
     const portrait = this.mobile && (window.innerHeight || 0) > (window.innerWidth || 0) * 1.05;
     const inMatch = this.phase !== 'title' && this.phase !== 'result' && !this.picking;
-    const show = portrait && inMatch && !this.tallOK;
+    const show = portrait && inMatch && !this.tallOK && !this.ftueOn();   // wc-ftue: no forced rotate in the first match; a gentle tip comes later
     if (el.hidden === !show) return;
     el.hidden = !show;
     if (show && this.phase === 'play' && !this.paused) this.pause(true);
@@ -3327,7 +3331,7 @@ class Game {
     if (this.hitstop > 0) { this.hitstop--; for (const a of this.all) if (a.shake > 0) a.shake--; return; }
     // world frames: they stop during hit-stop, so catch windows and AI reaction timing never expire while the world is frozen
     this.wf = (this.wf || 0) + 1;
-    const ui = this.userIntent();
+    const ui = this.ftueInput(this.userIntent());
     if (ui.sw) this.switchUser(true);
     if (ui.call) this.tac2CallPress();
     this.tac2Tick();
@@ -3677,6 +3681,7 @@ class Game {
     for (const a of this.teams[1 - th.team]) {
       if (!this.aiPlays(a)) continue;
       const rx = a.x - B.x, rz = a.z - B.z, t = (rx * B.vx + rz * B.vz) / sp2;
+      if (B.ftueSure) { a.ai.react = { B, aware: false, kind: 'none', impactF: (this.wf || 0) + 60 }; a.ai.press = -1; continue; }   // wc-ftue: the first throw lands
       if (t < 0 || t > 1.8) continue;
       if (Math.hypot(B.x + B.vx * t - a.x, B.z + B.vz * t - a.z) > (a === B.target ? 1.3 : 0.9)) continue;
       this.awStat('inPath'); if (a.held) this.awStat('holderInPath');
@@ -3701,7 +3706,7 @@ class Game {
         // no-sting balls are very catchable: catch first at chest height, then duck high balls, else sidestep
         const chest = hImp > 0.6 * sc && hImp < 1.5 * sc;
         let pc = (chest ? 0.4 + 0.55 * r.catch : 0.12 + 0.3 * r.catch) * (1 + this.abil('catchWindow', a.team)); if (trick) pc *= 0.55; if (heavy) pc *= 0.7; if (last) pc *= 0.7;
-        pc *= this.abCatchMul(a, hImp, sc); if (B.hard) pc *= 0.6; pc *= this.tac2CatchMul(B); if (WC.on && (th !== this.user || this.simAll)) pc *= WC_AI.catchMul * (WC.fmt === 'cloth' ? 0.75 : 1) * this.wcMixOf(a.team).catch; if (wcRole(a) === 'CATCHER') pc *= 1.3; if (WC.on && B.inSync) pc *= 0.67;   // AI vs AI only: the player's throws still meet elite hands
+        pc *= this.abCatchMul(a, hImp, sc); if (B.hard) pc *= 0.6; pc *= this.tac2CatchMul(B); if (WC.on && (th !== this.user || this.simAll)) pc *= WC_AI.catchMul * (WC.fmt === 'cloth' ? 0.75 : 1) * this.wcMixOf(a.team).catch; if (wcRole(a) === 'CATCHER') pc *= 1.3; if (WC.on && B.inSync) pc *= 0.67; if (this.ftueOn() && th === this.user) pc *= 0.5;   // AI vs AI only: the player's throws still meet elite hands
         if (Math.random() < pc || this.abHighCatch(a, hImp, sc)) kind = 'catch';
         else kind = this.pickEvade(a, hImp, sc, impactF - (this.wf || 0) - delay);
       }
@@ -4037,7 +4042,9 @@ class Game {
   }
   wcMixOf(team) { const id = team === 0 ? wcMix((WC.nat) || 'usa').id : ((this.opp && this.opp.wk && this.opp.wk.mix) || 'balanced'); return WC_MIXES.find(x => x.id === id) || WC_MIXES[0]; }
   pickTarget(a, it) {
-    const foes = this.inPlayers(1 - a.team).filter(f => f.oob === 0); if (!foes.length) return null;
+    let foes = this.inPlayers(1 - a.team).filter(f => f.oob === 0); if (!foes.length) return null;
+    { const ft = this.ftueTarget(a, foes); if (ft) return ft; }
+    if (a.team === 1 && this.ftueProtect() && !a.syncTarget) { const o = foes.filter(f => f !== this.user); if (o.length) foes = o; }   // wc-ftue: the newcomer gets 20 s to find their feet
     if (a === this.user) {
       if (it && Math.abs(it.mz) > 0.3) { const s = foes.slice().sort((p, q) => p.z - q.z); return it.mz < 0 ? s[0] : s[s.length - 1]; }
       return foes.slice().sort((p, q) => (Math.abs(p.z - a.z) + Math.abs(p.x - a.x) * 0.25) - (Math.abs(q.z - a.z) + Math.abs(q.x - a.x) * 0.25))[0];
@@ -4088,12 +4095,12 @@ class Game {
       return;
     }
     const t = a.throwTarget && a.throwTarget.role === 'in' ? a.throwTarget : this.pickTarget(a, null);
-    B.target = t; B.sync = !!a.syncTarget; a.syncTarget = null; this.tac2OnRelease(a, B);
+    B.target = t; this.ftueOnRelease(a, B); B.sync = !!a.syncTarget; a.syncTarget = null; this.tac2OnRelease(a, B);
     const cpu = a !== this.user || !!this.simAll, rt = a.rt || FB_BASE;
     // a power arm's ball is heavier: faster, louder, a wider trail
     B.heavy = cpu && rt.power >= 0.84;
     const sBoost = this.abil('throwSpeed', a.team); if (sBoost) this.abilityTell(a, 'throwSpeed');
-    const spd = ({ normal: TUNE.vNormal, dash: TUNE.vDash, jump: TUNE.vJump, comet: 23, hook: 20, hop: 20, moon: 13, zig: 19 }[B.type] || 14) * (cpu ? 0.9 + 0.22 * rt.power : 1) * (1 + sBoost) * ((a.sig && a.sig.k.speed) || 1) * this.abPow(a) * (cpu && WC.on && WC.fmt === 'foam' ? WC_AI.foamSpeed : 1);
+    const spd = ({ normal: TUNE.vNormal, dash: TUNE.vDash, jump: TUNE.vJump, comet: 23, hook: 20, hop: 20, moon: 13, zig: 19 }[B.type] || 14) * (cpu ? 0.9 + 0.22 * rt.power : 1) * (1 + sBoost) * ((a.sig && a.sig.k.speed) || 1) * this.abPow(a) * (cpu && WC.on && WC.fmt === 'foam' ? WC_AI.foamSpeed : 1) * (B.ftueSlow ? 0.55 : 1);   // wc-ftue: the set-up catch is a slow lob
     let tx = t ? t.x : a.x - a.side * 9, tz = t ? t.z : a.z;
     if (t) { const d0 = Math.hypot(tx - B.x, tz - B.z); const eta0 = d0 / spd; tx += t.vx * eta0 * 0.6; tz += t.vz * eta0 * 0.6; }
     if (cpu && t) tz += (Math.random() - 0.5) * 1.5 * (1 - rt.acc) / this.abAccM(a);   // accuracy: command players hit their spot
@@ -4101,7 +4108,7 @@ class Game {
     const dx = tx - B.x, dz = tz - B.z, d = Math.hypot(dx, dz) || 1, eta = d / spd;
     B.vx = dx / d * spd; B.vz = dz / d * spd; B.grav = 6 * VK;
     // "Hit hips and legs. Never aim at a head": CPU throwers aim between the knees and the hips
-    const aimH = (a.xAim && a.xAim.h) || (a.sig && a.sig.k.aim) || (cpu ? 0.5 + Math.random() * 0.42 + (Math.random() - 0.5) * 0.5 * (1 - rt.acc) : 0.9);
+    const aimH = B.ftueSlow ? 1.15 : (a.xAim && a.xAim.h) || (a.sig && a.sig.k.aim) || (cpu ? 0.5 + Math.random() * 0.42 + (Math.random() - 0.5) * 0.5 * (1 - rt.acc) : 0.9);
     const th = (B.forceHead ? 1.78 : aimH) * (t ? t.scale : 1);
     if (cpu && B.type !== 'pass') { this.awStat('aiThrows'); this.awStat('throw_' + a.arch); if (this.balls.filter(x => x.holder && x.holder.team === a.team).length === 0 && this.balls.filter(x => x.state === 'flight' && x.team === a.team && x !== B).length === 0) this.awStat('oneBallThrow' + a.team); B.fakeShot = !!a.fakeShot; a.fakeShot = false; if (B.fakeShot) this.awStat('fakeShots'); if (aimH < 1.1) this.awStat('belowChest'); if (B.sync) this.awStat('syncBalls'); }
     B.vh = (th - B.h) / eta + 0.5 * B.grav * eta;
@@ -4300,7 +4307,7 @@ class Game {
         if (f.state === 'knock' || f.state === 'down' || f.state === 'ko' || f.state === 'hitstun') continue;
         // evading a ball you saw: the better the footwork, the smaller the target (beginner about 1.06x, elite about 0.76x)
         const dh = DODGE_HIT[f.state], fr = f.ai && f.ai.react, ev = fr && fr.aware && fr.B === B && fr.kind !== 'catch' && fr.kind !== 'block' && fr.kind !== 'freeze';
-        const r = (0.4 * f.gs + 0.22) * (dh ? dh.r : 1) * (ev ? 1.3 - 0.6 * (f.rt || FB_BASE).foot : 1);
+        const r = (0.4 * f.gs + 0.22) * (dh ? dh.r : 1) * (ev ? 1.3 - 0.6 * (f.rt || FB_BASE).foot : 1) * (B.ftueSure && f === B.target ? 1.7 : 1);
         if (Math.hypot(f.x - B.x, f.z - B.z) > r) continue;
         const top = (f.state === 'duck' ? 1.0 : (dh ? dh.top : 1.98)) * f.scale + f.h, bot = f.h - 0.1;
         if (B.h > top + 0.12 || B.h < bot) continue;
@@ -4319,6 +4326,7 @@ class Game {
   }
   contact(f, B) {
     const thrower = B.thrower;
+    if (B.ftueSlow && this.ftueCatchAssist(f, B)) return;
     if (f.team === B.team) {
       if (B.deflected && B.live && !f.held && f.state === 'catchready' && (this.wf || 0) - f.catchF <= TUNE.catchBobble) this.doCatch(f, B, true);
       return;
@@ -4413,6 +4421,7 @@ class Game {
       this.layoutQueue(f.team);
     } else if (save) { /* the sequence below says it */ } else if (f.team === 0) this.popBrush(clean ? 'CATCH!' : 'BOBBLE!', thrower ? `${thrower.name} OUT` : '', ''); else this.pop(f, 'CATCH!', 'lime');
     if (cev && back) { cev.kind = 'catchBack'; cev.back = back.name; }
+    this.ftueOnCatch(f, back);
     if (WC.on && back && f.team === 0) this.wcTeach('catch', 'CATCH = BACK IN', 'Your catch put their thrower out and brought ' + back.name + ' back. Catches win games.');
     if (save) { const cl = f.team === 0 ? 'gold' : 'lime'; this.calloutSeq([{ t: 'SAVE!', sub: (saved.length ? saved.map(v => v.name).join(' AND ') + (saved.length > 1 ? ' STAY IN' : ' STAYS IN') : 'CAUGHT OFF THE DEFLECTION'), cls: cl, dur: 1.05 }, { t: (thrower ? thrower.name : 'THROWER') + ' OUT', sub: 'CAUGHT OFF THE DEFLECTION', cls: 'red', dur: 1.0 }].concat(back && !(WC.on && f.team === 0) ? [{ t: 'BACK IN', sub: WC.on ? back.name : `${back.name} ${back.num}`, cls: cl, dur: 1.1 }] : [])); this.qaLog('saveSeq', { steps: back ? 3 : 2 }); }
     this.checkTide();
@@ -4492,6 +4501,7 @@ class Game {
     B.squash = 1;
     if (f.team === 1) { this.stats.hits++; this.addScore(power ? 200 : 100); } else this.breakCombo();
     if (f.team === 1 && f.role === 'in' && B.thrower && B.thrower.team === 0) this.mev('out', B.thrower, { you: !!B.byUser, victims: [f.name] });
+    if (f.team === 1 && B.byUser) this.ftueOnHit(this.user, B);
     this.eliminate(f, power ? 'power' : 'hit', dir);
   }
   eliminate(a, why, dir) {
@@ -4516,7 +4526,7 @@ class Game {
     if (this.quietPop !== a) this.pop(a, call, a.team === 0 ? 'red' : 'lime');
     if (a.team === 1 && (why === 'hit') && Math.random() < 0.35) setTimeout(() => { if (this.phase === 'play') { this.pop(a, 'HONOR CALL', 'small lime'); this.sfx.smp('crowd_handup', 0.45); } }, 500);
     this.sfx.ko();
-    if (a === this.user) setTimeout(() => this.switchUser(false), 0);
+    if (a === this.user) { setTimeout(() => this.switchUser(false), 0); this.ftueUserOut(); }
     if (WC.on && this.sudden && !this.over && this.phase === 'play') { this.popCenter('SUDDEN DEATH!', 'big red'); this.gameOver(1 - a.team); }
     else if (this.sudden && !this.over && !WC.on) { this.lastGameWinner = 1 - a.team; this.points[1 - a.team]++; this.phase = 'gameover'; this.gameEndT = 0; this.popCenter('SUDDEN DEATH!', 'big red'); }
     this.renderLive();
@@ -4731,6 +4741,7 @@ class Game {
     { const nx = this.root.querySelector('.fbg-next'), n0 = this.queue[0][0]; if (nx) { nx.hidden = !n0 || this.phase !== 'play'; if (n0) nx.innerHTML = `<b>NEXT IN</b> ${esc(n0.name)}${n0.num && n0.num !== '?' ? ' #' + n0.num : ''}${this.queue[0].length > 1 ? ` <i>+${this.queue[0].length - 1}</i>` : ''}`; } } this.$.q1.innerHTML = this.queue[1].length ? 'Outline: ' + q(1) : '';
   }
   tutorialTick() {
+    if (this.ftueOn()) return this.ftueTick();
     if (WC.on && (this.wcRushQuiet() || (this._wcBrushUntil || 0) > performance.now() || this.root.classList.contains('cd-on') || this.root.querySelector('.fbg-wc-teach.on'))) return;   // one banner at a time, never over a tip card
     // first rally teaches one exchange: catch the incoming throw, then throw back, then the dash power window
     const u = this.user; if (this.phase !== 'play' || !u || u.role !== 'in') return;
@@ -6378,6 +6389,7 @@ Object.assign(Game.prototype, {
     this.root.style.setProperty('--wc-arena', `url('${this.base}assets/art/wc/arena-empty.jpg')`);
     if (!this.wcT) this.wcT = wcLoad();
     const T = pick ? null : this.wcT;
+    if (!T && !pick && this.opts.worlds && this.ftueFirst() && !this.ftueBrowse) return this.ftueHome('wc');   // wc-ftue: first run, one big PLAY
     if (T && (!WC.on || WC.div !== T.div || WC.nat !== T.nat)) this.wcEnter(T.div, T.nat);
     this.sfx.music('music_weekend');
     // World Champions key art: the 16:9 take on landscape, the 9:16 take on portrait (assets-v2; generic cartoon players, no text, no marks)
@@ -6491,7 +6503,7 @@ Object.assign(Game.prototype, {
     if (!WC.on || WC.div !== T.div || WC.nat !== T.nat) this.wcEnter(T.div, T.nat);
     this.wcSheetClose(true); this.wkView = false; this.$.card.classList.remove('is-wk');
     if (this.$.ctl) { this.$.ctl.hidden = true; this.$.ctl.innerHTML = ''; } this.lastCtlSec = -1;   // never carry the last match's ADVANTAGE / Burden pill into the next one
-    const t = wcTeam(n.opp, T.div), b = wcOppLevel(n.opp, T.div, T.nat) + n.off + (DIFF_OFF[this.opts.difficulty] || 0) * 0.5;
+    const t = wcTeam(n.opp, T.div), b = wcOppLevel(n.opp, T.div, T.nat) + n.off + (DIFF_OFF[this.opts.difficulty] || 0) * 0.5 - (this.ftueFirst() ? 0.12 : 0);   // wc-ftue: the first match is a forgiving warm-up
     t.rt = {}; t.brt = {}; for (const k of ['aware', 'catch', 'acc', 'power', 'foot', 'comp']) { const tl = (t.tilt && t.tilt[k]) || 0; t.rt[k] = b + tl; t.brt[k] = b + 0.1 + tl; }   // rank strength, tilted by the team mix
     t.id = n.opp + '-' + T.div + '-' + n.stage; t.nid = n.opp; t.rank = 0;
     // kits (JERSEYS.md s3, s5): Team USA home white in pools, the navy playoff kit in knockouts; any other nation plays in its home kit.
@@ -7617,6 +7629,194 @@ function drawBulbText(c, t, x, y, maxW, size) {
 function pipsHTML(n, max) { let s = ''; for (let i = 0; i < max; i++) s += `<i class="${i < n ? '' : 'off'}"></i>`; return s; }
 function fmtClock(c) { const m = Math.floor(c / 60), s = c % 60; return m + ':' + String(s).padStart(2, '0'); }
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+// ---------------------------------------------------------------- FIRST RUN (wc-ftue, Gordon 12/6: "really really think about the first 120 seconds ... so no one
+// feels excluded, and they feel quick success that they are doing it right"). Spec: FTUE-SPEC.md. One big PLAY with smart defaults, then the first match
+// teaches by doing, one verb at a time (run, grab, throw, catch, dodge), each prompt shown only when it applies and dismissed by doing it.
+// The assists are invisible tuning for the first match only: they never change a rule (RULES and WC.R are untouched).
+const FTUE_KEY = 'fbg-ftue';
+const FTUE_LEGACY = ['fbg-edition', 'fbg-worlds-v1', 'fbg-weekend-v1', 'fbg-you', 'fbg-post-v1', 'fbg-lastq'];   // any of these means a returning player: skip it all
+const FTUE_PRAISE = ['NICE HUSTLE', 'GOOD MOVES', 'THE CROWD LOVES IT', 'KEEP GOING', 'YOU BELONG HERE'];
+Object.assign(Game.prototype, {
+  ftueState() {
+    if (this.ftueMem) return this.ftueMem;
+    let v = null; try { v = localStorage.getItem(FTUE_KEY); if (!v) { v = FTUE_LEGACY.some(k => localStorage.getItem(k) != null) ? 'done' : 'new'; localStorage.setItem(FTUE_KEY, v); } } catch (e) { v = 'new'; }
+    return (this.ftueMem = v);
+  },
+  ftueFirst() { return !!this.ftueReplay || this.ftueState() !== 'done'; },
+  ftueDone() { this.ftueMem = 'done'; this.ftueReplay = false; try { localStorage.setItem(FTUE_KEY, 'done'); } catch (e) { } },
+  ftueHome(kind) {
+    // the whole first screen: one big PLAY, about 25 friendly words, choices one tap away but never required
+    this.phase = 'title'; this.wkView = false; this.picking = false;
+    this.$.card.classList.remove('is-picker', 'is-wk'); this.$.ov.classList.remove('picker');
+    const wc = kind === 'wc';
+    if (wc) { if (this.opts.worlds) this.root.classList.add('wc-home'); this.root.style.setProperty('--wc-arena', `url('${this.base}assets/art/wc/arena-empty.jpg')`); this.sfx.music('music_weekend'); }
+    else this.sfx.music('music_menu');
+    const art = wc ? this.base + 'assets/art/wc/keyart-' + ((window.innerHeight || 0) > (window.innerWidth || 0) ? '9x16' : '16x9') + '.jpg' : '';
+    this.$.card.innerHTML = `<div class="fbg-ftue-home${wc ? ' wc' : ''}"${art ? ` style="--ftue-art:url('${art}')"` : ''}>
+      <h2>${wc ? 'WORLD <em>CHAMPIONSHIPS</em>' : 'BOSS <em>RUSH</em>'}</h2>
+      <p>${wc ? 'Play dodgeball for Team USA in Bangkok.' : 'Dodgeball, Sin City style.'} Never played? Perfect. We'll show you as you go.</p>
+      <button class="fbg-btn fbg-ftue-play" type="button" aria-label="Play now${wc ? ' as Team USA' : ''}">PLAY</button>
+      <small class="fbg-ftue-def">${wc ? 'Team USA · Mixed Foam · women and men on one team' : 'FINAL BOSS · a friendly first match'}</small>
+      <button class="fbg-btn ghost fbg-ftue-more" type="button">${wc ? 'Choose a division' : 'More ways to play'}</button></div>`;
+    const go = this.$.card.querySelector('.fbg-ftue-play');
+    go.addEventListener('click', () => {
+      this.sfx.ui('select'); if (readSnd() !== 'off' && !this.sfx.on) this.toggleSound(true);
+      if (wc) { const div = 'mf'; this.wcEnter(div); this.wcT = this.wcNew(div); wcSave(this.wcT); this.wcStartMatch(); }
+      else { this.wkMatch = null; this.quickOppId = 'shellebrities'; this.start(); }   // the friendliest boss team: "would rather sing than sting"
+    });
+    this.$.card.querySelector('.fbg-ftue-more').addEventListener('click', () => { this.sfx.ui('select'); this.ftueBrowse = true; if (wc) this.wcShowBoard(true); else this.showTitle(); });
+    this.$.ov.hidden = false; this.checkRotate();
+    try { go.focus({ preventScroll: true }); } catch (e) { }
+  },
+  ftueBegin() {
+    // called from start(): the first match of a first run (or a replayed tutorial) gets the teaching and the assists
+    this.ftue = this.ftueFirst() ? { on: true, step: 'move', wf0: -1, shown: '', promptAt: 0, lastGood: 0, throws: 0, hits: 0, catches: 0, catchSetups: 0, lob: null, protect: true, kos0: 0, incB: null, outSeen: false, rotTip: false } : null;
+    this.root.classList.toggle('ftue-on', !!this.ftue);
+  },
+  ftueOn() { return !!(this.ftue && this.ftue.on); },
+  ftueSec() { const f = this.ftue; return f && f.wf0 >= 0 ? ((this.wf || 0) - f.wf0) / 60 : 0; },
+  ftuePrompt(step, head, line, btn) {
+    // one prompt at a time, in its own lane above the controls; the button it names pulses (a ring, not a color), and it stays until the player does it
+    let el = this.root.querySelector('.fbg-ftue'); if (!el) { el = document.createElement('div'); el.className = 'fbg-ftue'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); this.$.stage.appendChild(el); }
+    const f = this.ftue, key = step + head;
+    for (const b of ['move', 'throw', 'catch']) this.root.classList.toggle('ftue-' + b, btn === b);
+    if (!head) { el.classList.remove('on'); f.shown = ''; return; }
+    if (f.shown === key) return;
+    f.shown = key; f.promptAt = performance.now();
+    el.innerHTML = `<b>${esc(head)}</b>${line ? `<span>${esc(line)}</span>` : ''}`; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    this.say(head + (line ? '. ' + line : ''));
+  },
+  ftueCheer(head, sub, big) {
+    // a success lands in several ways at once: banner, crowd, a sign wiggle, a haptic tick; the banner never sits on the prompt lane
+    const f = this.ftue; if (f) f.lastGood = this.wf || 0;
+    this.brushShow(head, sub || '', big ? 'ftue-win' : 'ftue-good', big ? 0.3 : 0.24, big ? 1.9 : 1.3);
+    this.sfx.roar(big ? 0.9 : 0.45); this.cheer('*go'); this.haptic(big ? [20, 30, 40] : 14);
+    if (this.signs) for (const sg of this.signs) if (Math.random() < (big ? 0.6 : 0.25)) sg.wig = 1;
+  },
+  ftueInput(ui) {
+    // a newcomer's THROW on a ball that has not cleared the line would be a DEAD BALL and a buzzer: hold the input and point the way instead
+    if (!this.ftueOn() || !ui.throw) return ui;
+    const u = this.user; if (u && u.held && !u.held.cleared && !ui.pass) { ui.throw = false; this.ftue.shown = ''; this.ftuePrompt('clear', 'RUN BACK FIRST', 'Carry the ball back behind your line, then throw', 'move'); }
+    return ui;
+  },
+  ftueProtect() { const f = this.ftue; return !!(f && f.on && f.protect); },
+  ftueTick() {
+    const f = this.ftue, u = this.user; if (!f || !f.on || this.phase !== 'play' || this.paused) return;
+    if (f.wf0 < 0) { f.wf0 = this.wf || 0; f.lastGood = f.wf0; f.kos0 = this.stats.kos; }
+    const sec = this.ftueSec(), touch = this.root.classList.contains('has-touch');
+    if (!u || u.role !== 'in') {
+      if (!f.outSeen) { f.outSeen = true; this.ftuePrompt('out', '', ''); }
+      return;
+    }
+    if (f.outSeen && u.role === 'in') { f.outSeen = false; this.ftueCheer("YOU'RE STILL IN IT", 'Now you play as #' + u.num); }
+    // one prompt per frame, chosen by priority (later wins): run, grab another, run back, throw, catch-ready, catch, dodge
+    let want = null;
+    const inc = this.incomingFor(u);
+    // 1. MOVE + GRAB: run to a ball. After 5 s with no ball, a teammate passes one over (a real pass, the teammate's choice)
+    if (!u.held && f.throws === 0) {
+      want = ['move', 'RUN TO A BALL', touch ? 'Drag your thumb on the left side' : 'Arrow keys or WASD to run', 'move'];
+      if (sec > 5 && !f.passAsked) {
+        const mate = this.inPlayers(u.team).find(m => m !== u && m.held && m.held.cleared && this.aiPlays(m));
+        if (mate) { f.passAsked = true; mate.ai.plan = { k: 'pass', to: u }; mate.ai.t = 0; mate.ai.delay = 6; this.pop(mate, 'HERE YOU GO!', 'small gold'); }
+      }
+    }
+    if (u.held && !f.gotIt) { f.gotIt = true; this.ftueCheer('GOT IT!', 'You have a ball'); }
+    // the throw just left: watch where it went (a miss is "close", never a shame)
+    if (f.myBall && f.myBall.state !== 'flight' && f.myBall.state !== 'held') {
+      const hit = f.myBall.ftueHit; f.myBall = null;
+      if (!hit) this.ftueCheer('CLOSE!', 'Grab another one and try again');
+    }
+    if (!u.held && f.throws > 0 && f.hits === 0 && !f.myBall) want = ['move2', 'GRAB ANOTHER BALL', 'Any ball on your side', 'move'];
+    // 2. CLEAR + THROW, until the first hit
+    if (u.held && f.hits === 0) want = u.held.cleared ? ['throw', 'TAP THROW', touch ? 'We aim for you' : 'J or Space. We aim for you', 'throw'] : ['clear', 'RUN BACK', 'Carry it behind your line, then throw', 'move'];
+    // 3. CATCH: after the first hit (or 20 s), one opponent lobs a slow, telegraphed throw at you (up to 3 tries)
+    if (f.protect && (f.hits > 0 || sec > 20)) f.protect = false;
+    if (!f.protect && f.catches === 0 && !f.lob && !f.lobBall && f.catchSetups < 3 && !u.held && this.rushT >= RULES.rushF && (this.wf || 0) > (f.lobWait || 0)) {
+      const th = this.inPlayers(1 - u.team).filter(a => a.held && a.held.cleared && a.oob === 0 && this.aiPlays(a)).sort((p, q) => Math.abs(p.z - u.z) - Math.abs(q.z - u.z))[0];
+      if (th) { f.lob = th; f.lobT = this.wf || 0; f.catchSetups++; th.ftueLob = true; th.syncTarget = u; th.ai.plan = { k: 'throw' }; th.ai.t = 0; th.ai.delay = 50; this.pop(th, 'HEADS UP!', 'small gold'); }
+    }
+    if (f.lob && !f.lobBall && (f.lob.role !== 'in' || !f.lob.held || (this.wf || 0) - f.lobT > 300)) { f.lob.ftueLob = false; f.lob.syncTarget = null; f.lob = null; }
+    if (f.lob && !f.lobBall && !u.held) want = ['catchwait', 'GET READY TO CATCH', 'A slow ball is coming your way', 'catch'];
+    if (inc && inc.ftueSlow) { want = ['catch', 'TAP CATCH!', 'Tap it as the ball reaches you', 'catch']; if (!inc.ftueSlowed && !this.rm) { inc.ftueSlowed = true; this.slowS = Math.max(this.slowS, 0.5); } }
+    if (f.lobBall && f.lobBall.state !== 'flight') {
+      const caught = f.lobBall.holder === u; f.lobBall = null; f.lob = null; f.lobWait = (this.wf || 0) + 240;
+      if (!caught && u.role === 'in') this.ftueCheer('GOOD TRY!', 'Another one is coming soon');
+    }
+    // 4. DODGE: after the first catch, the next throw at you teaches moving out of the way (catching it is fine too)
+    if (inc && !inc.ftueSlow && f.catches > 0 && !f.dodged) { f.incB = inc; want = ['dodge', 'MOVE TO DODGE', 'or tap CATCH', 'move']; }
+    if (f.incB && f.incB.state !== 'flight') { const B = f.incB; f.incB = null; if (u.role === 'in' && !B.ftueCaught && B.holder !== u && !f.dodged) { f.dodged = true; this.ftueCheer('DODGED!', 'Quick feet'); } }
+    if (want) this.ftuePrompt(want[0], want[1], want[2], want[3]); else this.ftuePrompt('', '');
+    // teammates' outs are your team's success too
+    if (this.stats.kos > f.kos0) { const n = this.stats.kos - f.kos0; f.kos0 = this.stats.kos; if ((this.wf || 0) - f.lastGood > 90 && n) this.ftueCheer('TEAM HIT!', "That's your team"); }
+    // never 10 s without something good: a real cheer for real hustle
+    if ((this.wf || 0) - f.lastGood > 540) { f.praise = (f.praise || 0) + 1; this.ftueCheer(FTUE_PRAISE[f.praise % FTUE_PRAISE.length], ''); }
+    // the rotate suggestion comes gently, once, after the first catch, as a tip (never a wall) in portrait
+    if (!f.rotTip && f.catches > 0 && this.mobile && (window.innerHeight || 0) > (window.innerWidth || 0) * 1.05) { f.rotTip = true; this.pop(u, 'TIP: TURN SIDEWAYS FOR THE WHOLE COURT', 'tiny'); }
+  },
+  ftueOnRelease(a, B) {
+    // the first throws: a sure-shot at a free target (nobody braced or holding a ball); the AI never sees it in time. The rules of the hit are unchanged
+    const f = this.ftue; if (!f || !f.on) return;
+    if (a === this.user && B.type !== 'pass') {
+      f.throws++; f.myBall = B; this.ftuePrompt('', '');
+      if (f.hits === 0 && f.throws <= 4) B.ftueSure = true;
+    }
+    if (a.ftueLob && B.type !== 'pass' && B.target === this.user) { B.ftueSlow = true; f.lobBall = B; a.ftueLob = false; }
+    else if (a.ftueLob) { a.ftueLob = false; if (f.lob === a) f.lob = null; }
+  },
+  ftueTarget(a, foes) {
+    // the user's sure-shot goes at the easiest real target; the AI leaves the newcomer alone in the warm-up seconds
+    if (!this.ftueOn()) return null;
+    if (a === this.user && this.ftue.hits === 0) { const free = foes.filter(x => !x.held && x.state !== 'catchready'); const pool = free.length ? free : foes; return pool.slice().sort((p, q) => Math.hypot(p.x - a.x, p.z - a.z) - Math.hypot(q.x - a.x, q.z - a.z))[0]; }
+    return null;
+  },
+  ftueCatchAssist(f, B) {
+    // the set-up lob: a tap any time in the last 0.75 s, facing any way, is a clean catch. The catch rule itself (catch = thrower out, teammate back) is unchanged
+    if (!B.ftueSlow || f !== this.user || f.held) return false;
+    if ((this.wf || 0) - f.catchF <= 45 && f.catchF > 0) { B.ftueCaught = true; this.doCatch(f, B, true); return true; }
+    return false;
+  },
+  ftueOnCatch(f, back) {
+    const F = this.ftue; if (!F || !F.on || f !== this.user) return;
+    F.catches++; this.ftuePrompt('', '');
+    if (F.catches === 1) setTimeout(() => { if (this.phase === 'play') this.ftueCheer('CATCH!', back ? 'Your teammate is back in!' : 'The thrower is out!', true); }, this.rm ? 200 : 700);
+  },
+  ftueOnHit(thrower, B) {
+    const F = this.ftue; if (!F || !F.on || thrower !== this.user) return;
+    F.hits++; B.ftueHit = true;
+    if (F.hits === 1) setTimeout(() => { if (this.phase === 'play') this.ftueCheer('NICE HIT!', "They're out. You did that!", true); }, this.rm ? 150 : 500);
+  },
+  ftueUserOut() {
+    const F = this.ftue; if (!F || !F.on) return;
+    this.brushShow("YOU'RE OUT", 'It happens to everyone. A catch brings you back', 'ftue-good', 0.24, 1.6);
+    if (F.lob) { F.lob.ftueLob = false; F.lob.syncTarget = null; F.lob = null; }
+  },
+  ftueEnd() {
+    // the first match is over: the flag is saved, so a returning player never sees any of this again (Replay tutorial in the pause menu brings it back)
+    const F = this.ftue; if (!F || !F.on) return;
+    F.on = false; this.ftueLast = { hits: F.hits, catches: F.catches, throws: F.throws }; this.ftueDone();
+    this.root.classList.remove('ftue-on', 'ftue-move', 'ftue-throw', 'ftue-catch'); const el = this.root.querySelector('.fbg-ftue'); if (el) el.classList.remove('on');
+  },
+  ftueResults() {
+    // the first result card leads with what you did, kindly, then (in portrait only) a gentle tip to turn the phone
+    const L = this.ftueLast; if (!L || this.phase !== 'result') return; this.ftueLast = null;
+    const h = this.$.card.querySelector('h2'); if (!h) return;
+    if (/TRY/.test(h.textContent)) h.innerHTML = 'GREAT <em>FIRST MATCH</em>';
+    const pl = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+    const p = document.createElement('p'); p.className = 'fbg-ftue-res';
+    p.innerHTML = `<b>Your first match:</b> ${pl(L.hits, 'hit', 'hits')}, ${pl(L.catches, 'catch', 'catches')}. You're a dodgeball player now.`;
+    h.insertAdjacentElement('afterend', p);
+    if (this.mobile && (window.innerHeight || 0) > (window.innerWidth || 0) * 1.05) { const t = document.createElement('p'); t.className = 'fbg-ftue-rot'; t.textContent = 'Tip: turn your phone sideways to see the whole court.'; p.insertAdjacentElement('afterend', t); }
+  },
+  ftueSCLineup() {
+    // Sin City, first game of a first run: the ro-sham-bo card is skipped and the newcomer's team rushes the 3 balls (a random draw, fixed in their favor once)
+    this.rpsWinner = 0; this.placeRushBalls(0);
+    this.phase = 'lineup'; this.lineT = 0;
+    this.popCenter('READY', 'big', 0.45, 0.75); this.sfx.vo('vo_ready', 2); this.ref('Your team has 3 balls. On GO, run to a ball on your right'); this.showLanes(true);
+  },
+  ftueReplayNow() { this.ftueReplay = true; this.sfx.ui('select'); this.paused = false; this.start(); },
+});
+{ const _sr = Game.prototype.showResults; Game.prototype.showResults = function () { _sr.call(this); this.ftueResults(); }; }
 
 // ---------------------------------------------------------------- public API
 let G = null;
