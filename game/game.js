@@ -23,9 +23,14 @@ let HZ = HZ_FULL;
 const WC_COURT_W = 9;
 // World Champions AI pacing (TUNE LOOP 2026-12-05, footage/tune/ITERATIONS.md): hold, build up, then fire a volley; one deep line plus a stepper
 const WC_AI = {
-  holdMin: { foam: 450, cloth: 720 }, holdRand: 300,   // frames a team holds before it fires (Foam 7.5 to 12.5 s, Cloth 12 to 17 s; Cloth's Advantage call forces it sooner)
+  holdMin: { foam: 450, cloth: 600 }, holdRand: 300,   // frames a team holds before it fires (Foam 7.5 to 12.5 s, Cloth 12 to 17 s; Cloth's Advantage call forces it sooner)
   firstMin: 30, firstRand: 360,           // the first attack of a set: 0.5 to 6.5 s after the rush, so the first out is never scripted
-  playNRand: 170,                         // Cloth: the n called balls go in the first 3 s of the 5 s Play-N window, not on the whistle, unless the Burden or Advantage clock forces it
+  playNRand: 170, playN: [36, 60],        // Cloth (CLOTH-STUDY.md #5, Euros 2025 6:35.5 to 6:42.0): the n called balls go 0.6 to 1.6 s after the call
+  clothFirst: [120, 90],                  // Cloth (#8, 4:08.0, 12:43.0): the first attack 2.0 to 3.5 s after the rush whistle
+  clothRel: [-1.4, 2.0],                  // Cloth (#2, 13:03 to 13:05.75): each pusher releases between 1.4 m past center and 0.6 m short of it
+  clothFront: 3, clothGap: [21, 21],      // Cloth (#3, #4, 7:47, 13:03): at most 3 go forward, the others cover at 6 to 7 m; releases about 0.35 to 0.7 s apart
+  clothHold: [6.0, 1.0],                  // Cloth (#12, 7:38, 12:47): holders wait at 6 to 7 m, just behind their attack line (no stepper spot)
+  nzLook: [90, 90],                       // Cloth (#11, 8:51.5 to 8:54.5): a ball at rest in the neutral zone is fetched by the nearer side after a 1.5 to 3 s look                         // Cloth: the n called balls go in the first 3 s of the 5 s Play-N window, not on the whistle, unless the Burden or Advantage clock forces it
   loadedMin: { foam: 180, cloth: 1e9 },   // Foam, holding a majority of the balls: fire after 3 s (Cloth's Advantage call does this job)
   burdenWin: [0.8, 4.0],                  // Foam (Gordon 12/6): a team holding toward Burden releases at a random moment 4.0 to 0.8 s before it expires, new each possession
   burdenLast: 0.5,                        // Foam: if that attack has not gone by 0.5 s left, any AI holder throws at once (the Burden never expires on the AI)
@@ -3436,8 +3441,12 @@ class Game {
     for (const b of this.balls) {
       let team = -1;
       if (b.state === 'rest' && this.rushT < RULES.rushF) { team = b.rushTeam; if (team === -2) { let bd2 = 1e9; for (const a of this.all) if (a.active && a.role === 'in' && !a.held) { const d = Math.hypot(a.x - b.x, a.z - b.z) - 2.4 * ((a.rt || FB_BASE).foot - 0.6); if (d < bd2) { bd2 = d; team = a.team; } } if (team === -2) team = -1; } }
+      else if (b.state === 'loose' && Math.abs(b.z) < HZ + 0.25 && this.clothNZ() && Math.abs(b.x) < WC.R.neutral - 0.05) {
+        // Cloth 18.2 + CLOTH-STUDY.md #11: a ball in the neutral zone is the nearer side's; it walks in after a 1.5 to 3 s look
+        if (!b.restF) b.nzLook = null; else if (b.nzLook == null) b.nzLook = WC_AI.nzLook[0] + Math.random() * WC_AI.nzLook[1];
+        team = b.restF && b.restF >= b.nzLook ? this.nzCloser(b) : -1;
+      }
       else if (b.state === 'loose' && Math.abs(b.z) < HZ + 0.25 && Math.abs(b.x) > 0.25) team = b.x < 0 ? 0 : 1;
-      else if (b.state === 'loose' && Math.abs(b.z) < HZ + 0.25 && this.clothNZ()) team = this.nzCloser(b);   // Cloth: a ball left on the center line is fetched by the closer side (18.2)
       if (team < 0) { b.claim = null; continue; }
       if (Math.abs(b.x) > HX - 0.1 && live[team] <= 1) { b.claim = null; continue; }
       const c = b.claim;
@@ -3768,7 +3777,7 @@ class Game {
         // no-sting balls are very catchable: catch first at chest height, then duck high balls, else sidestep
         const chest = hImp > 0.6 * sc && hImp < 1.5 * sc;
         let pc = (chest ? 0.4 + 0.55 * r.catch : 0.12 + 0.3 * r.catch) * (1 + this.abil('catchWindow', a.team)); if (trick) pc *= 0.55; if (heavy) pc *= 0.7; if (last) pc *= 0.7;
-        pc *= this.abCatchMul(a, hImp, sc); if (B.hard) pc *= 0.6; pc *= this.tac2CatchMul(B); if (WC.on && (th !== this.user || this.simAll)) pc *= WC_AI.catchMul * (WC.fmt === 'cloth' ? 0.75 : 1) * this.wcMixOf(a.team).catch; if (wcRole(a) === 'CATCHER') pc *= 1.3; if (WC.on && B.inSync) pc *= 0.67; if (this.ftueOn() && th === this.user) pc *= 0.5;   // AI vs AI only: the player's throws still meet elite hands
+        pc *= this.abCatchMul(a, hImp, sc); if (B.hard) pc *= 0.6; pc *= this.tac2CatchMul(B); if (WC.on && (th !== this.user || this.simAll)) pc *= WC_AI.catchMul * (WC.fmt === 'cloth' ? 0.7 : 1) * this.wcMixOf(a.team).catch; if (wcRole(a) === 'CATCHER') pc *= 1.3; if (WC.on && B.inSync) pc *= 0.67; if (this.ftueOn() && th === this.user) pc *= 0.5;   // AI vs AI only: the player's throws still meet elite hands
         if (Math.random() < pc || this.abHighCatch(a, hImp, sc)) kind = 'catch';
         else kind = this.pickEvade(a, hImp, sc, impactF - (this.wf || 0) - delay);
       }
@@ -4695,6 +4704,7 @@ class Game {
   endRush() {
     if (this.lanes) this.showLanes(false);
     this.rushT = RULES.rushF;
+    this.rushF0 = this.frame - this.rushT;   // the whistle frame (Cloth's first attack is timed from it)
     if (this.clothNZ()) { for (const b of this.balls) if (b.state === 'rest') { b.state = 'loose'; b.vx = b.vz = b.vh = 0; b.restF = 0; } return; }   // Cloth 13.11.2: an unclaimed ball stays on the center line, open to either team
     for (const b of this.balls) if (b.state === 'rest') { b.state = 'loose'; b.vx = (b.rushTeam === 0 ? -1 : b.rushTeam === 1 ? 1 : (Math.random() < 0.5 ? -1 : 1)) * 2.6; b.vh = 1.5; }
   }
@@ -6775,7 +6785,8 @@ Object.assign(Game.prototype, {
     const H = live.filter(m => m.held && m.held.cleared && m.oob === 0 && this.aiPlays(m) && !m.rushCarry);
     if (!H.length) { S.since = 0; S.stepper = null; return; }
     const MX = this.wcMixOf(t);
-    if (!S.since) { S.since = this.frame; S.fireAt = this.frame + (S.first ? A.firstMin + Math.random() * A.firstRand : (A.holdMin[WC.fmt] + Math.random() * A.holdRand) * MX.hold); S.stepper = null; }   // each mix holds at its own tempo
+    if (!S.since) { S.since = this.frame; S.fireAt = this.frame + (S.first ? A.firstMin + Math.random() * A.firstRand : (A.holdMin[WC.fmt] + Math.random() * A.holdRand) * MX.hold); S.stepper = null;
+      if (S.first && WC.fmt === 'cloth' && this.rushF0 != null) S.fireAt = Math.max(this.frame + 6, this.rushF0 + A.clothFirst[0] + Math.random() * A.clothFirst[1]); }   // Cloth: 2.0 to 3.5 s after the whistle   // each mix holds at its own tempo
     const lead = (m) => Math.abs(m.x) + ({ 'POWER ARM': -6, CATCHER: 6 }[wcRole(m)] || 0);   // the POWER ARM is the stepper and leads; a CATCHER rarely throws first
     if (!S.stepper || !H.includes(S.stepper)) S.stepper = H.slice().sort((p, q) => lead(p) - lead(q))[0];
     for (const m of H) if (m.ai.plan && m.ai.plan.k === 'sync' && this.frame > m.ai.plan.s.at + 40) m.ai.plan = null;   // a stale call never blocks the next one (wc-stall)
@@ -6791,7 +6802,7 @@ Object.assign(Game.prototype, {
     if (H.some(m => m.ai.plan && (m.ai.plan.k === 'sync' || m.ai.plan.k === 'throw'))) return;   // an attack is already on its way
     const foes = this.inPlayers(1 - t).filter(f => f.oob === 0); if (!foes.length) return;
     const forced = WC.fmt === 'foam' ? (this.ctlTeam === t && S.bLeft != null && this.ctlT >= R.burden - S.bLeft) : !!(this.wcPlayN && this.wcPlayN.team === t);
-    if (forced && WC.fmt === 'cloth' && !S.playAt) S.playAt = this.frame + Math.random() * A.playNRand;
+    if (forced && WC.fmt === 'cloth' && !S.playAt) S.playAt = this.frame + A.playN[0] + Math.random() * A.playN[1];
     let go = forced && (WC.fmt === 'foam' || this.frame >= S.playAt);
     if (!go && this.liveCount(t) <= 2) go = this.frame > S.since + 30 && foes.some(f => Math.abs(f.x) < (H.some(m => wcRole(m) === 'CLOSER') ? 4 : 5) && !f.locked());   // a CLOSER waits for a foe inside 4 m   // the last two hoard, deep: only a foe who steps in gets a ball
     else if (!go) go = this.frame >= S.fireAt || (H.length >= TAC2_MAJ() && this.frame >= S.since + A.loadedMin[WC.fmt]);
@@ -6800,8 +6811,9 @@ Object.assign(Game.prototype, {
     let M = all;
     if (forced && WC.fmt === 'cloth') M = M.slice(0, Math.max(1, this.wcPlayN.n - this.wcPlayN.throws));   // Cloth: play exactly the n balls called
     else if (Math.random() >= Math.min(0.95, A.volleyP[WC.fmt] * MX.volley)) M = M.slice(0, 1);   // one Foam attempt resets the Burden
+    else if (WC.fmt === 'cloth') M = M.slice(0, A.clothFront);   // Cloth: 3 forward at most; the other holders stay back as cover
     // a Burden release, the last two and Cloth's called balls are deep throws on the spot; anything else is a group push up to the release line (TARGETING.md 5.4)
-    const few = this.liveCount(t) <= 2, deep = few || (forced && WC.fmt === 'foam'), used = new Set();
+    const few = this.liveCount(t) <= 2, deep = few || forced, used = new Set();   // Cloth's n called balls go on the spot, fast (#5)
     const rd = A.push[WC.fmt], lead0 = Math.abs(S.stepper.x), walk = deep ? 0 : Math.max(0, lead0 - rd);
     const T = deep ? 6 : Math.round(Math.min(forced ? 90 : 200, Math.max(40, walk / A.pushSpeed * 60))), at = this.frame + T;
     const cap = live.some(m => wcRole(m) === 'CAPTAIN');   // the CAPTAIN calls the release: tight with the captain in, looser without
@@ -6818,8 +6830,10 @@ Object.assign(Game.prototype, {
       if (i === 0) focusT = best;
       if (i === 0 && M.length === 1 && best === this.user && !this.simAll && all.length > 1) M = all;   // never a lone ball at the player: the whole volley goes, released within 0.2 s
       used.add(best); m.rushCarry = false; this.tgtRemember(m, best);
-      const d = Math.abs(m.x), sp = deep || d <= rd ? 0 : Math.min(0.9, (d - rd) / (T / 60) / 3.2);
-      m.ai.plan = { k: 'sync', s: { at: at + (i ? (cap ? (Math.random() * 6) | 0 : 2 + ((Math.random() * 12) | 0)) : 0), target: best, team: t, vid, rd: deep ? d : rd, sp } }; m.ai.t = 0;
+      const cl = WC.fmt === 'cloth' && !deep, rdi = cl ? A.clothRel[0] + Math.random() * A.clothRel[1] : rd;   // Cloth: each pusher its own release spot
+      const d = Math.abs(m.x), sp = deep || d <= rdi ? 0 : Math.min(0.9, (d - rdi) / (T / 60) / 3.2);
+      const off = cl ? i * A.clothGap[0] + (i ? Math.random() * A.clothGap[1] * i : 0) : (i ? (cap ? (Math.random() * 6) | 0 : 2 + ((Math.random() * 12) | 0)) : 0);   // Cloth: about 0.5 s between throwers
+      m.ai.plan = { k: 'sync', s: { at: at + off, target: best, team: t, vid, rd: deep ? d : rdi, sp } }; m.ai.t = 0;
     }
     this.awStat('wcAttack_' + M.length); S.since = 0; S.stepper = null; S.first = false; S.playAt = 0;
     // the other side, if loaded, answers the attack within about a second
@@ -6832,9 +6846,9 @@ Object.assign(Game.prototype, {
     if (P) a.ai.plan = null;
     { const pm = this.postMove(a, it); if (pm) return pm; }
     const S = this.wcV && this.wcV[a.team], h = a.ai.wcHome || [a.side * 7, a.z];
-    if (a.ai.wcHD == null) a.ai.wcHD = WC_AI.holdDepth[0] + Math.random() * WC_AI.holdDepth[1];
+    if (a.ai.wcHD == null || a.ai.wcHDf !== WC.fmt) { a.ai.wcHDf = WC.fmt; a.ai.wcHD = WC.fmt === 'cloth' ? WC_AI.clothHold[0] + Math.random() * WC_AI.clothHold[1] : WC_AI.holdDepth[0] + Math.random() * WC_AI.holdDepth[1]; }
     const hd = wcRole(a) === 'BLOCKER' ? 7.5 + (a.ai.wcHD - 4.5) / 3 : Math.min(Math.abs(h[0]), a.ai.wcHD);   // holders live about 2 m in front of the line; the BLOCKER holds deep (7.5 to 8.5 m) and blocks
-    let tx = S && S.stepper === a ? a.side * WC_AI.step[WC.fmt] : a.side * Math.min(HX - 0.4, hd), tz = h[1];
+    let tx = S && S.stepper === a && WC.fmt !== 'cloth' ? a.side * WC_AI.step[WC.fmt] : a.side * Math.min(HX - 0.4, hd), tz = h[1];
     if (this.liveCount(a.team) <= 2) tx = h[0];   // the last two hoard at their deep, wide spots
     const d = Math.hypot(tx - a.x, tz - a.z);
     if (d > 0.35) { it.mx = (tx - a.x) / d * 0.45; it.mz = (tz - a.z) / d * 0.45; }   // holders drift at about 1.4 m/s
