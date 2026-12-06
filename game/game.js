@@ -28,7 +28,7 @@ const TUNE = {
   wind: 6, rel: 2, rec: 10, pWind: 9, pRel: 3, pRec: 14,
   vNormal: 14, vDash: 17, vJump: 15, vPass: 12,
   catchClean: 10, catchBobble: 16, catchLate: 3, catchCool: 24,
-  hsNormal: 4, hsPower: 8, hsKO: 12,
+  hsNormal: 5, hsPower: 8, hsKO: 12, koSlowS: 0.4,   // hit stop: plain out 5, power out 8, game-winning out 12 plus 0.4 s at half speed (MOVES.md impact stack)
   clock: 90, fever: 30, shot: 8,
   turnF: 10, duckAfter: 16, duckMax: 30,
 };
@@ -1187,7 +1187,7 @@ class Game {
     this.sfx.onVo = (n) => this.qaLog('vo', { n });
     this.keys = {}; this.edge = {}; this.lastTap = { dir: 0, f: -99 };
     this.touch = { mx: 0, mz: 0, run: false, btn: {} };
-    this.frame = 0; this.phase = 'title'; this.paused = false; this.visible = true; this.hitstop = 0;
+    this.frame = 0; this.phase = 'title'; this.paused = false; this.visible = true; this.hitstop = 0; this.slowS = 0;
     this.shakeAmp = 0; this.shakeF = 0; this.shakeMax = 1; this.fever = false;
     this.fx = []; this.queue = [[], []]; this.rushT = 999;
     this.stats = { hits: 0, catches: 0, power: 0, kos: 0, bestCombo: 0, headshots: 0, backIn: 0, blocks: 0 };
@@ -1728,7 +1728,9 @@ class Game {
       return;
     }
     this.fpsS = (this.fpsS || 60) * 0.95 + (1 / Math.max(0.001, dt)) * 0.05; this.autoQuality(dt);
-    this.acc += dt; let n = 0;
+    // game-winning out: after its hit stop, 0.4 s of real time at half speed (reduced motion: 75%)
+    let sdt = dt; if (this.slowS > 0 && this.hitstop <= 0) { this.slowS -= dt; sdt = dt * (this.rm ? 0.75 : 0.5); }
+    this.acc += sdt; let n = 0;
     while (this.acc >= DT && n < 6) { this.acc -= DT; this.tick(); n++; }
     if (n >= 6) this.acc = 0;
     this.render();
@@ -1855,6 +1857,9 @@ class Game {
   }
   place(a) {
     const p = a.pose;
+    // sprite-only hit flash (flash-safety rule: never the full screen): tint this athlete's own torso and head for a few ticks
+    const fl = a.flashF > 0 ? (this.rm ? 0.3 : 0.6) : 0; if (a.flashF > 0) a.flashF--;
+    if (fl !== (a._fl || 0)) { a._fl = fl; a.mats.torso.emissive.setScalar(fl); a.mats.head.emissive.setScalar(fl); }
     a.root.position.set(a.x, a.h, a.z);
     a.root.rotation.set(0, a.yaw + p.flip, 0);
     a.hips.position.y = 0.96 + p.hipY;
@@ -2462,7 +2467,7 @@ class Game {
   resume() { if (!this.paused) return; const rot = this.root.querySelector('.fbg-rotate'); if (rot && !rot.hidden) return; this.paused = false; this.timeoutT = 0; this.$.ov.hidden = true; this.$.pause.textContent = this.timeoutUsed ? 'Pause' : 'Time out'; this.$.stage.focus({ preventScroll: true }); }
   endMatch(result) {
     if (this.over) return; this.over = true; this.phase = 'handshake'; this.resultT = 0; this.result = result;
-    this.paused = false; this.keys = {}; this.edge = {}; this.timeoutT = 0; this.hitstop = 0;
+    this.paused = false; this.keys = {}; this.edge = {}; this.timeoutT = 0; this.hitstop = 0; this.slowS = 0;
     this.$.ov.hidden = true; this.$.vs.hidden = true; this.$.pause.textContent = 'View result';
     this.handshake = { stage: 'assemble', frame: 0, pairs: new Set(), lines: this.teams.map(t => t.filter(a => a.active)) };
     for (const a of this.all) { a.held = null; a.h = 0; a.vx = a.vz = a.vh = 0; a.popScale = 1; a.shake = 0; a.role = 'ceremony'; a.oob = 0; a.stumbleT = 0; a.set('walk'); a.root.visible = a.active; }
@@ -3702,7 +3707,7 @@ class Game {
     this.give(f, B); B.squash = 1; B.cleared = true;
     f.set(clean ? 'catch' : 'bobble');
     f.x += f.side * 0.2; this.clampAthlete(f);
-    this.hitstop = 6; this.flash(clean ? 0.3 : 0.14); this.ringFx(f, clean ? '#ffffff' : '#ffc83d'); this.catchFlash(f); if (f.team === 0 || f === this.user) this.punch(f.x, f.z, 1);
+    this.hitstop = 6; f.flashF = clean ? 4 : 2; this.ringFx(f, clean ? '#ffffff' : '#ffc83d'); this.catchFlash(f); if (f.team === 0 || f === this.user) this.punch(f.x, f.z, 1);
     this.sfx.catch(); if (f === this.user) this.haptic(clean ? [18, 30, 28] : 22);
     this.abOnCatch(f);
     if (this.aiPlays(f)) { this.awStat('catchOK_' + f.arch); f.ai.react = null; f.ai.plan = { k: 'throw' }; f.ai.delay = 8 + ((Math.random() * 10) | 0); f.ai.t = 0; }   // catch, then answer right away
@@ -3791,7 +3796,10 @@ class Game {
       this.sfx.hit(false); this.spark(B.x, B.h, B.z, 1.6); this.killBall(B, 'hit'); return;
     }
     B.hitSet.add(f);
-    this.hitstop = this.rm ? 4 : (power ? TUNE.hsPower : TUNE.hsKO);
+    // bug fix (MOVES.md): a plain out froze longer (hsKO 12) than a power out (8). Now plain 5, power 8, and the game-winning out 12 plus slow-mo
+    const lastOut = this.inPlayers(f.team).length <= 1;
+    this.hitstop = this.rm ? 4 : (lastOut ? TUNE.hsKO : power ? TUNE.hsPower : TUNE.hsNormal);
+    if (lastOut) this.slowS = TUNE.koSlowS;
     f.shake = this.hitstop + 6; f.shakeMax = f.shake;
     if (!this.rm) { if (power) this.shakeScreen(7, 16); else this.shakeScreen(4, 10); }
     this.spark(B.x, B.h, B.z, power ? 2.6 : 1.8); this.impact(B.x, B.h, B.z, power, B.thrower ? B.thrower.team : 1 - f.team);
