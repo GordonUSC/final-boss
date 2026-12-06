@@ -300,7 +300,22 @@ function wcSave(t) { try { if (t) localStorage.setItem(WC_KEY, JSON.stringify(t)
 // tier ratings: the defending champions sit at the top; a WDBF historical favorite next; the rest of the field together. Hidden, like every rating.
 const WC_TIER = { field: 0.56, fav: 0.62, champ: 0.68 };
 function wcTier(id, div) { if (WC_DIVS[div].gold === id) return 'champ'; return (id === 'aus' && WC_DIVS[div].fmt === 'cloth') ? 'fav' : 'field'; }
-function wcPower(id, div) { return id === 'usa' ? 0.66 : WC_TIER[wcTier(id, div)] + (hash01(id + div + 'p') - 0.5) * 0.06; }
+// WDBF world rankings by division, December 2025 (worlddodgeballfederation.com/global-rankings; RESEARCH.md s10). Only the places on record;
+// nations not listed play at the field level. Rank 1 maps to the champion tier (0.68), rank 20 to the field (0.56), lower ranks a little under.
+const WC_RANK = {
+  xf: { aus: 2, can: 5, mex: 6, ita: 7, nzl: 8, eng: 9, arg: 10 },
+  wf: { aus: 2, can: 4, mex: 5 },
+  mf: { can: 1, aus: 3, ita: 5, aut: 7 },
+  xc: { aut: 1, eng: 3, ita: 5, cze: 10, sui: 14, hun: 19, lux: 44 },
+  wcl: { aut: 1, ita: 2, eng: 3, fra: 4 },
+  mc: { aut: 1, eng: 2, swe: 3 },
+};
+function wcRankPower(id, div) { const r = (WC_RANK[div] || {})[id]; if (!r) return null; return r <= 20 ? 0.56 + 0.12 * (20 - r) / 19 : 0.56 - 0.03 * Math.min(1, (r - 20) / 30); }
+function wcPower(id, div) {
+  if (id === 'usa') return 0.66;
+  const tier = WC_TIER[wcTier(id, div)], rk = wcRankPower(id, div);
+  return (rk == null ? tier : (WC_DIVS[div].gold === id ? Math.max(tier, rk) : rk)) + (hash01(id + div + 'p') - 0.5) * (rk == null ? 0.06 : 0.02);
+}
 // World Champions 3D medal and podium (assets-v2, Blender GLBs, about 145 KB each), fetched only when a medal ceremony starts.
 // three.js r159 core has no GLTFLoader, and these files are simple (no textures, packed buffers, one node), so a 40-line reader does it.
 const WC_GLB = {};
