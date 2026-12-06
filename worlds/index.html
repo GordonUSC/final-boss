@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* iOS sound fix 2026-12-05: play through the silent switch and unlock on a real tap */
+(function(){
+ try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+ var A=window.AudioContext||window.webkitAudioContext, list=[];
+ if(A){ var W=function(o){ var c=o?new A(o):new A(); list.push(c); return c; }; W.prototype=A.prototype; window.AudioContext=W; window.webkitAudioContext=W; }
+ var el=null, done=false;
+ function kick(){
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  list.forEach(function(c){ if(c.state!=='running'){ try{c.resume()}catch(e){} } });
+  if(!done){ try{ el=el||new Audio('data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYyLjEyLjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAAFgAACbEAHR0dHSgoKCgoMzMzMz09PT09SEhISFNTU1NTXl5eXmlpaWlpc3Nzc35+fn5+iYmJiZSUlJSUnp6enp6pqamptLS0tLS/v7+/ysrKysrU1NTU39/f39/q6urq9fX19fX/////AAAAAExhdmM2Mi4yOAAAAAAAAAAAAAAAACQELwAAAAAAAAmxyOH5+wAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV'); el.setAttribute('playsinline',''); el.loop=true; el.volume=0.01; var p=el.play(); if(p&&p.then)p.then(function(){done=true},function(){}); else done=true; }catch(e){} }
+ }
+ ['touchend','pointerup','click','keydown'].forEach(function(ev){ document.addEventListener(ev,kick,{capture:true,passive:true}); });
+ document.addEventListener('visibilitychange',function(){ if(!document.hidden) list.forEach(function(c){ if(c.state!=='running'){try{c.resume()}catch(e){}} }); });
+})();
+</script>
+<!-- STYLE: Boss Rush World Championships, its own link | WHY: Gordon 12/5 21:21 "a separate link and experience just for World Championships mode"; opens straight into the division picker, type only, no federation or event marks, no links into Sin City | ALT: Boss Rush play/ (World Champions button on its title) -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>World Championships, Bangkok 2026 | Boss Rush</title>
+<meta name="description" content="Play Team USA at the 2026 Dodgeball World Championships in Bangkok: Union Hall, December 7 to 12, 45 nations, 159 teams. Pick Mixed Foam, Women's Foam, Mixed Cloth or Men's Cloth and play under the 2026 world rules.">
+<meta name="theme-color" content="#0E0B16">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="World Championships, Bangkok 2026 | Boss Rush">
+<meta property="og:description" content="Play Team USA in Bangkok, December 7 to 12: four divisions, real pools, the 2026 world rules. In your browser.">
+<meta property="og:url" content="https://gordonusc.github.io/final-boss/worlds/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="../play/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../play/icon-192.png">
+<link rel="apple-touch-icon" href="../play/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Worlds 2026">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800;125,900&family=Chakra+Petch:wght@600&display=swap">
+<style>
+  :root { --bb: #0E0B16; --navy: #0A3161; --red: #B31942; --gold: #FFC93C; --cream: #F6E7C8; }
+  html, body { margin: 0; height: 100%; background: var(--bb); color: var(--cream); overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+  body { font: 600 15px/1.4 'Chakra Petch', system-ui, sans-serif; }
+  #game { position: fixed; inset: 0; }
+  #game > .fbg-root { height: 100%; }
+  .boot, .nojs { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 24px max(16px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-bottom)); background: linear-gradient(160deg, var(--navy) 0%, var(--bb) 62%); }
+  .boot h1, .nojs h1 { margin: 0; font: 900 clamp(32px, 8.5vw, 68px)/.95 'Archivo', 'Arial Black', sans-serif; font-stretch: 125%; transform: skewX(-8deg); text-shadow: 3px 3px 0 var(--red); max-width: 14ch; }
+  .boot h1 em, .nojs h1 em { font-style: normal; color: var(--gold); }
+  .boot p, .nojs p { margin: 0; max-width: 40ch; background: var(--bb); padding: 8px 12px; box-shadow: inset 3px 0 0 var(--gold); }
+</style>
+<noscript><style>.boot { display: none; }</style></noscript>
+</head>
+<body>
+<main id="game" aria-label="World Championships, Bangkok 2026">
+  <noscript><div class="nojs"><h1>World Championships, <em>Bangkok 2026</em></h1>
+    <p>Turn on JavaScript to play Team USA at the Dodgeball World Championships: Union Hall, Bangkok, December 7 to 12. 45 nations, 159 teams.</p></div></noscript>
+  <div class="boot" id="boot"><h1>World Championships, <em>Bangkok 2026</em></h1><p id="boot-p">Loading Union Hall...</p></div>
+</main>
+<script>
+(function () {
+  var boot = document.getElementById('boot'), mount = document.getElementById('game');
+  var s = document.createElement('script'); s.src = '../game/game.bundle.js?v=wc4-20261205';
+  var fail = function (msg) { document.getElementById('boot-p').textContent = msg; };
+  var t = setTimeout(function () { if (!window.FBGame) fail('The arena is taking a while. Check your connection, then reload.'); }, 12000);
+  s.onerror = function () { clearTimeout(t); fail('The arena could not load. Reload to try again.'); };
+  s.onload = function () {
+    clearTimeout(t);
+    if (!window.FBGame) return fail('The arena could not start on this browser.');
+    boot.remove();
+    // worlds: true makes the World Championships board the home screen (division picker first); no Sin City menu, no edition picker
+    window.FBGame.mount(mount, { edition: 'mobile', fill: true, picker: false, worlds: true });
+  };
+  document.body.appendChild(s);
+})();
+</script>
+</body>
+</html>

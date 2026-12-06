@@ -15,7 +15,9 @@ const DT = 1 / 60;
 const TRAIL_N = 14;               // ball ribbon trail length in ticks
 // court half extents: 18 m long; COURT_W is the one tunable width (Gordon 2026-10-26: "feel a little bit wider"; was 9 m)
 const COURT_W = 10.4;
-const HX = 9, HZ = COURT_W / 2;
+// HX is the back line; World Champions Women's Foam moves it 1 m in (WDBF Foam Rules 2026, 1.2.2.1) and restores HX_FULL on leaving
+const HX_FULL = 9, HZ = COURT_W / 2;
+let HX = HX_FULL;
 const OUTX = 10.25;                // back outfield lane x
 const SIDEZ = HZ + 0.85;           // side outfield lane z
 const GRAV = 22;
@@ -162,19 +164,26 @@ const WC_NAT = {
   swe: { name: 'SWEDEN', short: 'SWEDEN', code: 'SWE', colors: ['#006AA7', '#FECC00', '#FECC00', '#003a5c'], sig: '#fecc00', dark: '#003a5c' },
   esp: { name: 'SPAIN', short: 'SPAIN', code: 'ESP', colors: ['#AA151B', '#F1BF00', '#F1BF00', '#5a0a0e'], sig: '#f1bf00', dark: '#5a0a0e' },
   ita: { name: 'ITALY', short: 'ITALY', code: 'ITA', colors: ['#009246', '#FFFFFF', '#CE2B37', '#004a24'], sig: '#3ad980', dark: '#004a24' },
+  hun: { name: 'HUNGARY', short: 'HUNGARY', code: 'HUN', colors: ['#CE2939', '#FFFFFF', '#477050', '#5a0f18'], sig: '#ff5a68', dark: '#5a0f18' },
+  cze: { name: 'CZECHIA', short: 'CZECHIA', code: 'CZE', colors: ['#FFFFFF', '#D7141A', '#11457E', '#11457E'], sig: '#5a9bff', dark: '#0b2c55' },
+  sui: { name: 'SWITZERLAND', short: 'SWITZERLAND', code: 'SUI', colors: ['#DA291C', '#FFFFFF', '#FFFFFF', '#6a0e08'], sig: '#ff5a4d', dark: '#5a0a06' },
+  lux: { name: 'LUXEMBOURG', short: 'LUXEMBOURG', code: 'LUX', colors: ['#EF3340', '#FFFFFF', '#00A1DE', '#00445f'], sig: '#4cc6ff', dark: '#00445f' },
 };
-// Team USA's real 2026 pools (US-ROSTERS.md section 8, each row sourced there). Knockout opponents are a game draw from nations confirmed in the
+// Team USA's real 2026 pools (US-ROSTERS.md section 8, each row sourced there; Men's Cloth from section 9, the USA Dodgeball schedule graphic, in match order).
+// backIn: Women's Foam back lines sit 1 m in, a 17 m court (WDBF Foam Rules 2026, 1.2.2.1; not in the Cloth rules).
+// gender: 'm' or 'f' for a single-gender division (every player that gender); mixed: true is coed (WC_COED). Knockout opponents are a game draw from nations confirmed in the
 // 2026 field: the real Bangkok bracket is decided in Bangkok. The gold medal match is the 2024 champion of that division (Wikipedia, Graz 2024).
 const WC_DIVS = {
   mf: { id: 'mf', name: 'MIXED FOAM', fmt: 'foam', mixed: true, pool: ['usa', 'civ', 'mex', 'eng', 'ger', 'wal'], poolName: 'GROUP C', gold: 'can', ko: ['aus', 'nzl', 'jpn', 'tha', 'fra', 'ned', 'swe', 'esp'] },
-  wf: { id: 'wf', name: 'WOMEN\'S FOAM', fmt: 'foam', mixed: false, pool: ['usa', 'arg', 'mex', 'aut', 'tpe', 'irl'], poolName: 'POOL', gold: 'can', ko: ['aus', 'nzl', 'jpn', 'tha', 'fra', 'ned', 'swe', 'esp'] },
+  wf: { id: 'wf', name: 'WOMEN\'S FOAM', fmt: 'foam', mixed: false, gender: 'f', backIn: 1, pool: ['usa', 'arg', 'mex', 'aut', 'tpe', 'irl'], poolName: 'POOL', gold: 'can', ko: ['aus', 'nzl', 'jpn', 'tha', 'fra', 'ned', 'swe', 'esp'] },
   mc: { id: 'mc', name: 'MIXED CLOTH', fmt: 'cloth', mixed: true, pool: ['usa', 'arg', 'can', 'sco', 'ger'], poolName: 'POOL', gold: 'aut', ko: ['aus', 'fra', 'ned', 'swe', 'esp', 'ita', 'jpn', 'tha'] },
+  xc: { id: 'xc', name: 'MEN\'S CLOTH', fmt: 'cloth', mixed: false, gender: 'm', pool: ['usa', 'hun', 'cze', 'ger', 'sui', 'lux'], poolName: 'POOL', gold: 'aut', ko: ['aus', 'fra', 'ned', 'swe', 'esp', 'ita', 'jpn', 'tha'] },
 };
 // strength-only lines, each from the research (no invented weaknesses, ever). Nations with no sourced result get a true, neutral line.
 const WC_FACT = {
-  usa: { mf: '2024 silver medalists in Mixed Foam.', wf: '2024 silver medalists in Women\'s Foam. Four all-time Women\'s Foam titles.', mc: '2022 bronze medalists in Mixed Cloth.' },
+  usa: { mf: '2024 silver medalists in Mixed Foam.', wf: '2024 silver medalists in Women\'s Foam. Four all-time Women\'s Foam titles.', mc: '2022 bronze medalists in Mixed Cloth.', xc: '2024 silver medalists in Men\'s Cloth, beaten by Austria in the final. 2022 bronze.' },
   can: { mf: 'Defending world champions: 2024 Mixed Foam gold.', wf: 'Defending world champions: 2024 Women\'s Foam gold, and going for a three-peat.', mc: 'In Team USA\'s Mixed Cloth pool. Canada won 2024 Mixed Foam and Women\'s Foam gold.' },
-  aut: { mc: 'Defending world champions: Austria won all three Cloth golds at Graz 2024.', wf: 'In Team USA\'s Women\'s Foam pool. Austria swept the 2024 Cloth golds.' },
+  aut: { mc: 'Defending world champions: Austria won all three Cloth golds at Graz 2024.', xc: 'Defending world champions: Austria beat Team USA in the 2024 Men\'s Cloth final.', wf: 'In Team USA\'s Women\'s Foam pool. Austria swept the 2024 Cloth golds.' },
   aus: { mc: 'A WDBF historical favourite in Cloth.' },
   tha: { all: 'The host nation. Bangkok, December 7 to 12.' },
 };
@@ -189,7 +198,7 @@ const WC_ROLES = [
   { role: 'BLOCKER', s: { comp: 0.86, aware: 0.8 } },
   { role: 'CLOSER', s: { acc: 0.88, comp: 0.82 } },
 ];
-// coed (feedback_dodgeball_is_coed): every Mixed team fields 3 non-male players and at least 2 of them in power roles (captain, power arm, closer)
+// coed (feedback_dodgeball_is_coed; USA Dodgeball Worlds FAQ: Mixed is a 3/3 male/female-identifying split on court): every Mixed team is 3 and 3, at least 2 of the non-male players in power roles (captain, power arm, closer). The game has no injury subs, so the 3/3 holds every set.
 const WC_COED = [[0, 1, 2], [1, 5, 3], [0, 5, 4], [0, 1, 3]];
 const WC_SKIN = ['#f3d2b8', '#e9b997', '#e3ad88', '#d6a07a', '#c68a62', '#b07a52', '#8a5a3c', '#6a4029', '#5a3826', '#43291b'];
 const WC_HAIR = ['#141010', '#1b1210', '#2a1a10', '#3b2418', '#5a3a22', '#7a4a24', '#a8742f', '#d9b06a', '#8c8c8c', '#b5442a'];
@@ -200,7 +209,7 @@ function wcTeam(id, div) {
   const coed = WC_COED[Math.floor(H('coed') * WC_COED.length) % WC_COED.length];
   const nums = []; for (let k = 0; nums.length < 6 && k < 200; k++) { const n = String(1 + Math.floor(H('n' + k) * 33)); if (!nums.includes(n)) nums.push(n); }
   const ppl = WC_ROLES.map((R, i) => {
-    const g = !D.mixed ? 'f' : (coed.includes(i) ? 'f' : 'm');
+    const g = D.mixed ? (coed.includes(i) ? 'f' : 'm') : (D.gender || 'f');
     const look = { g, hs: WC_HS[Math.floor(H('hs' + i) * WC_HS.length)], hc: WC_HAIR[Math.floor(H('hc' + i) * WC_HAIR.length)], skin: WC_SKIN[Math.floor(H('sk' + i) * WC_SKIN.length)],
       ht: +(0.93 + H('ht' + i) * 0.14).toFixed(2), bw: +((g === 'f' ? 0.88 : 0.96) + H('bw' + i) * 0.26).toFixed(2), eye: '#3a2412' };
     return { key: N.code + ' ' + nums[i], num: nums[i], skin: look.skin, build: look.bw, shots: [['hook', 'hop'], ['comet', 'moon'], ['hook', 'moon'], ['comet', 'hop'], ['hook', 'hop'], ['comet', 'moon']][i], look, role: R.role };
@@ -212,7 +221,7 @@ function wcTeam(id, div) {
     w: { patience: 0.35 + H('pa') * 0.4, push: 0.35 + H('pu') * 0.4, fake: 0.2 + H('fk') * 0.4, flank: 0.3 + H('fl') * 0.4, calls: 0.3 + H('ca') * 0.4, lastBall: 0.8, multi: 0.2 + H('mu') * 0.4, catchFirst: 0.3 + H('cf') * 0.5, aimLow: 0.4 + H('al') * 0.3 },
     boss: Object.assign({}, ppl[0], { stage: 'CAPTAIN ' + ppl[0].num }), players: ppl.slice(1) };
 }
-// the home side: Team USA, numbers only (USA 1 to 99), roles from the rules, coed
+// the home side: Team USA, numbers only (USA 1 to 99), roles from the rules; coed in Mixed, one gender in Men's or Women's
 function wcHomeDefs(div) { const t = wcTeam('usa', div); return [t.boss].concat(t.players).map(p => Object.assign({}, p, { label: p.key })); }
 const WC_KEY = 'fbg-worlds-v1';
 function wcLoad() { try { const v = JSON.parse(localStorage.getItem(WC_KEY) || 'null'); return v && v.v === 1 && WC_DIVS[v.div] ? v : null; } catch (e) { return null; } }
@@ -1048,7 +1057,7 @@ class Game {
     this.bindInput();
     this.resetMatch();
     this.showTitle();
-    if (this.wantPicker()) this.showPicker();
+    if (this.wantPicker() && !this.opts.worlds) this.showPicker();
     this.last = performance.now(); this.acc = 0;
     this.loop = this.loop.bind(this); this.raf = requestAnimationFrame(this.loop);
     if (document.fonts && document.fonts.load) {
@@ -1352,7 +1361,7 @@ class Game {
     const tb = kit.base === '#ffffff' || lum(kit.base) > 0.8 ? kit.trim : kit.base;
     this.courtTex.userData.redraw((c, w, h) => {
       c.clearRect(0, 0, w, h);
-      const cx0 = X(-HX), cz0 = Z(-HZ), cw = 18 * P, ch = 9 * P;
+      const cx0 = X(-HX), cz0 = Z(-HZ), cw = 2 * HX * P, ch = 9 * P;
       c.save(); c.beginPath(); c.rect(0, 0, w, h); c.rect(cx0, cz0, cw, ch); c.clip('evenodd');
       if (vc) {
         // pool deck tiles and a navy tile band hugging the court
@@ -1412,7 +1421,7 @@ class Game {
       c.clearRect(0, 0, w, h);
       const p = 40, X2 = (x) => (x + 12.5) * p, Z2 = (z) => (z + 7) * p;
       c.shadowBlur = 18; c.shadowColor = vc ? '#ff3fa1' : '#ffb060'; c.strokeStyle = vc ? '#ff6fc0' : '#ffcf8a'; c.lineWidth = 5;
-      c.strokeRect(X2(-HX), Z2(-HZ), 18 * p, 9 * p);
+      c.strokeRect(X2(-HX), Z2(-HZ), 2 * HX * p, 9 * p);
       c.shadowColor = vc ? '#5fd3e0' : '#ffc83d'; c.strokeStyle = vc ? '#7ff3ff' : '#ffd36e';
       c.beginPath(); c.moveTo(X2(0), Z2(-HZ)); c.lineTo(X2(0), Z2(HZ)); c.stroke();
     });
@@ -2341,6 +2350,7 @@ class Game {
     const b = this.$.card.querySelector('.fbg-go'); if (b) b.focus({ preventScroll: true });
   }
   showTitle() {
+    if (this.opts.worlds) return this.wcShowBoard();   // worlds/ page (opts.worlds): the World Championships board is the home screen; Sin City never shows
     if (WC.on) this.wcExit();
     this.phase = 'title'; this.wkView = false; this.$.card.classList.remove('is-wk');
     const touch = this.root.classList.contains('has-touch');
@@ -2436,6 +2446,7 @@ class Game {
     }, this.rm ? 60 : 420);
   }
   edChip() {
+    if (this.opts.worlds) return '';   // the worlds/ page links nowhere else
     const other = this.edition === 'pc' ? 'mobile' : 'pc';
     return `<p class="fbg-edchip"><b>${this.edName(this.edition)} EDITION</b><button type="button" class="fbg-edsw" data-other="${other}">Switch to ${this.edName(other) === 'PC' ? 'PC' : 'Mobile'}</button></p>`;
   }
@@ -3692,7 +3703,9 @@ class Game {
   }
   showLanes(on) {
     // each team's right-hand side as it faces the other team: FINAL BOSS (left end) is the near half, THE GLITCHES (right end) the far half
+    if (this.lanes && this.lanesHX !== HX) { for (const m of this.lanes) { this.scene.remove(m); m.geometry.dispose(); m.material.dispose(); } this.lanes = null; }   // the court length changed (Women's Foam)
     if (!this.lanes) {
+      this.lanesHX = HX;
       this.lanes = [0, 1].map(t => { const m = new THREE.Mesh(new THREE.PlaneGeometry(HX, HZ - 0.3), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0 }));
         m.rotation.x = -Math.PI / 2; m.position.set(t === 0 ? -HX / 2 : HX / 2, 0.009, t === 0 ? (HZ + 0.3) / 2 : -(HZ + 0.3) / 2); m.renderOrder = 2; m.visible = false; this.scene.add(m); return m; });
     }
@@ -5082,7 +5095,7 @@ Object.assign(Game.prototype, {
     if (!WC.on) { WC.saved = Object.assign({}, RULES); this.wcPrevLook = this.look; this.wcPrevMode = this.mode; }
     else Object.assign(RULES, WC.saved);   // switching divisions: start from the Sin City snapshot again
     WC.on = true; WC.div = div; WC.fmt = D.fmt; WC.R = R; WC.home = { name: 'USA', full: 'UNITED STATES' };
-    Object.assign(RULES, R.engine); ATK = R.atk;
+    Object.assign(RULES, R.engine); ATK = R.atk; HX = HX_FULL - (D.backIn || 0);
     this.wkMatch = null; this.quickOppId = null;
     this.wcSetHome(wcHomeDefs(div));
     this.rebuildBalls();
@@ -5093,7 +5106,7 @@ Object.assign(Game.prototype, {
   },
   wcExit() {
     if (!WC.on) return;
-    Object.assign(RULES, WC.saved); WC.on = false; WC.home = null; WC.div = WC.fmt = WC.R = null; ATK = 3;
+    Object.assign(RULES, WC.saved); WC.on = false; WC.home = null; WC.div = WC.fmt = WC.R = null; ATK = 3; HX = HX_FULL;
     this.wcMatch = null; this.wcS = null; this.noBlock = false;
     this.wcSetHome(ROSTER);
     this.rebuildBalls();
@@ -5204,16 +5217,16 @@ Object.assign(Game.prototype, {
     this.sfx.music('music_weekend');
     const art = this.base + 'assets/art/keyart-' + (this.native ? '1920' : '960') + '.jpg';
     const chip = (t) => `<i class="fbg-wc-chip">${t}</i>`;
-    const rulesOf = (fmt) => fmt === 'foam' ? ['6 balls', '3 m activation', '10 s Burden', 'set = 1 pt', 'No-Blocking at 3:00'] : ['5 balls', '5.5 m attack line', 'Advantage 5 + 5 s', 'set = 2 pts', '90 s final set'];
+    const rulesOf = (D) => (D.fmt === 'foam' ? ['6 balls', '3 m activation', '10 s Burden', 'set = 1 pt', 'No-Blocking at 3:00'] : ['5 balls', '5.5 m attack line', 'Advantage 5 + 5 s', 'set = 2 pts', '90 s final set']).concat(D.backIn ? ['17 m court'] : []);
     let body = '';
     if (!T) {
-      body = `<section class="fbg-wc-divs"><h3>PICK YOUR DIVISION</h3><div class="fbg-wc-dgrid">${Object.values(WC_DIVS).map(D => `<button type="button" class="fbg-wc-div" data-div="${D.id}"><b>${D.name}</b><span class="fbg-wc-crests">${D.pool.map(id => `<span class="fbg-wk-cr" title="${esc(WC_NAT[id].name)}">${wcTeam(id, D.id).crest}</span>`).join('')}</span><small>${D.pool.map(id => WC_NAT[id].short).join(' · ')}</small><span class="fbg-wc-chips">${rulesOf(D.fmt).map(chip).join('')}</span><em>Gold medal match: ${esc(WC_NAT[D.gold].name)}, the 2024 champions</em></button>`).join('')}</div>
-        <p class="fbg-wk-note">Team USA's real Bangkok pools. Every team is coed or a real Women's division side, numbers only, no real athlete names.</p></section>`;
+      body = `<section class="fbg-wc-divs"><h3>PICK YOUR DIVISION</h3><div class="fbg-wc-dgrid">${Object.values(WC_DIVS).map(D => `<button type="button" class="fbg-wc-div" data-div="${D.id}"><b>${D.name}</b><span class="fbg-wc-crests">${D.pool.map(id => `<span class="fbg-wk-cr" title="${esc(WC_NAT[id].name)}">${wcTeam(id, D.id).crest}</span>`).join('')}</span><small>${D.pool.map(id => WC_NAT[id].short).join(' · ')}</small><span class="fbg-wc-chips">${rulesOf(D).map(chip).join('')}</span><em>Gold medal match: ${esc(WC_NAT[D.gold].name)}, the 2024 champions</em></button>`).join('')}</div>
+        <p class="fbg-wk-note">Team USA's real Bangkok pools. Mixed teams are coed; Men's and Women's sides are all men or all women, as in the real divisions. Numbers only, no real athlete names.</p></section>`;
     } else {
       const D = WC_DIVS[T.div], n = this.wcNext(T), st = this.wcStand(T);
       let next = '';
       if (n) { const id = n.opp, t = wcTeam(id, T.div);
-        next = `<section class="fbg-wk-next fbg-wc-next${n.stage === 'gold' ? ' gold' : ''}"><div class="fbg-wk-crest"><span class="fbg-wk-svg">${t.crest}</span></div><div class="fbg-wk-nt"><small>${esc(D.name)} · ${esc(n.label)}</small><h3>${esc(WC_NAT[id].name)}</h3><p>${esc(wcLine(id, T.div, n.stage === 'pool'))}</p><p class="fbg-wk-scout"><b>Rules</b> ${rulesOf(D.fmt).join(', ')}.</p></div></section>`;
+        next = `<section class="fbg-wk-next fbg-wc-next${n.stage === 'gold' ? ' gold' : ''}"><div class="fbg-wk-crest"><span class="fbg-wk-svg">${t.crest}</span></div><div class="fbg-wk-nt"><small>${esc(D.name)} · ${esc(n.label)}</small><h3>${esc(WC_NAT[id].name)}</h3><p>${esc(wcLine(id, T.div, n.stage === 'pool'))}</p><p class="fbg-wk-scout"><b>Rules</b> ${rulesOf(D).join(', ')}.</p></div></section>`;
       } else if (T.done) {
         next = `<section class="fbg-wk-next done fbg-wc-done${T.done.medal ? ' ' + T.done.medal : ''}"><div class="fbg-wk-crest">${T.done.medal ? wcMedalSVG(T.done.medal) : `<span class="fbg-wk-svg">${wcTeam('usa', T.div).crest}</span>`}</div><div class="fbg-wk-nt"><small>${esc(D.name)} · ${T.done.medal ? T.done.medal.toUpperCase() + ' MEDAL' : 'BANGKOK 2026'}</small><h3>${T.done.medal === 'gold' ? 'TEAM USA <em>WORLD CHAMPIONS</em>' : 'TEAM USA: ' + ord(T.done.place).toUpperCase()}</h3><p>${esc(T.done.why)}</p><p class="fbg-wk-scout">${(() => { const c = (k) => T.usa.filter(r => r.res === k).length, pl = (n, a, b) => n + ' ' + (n === 1 ? a : b); return [pl(c('W'), 'win', 'wins'), pl(c('D'), 'draw', 'draws'), pl(c('L'), 'loss', 'losses'), pl(T.usa.reduce((a, r) => a + (r.c || 0), 0), 'catch', 'catches')].join(', '); })()}. Good luck in Bangkok, Team USA.</p></div></section>`;
       }
@@ -5223,20 +5236,21 @@ Object.assign(Game.prototype, {
       const row = (stage, label, id) => { const r = played(stage), cur = n && n.stage === stage; return `<li class="${r ? (r.res === 'W' ? 'won' : 'lost') : (cur ? 'next' : 'up')}"><small>${label}</small><span class="fbg-wk-cr">${id && T.stage === 'ko' ? wcTeam(id, T.div).crest : ''}</span><b>${T.stage === 'ko' || r ? esc(name(id)) : 'TBD'}</b><em>${r ? (r.res === 'W' ? 'WON' : 'LOST') : (cur ? 'NEXT' : '')}</em></li>`; };
       const path = `<ol class="fbg-wk-path">${row('qf', 'QUARTERFINAL', K.qf)}${row('sf', 'SEMIFINAL', K.sf)}${K.step === 'bronze' || played('bronze') ? row('bronze', 'BRONZE MEDAL', K.bronze) : ''}${row('gold', 'GOLD MEDAL', D.gold)}</ol>`;
       body = `${next}
-        <div class="fbg-row fbg-wk-row">${n ? `<button class="fbg-btn fbg-wk-go fbg-wc-go" type="button">${n.stage === 'gold' ? 'PLAY FOR GOLD' : 'PLAY ' + esc(WC_NAT[n.opp].short)}</button>` : `<button class="fbg-btn fbg-wc-again" type="button">RUN IT BACK</button>`}${n && n.stage === 'pool' ? '<button class="fbg-btn ghost fbg-wc-sim" type="button">Sim this one</button>' : ''}<button class="fbg-btn ghost fbg-wc-pick" type="button">Change division</button><button class="fbg-btn ghost fbg-wc-back" type="button">Back</button></div>
+        <div class="fbg-row fbg-wk-row">${n ? `<button class="fbg-btn fbg-wk-go fbg-wc-go" type="button">${n.stage === 'gold' ? 'PLAY FOR GOLD' : 'PLAY ' + esc(WC_NAT[n.opp].short)}</button>` : `<button class="fbg-btn fbg-wc-again" type="button">RUN IT BACK</button>`}${n && n.stage === 'pool' ? '<button class="fbg-btn ghost fbg-wc-sim" type="button">Sim this one</button>' : ''}<button class="fbg-btn ghost fbg-wc-pick" type="button">Change division</button>${this.opts.worlds ? '' : '<button class="fbg-btn ghost fbg-wc-back" type="button">Back</button>'}</div>
         <div class="fbg-wk-days"><section class="fbg-wk-sat"><h3>${esc(D.name)}: POOL</h3><div class="fbg-wk-pools">${pool}</div><p class="fbg-wk-note">Team USA's real 2026 pool. Top 2 reach the knockouts. A pool match can be played (about ${D.fmt === 'cloth' ? 3 : 5} minutes) or simmed by the odds; knockouts are always played.</p>${T.usa.length ? `<p class="fbg-wc-catches"><b>${T.usa.reduce((a, r) => a + (r.c || 0), 0)}</b> catches · <b>${T.usa.reduce((a, r) => a + (r.b || 0), 0)}</b> teammates back in, this tournament</p>` : ''}</section>
         <section class="fbg-wk-sun"><h3>KNOCKOUTS</h3>${path}<p class="fbg-wk-note">Knockout opponents are a game draw from nations in the 2026 field; the real bracket is decided in Bangkok. Lose a semifinal and you play for bronze.</p></section></div>`;
     }
     this.$.card.classList.remove('is-picker'); this.$.ov.classList.remove('picker'); this.$.card.classList.add('is-wk');
     this.$.card.innerHTML = `<div class="fbg-wk fbg-wc" style="--wk-art:url('${art}')">
-      <header class="fbg-wk-h"><h2>WORLD <em>CHAMPIONS</em></h2><p>Bangkok, December 7 to 12, 2026. Play Team USA against real nations under the WDBF 2026 rules. Match time is shortened to 4 minutes; every set rule is real.</p></header>
-      ${body}${!T ? `<div class="fbg-row fbg-wk-row"><button class="fbg-btn ghost fbg-wc-back" type="button">Back</button></div>` : ''}</div>`;
+      <header class="fbg-wk-h">${this.opts.worlds ? '<h2>WORLD <em>CHAMPIONSHIPS</em></h2><p>Bangkok 2026. Union Hall, December 7 to 12. 45 nations, 159 teams. Play Team USA' : '<h2>WORLD <em>CHAMPIONS</em></h2><p>Bangkok, December 7 to 12, 2026. Play Team USA'} against real nations under the WDBF 2026 rules. Match time is shortened to 4 minutes; every set rule is real.</p></header>
+      ${body}${!T && !this.opts.worlds ? `<div class="fbg-row fbg-wk-row"><button class="fbg-btn ghost fbg-wc-back" type="button">Back</button></div>` : ''}</div>`;
     const q = (s) => this.$.card.querySelector(s);
     this.$.card.querySelectorAll('.fbg-wc-div').forEach(b => b.addEventListener('click', () => { this.sfx.ui('select'); const div = b.dataset.div; this.wcEnter(div); this.wcT = this.wcNew(div); wcSave(this.wcT); this.wcShowBoard(); }));
     if (q('.fbg-wc-go')) q('.fbg-wc-go').addEventListener('click', () => this.wcStartMatch());
     if (q('.fbg-wc-sim')) q('.fbg-wc-sim').addEventListener('click', () => this.wcSimMatch());
     if (q('.fbg-wc-again')) q('.fbg-wc-again').addEventListener('click', () => { this.wcT = this.wcNew(T.div); wcSave(this.wcT); this.wcShowBoard(); });
     if (q('.fbg-wc-pick')) q('.fbg-wc-pick').addEventListener('click', () => this.wcShowBoard(true));
+    this.checkRotate();   // the board is a menu: never leave the turn-sideways card over it
     this.$.card.querySelectorAll('.fbg-wc-back').forEach(b => b.addEventListener('click', () => { this.wkView = false; this.$.card.classList.remove('is-wk'); this.showTitle(); }));
     this.$.ov.hidden = false;
     const go = q('.fbg-wc-go') || q('.fbg-wc-again') || q('.fbg-wc-div'); try { go.focus({ preventScroll: true }); } catch (e) { }
@@ -5563,7 +5577,7 @@ const API = {
   state() { return G ? G.snapshot() : null; },
   roster: ROSTER.map(r => ({ name: r.key, num: r.num })),
   rules: RULES,
-  court: { HX, HZ, ATK, width: COURT_W },
+  get court() { return { HX, HZ, ATK, width: COURT_W }; },
   stage(name) { return G && !G.dead ? G.stage(name) : false; },
   destroy() { if (G) { G.destroy(); G = null; } },
   _game() { return G; },
