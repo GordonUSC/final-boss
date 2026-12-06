@@ -1797,6 +1797,24 @@ class Game {
   shakeScreen(px, f) { if (this.rm || !px) return; this.shakeAmp = Math.max(this.shakeAmp, px); this.shakeF = Math.max(this.shakeF, f); this.shakeMax = this.shakeF; }
   flash(a, inv) { if (this.rm) return; const el = this.$.flash; el.classList.toggle('inv', !!inv); el.style.transition = 'none'; el.style.opacity = String(a); requestAnimationFrame(() => { el.style.transition = 'opacity .18s'; el.style.opacity = '0'; }); }
   pop(a, text, cls = '') { const v = this.toScreen(a.x, a.h + 2.4 * a.scale, a.z); this.popAt(v.x, v.y, text, cls); }
+  // World Champions: one banner at a time (DESIGN-ASSESSMENT #5). While a banner is up, a new one waits its turn (a short queue, stale items dropped);
+  // a banner also clears any big centered pop under it (LINE UP). Sin City keeps its own behavior.
+  wcBrushGate(text, sub, cls, y, dur) {
+    const now = performance.now();
+    if ((this._wcBrushUntil || 0) > now) {
+      this._wcBrushQ = (this._wcBrushQ || []).filter(q => now - q.at < 1800).slice(-1); this._wcBrushQ.push({ text, sub, cls, y, dur, at: now });
+      clearTimeout(this._wcBrushTO); this._wcBrushTO = setTimeout(() => this.wcBrushDrain(), this._wcBrushUntil - now + 40); return true;
+    }
+    this._wcBrushUntil = now + Math.min(dur, 1.6) * 1000 * 0.8;
+    if (this.$.world) this.$.world.querySelectorAll('.fbg-pop.big').forEach(el => el.remove());
+    return false;
+  }
+  wcBrushDrain() {
+    const now = performance.now(), q = (this._wcBrushQ || []).filter(x => now - x.at < 1800); this._wcBrushQ = [];
+    if (!WC.on || !q.length || this.phase === 'title' || this.phase === 'result') return;
+    const b = q.shift(); this._wcBrushQ = q; this._wcBrushUntil = 0; this.popBrush(b.text, b.sub, b.cls, b.y, b.dur);
+  }
+  wcRushQuiet() { return WC.on && this.phase === 'play' && this.rushT < 66; }   // the first 1.1 s after GO belong to the OPENING RUSH banner
   popCenter(text, cls = '', y = 0.42, dur = 1.6) { this.popAt(this.W / 2, this.H * y, text, cls, dur); }
   popAt(x, y, text, cls, dur = 0.9) {
     x = Math.max(70, Math.min((this.W || 400) - 70, x));
@@ -2270,7 +2288,7 @@ class Game {
     for (const b of this.balls) this.placeBallMesh(b);
     if (this.lineT === 45) { this.popCenter('SET', 'big', 0.45, 0.75); this.sfx.vo('vo_set', 2); }
     if (this.lanes && this.lanesOn) for (const m of this.lanes) m.material.opacity = 0.34 + 0.1 * Math.sin(this.lineT * 0.15);
-    if (this.lineT === 90) { this.phase = 'play'; this.rushT = 0; this.ninaRushStart(); this.cheer('*go'); if (WC.on) { this.popBrush('OPENING RUSH!', this.noBlock ? 'NO-BLOCKING FROM THE START' : (WC.fmt === 'foam' ? '3 BALLS EACH, ON YOUR RIGHT' : '2 ON YOUR LEFT + THE CENTER BALL'), this.noBlock ? 'red' : '', 0.3, 1.3); if (this.noBlock) { this.root.classList.add('wc-nb'); this.wcTeach('noblock', 'NO-BLOCKING', 'The half ended inside 5 seconds, so this set starts with blocking off. Dodge it or catch it.'); } } else this.popBrush('RUSH!', (this.rpsWinner === 0 ? 'FINAL BOSS' : '' + this.opp.short + '') + ' rush 3 balls', '', 0.3, 1.3); this.sfx.crowd(true); this.sfx.vo('vo_go', 3); this.sfx.whistle(); }
+    if (this.lineT === 90) { this.phase = 'play'; this.rushT = 0; this.ninaRushStart(); this.cheer('*go'); if (WC.on) { this._wcBrushUntil = 0; this._wcBrushQ = []; this.popBrush('OPENING RUSH!', this.noBlock ? 'NO-BLOCKING FROM THE START' : (WC.fmt === 'foam' ? '3 BALLS EACH, ON YOUR RIGHT' : '2 ON YOUR LEFT + THE CENTER BALL'), this.noBlock ? 'red' : '', 0.3, 1.3); if (this.noBlock) { this.root.classList.add('wc-nb'); this.wcTeach('noblock', 'NO-BLOCKING', 'The half ended inside 5 seconds, so this set starts with blocking off. Dodge it or catch it.'); } } else this.popBrush('RUSH!', (this.rpsWinner === 0 ? 'FINAL BOSS' : '' + this.opp.short + '') + ' rush 3 balls', '', 0.3, 1.3); this.sfx.crowd(true); this.sfx.vo('vo_go', 3); this.sfx.whistle(); }
   }
   pause(auto) {
     if (this.phase === 'handshake') { if (!auto) this.finishHandshake(); return; }
@@ -2724,6 +2742,7 @@ class Game {
   coachSay(label) {
     // COACH FIORE's bench card: the FINAL BOSS plan as a one or two word game label (labels, not quotes), at most every few seconds
     if (!this.$.coach || this.frame < (this.coachNext || 0) || this.coachLast === label) return;
+    if (this.wcRushQuiet()) { clearTimeout(this.wcCoachTO); this.wcCoachTO = setTimeout(() => this.coachSay(label), Math.max(0, (66 - this.rushT) / 60 * 1000) + 800); return; }   // World Champions: the playbook call waits until 0.8 s after the rush banner
     this.coachLast = label; this.coachNext = this.frame + 240;
     this.$.coachB.textContent = label; const el = this.$.coach; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
     clearTimeout(this.coachTO); this.coachTO = setTimeout(() => el.classList.remove('on'), 2600);
@@ -3166,7 +3185,7 @@ class Game {
     const T = this.tac2State(), mates = this.inPlayers(team).filter(m => m !== caller && this.aiPlays(m));
     const holders = mates.filter(m => m.held && m.held.cleared && m.oob === 0 && !m.locked());
     const lab = (TAC2_CALLS.find(c => c.id === id) || {}).label || id;
-    if (caller) this.pop(caller, lab, 'small ' + (team === 0 ? 'gold sh0' : 'lime sh1'));
+    if (caller && !this.wcRushQuiet()) this.pop(caller, lab, 'small ' + (team === 0 ? 'gold sh0' : 'lime sh1'));
     this.awStat('call_' + id); this.qaLog('teamCall', { team, id });
     if (id === 'go') {
       const M = holders.slice(0, 3); if (caller && caller.held && caller.held.cleared && this.aiPlays(caller)) M.push(caller);
@@ -3858,6 +3877,7 @@ class Game {
     { const nx = this.root.querySelector('.fbg-next'), n0 = this.queue[0][0]; if (nx) { nx.hidden = !n0 || this.phase !== 'play'; if (n0) nx.innerHTML = `<b>NEXT IN</b> ${esc(n0.name)}${n0.num && n0.num !== '?' ? ' #' + n0.num : ''}${this.queue[0].length > 1 ? ` <i>+${this.queue[0].length - 1}</i>` : ''}`; } } this.$.q1.innerHTML = this.queue[1].length ? 'Outline: ' + q(1) : '';
   }
   tutorialTick() {
+    if (WC.on && (this.wcRushQuiet() || (this._wcBrushUntil || 0) > performance.now() || this.root.classList.contains('cd-on'))) return;   // one banner at a time
     // first rally teaches one exchange: catch the incoming throw, then throw back, then the dash power window
     const u = this.user; if (this.phase !== 'play' || !u || u.role !== 'in') return;
     const touch = this.root.classList.contains('has-touch'), seen = (k) => { try { return sessionStorage.getItem(k) === '1'; } catch (e) { return false; } }, mark = (k) => { try { sessionStorage.setItem(k, '1'); } catch (e) { } };
@@ -4187,6 +4207,7 @@ class Game {
     this.spawnSprite({ tex: this.tex.glow, x: a.x, y, z: a.z, s: 2.4, s1: 3.6, life: 12, color: '#ffc83d', alpha: 0.9 });
   }
   popBrush(text, sub, cls = '', y = 0.36, dur = 1.5) {
+    if (WC.on && this.wcBrushGate(text, sub, cls, y, dur)) return;
     if (this._brush && this._brush.isConnected) { const o = this._brush; o.classList.add('out'); setTimeout(() => o.remove(), 170); }
     const el = document.createElement('div'); el.className = 'fbg-brush ' + cls; this._brush = el;
     el.innerHTML = `<b>${esc(text)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`;
