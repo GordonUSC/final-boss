@@ -878,6 +878,7 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 .fbg-wc-div em{font-style:normal; font-size:12px; color:var(--fbg-pg)}
 .fbg-wc-crests{display:flex; gap:3px; flex-wrap:wrap}
 .fbg-wc-chips{display:flex; gap:4px; flex-wrap:wrap}
+.fbg-wc-simnote{display:block; font:600 10px/1.2 var(--fbg-ui); letter-spacing:0; color:var(--fbg-ash); text-transform:none}
 .fbg-wc-div em.fbg-wc-story{color:var(--fbg-pg)}
 .fbg-wc-next p.fbg-wc-story{color:#ffe27a; font-weight:700}
 .fbg-wk-path li.wc-reveal .fbg-wk-cr, .fbg-wk-path li.wc-reveal b{animation:wcReveal .7s .45s cubic-bezier(.2,1.6,.4,1) both}
