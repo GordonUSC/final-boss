@@ -479,11 +479,19 @@ const WC_NAT_KEY = 'fbg-wc-nation-v1';
 function wcNatAll() { try { const v = JSON.parse(localStorage.getItem(WC_NAT_KEY) || 'null'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
 function wcNatFor(div) { const id = wcNatAll()[div]; return id && WC_NAT[id] && wcField(div).includes(id) ? id : 'usa'; }
 function wcNatSet(div, id) { try { const v = wcNatAll(); v[div] = id; localStorage.setItem(WC_NAT_KEY, JSON.stringify(v)); } catch (e) { } }
+// a painted flag (wcFlagPaint) as an SVG <image> filling x, y, w, h; cached per nation and size. '' when no canvas (bands fall back).
+const WC_FLAG_URL = {};
+function wcFlagImg(id, x, y, w, h) {
+  const key = id + ':' + w + 'x' + h; let u = WC_FLAG_URL[key];
+  if (u === undefined) { u = ''; try { if (typeof document !== 'undefined' && (WC_NAT[id] || WCF_FULL[id])) { const c = document.createElement('canvas'); c.width = Math.round(w * 4); c.height = Math.round(h * 4); const g = c.getContext('2d'); if (g) { wcFlagPaint(g, id, c.width, c.height); u = c.toDataURL('image/png'); } } } catch (e) { u = ''; } WC_FLAG_URL[key] = u; }
+  return u ? `<image href="${u}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>` : '';
+}
 // a small flag tile (the crowd's stripes-only shapes, WCC.flags; kit-color bands for a nation with none). No emblems, no text.
 function wcFlagSVG(id) {
   const F = typeof WCC !== 'undefined' && WCC.flags[id], k = (WC_NAT[id] || WC_NAT.usa).colors, r = (c, x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
-  let b = '';
-  if (!F) b = r(k[0], 0, 0, 30, 20) + r(k[1], 0, 0, 13, 9);   // no stripes-only flag (AUS, NZL, RSA, N. Ireland): a field and a plain canton, never bands that read as another nation
+  let b = wcFlagImg(id, 0, 0, 30, 20);
+  if (b) { /* the shared canvas painter (wcFlagPaint), same as the arena banners */ }
+  else if (!F) b = r(k[0], 0, 0, 30, 20) + r(k[1], 0, 0, 13, 9);   // no stripes-only flag (AUS, NZL, RSA, N. Ireland): a field and a plain canton, never bands that read as another nation
   else { const [m, a, c, d] = F;
     if (m === 0) b = r(a, 0, 0, 10, 20) + r(c, 10, 0, 10, 20) + r(d, 20, 0, 10, 20);
     else if (m === 1) b = r(a, 0, 0, 30, 7) + r(c, 0, 7, 30, 6) + r(d, 0, 13, 30, 7);
@@ -548,7 +556,7 @@ function wcTeam(id, div) {
     return { key: N.code + ' ' + nums[i], num: nums[i], skin: look.skin, build: look.bw, shots: [['hook', 'hop'], ['comet', 'moon'], ['hook', 'moon'], ['comet', 'hop'], ['hook', 'hop'], ['comet', 'moon']][i], look, role: R.role };
   });
   const band = N.colors.slice(0, 3);
-  const crest = `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="wcc-${id}"><path d="M6 6h36v20c0 9-8 15-18 18C14 41 6 35 6 26z"/></clipPath></defs><g clip-path="url(#wcc-${id})"><rect x="0" y="0" width="48" height="16" fill="${band[0]}"/><rect x="0" y="16" width="48" height="14" fill="${band[1]}"/><rect x="0" y="30" width="48" height="18" fill="${band[2]}"/></g><path d="M6 6h36v20c0 9-8 15-18 18C14 41 6 35 6 26z" fill="none" stroke="${N.dark}" stroke-width="3"/></svg>`;
+  const crest = `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="wcc-${id}"><path d="M6 6h36v20c0 9-8 15-18 18C14 41 6 35 6 26z"/></clipPath></defs><g clip-path="url(#wcc-${id})">${wcFlagImg(id, 6, 6, 36, 38) || `<rect x="0" y="0" width="48" height="16" fill="${band[0]}"/><rect x="0" y="16" width="48" height="14" fill="${band[1]}"/><rect x="0" y="30" width="48" height="18" fill="${band[2]}"/>`}</g><path d="M6 6h36v20c0 9-8 15-18 18C14 41 6 35 6 26z" fill="none" stroke="${N.dark}" stroke-width="3"/></svg>`;
   return { id, nat: true, name: N.name, short: N.short, code: N.code, colors: N.colors, sig: N.sig, dark: N.dark, shape: 'ball', crest,
     emblem: '<circle cx="24" cy="25" r="13" fill="#fff"/>', who: '', scout: '', weak: { stat: 'none', text: '' }, ab: [], signs: ['GO ' + N.short + '!', N.code, 'CATCH = BACK IN'], taunt: '',
     w: { patience: 0.35 + H('pa') * 0.4, push: 0.35 + H('pu') * 0.4, fake: 0.2 + H('fk') * 0.4, flank: 0.3 + H('fl') * 0.4, calls: 0.3 + H('ca') * 0.4, lastBall: 0.8, multi: 0.2 + H('mu') * 0.4, catchFirst: 0.3 + H('cf') * 0.5, aimLow: 0.4 + H('al') * 0.3 },
@@ -7636,7 +7644,7 @@ function wcFlagPaint(c, id, w, h) {
   else if (m === 7) { f(a, 0, 0, 1, 1); f(b, 0.4, 0, 0.2, 1); f(b, 0, 0.36, 1, 0.28); }
   else if (m === 8) { f(a, 0, 0, 1, 1); f(b, 0.28, 0, 0.16, 1); f(b, 0, 0.38, 1, 0.24); }
   else if (m === 9) { f(a, 0, 0, 1, 1); c.strokeStyle = b; c.lineWidth = h * 0.2; c.beginPath(); c.moveTo(0, 0); c.lineTo(w, h); c.moveTo(w, 0); c.lineTo(0, h); c.stroke(); }
-  else if (m === 10) { for (let i = 0; i < 7; i++) f(i % 2 ? b : a, 0, i / 7, 1, 1 / 7); f(d, 0, 0, 0.4, 4 / 7); }
+  else if (m === 10) { for (let i = 0; i < 13; i++) f(i % 2 ? b : a, 0, i / 13, 1, 1 / 13); f(d, 0, 0, 0.4, 7 / 13); }   // 13 stripes, canton over the top 7
   else if (m === 11) { f(a, 0, 0, 1, 1); f(b, 0, 0, 0.5, 0.5); }
   else { f(a, 0, 0, 1, 0.5); f(b, 0, 0.5, 1, 0.5); c.fillStyle = d; c.beginPath(); c.moveTo(0, 0); c.lineTo(w * 0.45, h / 2); c.lineTo(0, h); c.fill(); }
   const E = WCC.emb[id]; if (E) E(c, w, h);
@@ -7654,7 +7662,7 @@ function wcfUnion(c, w, h) {   // the Union Flag in a w x h box: blue field, whi
   c.fillStyle = '#FFFFFF'; c.fillRect(w * 0.42, 0, w * 0.16, h); c.fillRect(0, h * 0.34, w, h * 0.32); c.fillStyle = '#C8102E'; c.fillRect(w * 0.455, 0, w * 0.09, h); c.fillRect(0, h * 0.4, w, h * 0.2);
 }
 WCC.emb = {
-  usa: (c, w, h) => { c.fillStyle = '#FFFFFF'; const cw = w * 0.4, ch = h * 4 / 7, r = Math.min(cw / 6, ch / 5) * 0.32; for (let y = 0; y < 4; y++) for (let x = 0; x < 5; x++) wcfStar(c, cw * (x + 0.5 + (y % 2) * 0.3) / 5.4, ch * (y + 0.5) / 4, 5, r, r * 0.42); },
+  usa: (c, w, h) => { c.fillStyle = '#FFFFFF'; const cw = w * 0.4, ch = h * 7 / 13, r = Math.min(cw / 6, ch / 5) * 0.32; for (let y = 0; y < 4; y++) for (let x = 0; x < 5; x++) wcfStar(c, cw * (x + 0.5 + (y % 2) * 0.3) / 5.4, ch * (y + 0.5) / 4, 5, r, r * 0.42); },
   can: (c, w, h) => { c.fillStyle = '#D80621'; wcfLeaf(c, w / 2, h * 0.5, Math.min(w / 2, h) * 0.36); },
   arg: (c, w, h) => wcfSun(c, w / 2, h / 2, h * 0.075, 16, '#F6B40E', 1.9),
   tpe: (c, w, h) => { const cx = w * 0.25, cy = h * 0.25, r = h * 0.09; c.fillStyle = '#FFFFFF'; wcfStar(c, cx, cy, 12, r * 1.9, r * 1.15, 0); c.fillStyle = '#0B3D91'; c.beginPath(); c.arc(cx, cy, r * 1.15, 0, 7); c.fill(); c.fillStyle = '#FFFFFF'; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill(); },
@@ -7674,6 +7682,16 @@ const WCF_FULL = {
   hkg: (c, w, h) => { c.fillStyle = '#DE2910'; c.fillRect(0, 0, w, h); const cx = w / 2, cy = h / 2, r = h * 0.2; c.fillStyle = '#FFFFFF';
     for (let i = 0; i < 5; i++) { const t = -Math.PI / 2 + i * 2 * Math.PI / 5; c.beginPath(); c.ellipse(cx + Math.cos(t) * r * 0.62, cy + Math.sin(t) * r * 0.62, r * 0.62, r * 0.36, t, 0, 7); c.fill(); } },
   gbr: (c, w, h) => wcfUnion(c, w, h),
+  // 12/6 wc-flags: drawn whole so the chips read right (stripes table kept for the crowd shader)
+  sui: (c, w, h) => { f2(c, '#DA291C', 0, 0, w, h); const s = Math.min(w, h) * 0.62, t = s * 0.3, cx = w / 2, cy = h / 2; f2(c, '#FFFFFF', cx - t / 2, cy - s / 2, t, s); f2(c, '#FFFFFF', cx - s / 2, cy - t / 2, s, t); },   // free-standing cross, never touching the edges
+  npl: (c, w, h) => { f2(c, '#FFFFFF', 0, 0, w, h); const P = (pts, col) => { c.fillStyle = col; c.beginPath(); pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x * w, y * h)); c.closePath(); c.fill(); };
+    P([[0.2, 0.04], [0.78, 0.47], [0.38, 0.47], [0.8, 0.96], [0.2, 0.96]], '#003893'); P([[0.25, 0.12], [0.66, 0.43], [0.29, 0.43], [0.68, 0.91], [0.25, 0.91]], '#DC143C');
+    c.fillStyle = '#FFFFFF'; wcfStar(c, w * 0.37, h * 0.32, 12, h * 0.06, h * 0.035, 0); wcfStar(c, w * 0.39, h * 0.72, 12, h * 0.09, h * 0.05, 0); },   // the double pennant on white, moon and sun as shapes
+  bru: (c, w, h) => { f2(c, '#F7E017', 0, 0, w, h); const P = (pts, col) => { c.fillStyle = col; c.beginPath(); pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x * w, y * h)); c.closePath(); c.fill(); };
+    P([[0, 0.1], [0, 0.32], [1, 0.78], [1, 0.56]], '#FFFFFF'); P([[0, 0.32], [0, 0.5], [1, 0.96], [1, 0.78]], '#141414'); c.fillStyle = '#CF1126'; c.beginPath(); c.arc(w / 2, h / 2, h * 0.17, 0, 7); c.fill(); },   // yellow, white and black diagonal bands, the red crest as a plain disc
+  col: (c, w, h) => { f2(c, '#FCD116', 0, 0, w, h / 2 + 0.5); f2(c, '#003893', 0, h / 2, w, h / 4 + 0.5); f2(c, '#CE1126', 0, h * 0.75, w, h / 4 + 0.5); },   // yellow is half the flag
+  por: (c, w, h) => { f2(c, '#006600', 0, 0, w * 0.4, h); f2(c, '#FF0000', w * 0.4, 0, w * 0.6 + 0.5, h); const r = h * 0.2; c.fillStyle = '#FFE000'; c.beginPath(); c.arc(w * 0.4, h / 2, r, 0, 7); c.fill();
+    f2(c, '#FF0000', w * 0.4 - r * 0.42, h / 2 - r * 0.5, r * 0.84, r * 0.9); f2(c, '#FFFFFF', w * 0.4 - r * 0.25, h / 2 - r * 0.32, r * 0.5, r * 0.55); },   // 2:3 green and red, the armillary as a yellow disc and shield
   aus: (c, w, h) => { c.fillStyle = '#012169'; c.fillRect(0, 0, w, h); wcfUnion(c, w / 2, h / 2); c.fillStyle = '#FFFFFF'; wcfStar(c, w * 0.25, h * 0.75, 7, h * 0.12, h * 0.055);
     for (const [x, y, s] of [[0.75, 0.18, 0.05], [0.62, 0.45, 0.05], [0.88, 0.4, 0.05], [0.75, 0.82, 0.05], [0.81, 0.56, 0.03]]) wcfStar(c, w * x, h * y, s === 0.03 ? 5 : 7, h * s, h * s * 0.45); },
   nzl: (c, w, h) => { c.fillStyle = '#00247D'; c.fillRect(0, 0, w, h); wcfUnion(c, w / 2, h / 2);
