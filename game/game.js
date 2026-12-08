@@ -4945,6 +4945,15 @@ class Game {
     if (f.team === 1 && f.role === 'in' && B.thrower && B.thrower.team === 0) this.mev('out', B.thrower, { you: !!B.byUser, victims: [f.name] });
     if (f.team === 1 && B.byUser) this.ftueOnHit(this.user, B);
     this.eliminate(f, power ? 'power' : 'hit', dir);
+    if (WC.on && B.thrower && f.relF != null && this.frame - f.relF <= 60) this.wcCounterCall(B.thrower);   // Bangkok 2026 study: name the counter
+  }
+  wcCounterCall(t) {
+    // a hit on a player within 1 s of that player's own throw is a COUNTER; two by the same team inside 1 s is a DOUBLE COUNTER
+    const w = this.wcCtr, dbl = w && w.team === t.team && this.frame - w.f <= 60;
+    this.wcCtr = { team: t.team, f: this.frame };
+    if (dbl) { this.wcCtr = null; this.popBrush('DOUBLE COUNTER', t.team === 0 ? 'TWO THROWERS PUNISHED' : 'THEY HIT BACK TWICE', t.team === 0 ? 'gold' : 'red', 0.3, 1.2); this.crowdReact(t.team === 0 ? 'bigplus' : 'bigminus'); }
+    else this.pop(t, 'COUNTER!', t.team === 0 ? 'gold' : 'red');
+    this.qaLog('counter', { team: t.team, dbl: !!dbl });
   }
   eliminate(a, why, dir) {
     if (a.role !== 'in') return;
