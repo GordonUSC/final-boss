@@ -7046,6 +7046,12 @@ Object.assign(Game.prototype, {
       if (this.wcMatch && this.wcMatch.ko) { S.tb = true; S.final = false; this.popBrush('TIE-BREAKING SET', WC.fmt === 'cloth' ? '3 MINUTES, THEN SUDDEN DEATH' : '3 MINUTES, THEN NO-BLOCKING', 'red', 0.36, 1.8); this.sfx.buzz(); this.setupGame(); return this.startBrief(); }
       return this.wcEndMatch(-1);
     }
+    { const pl = S.played, n = pl.length;   // Bangkok 2026 study #6: the CPU side calls its one timeout after losing two sets in a row, to break momentum (Foam 7.4.3, Cloth 9.8.1: one per half)
+      const half = WC.fmt === 'foam' && S.matchOver ? 2 : 1;
+      if (n >= 2 && pl[n - 1] === 0 && pl[n - 2] === 0 && (S.cpuTO || 0) < half && !this.simAll) {
+        S.cpuTO = half; this.mom = Math.min(this.mom || 0, 0); this.tide = { low: 0, high: 0 };
+        this.popBrush('TIMEOUT: ' + this.opp.short, 'THEY STOP THE CLOCK TO BREAK YOUR MOMENTUM', 'red', 0.3, 1.8); this.sfx.whistle(); this.qaLog('cpuTimeout', { set: n });
+      } }
     if (WC.fmt === 'cloth' && this.clock < R.finalBelow) { S.final = true; this.sfx.vo('wc_final', 4); }   // 9.6.1
     if (WC.fmt === 'foam' && this.clock <= 5) S.nbStart = true;   // 7.6.4
     this.setupGame(); this.startBrief();
