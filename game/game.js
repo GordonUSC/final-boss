@@ -5205,7 +5205,7 @@ class Game {
     if (force || this.$.clock.textContent !== txt) this.$.clock.textContent = txt;
     this.$.clock.classList.toggle('fever', this.ot || c <= 10);
     if (this.$.sub) this.$.sub.classList.toggle('wc-nb', !!(WC.on && this.noBlock));
-    const S = this.wcS, sub = WC.on && S ? (this.phase === 'handshake' ? 'SPORTSMANSHIP' : this.phase === 'title' ? WC_DIVS[WC.div].name : (this.sudden ? 'SUDDEN DEATH' : (S.tb ? 'TIE-BREAK ' : S.final ? 'FINAL SET ' : 'SET ' + S.setNo + ' ') + fmtClock(Math.max(0, Math.ceil(this.setClock || 0))) + (this.noBlock ? ' · NO-BLOCKING' : '')))
+    const S = this.wcS, sub = WC.on && S ? (this.phase === 'handshake' ? 'SPORTSMANSHIP' : this.phase === 'title' ? WC_DIVS[WC.div].name : (this.sudden ? 'SUDDEN DEATH' : (S.tb ? 'TIE-BREAK ' : S.final ? 'FINAL SET ' : 'SET ' + S.setNo + ' ') + fmtClock(Math.max(0, Math.ceil(this.setClock || 0))) + (this.noBlock ? ' · NO-BLOCKING' : (WC.fmt === 'foam' && !S.nbSet && this.phase === 'play' && this.setClock <= 30 ? ' · NO-BLOCKING IN ' + Math.max(0, Math.ceil(this.setClock)) : ''))))
       : this.phase === 'handshake' ? 'SPORTSMANSHIP' : this.sudden ? 'SUDDEN DEATH' : (this.ot ? 'OVERTIME' : (this.phase === 'title' ? '3 MINUTES' : 'GAME ' + this.gameNo));
     if (this.$.sub.textContent !== sub) this.$.sub.textContent = sub;
     if (this.$.g0.textContent !== String(this.points[0])) this.$.g0.textContent = this.points[0];
@@ -6994,6 +6994,7 @@ Object.assign(Game.prototype, {
     }
     if (!this.sudden && !S.nbSet) {
       const before = this.setClock; this.setClock -= DT; if (setDrives) this.bigCountdown(before, this.setClock);
+      if (WC.fmt === 'foam' && !this.noBlock && before > 30 && this.setClock <= 30) { this.popBrush('NO-BLOCKING IN 30', 'USE YOUR BLOCKS WHILE YOU HAVE THEM', 'gold', 0.3, 1.3); this.sfx.stinger(); this.qaLog('nbwarn', {}); }   // Bangkok 2026 study: "30 seconds to no block ... on the bell" (Foam 28.1.2)
       if (this.setClock <= 0) { this.setClock = 0; return this.wcSetExpired(); }
     }
     return false;
