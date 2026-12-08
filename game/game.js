@@ -2050,7 +2050,7 @@ class Game {
       v.dT = v.tzT = null; const halfW = 8.2;
       v.d = halfW / (Math.tan(v.fov / 2 * DEG) * aspect); v.tz = -1.4;
       v.d *= 1 + 0.7 * (HZ_FULL - 4.5) / 4.5; v.tz += -2.2;
-      const cb = this.root.querySelector('.fbg-touch > .fbg-tb.callb'); if (cb) cb.style.top = '';
+      const cb = this.root.querySelector('.fbg-touch > .fbg-tb.callb'); if (cb) cb.style.top = ''; { const fk = this.root.querySelector('.fbg-touch > .fbg-tb.fakeb'); if (fk) fk.style.top = ''; }
     }
     // desktop HUD type scale: the HUD was drawn for a ~600 px tall stage; in full window it grows with the screen (1080p about 1.45x, 1440p about 1.9x)
     const z = this.full ? Math.max(1, Math.min(2.4, H / 745)) : 1;
@@ -2080,6 +2080,7 @@ class Game {
     // CALL rides 8 px under the HUD at the left edge in landscape (the stands corner outside the court), never closer than 8 px to the pad
     const cb = this.root.querySelector('.fbg-touch > .fbg-tb.callb'), tch = this.$.touch;
     if (cb && tch) { if (this.mobile && v.wide) { const tr = tch.getBoundingClientRect(), sk = this.$.stick && this.$.stick.getBoundingClientRect(); let y = st.top + hudB + 8 - tr.top; if (sk && sk.height && !this.$.stick.classList.contains('free')) y = Math.min(y, sk.top - tr.top - 8 - (cb.offsetHeight || 44)); cb.style.top = Math.max(0, Math.round(y)) + 'px'; } else cb.style.top = ''; }
+    { const fk = this.root.querySelector('.fbg-touch > .fbg-tb.fakeb'); if (fk) fk.style.top = cb ? cb.style.top : ''; }   // Bangkok #1: FAKE rides beside CALL
     const key = [W, H, HZ, Math.round(hudB / 6), Math.round(botLim / 6), Math.round(sl), Math.round(sr), v.fov].join(':');
     if (key !== this._fitKey) this._fitKey = key;
     else if (!live) return;
