@@ -5227,7 +5227,7 @@ class Game {
     if (force || this.$.clock.textContent !== txt) this.$.clock.textContent = txt;
     this.$.clock.classList.toggle('fever', this.ot || c <= 10);
     if (this.$.sub) this.$.sub.classList.toggle('wc-nb', !!(WC.on && this.noBlock));
-    const S = this.wcS, sub = WC.on && S ? (this.phase === 'handshake' ? 'SPORTSMANSHIP' : this.phase === 'title' ? WC_DIVS[WC.div].name : (this.sudden ? 'SUDDEN DEATH' : (S.tb ? 'TIE-BREAK ' : S.final ? 'FINAL SET ' : 'SET ' + S.setNo + ' ') + fmtClock(Math.max(0, Math.ceil(this.setClock || 0))) + (this.noBlock ? ' · NO-BLOCKING' : (WC.fmt === 'foam' && !S.nbSet && this.phase === 'play' && this.setClock <= 30 ? ' · NO-BLOCKING IN ' + Math.max(0, Math.ceil(this.setClock)) : ''))))
+    const S = this.wcS, sub = WC.on && S ? (this.phase === 'handshake' ? 'SPORTSMANSHIP' : this.phase === 'title' ? WC_DIVS[WC.div].name : (this.sudden ? 'SUDDEN DEATH' : (S.tb ? 'TIE-BREAK ' : S.final ? 'FINAL SET ' : 'SET ' + S.setNo + ' ') + fmtClock(Math.max(0, Math.ceil(this.setClock || 0))) + (this.noBlock ? ' · NO-BLOCKING' : (WC.fmt === 'foam' && !S.nbSet && this.phase === 'play' && this.setClock <= 30 ? ' · NO-BLOCKING NEXT' : ''))))
       : this.phase === 'handshake' ? 'SPORTSMANSHIP' : this.sudden ? 'SUDDEN DEATH' : (this.ot ? 'OVERTIME' : (this.phase === 'title' ? '3 MINUTES' : 'GAME ' + this.gameNo));
     if (this.$.sub.textContent !== sub) this.$.sub.textContent = sub;
     if (this.$.g0.textContent !== String(this.points[0])) this.$.g0.textContent = this.points[0];

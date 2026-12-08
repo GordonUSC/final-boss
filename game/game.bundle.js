@@ -4240,6 +4240,7 @@ class Game {
       case 'stagger': return;
       case 'lean': case 'spin': case 'matador': {   // Bangkok 2026 study #2 ("move cancelling"): once the ball is past, the back half of a dodge cancels straight into a throw
         const n = { lean: 14, spin: 16, matador: 11 }[st]; if (st === 'spin') a.yaw += 0.42;
+        if (WC.on && a.st === (n >> 1) && a.held && this.aiPlays(a) && !(a.ai.react && a.ai.react.B && a.ai.react.B.state === 'flight') && Math.random() < 0.45) it.throw = true;   // the AI answers out of its own dodge
         if (WC.on && a.st >= (n >> 1) && a.held && it.throw && a.oob === 0) { a.set('idle'); this.beginThrow(a, it); this.awStat('dodgeCancel'); return; }
         if (a.st >= n) a.set('idle'); return; }
       case 'dive': if (a.st >= 16) { a.set('getup'); a.vx = a.vz = 0; if (Math.abs(a.z) > HZ - 0.3 && this.startTeeter && this.phase === 'play') { a.set('idle'); this.startTeeter(a, 'side', Math.sign(a.z), 2.2); } } return;
@@ -4938,6 +4939,7 @@ class Game {
     if (victims.length >= 2) { this.awStat(victims.length >= 3 ? 'triples' : 'doubles'); this.bigMoment(victims.length >= 3 ? 'triple' : 'double', 1 - P.team, victims[victims.length - 1]); }
   }
   applyHit(f, B) {
+    const thr0 = B.thrower;   // killBall clears B.thrower; the counter call needs it (Bangkok #5)
     if (B.thrower && B.thrower.team === 0) this.cheer(B.thrower.key);
     const power = B.power || B.type === 'zig';
     // P0g: sometimes the ball pops up off the body and stays live (more off softer hits that land high on the body, never on a headshot)
@@ -4969,11 +4971,11 @@ class Game {
     if (f.team === 1 && f.role === 'in' && B.thrower && B.thrower.team === 0) this.mev('out', B.thrower, { you: !!B.byUser, victims: [f.name] });
     if (f.team === 1 && B.byUser) this.ftueOnHit(this.user, B);
     this.eliminate(f, power ? 'power' : 'hit', dir);
-    if (WC.on && B.thrower && f.relF != null && this.frame - f.relF <= 60) this.wcCounterCall(B.thrower);   // Bangkok 2026 study: name the counter
+    if (WC.on && thr0 && thr0.team !== f.team && f.relF != null && this.frame - f.relF <= 120) this.wcCounterCall(thr0);   // Bangkok 2026 study: name the counter
   }
   wcCounterCall(t) {
-    // a hit on a player within 1 s of that player's own throw is a COUNTER; two by the same team inside 1 s is a DOUBLE COUNTER
-    const w = this.wcCtr, dbl = w && w.team === t.team && this.frame - w.f <= 60;
+    // a hit on a player within 2 s of that player's own release (the answer's flight included) is a COUNTER; two by the same team inside 1.5 s is a DOUBLE COUNTER
+    const w = this.wcCtr, dbl = w && w.team === t.team && this.frame - w.f <= 90;
     this.wcCtr = { team: t.team, f: this.frame };
     if (dbl) { this.wcCtr = null; this.popBrush('DOUBLE COUNTER', t.team === 0 ? 'TWO THROWERS PUNISHED' : 'THEY HIT BACK TWICE', t.team === 0 ? 'gold' : 'red', 0.3, 1.2); this.crowdReact(t.team === 0 ? 'bigplus' : 'bigminus'); }
     else this.pop(t, 'COUNTER!', t.team === 0 ? 'gold' : 'red');
@@ -7237,7 +7239,7 @@ Object.assign(Game.prototype, {
     let preT = null;
     if (!go && !forced && S.since && this.frame - S.since > 20 && this.liveCount(t) > 2 && this.frame % 6 === 0) {   // Bangkok 2026 study #8: a foe walking up with a ball gets thrown at first, from the home line
       preT = foes.find(f => f.held && f.held.cleared && Math.abs(f.x) < 4.2 && f.vx * f.side < -0.3 && !f.locked()) || null;
-      if (preT && Math.random() < 0.35 * MX.volley) { go = true; this.awStat('wcPreThrow'); } else preT = null;
+      if (preT && H.length >= 2 && Math.random() < 0.12 * MX.volley) { go = true; this.awStat('wcPreThrow'); } else preT = null;
     }
     if (!go) return;
     S.waitT = 0;
