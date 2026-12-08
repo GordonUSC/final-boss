@@ -6643,6 +6643,7 @@ Object.assign(Game.prototype, {
     if (a.rushThrow) return this.seek(a, it, a.side * (ATK + 1.0), Math.max(-(HZ - 0.8), Math.min(HZ - 0.8, a.z)), true);
     const wf = WC.on && WC.fmt === 'foam', cz = wf ? a.z : (a.z === 0 ? (a.team === 0 ? -1 : 1) : Math.sign(a.z)) * (HZ - 0.9), cx = a.side * (wf ? ATK + 1.0 : HX - 1.2);   // World Champions Foam: rushed balls go back just behind the 3 m line (Euros 2025), not to the corners
     if (Math.hypot(a.x - cx, a.z - cz) < 0.7 || (this.rushT >= RULES.rushF && a.ai.t > 240)) { a.rushCarry = false; a.ai.plan = { k: 'hold', until: a.ai.t + 50 }; this.awStat('rushToCorner'); return null; }
+    if (WC.on && this.balls.some(x => x.holder && x.holder.team !== a.team)) { this.awStat('rushBackpedal'); return this.seek(a, it, cx, cz, false); }   // Bangkok 2026 study #10: with the other side armed, a rusher backpedals facing them instead of turning its back
     return this.seek(a, it, cx, cz, true);
   },
 });
