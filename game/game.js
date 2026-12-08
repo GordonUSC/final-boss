@@ -2337,7 +2337,7 @@ class Game {
     RIM_U.color.value.set(L.rimU[0]); RIM_U.strength.value = L.rimU[1]; RIM_T1.strength.value = L.rimT;
   }
   bindInput() {
-    const map = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', j: 'throw', J: 'throw', ' ': 'throw', u: 'sprint', U: 'sprint', k: 'catch', K: 'catch', l: 'jump', L: 'jump', Shift: 'pass', e: 'pass', E: 'pass', q: 'switch', Q: 'switch', c: 'call', C: 'call', Escape: 'pause', p: 'pause', P: 'pause', Enter: 'enter', '1': 'rock', '2': 'paper', '3': 'scissors', f: 'fs', F: 'fs', m: 'menu', M: 'menu', v: 'cam', V: 'cam' };
+    const map = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', j: 'throw', J: 'throw', ' ': 'throw', u: 'sprint', U: 'sprint', k: 'catch', K: 'catch', l: 'jump', L: 'jump', Shift: 'pass', e: 'pass', E: 'pass', q: 'switch', Q: 'switch', c: 'call', C: 'call', Escape: 'pause', p: 'pause', P: 'pause', Enter: 'enter', '1': 'rock', '2': 'paper', '3': 'scissors', f: 'fs', F: 'fs', m: 'menu', M: 'menu', v: 'cam', V: 'cam', g: 'fake', G: 'fake' };
     this.onKeyDown = (e) => {
       const k = map[e.key]; if (!k) return;
       const inGame = this.phase !== 'title' && this.phase !== 'result';
@@ -2434,7 +2434,7 @@ class Game {
     if (sprint && !(mx * fwd > 0.3)) mx = (this.user && this.user.x * this.user.side < 1.0 && this.rushT >= RULES.rushF) ? 0 : fwd;   // DASH alone never carries you over the center line
     let mz = (k.down ? 1 : 0) - (k.up ? 1 : 0) + t.mz;
     mx = Math.max(-1, Math.min(1, mx)); mz = Math.max(-1, Math.min(1, mz));
-    const it = { mx, mz, dash: e.dash || (e.sprint ? fwd : 0), holdRun: (k.left || k.right || t.run || sprint), throw: !!e.throw, catch: !!e.catch, catchHeld: !!(k.catch || t.btn.catch), jump: !!e.jump, pass: !!e.pass, sw: !!e.switch, call: !!e.call };
+    const it = { mx, mz, dash: e.dash || (e.sprint ? fwd : 0), holdRun: (k.left || k.right || t.run || sprint), throw: !!e.throw, catch: !!e.catch, catchHeld: !!(k.catch || t.btn.catch), jump: !!e.jump, pass: !!e.pass, sw: !!e.switch, call: !!e.call, fake: !!e.fake };
     this.edge = {};
     return it;
   }
@@ -2448,7 +2448,7 @@ class Game {
     const dwx = (e.dash || 0) * B.rx - (e.dashV || 0) * B.fx, xAxisIsSide = Math.abs(B.rx) >= Math.abs(B.fx);
     const dash = Math.abs(dwx) > 0.5 ? Math.sign(dwx) : (e.sprint ? fwd : 0);
     const holdRun = (xAxisIsSide ? (k.left || k.right || t.run) : (k.up || k.down || t.runV)) || sprint;
-    const it = { mx, mz, dash, holdRun, throw: !!e.throw, catch: !!e.catch, catchHeld: !!(k.catch || t.btn.catch), jump: !!e.jump, pass: !!e.pass, sw: !!e.switch, call: !!e.call };
+    const it = { mx, mz, dash, holdRun, throw: !!e.throw, catch: !!e.catch, catchHeld: !!(k.catch || t.btn.catch), jump: !!e.jump, pass: !!e.pass, sw: !!e.switch, call: !!e.call, fake: !!e.fake };
     this.edge = {};
     return it;
   }
@@ -3286,7 +3286,7 @@ class Game {
     const rules = [['rush', 'Rush right only', 'on GO, run only for the balls on your right as you face the other team'], ['line', 'Clear the line', 'carry a rushed ball past your attack line before you throw'], ['catch', 'Catch = back in', 'the thrower is out and your next teammate returns'],
       ['head', 'No headshots', 'a standing headshot puts the thrower out'], ['clock', RULES.control + ' s control', TAC2_MAJ() + ' or more balls on your side, held or loose, starts ' + RULES.control + ' s. Drop to ' + (TAC2_MAJ() - 1) + ' and it resets. At 0, all ' + RULES.balls + ' balls go over'], ['back', 'Back line only', 'leave only out the back, 10 s to return']];
     const ctl = touch ? 'Left pad moves (flick to dash). <b>THROW</b>, <b>CATCH</b> (hold to duck), <b>JUMP</b>, <b>PASS</b>.'
-      : '<span class="fbg-kbd">Arrows</span>/<span class="fbg-kbd">WASD</span> move, double-tap to dash. <span class="fbg-kbd">J</span>' + (this.native ? '/<span class="fbg-kbd">Left click</span>' : '') + ' throw, <span class="fbg-kbd">K</span>' + (this.native ? '/<span class="fbg-kbd">Right click</span>' : '') + ' catch (hold to duck), <span class="fbg-kbd">L</span> jump, <span class="fbg-kbd">Shift</span> or <span class="fbg-kbd">E</span> pass, <span class="fbg-kbd">Q</span> switch.';
+      : '<span class="fbg-kbd">Arrows</span>/<span class="fbg-kbd">WASD</span> move, double-tap to dash. <span class="fbg-kbd">J</span>' + (this.native ? '/<span class="fbg-kbd">Left click</span>' : '') + ' throw, <span class="fbg-kbd">K</span>' + (this.native ? '/<span class="fbg-kbd">Right click</span>' : '') + ' catch (hold to duck), <span class="fbg-kbd">L</span> jump, <span class="fbg-kbd">Shift</span> or <span class="fbg-kbd">E</span> pass, <span class="fbg-kbd">Q</span> switch, <span class="fbg-kbd">G</span> pump fake.';
     this.$.vs.innerHTML = `<div class="fbg-rps fbg-brief" role="dialog" aria-label="${title} rules"><h3>${title}</h3>
       <p class="fbg-bwho">${this.lastCtl < 0 ? 'Ro-sham-bo decides who rushes the 3 balls. After that, the 3 balls alternate every game.' : (this.lastCtl === 1 ? HOMEN() + ' rushes the 3 balls on its right this game. ' + this.opp.name + ' rush the 2 on theirs.' : '' + this.opp.name + ' rush the 3 balls on their right this game. FINAL BOSS rushes the 2 on its right.')}</p>
       ${this.ftueOn() ? '' : '<p>Out by a live ball, a caught throw, or crossing the center or a side line. Clear the other team to win the game.</p>'}
@@ -4242,6 +4242,7 @@ class Game {
     }
     if (a.state === 'duck') { if (!it.catchHeld || a.st >= TUNE.duckMax) { a.set('idle'); a.catchCool = 8; a.riseF = MV.duckRise; } else return; }
     if (a.held && (it.throw || it.pass) && a.oob === 0) { this.beginThrow(a, it); return; }
+    if (it.fake && a.held && a.oob === 0 && (a.state === 'idle' || a.state === 'walk')) { this.userFake(a); return; }   // Bangkok 2026 study #1: the player's pump fake (G)
     const ground = a.h <= 0.0001;
     if (it.jump && ground && (a.state === 'idle' || a.state === 'walk' || a.state === 'run')) { a.airSteps = a.state === 'run' ? Math.max(1, a.steps) : 0; a.set('squat'); this.sfx.step(); return; }
     if (a.state === 'air') { a.airF++; return; }
@@ -4255,6 +4256,14 @@ class Game {
     const mag = Math.hypot(it.mx, it.mz);
     if (mag > 0.15) { const k = Math.min(1, mag) / mag; const sp = TUNE.walk * (a.boss && this.p2 ? 1.15 : 1) * (1 + this.abil('moveSpeed', a.team)) * (a.ai.react && a.ai.react.aware && a.ai.react.kind === 'dodge' ? 0.8 + 0.7 * (a.rt || FB_BASE).foot : 1); if (a.team === 1 && mag > 0.8 && this.abil('moveSpeed', 1)) this.abilityTell(a, 'moveSpeed'); a.vx = it.mx * k * sp; a.vz = it.mz * k * sp * 0.85; if (a.state !== 'walk') a.set('walk'); }
     else { a.vx *= 0.6; a.vz *= 0.6; if (a.state !== 'idle') a.set('idle'); }
+  }
+  userFake(a) {
+    // the same pump the AI uses: the ball stays in hand. A defender in front who sees it may bite and commit to a dodge for about 0.4 s
+    a.set('pump'); this.awStat('userFake'); this.qaLog('userFake', {});
+    const foes = this.inPlayers(1 - a.team).filter(f => f.oob === 0 && this.aiPlays(f) && !f.locked() && !(f.ai.react && f.ai.react.aware && !f.ai.react.fake));
+    let f = null, bd = 1e9; for (const x of foes) { const d = Math.abs(x.z - a.z) + 0.3 * Math.abs(x.x - a.x); if (d < bd) { bd = d; f = x; } }
+    if (!f) return; a.yaw = Math.atan2(f.x - a.x, f.z - a.z);
+    if (this.viewOf(f, a.x, a.z) === 1 && Math.random() < 0.55 * (f.rt || FB_BASE).aware + 0.15) { f.ai.react = { fake: true, B: { state: 'flight' }, aware: true, kind: 'dodge', at: (this.wf || 0) + 1, impactF: (this.wf || 0) + 24 }; this.awStat('userFakeBit'); this.pop(f, 'BIT ON THE FAKE', 'small gold'); }
   }
   walkTo(a, tx, tz, sp) {
     const dx = tx - a.x, dz = tz - a.z, d = Math.hypot(dx, dz);
