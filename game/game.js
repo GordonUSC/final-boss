@@ -1904,6 +1904,7 @@ class Game {
   </div>
   <button class="fbg-tb sw" data-b="switch" type="button" aria-label="Switch player">SWITCH</button>
   <button class="fbg-tb callb" data-b="call" type="button" aria-label="Call a team play">CALL</button>
+  <button class="fbg-tb fakeb" data-b="fake" type="button" aria-label="Pump fake">FAKE</button>
 </div>
 <div class="fbg-ov" hidden><div class="fbg-card"></div></div>`;
     this.el.appendChild(r);

@@ -1379,3 +1379,8 @@ html.fbg-lock, html.fbg-lock body{overflow:hidden}
 .fbg-root.is-mobile.is-wide .fbg-knob{width:44px; height:44px; margin:-22px 0 0 -22px; opacity:.85}
 .fbg-root.is-mobile.is-wide.has-touch .fbg-touch > .fbg-tb.callb{left:calc(8px + var(--sl)); right:auto; top:calc(25% + var(--st)); bottom:auto; width:52px; height:44px; background:rgba(14,11,22,.5)}   /* top-left, 8 px under the HUD (fitGame sets the exact top): the stands corner the court never reaches */
 .fbg-root.is-mobile.is-wide.has-touch .fbg-touch > .fbg-tb.sw{right:calc(8px + var(--sr)); bottom:calc(180px + var(--sb)); width:52px; height:44px; background:rgba(14,11,22,.5)}
+
+/* Bangkok 2026 study #1: the player's pump fake on touch (World Champions, phones). Placed in the free space found by measuring all four phone layouts (qa/touchmap.py) */
+.fbg-tb.fakeb{display:none}
+.fbg-root.wc-on.is-mobile.has-touch .fbg-touch > .fbg-tb.fakeb{display:flex; position:absolute; align-items:center; justify-content:center; width:52px; height:44px; padding:0; font:800 11px/1 var(--fbg-ui); letter-spacing:.04em; color:var(--fbg-cream); background:rgba(14,11,22,.55); box-shadow:inset 0 0 0 2px var(--fbg-red); clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%); border-radius:0; z-index:2; right:calc(100px + var(--sr)); bottom:calc(170px + var(--sb))}
+.fbg-root.wc-on.is-mobile.has-touch.is-narrow .fbg-touch > .fbg-tb.fakeb{right:calc(84px + var(--sr)); bottom:calc(234px + var(--sb)); width:56px}
