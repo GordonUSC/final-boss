@@ -4212,7 +4212,8 @@ class Game {
     const st = a.state;
     switch (st) {
       case 'squat': if (a.st >= 4) { a.set('air'); a.vh = GRAV * (TUNE.airF / 60) / 2 * (a.jumpMul || 1); a.jumpMul = 0; a.airF = 0; } return;
-      case 'land': if (a.st >= (this.mvAI(a) ? MV.land : 6) + (a.landHold || 0)) { a.landHold = 0; a.set('idle'); } return;
+      case 'land': if (WC.on && a.st >= 2 && a.held && it.throw && a.oob === 0) { a.landHold = 0; a.set('idle'); this.beginThrow(a, it); this.awStat('dodgeCancel'); return; }   // Bangkok 2026 study #2: jump the ball, throw on landing
+        if (a.st >= (this.mvAI(a) ? MV.land : 6) + (a.landHold || 0)) { a.landHold = 0; a.set('idle'); } return;
       case 'windup': case 'pwind': { const n = this.thrN(a, st === 'pwind' ? 'pWind' : 'wind'); if (a.st >= (a.passing ? 4 : Math.round(n * (a.windMul || 1)))) { a.set(st === 'pwind' ? 'prel' : 'release'); this.release(a); } return; }
       case 'release': case 'prel': if (a.st >= (a.passing ? TUNE.rel : this.thrN(a, st === 'prel' ? 'pRel' : 'rel'))) a.set(st === 'prel' ? 'prec' : 'recover'); return;
       case 'recover': case 'prec': if (a.st >= (a.passing ? 6 : this.thrN(a, st === 'prec' ? 'pRec' : 'rec'))) { a.passing = false; a.set(a.h > 0 ? 'air' : 'idle'); } return;
@@ -4224,9 +4225,10 @@ class Game {
       case 'down': if (a.st >= 24) a.set('ko'); return;
       case 'walkin': if (a.st >= 20) a.set('idle'); return;
       case 'stagger': return;
-      case 'lean': if (a.st >= 14) a.set('idle'); return;
-      case 'spin': a.yaw += 0.42; if (a.st >= 16) a.set('idle'); return;
-      case 'matador': if (a.st >= 11) a.set('idle'); return;
+      case 'lean': case 'spin': case 'matador': {   // Bangkok 2026 study #2 ("move cancelling"): once the ball is past, the back half of a dodge cancels straight into a throw
+        const n = { lean: 14, spin: 16, matador: 11 }[st]; if (st === 'spin') a.yaw += 0.42;
+        if (WC.on && a.st >= (n >> 1) && a.held && it.throw && a.oob === 0) { a.set('idle'); this.beginThrow(a, it); this.awStat('dodgeCancel'); return; }
+        if (a.st >= n) a.set('idle'); return; }
       case 'dive': if (a.st >= 16) { a.set('getup'); a.vx = a.vz = 0; if (Math.abs(a.z) > HZ - 0.3 && this.startTeeter && this.phase === 'play') { a.set('idle'); this.startTeeter(a, 'side', Math.sign(a.z), 2.2); } } return;
       case 'getup': if (a.st >= 18) a.set('idle'); return;
       case 'pump': if (a.st >= (WC.on ? MV.pump : 14)) a.set('idle'); return;
