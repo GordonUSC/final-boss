@@ -4463,7 +4463,7 @@ class Game {
   tgtScore(m, f) {
     // near lane first, then the player who just threw, is backpedaling, bent over or on the floor, the same target again within 4 s, and the front line
     const fv = f.facingVec(), away = fv[0] * (m.x - f.x) + fv[1] * (m.z - f.z) < 0, mem = this.tgtMem && this.tgtMem[m.team];
-    return -0.6 * Math.abs(f.z - m.z) + (away ? 2 : 0) + (f.state === 'catchready' ? -2.5 : 0) + (f.held ? -1 : 0)
+    return -0.6 * Math.abs(f.z - m.z) + (away ? 2 : 0) + (f.state === 'catchready' ? -2.5 : 0) + (f.held ? (WC.on && !this.noBlock ? -2.5 : -1) : 0)
       + (this.frame - (f.relF == null ? -1e4 : f.relF) < 90 ? 2.5 : 0) + (f.vx * f.side > 1 ? 2 : 0) + (f.state === 'squat' ? 1.5 : 0) + (f.state === 'dive' || f.state === 'getup' || f.state === 'down' ? 2 : 0)
       + (mem && mem.f === f && this.frame - mem.t < 240 ? 1.5 : 0) + (Math.abs(f.x) < 3 ? 2.5 : 0) + Math.random() * 1.5;
   }
@@ -4544,7 +4544,7 @@ class Game {
     const dx = tx - B.x, dz = tz - B.z, d = Math.hypot(dx, dz) || 1, eta = d / spd;
     B.vx = dx / d * spd; B.vz = dz / d * spd; B.grav = 6 * VK;
     // "Hit hips and legs. Never aim at a head": CPU throwers aim between the knees and the hips
-    const aimH = B.ftueSlow ? 1.15 : (a.xAim && a.xAim.h) || (a.sig && a.sig.k.aim) || (cpu ? 0.5 + Math.random() * 0.42 + (Math.random() - 0.5) * 0.5 * (1 - rt.acc) : 0.9);
+    const aimH = B.ftueSlow ? 1.15 : (a.xAim && a.xAim.h) || (a.sig && a.sig.k.aim) || (cpu ? (WC.on && t && !t.held && Math.random() < 0.55 ? 0.22 + Math.random() * 0.26 : 0.5 + Math.random() * 0.42) + (Math.random() - 0.5) * 0.5 * (1 - rt.acc) : 0.9);   // Bangkok 2026 study #9: a player with no ball cannot block, so World Champions throwers often go at the feet
     const th = (B.forceHead ? 1.78 : aimH) * (t ? t.scale : 1);
     if (cpu && B.type !== 'pass') { this.awStat('aiThrows'); this.awStat('throw_' + a.arch); if (this.balls.filter(x => x.holder && x.holder.team === a.team).length === 0 && this.balls.filter(x => x.state === 'flight' && x.team === a.team && x !== B).length === 0) this.awStat('oneBallThrow' + a.team); B.fakeShot = !!a.fakeShot; a.fakeShot = false; if (B.fakeShot) this.awStat('fakeShots'); if (aimH < 1.1) this.awStat('belowChest'); if (B.sync) this.awStat('syncBalls'); }
     B.vh = (th - B.h) / eta + 0.5 * B.grav * eta;
@@ -7195,6 +7195,7 @@ Object.assign(Game.prototype, {
     const forced = WC.fmt === 'foam' ? (this.ctlTeam === t && S.bLeft != null && this.ctlT >= R.burden - S.bLeft - 1.5) : !!(this.wcPlayN && this.wcPlayN.team === t);
     if (forced && WC.fmt === 'cloth' && !S.playAt) S.playAt = this.frame + A.playN[0] + Math.random() * A.playN[1];
     let go = forced && (WC.fmt === 'foam' || this.frame >= S.playAt);
+    if (!go && this.noBlock && S.since && this.frame >= S.since + 45) { go = true; this.awStat('wcNbFire'); }   // Bangkok 2026 study #4: once blocking is off, a held ball protects no one, so nobody hoards
     if (!go && this.liveCount(t) <= 2 && WC.fmt === 'foam') go = false;   // Foam's last two hold their blocking balls and throw on the Burden call (Euros 2025: 30 to 90 s endgames)
     else if (!go && this.liveCount(t) <= 2) go = this.frame > S.since + 30 && foes.some(f => Math.abs(f.x) < (H.some(m => wcRole(m) === 'CLOSER') ? 4 : 5) && !f.locked());   // a CLOSER waits for a foe inside 4 m   // the last two hoard, deep: only a foe who steps in gets a ball
     else if (!go) go = this.frame >= S.fireAt || (H.length >= TAC2_MAJ() && this.frame >= S.since + A.loadedMin[WC.fmt]);
@@ -7202,15 +7203,24 @@ Object.assign(Game.prototype, {
       const bg = H.find(m => m.ai.big && m.ai.big.close && m.ai.big.ball === m.held && !m.ai.big.th && m.x * m.side > this.aiLimit(m) + 0.8);
       if (bg && (WC.fmt !== 'foam' || this.ctlTeam !== t || this.ctlT < R.burden - 2.6) && this.frame < (S.waitT || (S.waitT = this.frame)) + 150) go = false;   // wait for the big thrower to get close
     }
+    let preT = null;
+    if (!go && !forced && S.since && this.frame - S.since > 20 && this.liveCount(t) > 2 && this.frame % 6 === 0) {   // Bangkok 2026 study #8: a foe walking up with a ball gets thrown at first, from the home line
+      preT = foes.find(f => f.held && f.held.cleared && Math.abs(f.x) < 4.2 && f.vx * f.side < -0.3 && !f.locked()) || null;
+      if (preT && Math.random() < 0.35 * MX.volley) { go = true; this.awStat('wcPreThrow'); } else preT = null;
+    }
     if (!go) return;
     S.waitT = 0;
     const all = [S.stepper].concat(H.filter(m => m !== S.stepper).sort((p, q) => lead(p) - lead(q)));
     let M = all;
-    if (forced && WC.fmt === 'cloth') M = M.slice(0, Math.max(1, this.wcPlayN.n - this.wcPlayN.throws));   // Cloth: play exactly the n balls called
+    if (preT) M = [H.slice().sort((p, q) => Math.hypot(p.x - preT.x, p.z - preT.z) - Math.hypot(q.x - preT.x, q.z - preT.z))[0]];
+    const foeH = this.balls.filter(b => b.holder && b.holder.team !== t).length;
+    if (!preT && !forced && this.liveCount(t) > 2 && H.length >= 3 && foeH <= 1 && Math.random() < 0.6) { M = [H.slice().sort((p, q) => Math.abs(q.z) - Math.abs(p.z))[0]]; this.awStat('wcWingSingle'); }   // Bangkok 2026 study #7: with most of the balls, keep possession: one single from the wing
+    if (M.length === 1 && (preT || M[0] !== all[0] || M[0] !== S.stepper)) { /* a pre-throw or a wing single stays single */ }
+    else if (forced && WC.fmt === 'cloth') M = M.slice(0, Math.max(1, this.wcPlayN.n - this.wcPlayN.throws));   // Cloth: play exactly the n balls called
     else if (Math.random() >= Math.min(0.95, A.volleyP[WC.fmt] * MX.volley)) M = M.slice(0, 1);   // one Foam attempt resets the Burden
     else if (WC.fmt === 'cloth') M = M.slice(0, A.clothFront);   // Cloth: 3 forward at most; the other holders stay back as cover
     // a Burden release, the last two and Cloth's called balls are deep throws on the spot; anything else is a group push up to the release line (TARGETING.md 5.4)
-    const few = this.liveCount(t) <= 2, deep = few || (forced && WC.fmt === 'cloth'), used = new Set();   // Cloth's n called balls go on the spot, fast (#5); a Foam Burden attack walks up, called 1.5 s early so the ball leaves on the chosen moment
+    const few = this.liveCount(t) <= 2, deep = few || !!preT || (forced && WC.fmt === 'cloth'), used = new Set();   // Cloth's n called balls go on the spot, fast (#5); a Foam Burden attack walks up, called 1.5 s early so the ball leaves on the chosen moment
     const rd = A.push[WC.fmt], lead0 = Math.abs(S.stepper.x), walk = deep ? 0 : Math.max(0, lead0 - rd);
     const T = deep ? 6 : Math.round(Math.min(forced ? 90 : 200, Math.max(40, walk / A.pushSpeed * 60))), at = this.frame + T, foam = WC.fmt === 'foam';
     const cap = live.some(m => wcRole(m) === 'CAPTAIN');   // the CAPTAIN calls the release: tight with the captain in, looser without
@@ -7218,7 +7228,8 @@ Object.assign(Game.prototype, {
     let focusT = null, youFocus = false;
     for (let i = 0; i < M.length; i++) { const m = M[i];
       let best = null, bs = -1e9;
-      if ((focus || youFocus) && focusT) best = focusT;
+      if (preT) best = preT;
+      else if ((focus || youFocus) && focusT) best = focusT;
       else for (const f of foes) {
         if (!focus && used.has(f) && used.size < foes.length) continue;
         const sc = foes.length <= 2 ? -Math.hypot(f.x - m.x, f.z - m.z) : this.tgtScore(m, f);
@@ -7235,7 +7246,7 @@ Object.assign(Game.prototype, {
     this.aiDecoys(t, M, at, (MX.focus > 0.7 || MX.volley > 1.2) ? 0.4 : 0.3);   // Gordon 12/6: other holders step up and pump-fake in sync with the real throwers
     this.awStat('wcAttack_' + M.length); S.since = 0; S.stepper = null; S.first = false; S.playAt = 0;
     // the other side, if loaded, answers the attack within about a second
-    const O = V[1 - t]; if (O.since && this.frame - O.since > 40 && Math.random() < A.counterP[WC.fmt]) O.fireAt = Math.min(O.fireAt, this.frame + 40 + Math.random() * 30);
+    const O = V[1 - t], nb = this.noBlock; if (O.since && this.frame - O.since > (nb ? 15 : 40) && Math.random() < (nb ? 0.85 : A.counterP[WC.fmt])) O.fireAt = Math.min(O.fireAt, this.frame + (nb ? 12 + Math.random() * 18 : 40 + Math.random() * 30));   // #4: in No-Blocking, loaded teams pre-counter
   },
   wcHold(a, it) {
     // a World Champions holder waits for the team's call: deep in the line (the stepper a little forward), pump-faking now and then
