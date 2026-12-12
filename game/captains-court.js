@@ -439,9 +439,10 @@ function install(api){
      title(card,'p',level===4?'Top tier reached.':((level+1)*3-career.wins)+' wins until '+tiers[level+1]+'. Progress is local to this browser.');
      career.history.forEach(s=>title(card,'p',s));
    }else{
+     if(desktop)settings(card);
      for(const [key,label] of Object.entries({film:'Record 3D replay frames (uses extra memory)',contrast:'Outline balls and mark teams by shape',quiet:'Reduce movement',left:'Captain controls on left',slow:'75% speed in solo play',assist:'Show incoming ball warning',adaptive:'Rivals learn repeat targets in Sin City',scale:'Larger action buttons'})){
        const l=create('label','',card),cb=create('input','',l);cb.type='checkbox';cb.checked=key==='scale'?opts.scale>1:opts[key];l.append(label);
-       cb.onchange=()=>{opts[key]=key==='scale'?(cb.checked?1.1:1):cb.checked;apply();save('options',opts)}
+       cb.onchange=()=>{opts[key]=key==='scale'?(cb.checked?1.1:1):cb.checked;apply();resolution();save('options',opts)}
      }
      title(card,'p','Gamepad   /   Left stick moves. A throws, B catches, X passes, Y jumps. LB switches, RB fakes, LT selects the next rival, RT changes throw height.');
      title(card,'p','Keyboard   /   WASD to move, J to throw or salute, K to catch, L to jump. Click or tap a rival to lock on. Tap the same player to release.')
@@ -485,6 +486,107 @@ function install(api){
     ;['throw','catch','pass','jump','sw','fake'].forEach((s,i)=>it[s]||=edge(i));
     it.catchHeld||=down[1];if(edge(6))cycle();if(edge(7))height();prevPad=down;return it
  });
+ // Desktop LOD. Keep the original vertex attributes (including mutable kit
+ // colours). Reduce only indices within each solid-colour limb submesh.
+ const desktop=!g.mobile&&!!g.renderer;
+ const levels=['Performance','Balanced','High','Ultra'];
+ const budgets=[2073600,3686400,8294400,14745600];
+ const display={mode:read('pcMode','Auto'),level:2,ms:0,samples:[],good:0,bad:0,cut:0,total:0};
+ const actors=new WeakMap();
+ if(!levels.includes(display.mode))display.mode='Auto';
+ if(display.mode!=='Auto')display.level=levels.indexOf(display.mode);
+ function simplify(geo,cell){
+   const pos=geo.attributes.position.array,idx=geo.index.array;
+   const remap=new Uint32Array(pos.length/3),out=[];
+   for(const r of geo.userData.ranges){
+     const cells=new Map();
+     for(let i=r.start;i<r.start+r.count;i++){
+       const x=Math.round(pos[3*i]/cell),y=Math.round(pos[3*i+1]/cell),z=Math.round(pos[3*i+2]/cell);
+       const key=x+512*y+262144*z;
+       if(!cells.has(key))cells.set(key,i);
+       remap[i]=cells.get(key)
+     }
+   }
+   for(let i=0;i<idx.length;i+=3){
+     const a=remap[idx[i]],b=remap[idx[i+1]],c=remap[idx[i+2]];
+     if(a!==b&&b!==c&&c!==a)out.push(a,b,c)
+   }
+   if(!out.length||out.length>idx.length*.96)return geo;
+   const mesh=new geo.constructor();
+   for(const [key,attr] of Object.entries(geo.attributes))mesh.setAttribute(key,attr);
+   mesh.setIndex(out);mesh.boundingSphere=geo.boundingSphere;
+   geo.addEventListener('dispose',()=>mesh.dispose());
+   return mesh
+ }
+ function lod(){
+   let total=0,cut=0,allowance=3;
+   for(const a of g.all){
+     if(!a.active||!a.root.visible)continue;
+     let data=actors.get(a);
+     if(!data){
+       data={detail:0,parts:[]};actors.set(a,data);
+       a.body.traverse(o=>{
+         if(o.isMesh&&o.material===a.mats.limb&&o.geometry.userData.ranges&&o.geometry.index){
+           data.parts.push({o,shadow:o.castShadow,versions:[o.geometry]})
+         }
+       });
+       for(const map of [a.jerseyTex,a.faceTex])if(map){
+         map.anisotropy=Math.min(8,g.renderer.capabilities.getMaxAnisotropy());map.needsUpdate=true
+       }
+     }
+     const top=g.toScreen(a.x,a.h+2*a.scale,a.z),base=g.toScreen(a.x,a.h,a.z);
+     const height=Math.hypot(top.x-base.x,top.y-base.y)*g.renderer.getPixelRatio();
+     const bias=[1.35,1.1,.84,.6][display.level];
+     const protectedActor=a===g.user||a===guest||a===lock||a.held||a.boss||g.phase!=='play'||g.balls.some(b=>b.state==='flight'&&b.target===a);
+     const small=90*bias+(data.detail===2?8:-8),medium=164*bias+(data.detail?12:-12);
+     data.detail=protectedActor?0:height<small?2:height<medium?1:0;
+     for(const {o,shadow,versions} of data.parts){
+       const d=data.detail;
+       if(!versions[d]&&allowance>0){versions[d]=simplify(versions[0],d===1?.026:.043);allowance--}
+       o.geometry=versions[d]||versions[0];o.castShadow=shadow&&(d<2||display.level>=2);
+       total+=versions[0].index.count;cut+=versions[0].index.count-o.geometry.index.count
+     }
+   }
+   display.total=total/3;display.cut=cut/3
+ }
+ function resolution(){
+   if(!desktop||!g.W||!g.H)return;
+   const i=display.level,R=g.renderer;
+   const ratio=Math.min(Math.max(global.devicePixelRatio||1,i===3?1.5:1),Math.sqrt(budgets[i]/(g.W*g.H)),2.5);
+   if(Math.abs(ratio-R.getPixelRatio())>.001){R.setPixelRatio(ratio);R.setSize(g.W,g.H,false)}
+   g.useBloom=i>=2&&!g.rm;g.useRefl=i>=2;
+   if(g.glossMesh)g.glossMesh.visible=g.useRefl;
+   g.sizePost()
+ }
+ function setDetail(i){
+   display.level=limit(i,0,3);display.good=display.bad=0;display.samples.length=0;
+   g.tier=['low','med','high','high'][display.level];g.rs=1;g.applyTier(false)
+ }
+ if(desktop){
+   hook('applyTier',(old,r)=>{old(r);resolution()});
+   hook('autoQuality',(old,dt)=>{
+     if(!active()||!panel.hidden||!g.visible||document.hidden||dt<=0)return;
+     const a=display.samples;a.push(dt*1000);if(a.length<90)return;
+     a.sort((x,y)=>x-y);display.ms=a[45];const p90=a[80];a.length=0;
+     if(display.mode!=='Auto')return;
+     display.bad=display.ms>19||p90>26?display.bad+1:0;
+     display.good=display.ms<17.6&&p90<19?display.good+1:0;
+     if(display.bad>=2&&display.level>0)setDetail(display.level-1);
+     else if(display.good>=6&&display.level<2)setDetail(display.level+1)
+   });
+   hook('renderFrame',old=>{lod();return old()});
+   hook('crowdTick',old=>{if(display.level>1||g.frame%2===0||g.phase!=='play')return old()});
+   setDetail(display.level)
+ }
+ function settings(card){
+   title(card,'h3','PC GRAPHICS   /   '+levels[display.level].toUpperCase());
+   const nav=create('nav','',card);
+   for(const mode of ['Auto',...levels])btn(nav,mode,()=>{
+     display.mode=mode;save('pcMode',mode);setDetail(mode==='Auto'?2:levels.indexOf(mode));openPanel('Access')
+   },mode===display.mode);
+   title(card,'p',g.$.canvas.width+' × '+g.$.canvas.height+'  ·  '+(display.ms?display.ms.toFixed(1)+' ms median':'Measuring in play')+'  ·  '+display.cut.toLocaleString()+' limb triangles saved in the last frame.');
+   title(card,'p','Auto targets 60 fps. Ultra supersamples where the display budget allows. The controlled player, ball carriers, bosses and targeted athletes keep full geometry.')
+ }
 function overlay(){
    const live=active();target.hidden=level.hidden=!live;ggBtn.hidden=g.phase!=='handshake'||gg;
    txt(menu,g.phase==='result'?'FILM + STATS':'CAPTAIN');
@@ -548,7 +650,7 @@ function overlay(){
  hook('destroy',old=>{
    clearView();disconnect();global.removeEventListener('keydown',keyDown,true);global.removeEventListener('keyup',keyUp,true);global.removeEventListener('blur',resetKeys);g.root.removeEventListener('pointerdown',tap,true);return old()
  });
- g.courtPlus={open:openPanel,close:closePanel,order,cycle,select,height,career,opts,summary:()=>({lock:lock?.key,frames:ring.length,highlight:best?.label,clutch,caught,profile,drill,drillN})};
+ g.courtPlus={display,open:openPanel,close:closePanel,order,cycle,select,height,career,opts,summary:()=>({lock:lock?.key,frames:ring.length,highlight:best?.label,clutch,caught,profile,drill,drillN})};
 }
 global.CaptainsCourt=install;
 })(window);
