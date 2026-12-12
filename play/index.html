@@ -71,6 +71,7 @@
     <p>Also playable: the <a href="https://gordonusc.github.io/final-boss-pc/play/" style="color:var(--gold)">PC edition</a>. The team file is at <a href="../" style="color:var(--gold)">the FINAL BOSS site</a>.</p></div></noscript>
   <div class="boot" id="boot"><h1>BOSS RUSH</h1><p id="boot-p">Loading the arena...</p></div>
 </main>
+<script src="../game/captains-court.js"></script>
 <a class="home" id="home" href="https://gordonusc.github.io/final-boss/editions/">Choose edition</a>
 <script>
 (function () {
@@ -84,6 +85,7 @@
     if (!window.FBGame) return fail('The arena could not start on this browser.');
     boot.remove();
     window.FBGame.mount(mount, { edition: 'mobile', fill: true, picker: /[?&]pick/.test(location.search) ? 'always' : undefined });
+    if (window.CaptainsCourt) window.CaptainsCourt(window.FBGame);
     // the site link shows on the picker, title and results, never over a live match
     // the site chip shows only on the title, picker, results and pause cards; during play it is gone, unfocusable and click-through, so a
     // Shift+click (PASS + THROW) can never open the site in a new window
