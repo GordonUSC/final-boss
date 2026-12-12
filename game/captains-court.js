@@ -394,6 +394,7 @@ function install(api){
  }
  function closePanel(){
    if(online()&&!isHost)disconnect();
+   if(!online()&&pc)disconnect();
    clearView();panel.hidden=true;g.keys={};g.edge={};g.touch.mx=g.touch.mz=0;g.touch.btn={};g.last=performance.now()
  }
  function openPanel(page='Captain'){
@@ -560,10 +561,14 @@ function install(api){
  }
  function setDetail(i){
    display.level=limit(i,0,3);display.good=display.bad=0;display.samples.length=0;
-   g.tier=['low','med','high','high'][display.level];g.rs=1;g.applyTier(false)
+   g.tier=['low','med','high','high'][display.level];g.qMode=display.mode==='Auto'?'auto':g.tier;g.rs=1;g.applyTier(false)
  }
  if(desktop){
    hook('applyTier',(old,r)=>{old(r);resolution()});
+   hook('setQuality',(_old,q)=>{
+     display.mode=({auto:'Auto',low:'Performance',med:'Balanced',high:'High',ultra:'Ultra'})[q]||'Auto';
+     save('pcMode',display.mode);setDetail(display.mode==='Auto'?2:levels.indexOf(display.mode))
+   });
    hook('autoQuality',(old,dt)=>{
      if(!active()||!panel.hidden||!g.visible||document.hidden||dt<=0)return;
      const a=display.samples;a.push(dt*1000);if(a.length<90)return;
