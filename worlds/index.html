@@ -59,6 +59,7 @@
     <p>Turn on JavaScript to play as any nation at the Dodgeball World Championships: Union Hall, Bangkok, December 7 to 12. 155 teams in six divisions.</p></div></noscript>
   <div class="boot" id="boot"><h1>World Championships, <em>Bangkok 2026</em></h1><p id="boot-p">Loading Union Hall...</p></div>
 </main>
+<script src="../game/captains-court.js"></script>
 <script>
 (function () {
   var boot = document.getElementById('boot'), mount = document.getElementById('game');
@@ -72,6 +73,7 @@
     boot.remove();
     // worlds: true makes the World Championships board the home screen (division picker first); no Sin City menu, no edition picker
     window.FBGame.mount(mount, { edition: 'mobile', fill: true, picker: false, worlds: true });
+    if (window.CaptainsCourt) window.CaptainsCourt(window.FBGame);
   };
   document.body.appendChild(s);
 })();
