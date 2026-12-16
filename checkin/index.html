@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<!-- STYLE: Pregame team hub (sports-game season menu: tile grid, numbered match-day cards, countdown clock, Day One pink and aqua kit colors on Boss Black) | WHY: a check-in reads like the team screen before a big event: what's next, what to do, who we're looking for | ALT: the FAQ's broadcast look, rejected so the two pages don't read as copies -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FINAL BOSS · Sin City 2027 Team Check-In</title>
+<meta name="description" content="Team check-in for FINAL BOSS at Sin City Dodgeball 2027: schedule, to-dos, the new Boss Rush build, and open roster spots.">
+<meta property="og:title" content="FINAL BOSS · Sin City 2027 Team Check-In">
+<meta property="og:image" content="https://gordonusc.github.io/final-boss/assets/kits/lo01-lights-out-life.jpg">
+<link rel="icon" href="../play/icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800;1,900&family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0E0B16;--ink2:#17122A;--line:#2A2340;--gold:#FFC93C;--red:#E8173A;--pink:#FF8FC4;--aqua:#4FD6EE;--cream:#F6E7C8;--mute:#B9B2CC}
+*{box-sizing:border-box;margin:0}
+body{background:var(--ink);color:#fff;font:400 17px/1.55 Barlow,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.c{font-family:"Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(14,11,22,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+.brand{font:italic 900 22px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em}
+.brand b{color:var(--gold)}
+.tabs{display:flex;gap:4px}
+.tabs a{font:800 14px/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:9px 12px;border-radius:4px;color:var(--mute)}
+.tabs a:hover{background:var(--ink2);color:#fff}
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:4px solid var(--gold)}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,143,196,.20),rgba(79,214,238,.16) 55%,transparent 80%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.05fr 1fr;gap:36px;align-items:center;padding-top:56px;padding-bottom:56px}
+.chip{display:inline-block;font:800 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;background:var(--red);padding:8px 12px;border-radius:3px}
+h1{font:italic 900 clamp(58px,9vw,118px)/.86 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:18px 0 14px}
+h1 span{display:block;color:var(--pink)}
+.lede{font-size:19px;max-width:520px;color:#E9E4F5}
+.clock{display:flex;gap:10px;margin-top:26px}
+.clock div{background:var(--ink2);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:6px;padding:10px 14px;min-width:86px;text-align:center}
+.clock b{display:block;font:900 44px/1 "Barlow Condensed",sans-serif}
+.clock small{font:800 12px/1 "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.kit{border-radius:10px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.kit img{display:block;width:100%;height:auto}
+.kitcap{font:800 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-top:10px}
+/* sections */
+section{padding:64px 0;border-bottom:1px solid var(--line)}
+.sh{display:flex;align-items:baseline;gap:14px;margin-bottom:26px}
+.sh .n{font:900 18px/1 "Barlow Condensed",sans-serif;color:var(--ink);background:var(--gold);padding:6px 9px;border-radius:3px}
+h2{font:italic 900 clamp(36px,5vw,56px)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.sub{color:var(--mute);max-width:720px;margin:-12px 0 26px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.card{background:var(--ink2);border:1px solid var(--line);border-radius:8px;padding:22px;position:relative}
+.card h3{font:800 26px/1.02 "Barlow Condensed",sans-serif;text-transform:uppercase;margin-bottom:8px}
+.day{font:800 14px/1 "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--aqua);margin-bottom:10px}
+.time{font:900 46px/1 "Barlow Condensed",sans-serif;color:var(--gold);margin:6px 0 4px}
+.card p{color:#DCD6EA;font-size:16px}
+.card.hot{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.card.hot .day{color:var(--pink)}
+.venue{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px 26px;color:var(--mute);font-size:15px}
+.venue b{color:#fff}
+/* checklist */
+.todo{list-style:none;padding:0;display:grid;gap:10px}
+.todo li{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;background:var(--ink2);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.box{width:30px;height:30px;border:3px solid var(--gold);border-radius:5px}
+.todo strong{display:block;font:800 21px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.todo span{color:#DCD6EA;font-size:15px}
+.due{font:800 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:7px 9px;border-radius:3px;background:var(--line);color:var(--cream);white-space:nowrap}
+.due.r{background:var(--red);color:#fff}
+/* boss rush */
+.br{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;align-items:start}
+.feat{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.feat div{background:var(--ink2);border:1px solid var(--line);border-left:4px solid var(--aqua);border-radius:6px;padding:14px}
+.feat div:nth-child(3n+2){border-left-color:var(--pink)}
+.feat div:nth-child(3n){border-left-color:var(--gold)}
+.feat b{display:block;font:800 19px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;margin-bottom:4px}
+.feat span{font-size:14.5px;color:#DCD6EA}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{font:900 italic 22px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;text-decoration:none;padding:15px 22px;border-radius:5px;background:var(--gold);color:var(--ink)}
+.btn.o{background:transparent;border:2px solid var(--gold);color:var(--gold)}
+.poster{border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.poster img{display:block;width:100%;height:auto}
+/* roster */
+.open{background:linear-gradient(120deg,#2B1030,#0F2A36);border:2px solid var(--pink);border-radius:12px;padding:36px;display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center}
+.slot{width:150px;height:190px;border:3px dashed var(--gold);border-radius:10px;display:grid;place-items:center;text-align:center}
+.slot b{font:900 76px/1 "Barlow Condensed",sans-serif;color:var(--gold)}
+.slot small{display:block;font:800 13px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.open h3{font:italic 900 clamp(32px,4.4vw,50px)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase;margin-bottom:12px}
+.open p{font-size:18px;color:#EDE8F7;max-width:640px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tags span{font:800 14px/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:8px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+.facts div{background:var(--ink2);border:1px solid var(--line);border-radius:8px;padding:18px}
+.facts b{display:block;font:900 40px/1 "Barlow Condensed",sans-serif;color:var(--aqua)}
+.facts span{font-size:14.5px;color:#DCD6EA}
+footer{padding:44px 0 60px;color:var(--mute);font-size:14px}
+footer .sig{font:italic 900 30px/1 "Barlow Condensed",sans-serif;color:#fff;text-transform:uppercase;margin-bottom:10px}
+footer a{color:var(--aqua)}
+@media (max-width:860px){
+ .tabs{display:none}
+ .hero .wrap,.br,.open{grid-template-columns:1fr}
+ .grid3,.grid2,.facts{grid-template-columns:1fr}
+ .feat{grid-template-columns:1fr}
+ .clock div{min-width:0;flex:1;padding:10px 6px}
+ .clock b{font-size:36px}
+ .todo li{grid-template-columns:34px 1fr;}
+ .todo .due{grid-column:2;justify-self:start}
+ .box{width:24px;height:24px}
+ .open{padding:24px}
+ .slot{width:120px;height:150px}
+ .slot b{font-size:60px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <div class="brand c">FINAL <b>BOSS</b></div>
+ <nav class="tabs"><a href="#schedule">Schedule</a><a href="#todo">To-do</a><a href="#bossrush">Boss Rush</a><a href="#roster">Roster</a></nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+ <div>
+  <span class="chip">Team check-in · Dec 2026</span>
+  <h1>Sin City<span>Is Calling</span></h1>
+  <p class="lede">One month out. Here's where we stand: the weekend schedule, what to lock in before the holidays, a fresh Boss Rush build to practice your footwork, and open spots on the roster.</p>
+  <div class="clock" id="clock" aria-label="Countdown to Friday, January 15, 2027">
+   <div><b id="cd-d">31</b><small>Days</small></div>
+   <div><b id="cd-h">--</b><small>Hours</small></div>
+   <div><b id="cd-m">--</b><small>Min</small></div>
+  </div>
+ </div>
+ <div>
+  <div class="kit"><img src="../assets/kits/lo01-lights-out-life.jpg" alt="FINAL BOSS Sin City 2027 kits: the pink and aqua Day One shirt and the navy Playoff jersey, front and back" width="1344" height="752"></div>
+  <div class="kitcap">Day One + Playoff kits · Sin City 2027</div>
+ </div>
+</div></div>
+
+<section id="schedule"><div class="wrap">
+ <div class="sh"><span class="n">01</span><h2>Match weekend</h2></div>
+ <p class="sub">Coed No-Sting, the most fun tournament of the year, part of the 20th Sin City Classic.</p>
+ <div class="grid3">
+  <div class="card"><div class="day">Friday · Jan 15</div><h3>Check-in + kickoff party</h3><p>Check in, find the team, catch up with friends from every city, and save your legs for Saturday.</p></div>
+  <div class="card hot"><div class="day">Saturday · Jan 16</div><div class="time">11:00 AM</div><h3>Pool play</h3><p>Mixed Gender No-Sting starts. Day One kits on. Warm up early and play every point.</p></div>
+  <div class="card hot"><div class="day">Sunday · Jan 17</div><div class="time">12:30 PM</div><h3>Double elimination</h3><p>Playoff kits on. Games can run long, so plan to be on site until about 5 PM.</p></div>
+ </div>
+ <div class="venue"><div><b>Venue</b> UNLV Student Recreation and Wellness Center, 4505 S Maryland Pkwy</div><div><b>Festival HQ</b> Horseshoe + Paris Las Vegas</div></div>
+</div></section>
+
+<section id="todo"><div class="wrap">
+ <div class="sh"><span class="n">02</span><h2>Before you pack</h2></div>
+ <ul class="todo">
+  <li><div class="box"></div><div><strong>Book your room</strong><span>The Sin City Classic room block (Horseshoe, Paris, Flamingo and more) gets free parking and a lower resort fee. After the block closes, it's market rate.</span></div><div class="due r">Closes Dec 31</div></li>
+  <li><div class="box"></div><div><strong>Registered + waiver signed</strong><span>Every player registers and signs their own waiver. If you're not sure you're done, text Gordon and we'll check together.</span></div><div class="due">Now</div></li>
+  <li><div class="box"></div><div><strong>Sunday travel</strong><span>Double elimination starts at 12:30 PM and can run long. Book flights home Sunday night or Monday.</span></div><div class="due">With your flight</div></li>
+  <li><div class="box"></div><div><strong>Pack both kits</strong><span>Day One for pool play Saturday, Playoff for Sunday. Court shoes, knee sleeves, a water bottle with your name on it.</span></div><div class="due">Jan 14</div></li>
+  <li><div class="box"></div><div><strong>Play Boss Rush</strong><span>Ten minutes on the Cloth rules and the pump fake before Vegas. Section 03.</span></div><div class="due">Any time</div></li>
+ </ul>
+</div></section>
+
+<section id="bossrush"><div class="wrap">
+ <div class="sh"><span class="n">03</span><h2>Boss Rush: new build</h2></div>
+ <div class="br">
+  <div>
+   <p class="sub" style="margin:0 0 18px">Our team's dodgeball game, free in any browser, phone or computer. Updated this week.</p>
+   <div class="feat">
+    <div><b>Future bass opens it</b><span>Every session starts on the future bass theme; back at the menu, a new song from the five themes.</span></div>
+    <div><b>Cloth line rule</b><span>Cross center to the far neutral line to throw. Touch that line with a foot and you're out.</span></div>
+    <div><b>Pump fake</b><span>G, or FAKE on a phone. The ball stays in your hand while the nearest defender bites.</span></div>
+    <div><b>Dodge cancel</b><span>Back half of a lean, spin or matador dodge cancels straight into a throw.</span></div>
+    <div><b>Counter + double counter</b><span>Hit someone within a second of their own throw. Two by one team is a DOUBLE COUNTER.</span></div>
+    <div><b>Six divisions</b><span>Team USA at the World Championships in Bangkok, plus Sin City mode one press from the title.</span></div>
+   </div>
+   <div class="btns"><a class="btn" href="../unity/">Play now</a><a class="btn o" href="../faq/">Read the FAQ</a></div>
+  </div>
+  <div class="poster"><img src="../assets/hero.jpg" alt="Gordon in the FINAL BOSS Phase One jersey, number 4, under arena lights" width="1600" height="900"></div>
+ </div>
+</div></section>
+
+<section id="roster"><div class="wrap">
+ <div class="sh"><span class="n">04</span><h2>Open roster</h2></div>
+ <div class="open">
+  <div class="slot"><div><b>9</b><small>Your slot<br>is open</small></div></div>
+  <div>
+   <h3>We have room for you</h3>
+   <p>FINAL BOSS is a coed team, and we definitely have room for LGBTQ+ teammates of every gender. New to Sin City, coming back after a few years, or never thrown a ball in a tournament: you belong on this court. Know someone? Send them this page.</p>
+   <div class="tags"><span>LGBTQ+ players of every gender</span><span>All skill levels</span><span>Coed No-Sting</span><span>First-timers welcome</span></div>
+  </div>
+ </div>
+ <div class="facts">
+  <div><b>20th</b><span>Sin City Classic, the festival our tournament is part of</span></div>
+  <div><b>15</b><span>Years of Sin City Dodgeball</span></div>
+  <div><b>100+</b><span>Teams, from Canada, England, Australia and Denmark too</span></div>
+  <div><b>2+</b><span>Female-identifying players on court at all times in coed</span></div>
+ </div>
+ <p class="sub" style="margin-top:22px">Also this year: the all-queer Queer Remix division, Saturday at 5 PM, with teams drawn at random the week of the event. A great way to meet new people.</p>
+</div></section>
+
+<footer><div class="wrap">
+ <div class="sig">See you on court. Let's go, FINAL BOSS.</div>
+ <p>Gordon · #4 · Captain</p>
+ <p style="margin-top:10px">Event details: <a href="https://www.sincityclassic.org/dodgeball">sincityclassic.org/dodgeball</a> and <a href="https://www.wehododgeball.com/sincity">wehododgeball.com/sincity</a>, checked Dec 15, 2026.</p>
+</div></footer>
+
+<script>
+(function(){var t=new Date('2027-01-15T16:00:00-08:00').getTime();function f(){var s=Math.max(0,t-Date.now())/1000;document.getElementById('cd-d').textContent=Math.floor(s/86400);document.getElementById('cd-h').textContent=Math.floor(s%86400/3600);document.getElementById('cd-m').textContent=Math.floor(s%3600/60);}f();setInterval(f,30000);})();
+</script>
+</body>
+</html>
