@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- STYLE: Official Player's Guide (a 90s strategy-guide layout: numbered chapters, spec boxes, PRO TIP callouts, top-down court diagrams) in the FINAL BOSS colors | WHY: Steven is a competitor who lost his first match and asked to promote the game, so the most useful gift is the guide a serious player would want, with his gear and his catch title woven in | ALT: a coach's clipboard chalk playbook on green slate, warmer but less like the game itself -->
+<title>Steven, your rematch is ready | Boss Rush Player's Guide</title>
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="description" content="A Boss Rush player's guide for Steven Damon: both versions, controls, rules, how the game got smarter, how we built it, and Boss Rush x Ballistae.">
+<meta property="og:title" content="Steven, your rematch is ready">
+<meta property="og:description" content="Your Boss Rush player's guide: both versions, every control, how the AI got smarter since October, and Boss Rush x Ballistae.">
+<meta property="og:image" content="https://gordonusc.github.io/final-boss/steven/assets/court.jpg">
+<meta name="theme-color" content="#0E0B16">
+<link rel="icon" href="../play/icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,700..900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0E0B16;--night:#07060d;--panel:#151024;--gold:#FFC93C;--red:#E8173A;--teal:#19D3C5;--cream:#F6E7C8;--mute:#b7aecb;--line:#ffffff1a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;overflow-x:hidden;background:var(--night);color:#fff;font-family:Archivo,system-ui,sans-serif;font-size:17px;line-height:1.55}
+a{color:var(--gold)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 5vw}
+.cond{font-stretch:68%;font-weight:900;text-transform:uppercase;letter-spacing:.005em;line-height:.95}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+/* health bar rule */
+.hb{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;height:10px;margin:0 0 18px}
+.hb i{background:var(--red);border-radius:2px}.hb i:nth-child(n+6){background:#3a2b4d}
+/* hero */
+.hero{position:relative;min-height:min(92vh,820px);display:flex;align-items:flex-end;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#07060d22 0%,#07060d55 45%,#07060df2 88%)}
+.hero .wrap{position:relative;z-index:1;padding-bottom:7vh;width:100%}
+.kicker{color:var(--gold);font-weight:800;font-size:13px;letter-spacing:.18em;text-transform:uppercase}
+.hero h1{font-size:clamp(46px,9vw,110px);margin:.12em 0 .18em}
+.hero h1 em{color:var(--gold);font-style:italic}
+.lede{max-width:640px;font-size:19px;color:#e9e3f5}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 20px;border-radius:10px;font-weight:800;text-decoration:none;font-size:16px;border:2px solid var(--gold);color:var(--ink);background:var(--gold)}
+.btn.alt{background:transparent;color:#fff;border-color:#ffffff55}
+.btn small{font-weight:600;opacity:.8}
+button.btn{cursor:pointer;font-family:inherit}
+/* chapters */
+section.ch{padding:72px 0 24px;border-top:1px solid var(--line)}
+.chnum{font-family:"JetBrains Mono",monospace;color:var(--teal);font-weight:700;font-size:14px;letter-spacing:.12em}
+h2{font-size:clamp(34px,5.4vw,60px);margin:.15em 0 .3em}
+h3{font-size:22px;margin:0 0 6px;font-stretch:80%;font-weight:900}
+.dek{color:var(--mute);max-width:720px;font-size:18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:780px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.tip{border-left:5px solid var(--gold);background:#1d1608;padding:14px 16px;border-radius:0 10px 10px 0;margin:16px 0}
+.tip b{color:var(--gold);font-stretch:75%;letter-spacing:.06em;text-transform:uppercase;font-size:13px;display:block}
+/* version tabs */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tabs button{font:800 14px Archivo;letter-spacing:.08em;text-transform:uppercase;padding:10px 14px;border-radius:999px;border:1px solid #ffffff40;background:transparent;color:#fff;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.js .panel[hidden]{display:none}
+table.keys{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed;overflow-wrap:anywhere}
+table.keys td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}
+table.keys td:first-child{width:38%;font-weight:800}
+kbd{display:inline-block;margin:1px 0;font-family:"JetBrains Mono",monospace;font-size:13px;background:#2a2140;border:1px solid #ffffff30;border-bottom-width:3px;border-radius:6px;padding:1px 7px;color:var(--cream);white-space:nowrap}
+.pill{display:inline-block;font:700 12px "JetBrains Mono",monospace;padding:3px 8px;border-radius:999px;background:#2a2140;color:var(--teal);margin:2px 4px 2px 0}
+.pill.no{color:#ff8fa3;text-decoration:line-through}
+/* checklist */
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+ol.steps li:before{content:counter(s);font:900 26px Archivo;font-stretch:68%;color:var(--ink);background:var(--gold);width:40px;height:40px;border-radius:8px;display:grid;place-items:center}
+ol.steps label{cursor:pointer}
+ol.steps input{accent-color:var(--gold);margin-right:8px;transform:scale(1.2)}
+ol.steps li.done{opacity:.55}
+/* play tutor */
+.tutor{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#100c1c}
+.tutor img{display:block;width:100%;height:auto}
+.stage{position:relative}.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.tutor .cap{padding:16px 18px;background:var(--panel)}
+svg .arrow{stroke:var(--gold);stroke-width:7;fill:none;stroke-linecap:round;stroke-dasharray:18 12}
+svg .arrow.red{stroke:var(--red)}
+svg .zone{fill:#19D3C522;stroke:var(--teal);stroke-width:4}
+svg text{font:900 46px Archivo;font-stretch:70%;fill:#fff;paint-order:stroke;stroke:#07060d;stroke-width:8px}
+@media(prefers-reduced-motion:no-preference){svg .arrow{animation:dash 1.6s linear infinite}@keyframes dash{to{stroke-dashoffset:-60}}}
+/* timeline */
+.tl{position:relative;margin:24px 0 0;padding-left:26px}
+.tl:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:3px;background:linear-gradient(var(--teal),var(--gold),var(--red))}
+.tl .ev{position:relative;padding:0 0 22px}
+.tl .ev:before{content:"";position:absolute;left:-24px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px #07060d}
+.tl .when{font:700 13px "JetBrains Mono",monospace;color:var(--teal)}
+.tl .you{border:1px dashed var(--gold);border-radius:10px;padding:10px 12px;margin:4px 0}
+/* partner */
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;align-items:start}
+@media(max-width:780px){.split{grid-template-columns:minmax(0,1fr)}}
+.split img{width:100%;border-radius:14px;display:block}
+/* faq */
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:0 18px}
+summary{cursor:pointer;padding:16px 0;font-weight:800;font-size:17px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";float:right;color:var(--gold);font-size:22px;line-height:1}
+details[open] summary:after{content:"−"}
+details p{margin:0 0 16px;color:#e4ddf2}
+footer{padding:60px 0 80px;color:var(--mute);border-top:1px solid var(--line);margin-top:60px;font-size:15px}
+.src{font-size:13px;color:#8f86a6}
+</style>
+</head>
+<body>
+<header class="hero">
+ <img src="assets/court.jpg" alt="An empty dodgeball arena at night: red balls on the center line, a pair of honeycomb knee pads in a gold spotlight">
+ <div class="wrap">
+  <div class="kicker">Boss Rush Player's Guide · For Steven Damon</div>
+  <h1 class="cond">Steven, your<br><em>rematch</em> is ready.</h1>
+  <p class="lede">You played Boss Rush in October and it beat you. The game has grown a lot since then. This guide gets you through both versions, the rules as the game codes them, how the AI got smarter, how we built it, and a few ideas for Boss Rush and Ballistae.</p>
+  <div class="btns">
+   <a class="btn" href="https://gordonusc.github.io/final-boss/unity/">Play on a computer <small>keyboard and mouse</small></a>
+   <a class="btn alt" href="https://gordonusc.github.io/final-boss/unity-onefinger/?controls=one">Play on a phone <small>One Finger</small></a>
+   <button class="btn alt" id="pa" type="button" aria-pressed="false">▶ Hear your walk-on</button>
+  </div>
+  <audio id="walkon" src="assets/welcome.mp3" preload="none"></audio>
+ </div>
+</header>
+
+<main class="wrap">
+
+<section class="ch" id="versions">
+ <div class="chnum">CHAPTER 01</div>
+ <h2 class="cond">Two versions, two games</h2>
+ <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <p class="dek">Same court, same teams, different hands. The computer version is the full game with every December upgrade. One Finger is a phone preview built to play with a single thumb, and it was branched before the latest round of upgrades.</p>
+ <div class="tabs" role="tablist" aria-label="Version">
+  <button role="tab" aria-selected="true" aria-controls="v-pc" id="t-pc">Computer</button>
+  <button role="tab" aria-selected="false" aria-controls="v-of" id="t-of">One Finger (phone)</button>
+ </div>
+ <div class="panel card" id="v-pc" role="tabpanel" aria-labelledby="t-pc">
+  <h3>Computer: gordonusc.github.io/final-boss/unity/</h3>
+  <table class="keys">
+   <tr><td>Move</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys</td></tr>
+   <tr><td>Throw</td><td><kbd>J</kbd> or left click. Hold to charge: 0.4 seconds is a full charge, faster and tighter. It fires on its own 0.6 seconds later.</td></tr>
+   <tr><td>Aim</td><td>Automatic, unless you moved the mouse in the last 2.5 seconds. Then it throws at the opponent nearest your cursor.</td></tr>
+   <tr><td>Catch</td><td><kbd>K</kbd> or right click. Holding a ball, the same key blocks a close ball, or ducks.</td></tr>
+   <tr><td>Jump · Dash</td><td><kbd>L</kbd> or <kbd>Space</kbd> · <kbd>U</kbd> or <kbd>Shift</kbd></td></tr>
+   <tr><td>Pass · Switch player</td><td><kbd>I</kbd> or <kbd>E</kbd> · <kbd>O</kbd> or <kbd>Q</kbd></td></tr>
+   <tr><td>Dodge</td><td><kbd>F</kbd> leans. Hold back for a spin. Press it within a quarter second of impact for a matador.</td></tr>
+   <tr><td>Pump fake · Call</td><td><kbd>G</kbd> · <kbd>C</kbd></td></tr>
+   <tr><td>Camera · Time out</td><td><kbd>V</kbd> swaps the court view and the close broadcast view · <kbd>Esc</kbd></td></tr>
+  </table>
+  <p class="src">On a phone, this version shows two-thumb buttons: throw, catch, dash, jump, call, pass, switch, dodge, fake and pause.</p>
+ </div>
+ <div class="panel card" id="v-of" role="tabpanel" aria-labelledby="t-of">
+  <h3>One Finger: /final-boss/unity-onefinger/?controls=one</h3>
+  <table class="keys">
+   <tr><td>Run</td><td>Drag. Drag to the edge of the ring to dash.</td></tr>
+   <tr><td>Catch</td><td>Tap with no ball.</td></tr>
+   <tr><td>Throw or block</td><td>Tap with a ball. If a ball is about to hit you, the tap blocks.</td></tr>
+   <tr><td>Aimed throw</td><td>Flick with a ball, in the direction you want.</td></tr>
+   <tr><td>Charge</td><td>Hold still with a ball for about a fifth of a second, slide to aim, let go to fire.</td></tr>
+   <tr><td>Dodge · Jump</td><td>Flick with no ball · double tap</td></tr>
+  </table>
+  <p style="margin:14px 0 6px"><b>The AI handles</b> pass, switch, call and fake for you.</p>
+  <p><b>Not in this preview yet:</b> <span class="pill no">dodge moves</span><span class="pill no">pump fake</span><span class="pill no">counter</span><span class="pill no">flank-press AI</span><span class="pill no">ro-sham-bo</span><span class="pill no">broadcast scoreboard</span>. Play the computer version to see the game at full strength.</p>
+ </div>
+</section>
+
+<section class="ch" id="start">
+ <div class="chnum">CHAPTER 02</div>
+ <h2 class="cond">Your first five minutes</h2>
+ <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <p class="dek">Check them off as you go. The page remembers on this device.</p>
+ <ol class="steps" id="steps">
+  <li><label><input type="checkbox" data-k="1">Open the computer version and pick <b>Sin City</b>. Watch the ro-sham-bo: the winner takes three balls or picks a side.</label></li>
+  <li><label><input type="checkbox" data-k="2">Rush only your own balls on the opening. Grab one and back up before you throw.</label></li>
+  <li><label><input type="checkbox" data-k="3">Win one catch. Press <kbd>K</kbd> just before the ball arrives, not early and not repeatedly. A catch puts the thrower out and brings back your first teammate who went out.</label></li>
+  <li><label><input type="checkbox" data-k="4">Land a full-charge throw: hold <kbd>J</kbd> for 0.4 seconds, then release.</label></li>
+  <li><label><input type="checkbox" data-k="5">Try a power shot: dash four to seven steps, then throw. Or throw near the top of a jump.</label></li>
+  <li><label><input type="checkbox" data-k="6">Sit through one 3-2-1 ball-control countdown on purpose, so you know what happens at zero.</label></li>
+  <li><label><input type="checkbox" data-k="7">Reach Phase Two. When they are down to three with their boss still in, the boss powers up. Read the personality hint.</label></li>
+ </ol>
+</section>
+
+<section class="ch" id="rules">
+ <div class="chnum">CHAPTER 03</div>
+ <h2 class="cond">Sin City rules, as coded</h2>
+ <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="grid3">
+  <div class="card"><h3>5 balls, 8 a side</h3><p>A visible ro-sham-bo picks who takes three balls or a side. After game one, the three-ball start alternates.</p></div>
+  <div class="card"><h3>15-second ball control</h3><p>Three or more balls on one side starts a 15-second clock with a 3-2-1 countdown. At zero, every ball goes to the other side. Gordon set it to match the WeHo and Sin City rulebook.</p></div>
+  <div class="card"><h3>Catches bring people back</h3><p>A catch puts the thrower out and returns your earliest-out teammate.</p></div>
+  <div class="card"><h3>The deflection save</h3><p>If a teammate catches the pop-up off a hit player before it lands, that player is saved and the thrower is out. Nobody comes back on a save.</p></div>
+  <div class="card"><h3>Headshots and the line</h3><p>A standing headshot puts the thrower out. At the center line you get one balance save, then you are out.</p></div>
+  <div class="card"><h3>Match format</h3><p>First to two games on a 180-second match clock. A tie at time goes to 60 seconds of sudden death: next out loses.</p></div>
+ </div>
+ <div class="tip"><b>Also in the game</b>Worlds mode runs real formats. Foam: 6 balls and a 10-second burden. Cloth: 5 balls, and you can cross center up to the far neutral line. A foot on that line is out. Worlds has 6 divisions and 155 teams.</div>
+</section>
+
+<section class="ch" id="tutor">
+ <div class="chnum">CHAPTER 04</div>
+ <h2 class="cond">Play tutor</h2>
+ <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <p class="dek">Four moments that decide most games. You are gold. Pick a play.</p>
+ <div class="tabs" role="tablist" aria-label="Play">
+  <button role="tab" aria-selected="true" data-play="rush">Opening rush</button>
+  <button role="tab" aria-selected="false" data-play="clock">Ball control</button>
+  <button role="tab" aria-selected="false" data-play="press">Their flank press</button>
+  <button role="tab" aria-selected="false" data-play="catch">The catch window</button>
+ </div>
+ <div class="tutor">
+ <div class="stage">
+  <img src="assets/court-map.jpg" alt="Top-down court: eight gold players on the left back line, eight red on the right, five balls on the center line" width="1920" height="1080">
+  <svg viewBox="0 0 1920 1080" aria-hidden="true">
+   <g data-p="rush"><path class="arrow" d="M200 420 C 520 330 720 260 900 250"/><path class="arrow" d="M200 540 C 520 560 720 560 900 540"/><path class="arrow" d="M200 700 C 520 760 720 820 900 830"/><text x="230" y="250">YOUR 3 BALLS: RUSH, GRAB, BACK UP</text></g>
+   <g data-p="clock" style="display:none"><rect class="zone" x="96" y="96" width="864" height="888" rx="8"/><text x="150" y="520">3+ BALLS HERE = 15 S</text><text x="150" y="600">3-2-1, THEN ALL GO OVER</text></g>
+   <g data-p="press" style="display:none"><path class="arrow red" d="M1720 300 C 1400 200 1200 180 1120 200"/><path class="arrow red" d="M1720 400 C 1450 330 1250 300 1150 300"/><path class="arrow red" d="M1720 780 C 1500 820 1300 840 1200 820"/><text x="1010" y="1010">THEY FAN TO YOUR THIN WING, THROW TOGETHER</text></g>
+   <g data-p="catch" style="display:none"><path class="arrow red" d="M1600 540 L 300 540"/><circle cx="250" cy="540" r="120" class="zone"/><text x="420" y="430">PRESS CATCH IN THE LAST ~0.27 S</text></g>
+  </svg>
+ </div>
+  <div class="cap" id="tcap"><b>Opening rush.</b> Rush only your own balls. Grab, retreat past your line, then throw as a group. Rushing the middle with nothing in hand is how you get picked off on the first volley.</div>
+ </div>
+</section>
+
+<section class="ch" id="evolved">
+ <div class="chnum">CHAPTER 05</div>
+ <h2 class="cond">How the game got smarter since you played</h2>
+ <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <p class="dek">You played the October web edition. Here is what changed, in order, and what each change means for how you play now.</p>
+ <div class="tl">
+  <div class="ev"><div class="when">OCT 26 · LAUNCH</div><h3>Real rules first</h3><p>Ball control went to 15 seconds, the real Sin City number, with all balls handed over at zero. Gordon added the deflection-catch save the same day.</p></div>
+  <div class="ev"><div class="when">OCT 27</div><div class="you"><b>You played and lost.</b> You asked to feature the game in a Ballistae email blast, and to have Gordon on your podcast.</div></div>
+  <div class="ev"><div class="when">NOV 20</div><h3>The Unity edition goes public</h3><p>The game moves to Unity, with a 3D arena.</p></div>
+  <div class="ev"><div class="when">NOV 23</div><h3>The AI learns team play</h3><p>Counted 3-2-1 volleys, counter and cover calls, and keeping two balls in reserve.</p></div>
+  <div class="ev"><div class="when">DEC 6</div><h3>AI rebuilt from real match footage</h3><p>Roles drive play, group pushes and backpedals, and big throwers walk up close when no one threatens them. Balls bounce more.</p></div>
+  <div class="ev"><div class="when">DEC 13</div><h3>Hold to charge, perfect catches</h3><p>Charged throws, throws that lead a runner, a catch cue with PERFECT timing, blocking with a held ball, and five boss personalities.</p></div>
+  <div class="ev"><div class="when">DEC 14 to 15</div><h3>Cloth, a new camera, a hotfix</h3><p>Cloth rules with defensive footwork, the court view as the default camera, and a same-night fix for a frozen full charge on iPhone.</p></div>
+  <div class="ev"><div class="when">DEC 17 · LIVE NOW</div><h3>The AI hunts</h3><p>Better throwers target whoever holds a ball, whoever just threw, players standing alone, players committed to a dodge or who bit on a fake, and players facing away. They avoid anyone set to catch. When they are up balls, they pin the middle, fan to your thin wing, walk up to the line and throw together. Dodges, pump fakes and the counter arrived on the computer version.</p></div>
+ </div>
+ <h3 style="margin-top:22px">What that means for you</h3>
+ <div class="grid2">
+  <div class="tip"><b>Time it, don't mash</b>A catch counts within about a quarter second of contact, and a perfect catch is tighter still. Every press locks catching for 0.4 seconds, so mashing leaves you open.</div>
+  <div class="tip"><b>Don't throw and stand</b>For two seconds after you throw, you are one of the AI's favorite targets. Throw, then move.</div>
+  <div class="tip"><b>Hold with a plan</b>Holding a ball makes you a target, but it also lets you block. Hold it only when you are about to throw or ready to block.</div>
+  <div class="tip"><b>Down balls? Expect the flank</b>When they hold more balls, they flank your thin wing. Winding up makes their press back off, so a charge or a fake buys you space.</div>
+ </div>
+ <p class="src">These tips are read from the game's code, not from recorded matches.</p>
+</section>
+
+<section class="ch" id="built">
+ <div class="chnum">CHAPTER 06</div>
+ <h2 class="cond">How we brought it to life</h2>
+ <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <p class="dek">Boss Rush was built for Gordon's Sin City team, FINAL BOSS, by a small studio of AI agents working from Gordon's rulings and real playtests.</p>
+ <div class="grid2">
+  <div class="card"><h3>Gordon, the commissioner</h3><p>Every rule question came back to the real rulebook and to Gordon: the 15-second clock, the deflection save, Cloth crossing, the opening rush, the coed limit, the ro-sham-bo.</p></div>
+  <div class="card"><h3>Three agents, one game</h3><p>Darby (Claude) wrote most of the code. Astra (Codex) ranked the top fixes, studied real match footage and ran QA. dot (OpenAI) shipped the first public Unity build, fixed the walk and built the Cloth footwork.</p></div>
+  <div class="card"><h3>Real players, real bugs</h3><p>The FINAL BOSS roster is in the game with strength-only ratings. A FINAL BOSS playtester found an iPhone freeze at 9:23 one night, and it was fixed the same night.</p></div>
+  <div class="card"><h3>Tools and checks</h3><p>Unity for the game, ElevenLabs for the announcer, crowd and five theme songs, Higgsfield and Blender for the arena and art. Releases were checked in the Safari and Chrome engines, and the December build passed 723 automated match tests.</p></div>
+ </div>
+</section>
+
+<section class="ch" id="ballistae">
+ <div class="chnum">CHAPTER 07</div>
+ <h2 class="cond">Boss Rush × Ballistae</h2>
+ <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="split">
+  <img src="assets/locker.jpg" alt="A courtside gear locker: honeycomb knee pads, a throwing sleeve, athletic tape, a red dodgeball and a gold jersey">
+  <div>
+   <p class="dek" style="margin-top:0">Ideas to talk through, nothing decided. Ballistae equips real players. Boss Rush puts real players on a virtual court. The gear can cross over.</p>
+   <div class="card" style="margin:10px 0"><h3>1. Ballistae gear in the game</h3><p>Honeycomb Kneepads, the Performance Sleeve and Protective Tape as gear players can wear, as cosmetics, or with a small, honest effect, like a steadier dive or a cleaner release.</p></div>
+   <div class="card" style="margin:10px 0"><h3>2. The Catch Champion award</h3><p>A badge for a PERFECT catch, named for the Ballistae Catch Champion shirt.</p></div>
+   <div class="card" style="margin:10px 0"><h3>3. Ballistae on the court</h3><p>Ballistae banners in the arena and on the scoreboard, starting with the Sin City exhibition.</p></div>
+   <div class="card" style="margin:10px 0"><h3>4. Your email blast and your podcast</h3><p>Boss Rush in the next Ballistae blast with a player challenge, and an episode on how a dodgeball team built a dodgeball game.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="ch" id="faq">
+ <div class="chnum">CHAPTER 08</div>
+ <h2 class="cond">FAQ</h2>
+ <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <details><summary>Which version should I play first?</summary><p>The computer version. It has every December upgrade: dodges, fakes, the counter, the smarter AI and the broadcast scoreboard. Use One Finger when you only have your phone and one free hand.</p></details>
+ <details><summary>Does it cost anything or need an account?</summary><p>No. Both run free in your web browser. Nothing to install.</p></details>
+ <details><summary>Can I play the computer version on my phone?</summary><p>Yes. It shows two-thumb buttons for every action. One Finger is the version built for a single thumb.</p></details>
+ <details><summary>Why did I lose so fast in October?</summary><p>The early AI threw hard and the catch window is tight. Since then the game added a catch cue with PERFECT timing, charged throws and blocking, so you have more tools. The AI got smarter too.</p></details>
+ <details><summary>Who am I playing as?</summary><p>In Sin City you play as FINAL BOSS against a drawn opponent. Each opposing boss has one of five personalities: Glitch, Showboat, Wall, Sniper or Blitz.</p></details>
+ <details><summary>Is the 15-second clock adjustable?</summary><p>Yes. Add ?clock=10 or ?clock=20 to the game link. The default is 15.</p></details>
+ <details><summary>What is Cloth?</summary><p>A ball format in Worlds mode, not a person. Five balls, and you may cross center up to the far neutral line.</p></details>
+ <details><summary>Can I share it with my players?</summary><p>Yes. Send them this page or either game link.</p></details>
+</section>
+
+</main>
+<footer><div class="wrap">
+ <div class="hb" style="max-width:240px"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <p>Made for Steven Damon by Gordon Bellamy and FINAL BOSS, December 2026. Arena art made with Higgsfield, court diagram rendered in Blender, walk-on voiced with ElevenLabs.</p>
+ <p><a href="https://gordonusc.github.io/final-boss/unity/">Play on a computer</a> · <a href="https://gordonusc.github.io/final-boss/unity-onefinger/?controls=one">Play on a phone</a> · <a href="https://gordonusc.github.io/final-boss/faq/">Full FAQ</a></p>
+</div></footer>
+<script>
+document.documentElement.classList.add('js');
+// version tabs
+(function(){var t=[['t-pc','v-pc'],['t-of','v-of']];
+ function show(i){t.forEach(function(p,j){var b=document.getElementById(p[0]),v=document.getElementById(p[1]);b.setAttribute('aria-selected',i===j);v.hidden=i!==j;});}
+ t.forEach(function(p,i){document.getElementById(p[0]).addEventListener('click',function(){show(i)});});show(0);})();
+// checklist
+(function(){var box=document.querySelectorAll('#steps input');box.forEach(function(c){var k='br-steven-'+c.dataset.k;try{c.checked=localStorage.getItem(k)==='1'}catch(e){}
+ var li=c.closest('li');li.classList.toggle('done',c.checked);c.addEventListener('change',function(){try{localStorage.setItem(k,c.checked?'1':'0')}catch(e){}li.classList.toggle('done',c.checked)});});})();
+// play tutor
+(function(){var cap={rush:'<b>Opening rush.</b> Rush only your own balls. Grab, retreat past your line, then throw as a group. Rushing the middle with nothing in hand is how you get picked off on the first volley.',
+ clock:'<b>Ball control.</b> Three or more balls on your side starts the 15-second clock. Throw before the 3-2-1 ends, or every ball goes over and they get a free volley.',
+ press:'<b>Their flank press.</b> When they are up balls, smart opponents pin your middle, fan to your thin wing, walk to the line and throw together. Spread out, keep a catcher facing the wing, and wind up to push them back.',
+ catch:'<b>The catch window.</b> Press catch within about a quarter second of contact. One early press locks you out for 0.4 seconds, so wait for it. A catch returns your earliest-out teammate.'};
+ var bs=document.querySelectorAll('[data-play]');bs.forEach(function(b){b.addEventListener('click',function(){var p=b.dataset.play;bs.forEach(function(x){x.setAttribute('aria-selected',x===b)});
+ document.querySelectorAll('svg [data-p]').forEach(function(g){g.style.display=g.dataset.p===p?'':'none'});document.getElementById('tcap').innerHTML=cap[p];});});})();
+// walk-on audio
+(function(){var b=document.getElementById('pa'),a=document.getElementById('walkon');b.addEventListener('click',function(){if(a.paused){a.play();b.textContent='❚❚ Pause';b.setAttribute('aria-pressed','true')}else{a.pause();b.textContent='▶ Hear your walk-on';b.setAttribute('aria-pressed','false')}});a.addEventListener('ended',function(){b.textContent='▶ Hear your walk-on';b.setAttribute('aria-pressed','false')});})();
+</script>
+</body>
+</html>
