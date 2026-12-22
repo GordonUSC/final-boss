@@ -137,6 +137,10 @@ details p{margin:0 0 16px;color:#e4ddf2}
 @media(max-width:600px){.qlist .why{padding-left:18px}}
 .copyq{font:800 14px Archivo;letter-spacing:.08em;text-transform:uppercase;padding:12px 18px;border-radius:999px;border:0;background:var(--gold);color:#111;cursor:pointer}
 .copymsg{color:var(--mute);font-size:14px;margin-left:8px}
+.osteps{list-style:none;margin:18px 0;padding:0}
+.osteps li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid #241d38}
+.osteps .sn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font:900 22px Archivo}
+.osteps h3{margin:2px 0 4px}.osteps p{margin:0;color:#ddd5ee}
 footer{padding:60px 0 80px;color:var(--mute);border-top:1px solid var(--line);margin-top:60px;font-size:15px}
 .src{font-size:13px;color:#8f86a6}
 </style>
@@ -216,8 +220,30 @@ footer{padding:60px 0 80px;color:var(--mute);border-top:1px solid var(--line);ma
  </ol>
 </section>
 
-<section class="ch" id="rules">
+<section class="ch" id="live">
  <div class="chnum">CHAPTER 03</div>
+ <h2 class="cond">Play Gordon live, and record it</h2>
+ <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <p class="dek">The computer version has online 1 v 1 with room codes. It is a beta, so run one practice game before you record the real one.</p>
+ <ol class="osteps">
+  <li class="rv"><span class="sn">1</span><div><h3>Both of you on a computer</h3><p>Open <b>gordonusc.github.io/final-boss/unity/</b> in Chrome or Safari on a laptop or desktop. Online play is computer-only: it does not appear on phones.</p></div></li>
+  <li class="rv"><span class="sn">2</span><div><h3>Get on a call</h3><p>Start a FaceTime, phone or Discord call for voice, with headphones so the game audio does not echo. The game has no voice chat of its own.</p></div></li>
+  <li class="rv"><span class="sn">3</span><div><h3>Open online play</h3><p>On the title screen press <kbd>O</kbd>, or click PLAY ONLINE (1 V 1 BETA).</p></div></li>
+  <li class="rv"><span class="sn">4</span><div><h3>Gordon hosts</h3><p>Gordon presses <kbd>H</kbd>. A room code appears in big gold letters, like BKK-7Q2. He reads it to you or texts it. No accounts, no sign-in.</p></div></li>
+  <li class="rv"><span class="sn">5</span><div><h3>You join</h3><p>Press <kbd>J</kbd>, type the letters after BKK-, and press <kbd>Enter</kbd>. Your screen says CONNECTED. If the code is wrong it tells you; check it and try again.</p></div></li>
+  <li class="rv"><span class="sn">6</span><div><h3>Gordon picks the mode</h3><p><kbd>1</kbd> Sin City: FINAL BOSS against the drawn team. <kbd>2</kbd> World Championships: Team USA against its next opponent in Mixed Foam. When his screen says Opponent joined, he presses <kbd>Enter</kbd> and the match loads for both of you.</p></div></li>
+  <li class="rv"><span class="sn">7</span><div><h3>Play</h3><p>Gordon plays the FINAL BOSS or Team USA side, you play the other side. You each control one player; the AI runs the rest of your team. <kbd>Q</kbd> switches players. Every control from chapter 01 works.</p></div></li>
+  <li class="rv"><span class="sn">8</span><div><h3>If someone drops</h3><p>The game says YOUR OPPONENT LEFT. You press <kbd>Enter</kbd> to rejoin the same room; Gordon presses <kbd>Enter</kbd> for the rematch once you are back. <kbd>M</kbd> goes to the menu.</p></div></li>
+ </ol>
+ <div class="grid2">
+  <div class="card"><h3>Recording on a Mac</h3><p>Press <kbd>Shift</kbd> <kbd>Cmd</kbd> <kbd>5</kbd>, choose Record Entire Screen, and under Options pick your microphone so your commentary is in the video. Put the browser in full screen first with <kbd>Ctrl</kbd> <kbd>Cmd</kbd> <kbd>F</kbd>.</p></div>
+  <div class="card"><h3>Recording on Windows</h3><p>Press <kbd>Win</kbd> <kbd>G</kbd> to open the Game Bar and turn on the microphone, then <kbd>Win</kbd> <kbd>Alt</kbd> <kbd>R</kbd> to start and stop. Press <kbd>F11</kbd> for full screen first.</p></div>
+ </div>
+ <div class="tip"><b>For the best video</b> Record on both computers, so there is a view from each side to cut between. The host's game runs the match, so Gordon's recording will be the smoothest; your screen runs about a tenth of a second behind his, which you will not feel but a frame-by-frame edit might show.</div>
+</section>
+
+<section class="ch" id="rules">
+ <div class="chnum">CHAPTER 04</div>
  <h2 class="cond">Sin City rules, as coded</h2>
  <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <div class="grid3">
@@ -232,7 +258,7 @@ footer{padding:60px 0 80px;color:var(--mute);border-top:1px solid var(--line);ma
 </section>
 
 <section class="ch" id="tutor">
- <div class="chnum">CHAPTER 04</div>
+ <div class="chnum">CHAPTER 05</div>
  <h2 class="cond">Play tutor</h2>
  <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <p class="dek">Four moments that decide most games. You are gold. Pick a play.</p>
@@ -257,7 +283,7 @@ footer{padding:60px 0 80px;color:var(--mute);border-top:1px solid var(--line);ma
 </section>
 
 <section class="ch" id="evolved">
- <div class="chnum">CHAPTER 05</div>
+ <div class="chnum">CHAPTER 06</div>
  <h2 class="cond">How the game got smarter since you played</h2>
  <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <p class="dek">You played the October web edition. Here is what changed, in order, and what each change means for how you play now.</p>
@@ -282,7 +308,7 @@ footer{padding:60px 0 80px;color:var(--mute);border-top:1px solid var(--line);ma
 </section>
 
 <section class="ch" id="built">
- <div class="chnum">CHAPTER 06</div>
+ <div class="chnum">CHAPTER 07</div>
  <h2 class="cond">How we brought it to life</h2>
  <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <p class="dek">Boss Rush was built for Gordon's Sin City team, FINAL BOSS, by a small studio of AI agents working from Gordon's rulings and real playtests.</p>
@@ -295,7 +321,7 @@ footer{padding:60px 0 80px;color:var(--mute);border-top:1px solid var(--line);ma
 </section>
 
 <section class="ch" id="ballistae">
- <div class="chnum">CHAPTER 07</div>
+ <div class="chnum">CHAPTER 08</div>
  <h2 class="cond">Boss Rush × Ballistae</h2>
  <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <div class="split">
@@ -311,7 +337,7 @@ footer{padding:60px 0 80px;color:var(--mute);border-top:1px solid var(--line);ma
 </section>
 
 <section class="ch" id="podcast">
- <div class="chnum">CHAPTER 08</div>
+ <div class="chnum">CHAPTER 09</div>
  <h2 class="cond">Questions for your show</h2>
  <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <p class="dek">For Gordon's episode of The Dodgeball Podcast: ten questions, ranked by what your listeners will care about most, from SQUID and Sin City regulars to NCDA clubs and national-team players. Tap any question to see why it lands.</p>
@@ -332,7 +358,7 @@ footer{padding:60px 0 80px;color:var(--mute);border-top:1px solid var(--line);ma
 </section>
 
 <section class="ch" id="faq">
- <div class="chnum">CHAPTER 09</div>
+ <div class="chnum">CHAPTER 10</div>
  <h2 class="cond">FAQ</h2>
  <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <details><summary>Which version should I play first?</summary><p>The computer version. It has every December upgrade: dodges, fakes, the counter, the smarter AI and the broadcast scoreboard. Use One Finger when you only have your phone and one free hand.</p></details>
