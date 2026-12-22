@@ -98,6 +98,45 @@ summary::-webkit-details-marker{display:none}
 summary:after{content:"+";float:right;color:var(--gold);font-size:22px;line-height:1}
 details[open] summary:after{content:"−"}
 details p{margin:0 0 16px;color:#e4ddf2}
+
+/* motion graphics */
+@media(prefers-reduced-motion:reduce){.herovid{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ .hero h1{animation:slam .9s cubic-bezier(.2,1.4,.4,1) both}
+ .hero .lede{animation:rise .8s .35s both}.hero .btns{animation:rise .8s .55s both}
+ @keyframes slam{0%{transform:scale(1.35) translateY(-20px);opacity:0;letter-spacing:.08em}100%{transform:none;opacity:1}}
+ @keyframes rise{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+ .js .hb i{transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
+ .js .hb.on i{transform:none}
+ .js .hb.on i:nth-child(2){transition-delay:.06s}.js .hb.on i:nth-child(3){transition-delay:.12s}.js .hb.on i:nth-child(4){transition-delay:.18s}.js .hb.on i:nth-child(5){transition-delay:.24s}.js .hb.on i:nth-child(6){transition-delay:.3s}.js .hb.on i:nth-child(7){transition-delay:.36s}.js .hb.on i:nth-child(8){transition-delay:.42s}
+ .js .rv{opacity:0;transform:translateY(28px);transition:opacity .6s,transform .6s}
+ .js .rv.on{opacity:1;transform:none}
+ .hero .ballfx{position:absolute;z-index:1;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6b6b,#c81f2c 55%,#6d0d16);box-shadow:0 0 30px #e8173a88;top:18%;left:-80px;animation:fly 5.5s 1.2s cubic-bezier(.4,.1,.6,1) infinite}
+ @keyframes fly{0%{transform:translate(0,0) rotate(0)}45%{transform:translate(60vw,26vh) rotate(540deg)}55%{transform:translate(64vw,22vh) rotate(600deg)}100%{transform:translate(115vw,8vh) rotate(1080deg)}}
+}
+.hero video{z-index:0;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+/* ball control clock */
+.clock{display:flex;align-items:center;gap:18px;margin-top:14px}
+.clock svg{width:96px;height:96px;flex:none}
+.clock .ring{fill:none;stroke:#2a2140;stroke-width:10}
+.clock .arc{fill:none;stroke:var(--gold);stroke-width:10;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1s linear,stroke .2s}
+.clock .num{font:900 34px Archivo;font-stretch:70%;fill:#fff;text-anchor:middle;dominant-baseline:central}
+.clock button{font:800 14px Archivo;letter-spacing:.08em;text-transform:uppercase;padding:10px 14px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer}
+.clock .msg{font-size:15px;color:var(--mute)}
+.clock.hot .arc{stroke:var(--red)}
+.qlist{list-style:none;margin:18px 0;padding:0;counter-reset:none}
+.qlist li{border:1px solid #2a2140;border-radius:14px;margin:10px 0;background:linear-gradient(90deg,#1a1430,#120e22)}
+.qlist li:first-child{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.qlist summary{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;padding:16px 18px;cursor:pointer;list-style:none}
+.qlist summary::-webkit-details-marker{display:none}
+.qlist summary:after,.qlist summary::after{display:none!important;content:none!important}
+.qlist .rk{font:900 34px Archivo;font-stretch:70%;color:var(--gold);line-height:1}
+.qlist li:nth-child(n+4) .rk{color:var(--red)}.qlist li:nth-child(n+8) .rk{color:#8a7fb0}
+.qlist .qq{font-weight:700;font-size:17px;line-height:1.4}
+.qlist .why{margin:0;padding:0 18px 16px 88px;color:var(--mute);font-size:15px}
+@media(max-width:600px){.qlist .why{padding-left:18px}}
+.copyq{font:800 14px Archivo;letter-spacing:.08em;text-transform:uppercase;padding:12px 18px;border-radius:999px;border:0;background:var(--gold);color:#111;cursor:pointer}
+.copymsg{color:var(--mute);font-size:14px;margin-left:8px}
 footer{padding:60px 0 80px;color:var(--mute);border-top:1px solid var(--line);margin-top:60px;font-size:15px}
 .src{font-size:13px;color:#8f86a6}
 </style>
@@ -105,6 +144,8 @@ footer{padding:60px 0 80px;color:var(--mute);border-top:1px solid var(--line);ma
 <body>
 <header class="hero">
  <img src="assets/court.jpg" alt="An empty dodgeball arena at night: red balls on the center line, a pair of honeycomb knee pads in a gold spotlight">
+ <video class="herovid" autoplay muted loop playsinline preload="metadata" poster="assets/hero-poster.jpg" aria-hidden="true"><source src="assets/hero.mp4" type="video/mp4"></video>
+ <span class="ballfx" aria-hidden="true"></span>
  <div class="wrap">
   <div class="kicker">Boss Rush Player's Guide · For Steven Damon</div>
   <h1 class="cond">Steven, your<br><em>rematch</em> is ready.</h1>
@@ -180,12 +221,12 @@ footer{padding:60px 0 80px;color:var(--mute);border-top:1px solid var(--line);ma
  <h2 class="cond">Sin City rules, as coded</h2>
  <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <div class="grid3">
-  <div class="card"><h3>5 balls, 8 a side</h3><p>A visible ro-sham-bo picks who takes three balls or a side. After game one, the three-ball start alternates.</p></div>
-  <div class="card"><h3>15-second ball control</h3><p>Three or more balls on one side starts a 15-second clock with a 3-2-1 countdown. At zero, every ball goes to the other side. Gordon set it to match the WeHo and Sin City rulebook.</p></div>
-  <div class="card"><h3>Catches bring people back</h3><p>A catch puts the thrower out and returns your earliest-out teammate.</p></div>
-  <div class="card"><h3>The deflection save</h3><p>If a teammate catches the pop-up off a hit player before it lands, that player is saved and the thrower is out. Nobody comes back on a save.</p></div>
-  <div class="card"><h3>Headshots and the line</h3><p>A standing headshot puts the thrower out. At the center line you get one balance save, then you are out.</p></div>
-  <div class="card"><h3>Match format</h3><p>First to two games on a 180-second match clock. A tie at time goes to 60 seconds of sudden death: next out loses.</p></div>
+  <div class="card rv"><h3>5 balls, 8 a side</h3><p>A visible ro-sham-bo picks who takes three balls or a side. After game one, the three-ball start alternates.</p></div>
+  <div class="card rv"><h3>15-second ball control</h3><p>Three or more balls on one side starts a 15-second clock with a 3-2-1 countdown. At zero, every ball goes to the other side. Gordon set it to match the WeHo and Sin City rulebook.</p><div class="clock" id="clk"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring" cx="50" cy="50" r="42"/><circle class="arc" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="0"/><text class="num" x="50" y="52">15</text></svg><div><button type="button">Run the clock</button><div class="msg" aria-live="polite">Feel how short 15 seconds is.</div></div></div></div>
+  <div class="card rv"><h3>Catches bring people back</h3><p>A catch puts the thrower out and returns your earliest-out teammate.</p></div>
+  <div class="card rv"><h3>The deflection save</h3><p>If a teammate catches the pop-up off a hit player before it lands, that player is saved and the thrower is out. Nobody comes back on a save.</p></div>
+  <div class="card rv"><h3>Headshots and the line</h3><p>A standing headshot puts the thrower out. At the center line you get one balance save, then you are out.</p></div>
+  <div class="card rv"><h3>Match format</h3><p>First to two games on a 180-second match clock. A tie at time goes to 60 seconds of sudden death: next out loses.</p></div>
  </div>
  <div class="tip"><b>Also in the game</b>Worlds mode runs real formats. Foam: 6 balls and a 10-second burden. Cloth: 5 balls, and you can cross center up to the far neutral line. A foot on that line is out. Worlds has 6 divisions and 155 teams.</div>
 </section>
@@ -221,14 +262,14 @@ footer{padding:60px 0 80px;color:var(--mute);border-top:1px solid var(--line);ma
  <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <p class="dek">You played the October web edition. Here is what changed, in order, and what each change means for how you play now.</p>
  <div class="tl">
-  <div class="ev"><div class="when">OCT 26 · LAUNCH</div><h3>Real rules first</h3><p>Ball control went to 15 seconds, the real Sin City number, with all balls handed over at zero. Gordon added the deflection-catch save the same day.</p></div>
-  <div class="ev"><div class="when">OCT 27</div><div class="you"><b>You played and lost.</b> You asked to feature the game in a Ballistae email blast, and to have Gordon on your podcast.</div></div>
-  <div class="ev"><div class="when">NOV 20</div><h3>The Unity edition goes public</h3><p>The game moves to Unity, with a 3D arena.</p></div>
-  <div class="ev"><div class="when">NOV 23</div><h3>The AI learns team play</h3><p>Counted 3-2-1 volleys, counter and cover calls, and keeping two balls in reserve.</p></div>
-  <div class="ev"><div class="when">DEC 6</div><h3>AI rebuilt from real match footage</h3><p>Roles drive play, group pushes and backpedals, and big throwers walk up close when no one threatens them. Balls bounce more.</p></div>
-  <div class="ev"><div class="when">DEC 13</div><h3>Hold to charge, perfect catches</h3><p>Charged throws, throws that lead a runner, a catch cue with PERFECT timing, blocking with a held ball, and five boss personalities.</p></div>
-  <div class="ev"><div class="when">DEC 14 to 15</div><h3>Cloth, a new camera, a hotfix</h3><p>Cloth rules with defensive footwork, the court view as the default camera, and a same-night fix for a frozen full charge on iPhone.</p></div>
-  <div class="ev"><div class="when">DEC 17 · LIVE NOW</div><h3>The AI hunts</h3><p>Better throwers target whoever holds a ball, whoever just threw, players standing alone, players committed to a dodge or who bit on a fake, and players facing away. They avoid anyone set to catch. When they are up balls, they pin the middle, fan to your thin wing, walk up to the line and throw together. Dodges, pump fakes and the counter arrived on the computer version.</p></div>
+  <div class="ev rv"><div class="when">OCT 26 · LAUNCH</div><h3>Real rules first</h3><p>Ball control went to 15 seconds, the real Sin City number, with all balls handed over at zero. Gordon added the deflection-catch save the same day.</p></div>
+  <div class="ev rv"><div class="when">OCT 27</div><div class="you"><b>You played and lost.</b> You asked to feature the game in a Ballistae email blast, and to have Gordon on your podcast.</div></div>
+  <div class="ev rv"><div class="when">NOV 20</div><h3>The Unity edition goes public</h3><p>The game moves to Unity, with a 3D arena.</p></div>
+  <div class="ev rv"><div class="when">NOV 23</div><h3>The AI learns team play</h3><p>Counted 3-2-1 volleys, counter and cover calls, and keeping two balls in reserve.</p></div>
+  <div class="ev rv"><div class="when">DEC 6</div><h3>AI rebuilt from real match footage</h3><p>Roles drive play, group pushes and backpedals, and big throwers walk up close when no one threatens them. Balls bounce more.</p></div>
+  <div class="ev rv"><div class="when">DEC 13</div><h3>Hold to charge, perfect catches</h3><p>Charged throws, throws that lead a runner, a catch cue with PERFECT timing, blocking with a held ball, and five boss personalities.</p></div>
+  <div class="ev rv"><div class="when">DEC 14 to 15</div><h3>Cloth, a new camera, a hotfix</h3><p>Cloth rules with defensive footwork, the court view as the default camera, and a same-night fix for a frozen full charge on iPhone.</p></div>
+  <div class="ev rv"><div class="when">DEC 17 · LIVE NOW</div><h3>The AI hunts</h3><p>Better throwers target whoever holds a ball, whoever just threw, players standing alone, players committed to a dodge or who bit on a fake, and players facing away. They avoid anyone set to catch. When they are up balls, they pin the middle, fan to your thin wing, walk up to the line and throw together. Dodges, pump fakes and the counter arrived on the computer version.</p></div>
  </div>
  <h3 style="margin-top:22px">What that means for you</h3>
  <div class="grid2">
@@ -246,10 +287,10 @@ footer{padding:60px 0 80px;color:var(--mute);border-top:1px solid var(--line);ma
  <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <p class="dek">Boss Rush was built for Gordon's Sin City team, FINAL BOSS, by a small studio of AI agents working from Gordon's rulings and real playtests.</p>
  <div class="grid2">
-  <div class="card"><h3>Gordon, the commissioner</h3><p>Every rule question came back to the real rulebook and to Gordon: the 15-second clock, the deflection save, Cloth crossing, the opening rush, the coed limit, the ro-sham-bo.</p></div>
-  <div class="card"><h3>Three agents, one game</h3><p>Darby (Claude) wrote most of the code. Astra (Codex) ranked the top fixes, studied real match footage and ran QA. dot (OpenAI) shipped the first public Unity build, fixed the walk and built the Cloth footwork.</p></div>
-  <div class="card"><h3>Real players, real bugs</h3><p>The FINAL BOSS roster is in the game with strength-only ratings. A FINAL BOSS playtester found an iPhone freeze at 9:23 one night, and it was fixed the same night.</p></div>
-  <div class="card"><h3>Tools and checks</h3><p>Unity for the game, ElevenLabs for the announcer, crowd and five theme songs, Higgsfield and Blender for the arena and art. Releases were checked in the Safari and Chrome engines, and the December build passed 723 automated match tests.</p></div>
+  <div class="card rv"><h3>Gordon, the commissioner</h3><p>Every rule question came back to the real rulebook and to Gordon: the 15-second clock, the deflection save, Cloth crossing, the opening rush, the coed limit, the ro-sham-bo.</p></div>
+  <div class="card rv"><h3>Three agents, one game</h3><p>Darby (Claude) wrote most of the code. Astra (Codex) ranked the top fixes, studied real match footage and ran QA. dot (OpenAI) shipped the first public Unity build, fixed the walk and built the Cloth footwork.</p></div>
+  <div class="card rv"><h3>Real players, real bugs</h3><p>The FINAL BOSS roster is in the game with strength-only ratings. A FINAL BOSS playtester found an iPhone freeze at 9:23 one night, and it was fixed the same night.</p></div>
+  <div class="card rv"><h3>Tools and checks</h3><p>Unity for the game, ElevenLabs for the announcer, crowd and five theme songs, Higgsfield and Blender for the arena and art. Releases were checked in the Safari and Chrome engines, and the December build passed 723 automated match tests.</p></div>
  </div>
 </section>
 
@@ -269,8 +310,29 @@ footer{padding:60px 0 80px;color:var(--mute);border-top:1px solid var(--line);ma
  </div>
 </section>
 
-<section class="ch" id="faq">
+<section class="ch" id="podcast">
  <div class="chnum">CHAPTER 08</div>
+ <h2 class="cond">Questions for your show</h2>
+ <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <p class="dek">For Gordon's episode of The Dodgeball Podcast: ten questions, ranked by what your listeners will care about most, from SQUID and Sin City regulars to NCDA clubs and national-team players. Tap any question to see why it lands.</p>
+ <ol class="qlist">
+  <li class="rv"><details open><summary><span class="rk">01</span><span class="qq">You turned your own Sin City team into a playable video game. What happened when your real teammates first saw themselves in it?</span></summary><p class="why"><b>Why it lands:</b> Every league player has imagined this. It is the hook of the episode, and the reason you wanted to feature the game.</p></details></li>
+  <li class="rv"><details open><summary><span class="rk">02</span><span class="qq">You overruled yourself on ball control. How did you land on 15 seconds instead of 10?</span></summary><p class="why"><b>Why it lands:</b> Rules people and refs will love it: Gordon first set 10 seconds, read the WeHo and Sin City rulebook, and changed the game to 15.</p></details></li>
+  <li class="rv"><details open><summary><span class="rk">03</span><span class="qq">Which real rules were hardest to teach a computer: the deflection save, the Cloth crossing line, or counted 3-2-1 volleys?</span></summary><p class="why"><b>Why it lands:</b> It shows the nuance of the sport to the people who play it. The Cloth line came from studying the 2026 Worlds Cloth final.</p></details></li>
+  <li class="rv"><details><summary><span class="rk">04</span><span class="qq">You have played Sin City since 2015. How have the tournament and its community changed?</span></summary><p class="why"><b>Why it lands:</b> Veterans and first timers both want the long view, from the Dodging Divas in 2015 to a #1 seed in 2025.</p></details></li>
+  <li class="rv"><details><summary><span class="rk">05</span><span class="qq">Tell the story of your double catch at Sin City 2020.</span></summary><p class="why"><b>Why it lands:</b> You were on that team. A shared moment on air, and it connects to the Catch Champion shirt.</p></details></li>
+  <li class="rv"><details><summary><span class="rk">06</span><span class="qq">How do you build a game with AI agents, and what did you, as captain, still have to decide yourself?</span></summary><p class="why"><b>Why it lands:</b> Curiosity about AI is high, and the answer is useful to any organizer: the people set the rules and the feel.</p></details></li>
+  <li class="rv"><details><summary><span class="rk">07</span><span class="qq">Coed, queer and competitive: what makes Mixed No-Sting special, and how do you build a roster for it?</span></summary><p class="why"><b>Why it lands:</b> This is the heart of the WeHo and Sin City community, and FINAL BOSS is a coed Mixed No-Sting team.</p></details></li>
+  <li class="rv"><details><summary><span class="rk">08</span><span class="qq">You designed Madden and led the IGDA. What could dodgeball borrow from how games grew their audiences?</span></summary><p class="why"><b>Why it lands:</b> Organizers and gear brands want growth ideas, and few guests can speak from both worlds.</p></details></li>
+  <li class="rv"><details><summary><span class="rk">09</span><span class="qq">How did studying real Worlds footage change the game, and your own play?</span></summary><p class="why"><b>Why it lands:</b> Fans followed Team USA's Men's Foam gold in Bangkok closely. The game's AI was rebuilt from real match footage.</p></details></li>
+  <li class="rv"><details><summary><span class="rk">10</span><span class="qq">What is your advice for a first timer or a new captain heading to Sin City?</span></summary><p class="why"><b>Why it lands:</b> A practical close the whole audience can use, and a chance for his team-culture lines like "All Dubs No Subs."</p></details></li>
+ </ol>
+ <div class="card" style="margin:14px 0"><h3>The Season 10 relay</h3><p>Season 10 has a relay: each guest answers the last guest's question and leaves one for the next. Last up was Luke Finder: what is your all-time favorite dodgeball jersey, and why?</p></div>
+ <button type="button" class="copyq" id="copyq">Copy all ten questions</button> <span class="copymsg" id="copymsg" aria-live="polite"></span>
+</section>
+
+<section class="ch" id="faq">
+ <div class="chnum">CHAPTER 09</div>
  <h2 class="cond">FAQ</h2>
  <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <details><summary>Which version should I play first?</summary><p>The computer version. It has every December upgrade: dodges, fakes, the counter, the smarter AI and the broadcast scoreboard. Use One Finger when you only have your phone and one free hand.</p></details>
@@ -305,6 +367,16 @@ document.documentElement.classList.add('js');
  catch:'<b>The catch window.</b> Press catch within about a quarter second of contact. One early press locks you out for 0.4 seconds, so wait for it. A catch returns your earliest-out teammate.'};
  var bs=document.querySelectorAll('[data-play]');bs.forEach(function(b){b.addEventListener('click',function(){var p=b.dataset.play;bs.forEach(function(x){x.setAttribute('aria-selected',x===b)});
  document.querySelectorAll('svg [data-p]').forEach(function(g){g.style.display=g.dataset.p===p?'':'none'});document.getElementById('tcap').innerHTML=cap[p];});});})();
+
+// motion: health bars + reveals
+(function(){var els=document.querySelectorAll('.hb,.rv');if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('on')});return;}
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.15});els.forEach(function(e){io.observe(e)});})();
+// ball control clock
+(function(){var w=document.getElementById('clk');if(!w)return;var b=w.querySelector('button'),arc=w.querySelector('.arc'),n=w.querySelector('.num'),m=w.querySelector('.msg'),t=null;
+ function set(v){n.textContent=v;arc.style.strokeDashoffset=(263.9*(1-v/15)).toFixed(1);w.classList.toggle('hot',v<=3&&v>0);}
+ b.addEventListener('click',function(){clearInterval(t);var v=15;set(v);m.textContent='Clock running. Throw before it ends.';t=setInterval(function(){v--;set(v);if(v<=3&&v>0)m.textContent=v+'...';if(v<=0){clearInterval(t);m.textContent='Zero. Every ball goes to the other side.';}},1000);});})();
+// copy podcast questions
+(function(){var b=document.getElementById('copyq');if(!b)return;b.addEventListener('click',function(){var t=[].map.call(document.querySelectorAll('.qlist .qq'),function(e,i){return (i+1)+'. '+e.textContent}).join('\n');var m=document.getElementById('copymsg');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){m.textContent='Copied.'},function(){m.textContent='Select and copy the list above.'});});})();
 // walk-on audio
 (function(){var b=document.getElementById('pa'),a=document.getElementById('walkon');b.addEventListener('click',function(){if(a.paused){a.play();b.textContent='❚❚ Pause';b.setAttribute('aria-pressed','true')}else{a.pause();b.textContent='▶ Hear your walk-on';b.setAttribute('aria-pressed','false')}});a.addEventListener('ended',function(){b.textContent='▶ Hear your walk-on';b.setAttribute('aria-pressed','false')});})();
 </script>
