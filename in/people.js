@@ -19,10 +19,12 @@ const P=[
  moment:"On Gordon's very first Sin City team, the Dodging Divas, in 2015. Back for this one.",power:"Since day one",effect:"step",does:"The whole line starts to move together."},
 {id:"cooper",clue:"The tall new one",n:"10",name:"Cooper",jn:"COOPER",body:"body_c",h:1.12,skin:"#d9a884",hair:"#4a3020",sheet:1,col:"#B8E04A",
  moment:"New this season. All we'll tell you so far: lovely, and tall.",power:"High hands",effect:"tall",does:"Nothing sails over this team now."},
-{id:"heally",clue:"Has the bag",n:"24",name:"Joe Heally",jn:"HEALLY",body:"body_c",h:1.02,skin:"#e6b595",hair:"#5b4632",col:"#FFFFFF",last:1,
+{id:"heally",clue:"Has the bag",n:"24",name:"Joe Heally",jn:"HEALLY",body:"athlete",ink:"heally_ink",inkAll:1,glasses:1,wide:1.15,h:1.05,skin:"#efc0a8",hair:"#3a2b22",col:"#FFFFFF",last:1,
  moment:"“Low key pre-tournament MVP, Joe Heally, who is going to figure out how on earth to pack all this every year.”",power:"The bag",effect:"bag",does:"Nobody had to catch Joe back in. Joe has the last ball."}];
 export const STANDS=[
 ["Jake Mason","Started WeHo Dodgeball, and choreographed Gordon and Joe's wedding dance."],
+["Angela Roseboro","Home base for the team at Sin City 2024. Gordon, to Angela: “Your wisdom is a guiding light.”"],
+["Matt Levine","Our Las Vegas local. Already in the parking lot, with three faster routes and a hydration plan."],
 ["Robert Rea","Co-captain, and the Rea in BEAREA 51. Gordon: “a bundle of love and talent.”"],
 ["Mason Bailey","MaseFace, #13. “You're not heavy, you're the trophy!!”"],
 ["Myke Bailey","Played for BEAREA 51 and designed the shirts."],
