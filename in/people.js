@@ -1,7 +1,7 @@
 // One entry per person. moment = prompt 1 (true, and already public, in the card album, or Gordon's own post).
 // power/effect/does = prompt 3 (changes how the game plays from then on). Sources: ~/work/final-boss-portal-20261224/PEOPLE.md
 const P=[
-{id:"fiore",clue:"Our coach",n:"1",name:"Nina Fiore",jn:"FIORE",body:"athlete_w",h:.93,skin:"#e3ad88",hair:"#3b2418",sheet:1,col:"#FF8CC0",
+{id:"fiore",clue:"Our coach",n:"1",name:"Nina Fiore",jn:"FIORE",body:"body_w2",h:.93,skin:"#e3ad88",hair:"#2c1a12",sheet:1,col:"#FF8CC0",
  moment:"Our coach, and a teammate since Ball That! Gordon, on a great catcher in London: “He is the Nina Fiore of London all catches, all day.”",power:"Coach's eye",effect:"guide",does:"Now you can see where the ball is headed."},
 {id:"hawkins",clue:"First in, every season",n:"3",name:"Mark Hawkins",jn:"HAWKINS",body:"athlete",ink:"hawkins_ink",h:1.06,skin:"#e3ad92",hair:"#8d8b88",sheet:1,col:"#5BC8FF",
  moment:"First in, every season. When sign-ups open, Mark is the first to text the captain.",power:"First in",effect:"fast",does:"Everyone moves quicker, starting with you."},
@@ -9,7 +9,7 @@ const P=[
  moment:"Last one on court at Sin City, three on one: “For one moment, my universe slowed down.”",power:"Slow the universe",effect:"slow",does:"The ball takes its time."},
 {id:"werten",clue:"The captain's nephew",n:"5",name:"Werten Bellamy III",jn:"BELLAMY III",body:"athlete",h:1.04,skin:"#8a5a3c",hair:"#17100c",sheet:1,col:"#7EE081",
  moment:"Gordon's nephew. “Other families do xmas, we do dodgeball, it's our family holiday.”",power:"Family business",effect:"wide",does:"Two Bellamys cover more floor. Your reach just grew."},
-{id:"reed",clue:"Streamed 161 hours straight",n:"6",name:"Casey Reed",jn:"REED",body:"body_w2",h:.97,skin:"#e9b997",hair:"#5a3a22",sheet:1,col:"#C99BFF",
+{id:"reed",clue:"Streamed 161 hours straight",n:"6",name:"Casey Reed",jn:"REED",body:"athlete_w",h:.98,skin:"#e9b997",hair:"#7a4a24",sheet:1,col:"#C99BFF",
  moment:"Chairs USA Dodgeball's Gender Diversity Committee. Also set a Guinness World Record: 161 hours of streaming, nonstop. Casey does not leave early.",power:"Right behind you",effect:"save",does:"Miss one, and Casey gets a hand on it."},
 {id:"kramer",clue:"The pro pitcher",n:"36",name:"Matt Kramer",jn:"KRAMER",body:"athlete",h:1.05,skin:"#eec3a0",hair:"#6b4a2a",sheet:1,col:"#FF9A4D",
  moment:"Pro pitcher, now a dodgeballer. Matt taught Gordon AI and Gordon is teaching Matt this. January is Matt's first Sin City.",power:"Heater",effect:"heat",does:"A dropped ball comes straight back. No waiting."},
