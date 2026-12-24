@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>FINAL BOSS: Everybody Back In</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1a0d16">
+<meta name="description" content="Catch the ball, bring a teammate back in. A play portal for the FINAL BOSS dodgeball family."><meta property="og:title" content="FINAL BOSS: Everybody Back In"><meta property="og:description" content="Catch the ball, bring a teammate back in."><meta property="og:image" content="https://gordonusc.github.io/final-boss/in/i/og.jpg"><link rel="icon" href="i/boss.png">
+<link rel="stylesheet" href="style.css?v=1">
+<script type="importmap">{"imports":{"three":"./v/three.module.min.js"}}</script></head><body>
+<canvas id="c" aria-label="A gymnasium. You are on the court. Slide left and right to get under the ball."></canvas>
+<header id="bar" aria-label="Teammates back in"><img src="i/wm-rev.png" alt="FINAL BOSS" width="110" height="24"><div id="hp" role="img" aria-label="0 back in"></div><button id="snd" aria-pressed="true" aria-label="Sound">Sound on</button></header>
+<main>
+<section id="start" class="panel"><h1>Everybody<br>back in.</h1><p id="hello">In dodgeball, a catch brings a teammate back.</p><button id="go" class="big">Step on the court</button></section>
+<p id="coach" aria-live="polite"></p>
+<section id="card" hidden aria-live="polite"><div class="num" id="cn"></div><div><p class="in">Back in!</p><h2 id="cname"></h2><p id="cm"></p><p class="pw"><b id="cp"></b><span id="ce"></span></p></div><button id="next">Next ball</button></section>
+<section id="end" hidden><h2 id="eh">Everybody's in.</h2><p id="ep"></p><div id="roster" role="group" aria-label="Tap a teammate"></div>
+<form id="pass" autocomplete="off"><label for="to">Who do you want back in?</label><div><input id="to" maxlength="18" placeholder="Their first name" enterkeyhint="done"><input id="me" maxlength="18" placeholder="Your name" aria-label="Your name"></div><button class="big" type="submit">Throw them the ball</button><p id="ps" aria-live="polite"></p></form>
+<nav><a href="https://gordonusc.github.io/final-boss/unity-onefinger/?controls=one">Play Boss Rush</a><a href="https://gordonusc.github.io/final-boss/">The team</a><button id="again" type="button">Play again</button></nav></section>
+</main><noscript><div class="panel" style="opacity:1"><h1>Everybody back in.</h1><p>In dodgeball, a catch brings a teammate back. This one needs JavaScript to play. The team lives at <a href="https://gordonusc.github.io/final-boss/">gordonusc.github.io/final-boss</a>.</p></div></noscript>
+<script type="module" src="game.js?v=1"></script></body></html>
