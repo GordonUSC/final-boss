@@ -18,18 +18,21 @@
       #br-in{position:absolute;left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom));z-index:1;text-align:center;padding:0 24px}
       #hp{max-width:560px;margin:10px auto 16px;height:26px;border:3px solid #FFF0D6;background:#0E0B16;transform:skewX(-14deg);padding:3px}#hp i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#E8173A 0 calc(12.5% - 4px),#0E0B16 calc(12.5% - 4px) 12.5%);background-size:max(100%,1px);transition:width .25s}
       #br-load a{color:#FFC93C;display:inline-block;padding:12px;font-size:19px}
+      #br-load a[hidden]{display:none}
       @media(max-aspect-ratio:1/1){#br-load{background-image:url(../unity/TemplateData/tall.jpg);background-position:50% 30%}#br-load img{left:9vw;top:4vh;width:82vw}}
       @media(prefers-reduced-motion:reduce){#br-load,#hp i{transition:none}}
     </style>
   </head>
   <body>
     <canvas id="unity-canvas" width="960" height="540" tabindex="-1" aria-label="Boss Rush, a dodgeball game"></canvas>
-    <div id="br-load"><img src="../unity/TemplateData/logo.webp" alt="Boss Rush"><div id="br-in"><div id="br-t" role="status">THE CROWD IS TAKING ITS SEATS</div><div id="hp"><i id="hpi"></i></div><a href="../play/?pick">Play the light browser edition instead</a>
+    <div id="br-load"><img src="../unity/TemplateData/logo.webp" alt="Boss Rush"><div id="br-in"><div id="br-t" role="status">THE CROWD IS TAKING ITS SEATS</div><div id="hp"><i id="hpi"></i></div><a id="br-alt" href="../play/?pick" hidden>Taking too long? Play the smaller, faster-loading version</a>
       <noscript><p>Boss Rush is a dodgeball boss fight: your team against 17 rivals in Sin City, or the World Championships in Bangkok. It needs JavaScript and WebGL. <a href="../">Meet the FINAL BOSS team instead.</a></p></noscript></div></div>
     <script src="../unity/Build/WebGL.loader.js?v=repaint-20261224c"></script>
     <script>
       if (!/[?&]controls=/.test(location.search)) history.replaceState(null, '', location.pathname + (location.search ? location.search + '&' : '?') + 'controls=one');   // this link opens in one-finger mode
-      function fail(e) { console.error("Boss Rush startup failed", e); var l = document.getElementById("br-t"); if (l) { l.setAttribute("role", "alert"); l.textContent = "This device could not start the game. Try the light edition below."; } }
+      function alt() { var a = document.getElementById("br-alt"); if (a) a.hidden = false; }   // only when loading is slow or fails (Gordon 12/24: the old wording was unclear)
+      setTimeout(alt, 12000);
+      function fail(e) { console.error("Boss Rush startup failed", e); alt(); var l = document.getElementById("br-t"); if (l) { l.setAttribute("role", "alert"); l.textContent = "This device could not start the game. Try the smaller version below."; } }
       var says = ["THE CROWD IS TAKING ITS SEATS", "PUMPING UP THE BALLS", "THE BOSS IS POLISHING HIS CROWN", "HERE WE GO"];
       if (typeof createUnityInstance !== "function") fail(new Error("Unity loader unavailable"));
       else createUnityInstance(document.querySelector("#unity-canvas"), {
