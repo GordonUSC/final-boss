@@ -3,7 +3,7 @@
 const P=[
 {id:"fiore",n:"1",name:"Nina Fiore",jn:"FIORE",body:"athlete_w",h:.93,skin:"#e3ad88",hair:"#3b2418",sheet:1,col:"#FF8CC0",
  moment:"Our coach, and a teammate since Ball That! Gordon, on a great catcher in London: “He is the Nina Fiore of London all catches, all day.”",power:"Coach's eye",effect:"guide",does:"Now you can see where the ball is headed."},
-{id:"hawkins",n:"3",name:"Mark Hawkins",jn:"HAWKINS",body:"body_c",h:1.06,skin:"#c58c66",hair:"#2a1b12",sheet:1,col:"#5BC8FF",
+{id:"hawkins",n:"3",name:"Mark Hawkins",jn:"HAWKINS",body:"athlete",ink:"hawkins_ink",h:1.06,skin:"#e3ad92",hair:"#8d8b88",sheet:1,col:"#5BC8FF",
  moment:"First in, every season. When sign-ups open, Mark is the first to text the captain.",power:"First in",effect:"fast",does:"Everyone moves quicker, starting with you."},
 {id:"bellamy",n:"4",name:"Gordon Bellamy",jn:"BELLAMY",body:"athlete",h:1.01,skin:"#6a4029",hair:"#1b1210",sheet:1,col:"#FFC93C",
  moment:"Last one on court at Sin City, three on one: “For one moment, my universe slowed down.”",power:"Slow the universe",effect:"slow",does:"The ball takes its time."},

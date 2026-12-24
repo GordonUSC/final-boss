@@ -1,7 +1,7 @@
 import * as T from "three";
 import {GLTFLoader} from "./v/GLTFLoader.js";
 import {clone as skClone} from "./v/SkeletonUtils.js";
-import PEOPLE,{STANDS} from "./people.js?v=1";
+import PEOPLE,{STANDS} from "./people.js?v=2";
 const $=i=>document.getElementById(i),RM=matchMedia("(prefers-reduced-motion:reduce)").matches,Q=new URLSearchParams(location.hash.slice(1));
 const clean=s=>(s||"").replace(/[^\p{L}\p{N} '.\-]/gu,"").trim().slice(0,18);
 let store={};try{store=JSON.parse(localStorage.fbin||"{}")}catch(e){}
@@ -54,13 +54,13 @@ const work=cone("#ffdca0"),workP=pool("#ffcf86",5);work.material.opacity=.2;work
 const G=new GLTFLoader(),glb=u=>new Promise((r,j)=>G.load(u,r,undefined,j)),src={},clips={},REF={athlete:[.1226,.929,.0409,.0069],athlete_w:[.1923,.8877,.0508,.0086],body_c:[.2683,.9066,.0529,.0138],body_w2:[.2158,.8576,.0481,.005]};
 const grad=new T.DataTexture(new Uint8Array([120,120,255,255]),4,1,T.RedFormat);grad.minFilter=grad.magFilter=T.NearestFilter;grad.needsUpdate=true;
 const INK=new T.MeshBasicMaterial({color:"#12070f",side:T.BackSide,fog:false});INK.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace("#include <skinning_vertex>","#include <skinning_vertex>\n#ifdef USE_SKINNING\nvec3 nn=normalize((bindMatrixInverse*(skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW)*bindMatrix*vec4(normal,0.)).xyz);transformed+=nn*UW;\n#endif").replace("void main() {","uniform float UW;void main(){");s.uniforms.UW=UW};const UW={value:.013};
-function skinMat(b,p,jt){const m=new T.MeshToonMaterial({map:tex(`m/${b}.jpg`),gradientMap:grad});m.map.flipY=false;const k=tex(`m/${b}_k.png`,false),h=tex(`m/${b}_h.png`,false);k.flipY=h.flipY=false;k.generateMipmaps=h.generateMipmaps=false;k.minFilter=h.minFilter=T.LinearFilter;const c=x=>{const q=new T.Color(x);return new T.Vector3(q.r,q.g,q.b)},r=REF[b];
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,{K:{value:k},Hm:{value:h},J:{value:jt},sk:{value:c(p.skin)},hr:{value:c(p.hair)},rf:{value:new T.Vector4(...r)},bx:{value:src[b].jb}});
+function skinMat(b,p,jt){const m=new T.MeshToonMaterial({map:tex(`m/${b}.jpg`),gradientMap:grad});m.map.flipY=false;const k=tex(`m/${b}_k.png`,false),h=tex(`m/${b}_h.png`,false);k.flipY=h.flipY=false;k.generateMipmaps=h.generateMipmaps=false;k.minFilter=h.minFilter=T.LinearFilter;const tt=p.ink?tex(`m/${p.ink}.png`,true):k;if(p.ink){tt.flipY=false;tt.premultiplyAlpha=false}const c=x=>{const q=new T.Color(x);return new T.Vector3(q.r,q.g,q.b)},r=REF[b];
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,{K:{value:k},Hm:{value:h},J:{value:jt},Tt:{value:tt},ut:{value:p.ink?1:0},sk:{value:c(p.skin)},hr:{value:c(p.hair)},rf:{value:new T.Vector4(...r)},bx:{value:src[b].jb}});
  s.vertexShader=s.vertexShader.replace("void main() {","varying vec3 vR,vN0;void main(){vR=position;vN0=normal;");
- s.fragmentShader=s.fragmentShader.replace("void main() {","uniform sampler2D K,Hm,J;uniform vec3 sk,hr;uniform vec4 rf,bx;varying vec3 vR,vN0;void main(){").replace("#include <map_fragment>",`#include <map_fragment>
+ s.fragmentShader=s.fragmentShader.replace("void main() {","uniform sampler2D K,Hm,J,Tt;uniform float ut;uniform vec3 sk,hr;uniform vec4 rf,bx;varying vec3 vR,vN0;void main(){").replace("#include <map_fragment>",`#include <map_fragment>
  {vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.299,.587,.114));vec3 m=texture2D(K,vMapUv).rgb;float ha=texture2D(Hm,vMapUv).r;vec3 o=c;o=mix(o,sk*mix(1.,clamp(l/rf.x,.45,1.4),.42),m.r);
  float js=clamp(l/rf.y,.72,1.06),sl=clamp(m.g+m.b-1.,0.,1.);bool fr=vN0.z>0.;float u=clamp(vR.x/bx.x*.5+.5,0.,1.),v=clamp((vR.y-bx.y)/(bx.z-bx.y),0.,1.);vec3 je=texture2D(J,fr?vec2(u*.5,v):vec2(.5+(1.-u)*.5,v)).rgb*js;je=mix(je,vec3(.93,.42,.62)*js,sl);
- o=mix(o,je,m.g);o=mix(o,vec3(.012,.02,.07)*clamp(l/rf.z,.6,1.5),m.b-sl);o=mix(o,hr*1.25*clamp(l/rf.w,.45,2.6),ha);diffuseColor.rgb=o;}`)};return m}
+ o=mix(o,je,m.g);o=mix(o,vec3(.012,.02,.07)*clamp(l/rf.z,.6,1.5),m.b-sl);o=mix(o,hr*1.25*clamp(l/rf.w,.45,2.6),ha);if(ut>.5){vec4 q=texture2D(Tt,vMapUv);o=mix(o,q.rgb,q.a*m.r*.9);}diffuseColor.rgb=o;}`)};return m}
 let J6;async function kit(p){if(p.sheet){const t=tex(`i/jersey_${p.n}.jpg`);return t}
  J6=J6||await img("i/jersey_6.jpg");await document.fonts.load("900 60px Archivo");const wm=await img("i/wm-rev.png");return cv(1024,640,(g,w,h)=>{g.scale(w/768,h/480);for(let i=0;i<10;i++){g.save();g.translate(i*78+(i%2?78:0),0);if(i%2)g.scale(-1,1);g.drawImage(J6,400,70,78,410,0,0,78,480);g.restore()}
  g.textAlign="center";g.lineJoin="round";const tx=(s,x,y,z,mw)=>{g.font=`900 ${z}px Archivo`;while(g.measureText(s).width>mw&&z>12)g.font=`900 ${--z}px Archivo`;g.lineWidth=9;g.strokeStyle="#fff";g.strokeText(s,x,y);g.fillStyle="#1b1f55";g.fillText(s,x,y)};
